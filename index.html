@@ -370,7 +370,8 @@ body.focus.idle{cursor:none}
       </div>
       <div class="needlebar">
         <button id="needleBtn">Set the needle down</button>
-        <span class="hint">Space</span>
+        <span class="hint">Space needle &middot; S start/stop</span>
+        <button class="btn small" id="testFlip" title="Prototype: skip to the end of this side">Test flip</button>
         <div class="readout" id="readout"></div>
       </div>
     </div>
@@ -735,7 +736,7 @@ async function openAlbum(a){
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
     tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s}});
-    total=t0;album=a;cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;
+    total=t0;album=a;cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
     st={pos:0,paused:true,ts:Date.now()};
     $('#labelImg').setAttribute('href',a.cover||'');accentFrom(a.cover);
@@ -818,7 +819,7 @@ async function startStop(){
       if(playing){braking=true;fxRate(.05,700);await rampSpot(vol,0,650);try{await player.pause()}catch{};braking=false;await sleep(80);try{player.setVolume(vol)}catch{};save()}
     }else{
       motor=true;motorSfx(true);
-      if(liftTarget===0&&!pendingFlip&&lift<.1){
+      if(liftTarget===0&&!pendingFlip){
         startFx();fxRate(.2,0);fxRate(1,420);
         try{player.setVolume(.0001)}catch{};await sleep(250);
         try{await player.resume()}catch{};await rampSpot(0,vol,450);
@@ -854,7 +855,7 @@ function onState(s){
   st={pos:s.position/1000,paused:s.paused,ts:Date.now()};
   if(Date.now()<busyUntil){if(idx===cur)busyUntil=0;return}
   // someone paused/played from another device: mirror it on the needle
-  if(!needleBusy&&!pendingFlip&&!finished&&idx===cur)liftTarget=s.paused?1:0;
+  if(!needleBusy&&!pendingFlip&&!finished&&!runout&&!ssBusy&&idx===cur&&Date.now()>selfUntil){liftTarget=s.paused?1:0;if(!s.paused)motor=true}
   updateNeedleBtn();
   if(idx<0){if(cur===last&&e>=tracks[cur].dur-6){try{player.pause()}catch{};finish()}else if(!wasPaused)enforce(e);return}
   if(idx!==cur){
@@ -881,7 +882,7 @@ function beginFlip(){
 }
 $('#flipBtn').onclick=async()=>{
   if(!pendingFlip)return;
-  $('#flipBtn').hidden=true;thunk(.7);
+  $('#flipBtn').hidden=true;thunk(.7);if(motor){motor=false;motorSfx(false)}
   await tween(240,k=>flipSX=1-k);
   side=tracks[cur].side;setupRecord();lastRead='';
   st={pos:0,paused:true,ts:Date.now()};pendingFlip=false;pendingStart={idx:cur,sec:0};
@@ -899,7 +900,7 @@ async function finish(){
   startRunout();await sleep(5400);stopRunout();
   if(!mounted)return;
   thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
-  await sleep(1600);
+  await sleep(900);motor=false;motorSfx(false);await sleep(700);
   $('#finaleSub').textContent=`${album.name} · ${tracks.length} tracks · ${fmt(total)}`;
   $('#stampN').textContent=d.n>1?'×'+d.n:'✓';
   const rev=jget('ftb:rev:'+album.id,{});
@@ -929,7 +930,7 @@ function save(){
 setInterval(()=>{if(!st.paused)save()},3000);
 addEventListener('beforeunload',save);
 function leave(){
-  try{player.pause()}catch{};save();mounted=false;stopRunout();
+  try{player.pause()}catch{};save();mounted=false;motor=false;stopRunout();
   document.body.classList.remove('focus','idle');$('#resume').hidden=true;document.title='Front to Back';renderShelf();
 }
 $('#eject').onclick=leave;
@@ -943,7 +944,17 @@ function knobFrom(e){
   const m=pt.matrixTransform($('#deck').getScreenCTM().inverse());
   setVol((FY-m.y)/FH);
 }
-$('#startBtn').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
+$('#startBtn').addEventListener('pointerdown',e=>{e.stopPropagation();startStop()});
+/* PROTOTYPE ONLY: jump to the end of this side to try the run-out + flip */
+function testFlip(){
+  if(!mounted||pendingFlip||needleBusy||finished)return;
+  if(sides.length<2)return toast('This record only has one side.');
+  const other=side===0?1:0;
+  if(liftTarget!==0){liftTarget=0;lift=0;armTarget=armPhi=phiAt(.98)}
+  motor=true;startFx();fxRate(1,0);
+  cur=sides[other].from;beginFlip();updateTrackUI();
+}
+$('#testFlip').onclick=testFlip;
 $('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
 knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';knobFrom(e)});
 knob.addEventListener('pointermove',e=>{if(knobDrag)knobFrom(e)});
@@ -962,6 +973,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
   else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
+  else if(e.key==='s'||e.key==='S')startStop();
   else if(e.key==='c'||e.key==='C')setFx(!fxOn);
   else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
 });
