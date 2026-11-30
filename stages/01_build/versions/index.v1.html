@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Front to Back</title>
+<style>
+:root{--bg:#0e0d0c;--fg:#f1ece4;--muted:#8d867b;--line:rgba(255,255,255,.12);--accent:#e8a24a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:999px;padding:.45em 1em;cursor:pointer}
+button:hover{border-color:var(--fg)}
+button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:disabled{opacity:.35;cursor:not-allowed}
+h1,h2{font-family:ui-serif,Georgia,serif;font-weight:600;margin:0}
+.muted{color:var(--muted)}
+code{background:#1c1a18;padding:1px 6px;border-radius:5px;user-select:all}
+
+/* GATE + SHELF */
+#gate,#home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 24px}
+#gate .box{width:min(560px,100%)}
+#gate h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.02em;margin-bottom:10px}
+#gate ol{padding-left:20px;color:var(--muted)}
+#gate ol li{margin:6px 0}
+#gate input{width:100%;background:#1a1816;border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}
+#err{color:#e57a6a;margin-top:12px}
+#home header{text-align:center}
+#home h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.02em}
+.grid{width:min(1000px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}
+.card{cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;transition:transform .15s;background:#1c1a18}
+.card:hover img{transform:translateY(-3px)}
+.card .ct{margin-top:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ca{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .prog{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.card .prog i{display:block;height:100%;background:var(--accent)}
+
+/* PLAYER */
+#player{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#ambient{position:fixed;inset:-20%;z-index:0;background:radial-gradient(circle at 30% 20%,var(--accent),transparent 60%);opacity:.22;filter:blur(60px);transition:opacity .6s}
+#player>*{position:relative;z-index:1}
+header.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 20px;transition:opacity .4s}
+header.bar .lock{font-size:13px;color:var(--muted)}
+.stage{flex:1;display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:8px clamp(20px,5vw,64px);min-height:0}
+.cover{width:clamp(200px,32vw,420px);aspect-ratio:1;border-radius:10px;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.55);transition:.5s}
+.meta{min-width:0}
+.meta h1{font-size:clamp(28px,4.5vw,52px);letter-spacing:-.02em;line-height:1.05}
+.meta .artist{font-size:18px;color:var(--muted);margin:6px 0 20px}
+#tracklist{list-style:none;margin:0;padding:0;max-height:38vh;overflow:auto;border-top:1px solid var(--line)}
+#tracklist li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+#tracklist li.done{opacity:.55}
+#tracklist li.cur{color:var(--fg);opacity:1}
+#tracklist li.cur .n{color:var(--accent)}
+.deck{padding:12px clamp(20px,5vw,64px) 22px;transition:opacity .5s}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+#trackname{font-family:ui-serif,Georgia,serif;font-size:20px}
+#timeline{display:flex;gap:3px;height:16px;align-items:center;touch-action:none}
+.seg{flex-grow:1;flex-basis:0;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.seg .fill{height:100%;width:0;background:var(--accent)}
+.seg.cur{background:rgba(255,255,255,.26);cursor:pointer;height:12px}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px}
+#play{width:60px;height:60px;padding:0;font-size:22px;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.controls .small{font-size:13px}
+body.focus header.bar,body.focus #tracklist,body.focus .meta .artist{opacity:0;pointer-events:none}
+body.focus .stage{grid-template-columns:1fr;justify-items:center;text-align:center}
+body.focus .cover{width:clamp(240px,48vh,560px)}
+body.focus .meta h1{font-size:clamp(20px,3vw,32px)}
+body.focus #tracklist{display:none}
+body.focus.idle .deck{opacity:.18}
+body.focus.idle{cursor:none}
+body.focus #ambient{opacity:.4}
+
+#resume,#finale,#toast,#loading{position:fixed;z-index:20}
+#resume{left:50%;bottom:150px;transform:translateX(-50%);background:#1c1a18;border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+#finale{inset:0;background:rgba(14,13,12,.94);display:grid;place-items:center;padding:24px}
+#finale .fcard{width:min(460px,100%);text-align:center}
+#finale h2{font-size:34px;margin-bottom:6px}
+#stars{display:flex;justify-content:center;gap:6px;margin:18px 0;font-size:34px}
+#stars span{cursor:pointer;color:var(--muted)}
+#stars span.on{color:var(--accent)}
+#finale textarea{width:100%;height:84px;background:#1a1816;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;resize:none}
+#finale .row{display:flex;gap:10px;justify-content:center;margin-top:16px}
+#toast{left:50%;top:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;max-width:90vw}
+#loading{inset:0;background:rgba(14,13,12,.85);display:grid;place-items:center;font-size:18px}
+@media(max-width:760px){.stage{grid-template-columns:1fr;justify-items:center;text-align:center;overflow:auto}#tracklist{text-align:left;max-height:30vh}}
+</style>
+</head>
+<body>
+
+<main id="gate" hidden>
+  <div class="box">
+    <h1>Front to back.</h1>
+    <p class="muted">Ten albums, played whole. One-time Spotify setup (needs Premium):</p>
+    <ol>
+      <li>Open <code>developer.spotify.com/dashboard</code> and create an app.</li>
+      <li>Add this redirect URI: <code id="redirect"></code></li>
+      <li>Tick <b>Web Playback SDK</b>, save, then paste the Client ID below.</li>
+    </ol>
+    <input id="cid" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
+    <button id="connect" class="on">Connect Spotify</button>
+    <div id="err"></div>
+  </div>
+</main>
+
+<main id="home" hidden>
+  <header><h1>Front to back.</h1><div class="muted">Pick one. No skipping once it starts.</div></header>
+  <div class="grid" id="shelf"></div>
+  <div class="muted" id="shelfNote"></div>
+</main>
+
+<main id="player" hidden>
+  <div id="ambient"></div>
+  <header class="bar">
+    <button id="eject">&larr; Shelf</button>
+    <span class="lock">&#128274; Front to back</span>
+    <button id="focusBtn" title="Focus mode (F)">Focus</button>
+  </header>
+  <section class="stage">
+    <img id="cover" class="cover" alt="">
+    <div class="meta">
+      <h1 id="album"></h1>
+      <div class="artist" id="artist"></div>
+      <ol id="tracklist"></ol>
+    </div>
+  </section>
+  <div id="resume" hidden>
+    <span id="resumeText"></span>
+    <button id="resumeYes" class="on">Resume</button>
+    <button id="resumeNo">From the top</button>
+  </div>
+  <footer class="deck">
+    <div class="now"><span id="trackname"></span><span id="trackpos" class="muted"></span></div>
+    <div id="timeline"></div>
+    <div class="times"><span id="elapsed">0:00</span><span id="remaining"></span></div>
+    <div class="controls">
+      <button class="small" id="back">&minus;10s</button>
+      <button id="play">&#9654;</button>
+      <button class="small" id="fwd">+10s</button>
+    </div>
+  </footer>
+</main>
+
+<section id="finale" hidden>
+  <div class="fcard">
+    <h2>That's the album.</h2>
+    <div class="muted" id="finaleSub"></div>
+    <div id="stars"></div>
+    <textarea id="note" placeholder="One line: how did it land?"></textarea>
+    <div class="row"><button id="again">Listen again</button><button id="closeFinale" class="on">Done</button></div>
+  </div>
+</section>
+
+<div id="toast" hidden></div>
+<div id="loading" hidden>Loading&hellip;</div>
+
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script>
+/* ============ THE LIST: replace these with your 10 albums ("Album Artist") ============ */
+const ALBUMS=[
+  'Nayab Seedhe Maut','The Off-Season J. Cole','Mamafication Naam Sujal','Rodeo Travis Scott','Night Song Nusrat Fateh Ali Khan Michael Brook',
+  'Lunch Break Seedhe Maut','RUAB Dhanji','Curry Chatti Beats Parimal Shais','Inferno Jxggi'
+];
+/* ======================================================================================= */
+
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`};
+const left=s=>{const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)}h ${m%60}m left`:`${m} min left`};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(msg,ms=3500){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w)}
+
+/* ---------- Spotify auth (PKCE, no server) ---------- */
+const REDIRECT=location.origin+'/';
+const SCOPES='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
+const CID=()=>ls.get('ftb:cid')||'93200ea4fc44448f8781acdc84fc78f6';
+const tok=()=>{try{return JSON.parse(ls.get('ftb:tok')||'null')}catch{return null}};
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('')};
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+  const v=rnd(64);ls.set('ftb:verifier',v);
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch});
+}
+async function tokenReq(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID(),...body})});
+  if(!r.ok)throw new Error('token '+r.status);
+  const j=await r.json();
+  ls.set('ftb:tok',JSON.stringify({access:j.access_token,refresh:j.refresh_token||tok()?.refresh,exp:Date.now()+j.expires_in*1000-30000}));
+}
+async function getToken(){
+  const t=tok();if(!t)throw new Error('not logged in');
+  if(Date.now()>t.exp)await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh});
+  return tok().access;
+}
+async function api(path,{method='GET',body}={},retry=true){
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+await getToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&retry){const t=tok();ls.set('ftb:tok',JSON.stringify({...t,exp:0}));return api(path,{method,body},false)}
+  if(r.status===204||r.status===202)return null;
+  if(!r.ok)throw Object.assign(new Error('api '+r.status),{status:r.status});
+  const txt=await r.text();return txt?JSON.parse(txt):null;
+}
+
+/* ---------- shelf ---------- */
+let shelf=[];
+async function resolveAlbums(){
+  const key='ftb:shelf:'+ALBUMS.join('|');
+  try{const c=JSON.parse(ls.get(key)||'null');if(c)return c}catch{}
+  const out=[];
+  for(const q of ALBUMS){
+    try{
+      const r=await api('/search?type=album&limit=5&q='+encodeURIComponent(q));
+      const items=r.albums.items;
+      const a=items.find(x=>x.album_type==='album')||items[0];
+      if(a)out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url});
+      else out.push({missing:q});
+    }catch(e){out.push({missing:q})}
+  }
+  ls.set(key,JSON.stringify(out));return out;
+}
+async function renderShelf(){
+  show('home');
+  if(!shelf.length){$('#loading').hidden=false;try{shelf=await resolveAlbums()}finally{$('#loading').hidden=true}}
+  const g=$('#shelf');g.innerHTML='';let miss=[];
+  for(const a of shelf){
+    if(a.missing){miss.push(a.missing);continue}
+    const pct=+(ls.get('ftb:pct:'+a.id)||0);
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<img alt=""><div class="ct"></div><div class="ca muted"></div><div class="prog"><i></i></div>';
+    c.querySelector('img').src=a.cover||'';
+    c.querySelector('.ct').textContent=a.name;
+    c.querySelector('.ca').textContent=[a.artist,pct>=100?'finished':pct?pct+'%':'new'].join(' · ');
+    c.querySelector('.prog i').style.width=pct+'%';
+    c.onclick=()=>openAlbum(a);
+    g.appendChild(c);
+  }
+  $('#shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
+}
+
+/* ---------- player (Spotify Web Playback SDK) ---------- */
+let player,deviceId,ready;
+function initPlayer(){
+  if(ready)return ready;
+  return ready=new Promise((res,rej)=>{
+    const mk=()=>{
+      player=new Spotify.Player({name:'Front to Back',getOAuthToken:async cb=>cb(await getToken()),volume:.8});
+      player.addListener('ready',({device_id})=>{deviceId=device_id;res()});
+      player.addListener('initialization_error',e=>rej(e));
+      player.addListener('authentication_error',e=>{ls.set('ftb:tok','');rej(e)});
+      player.addListener('account_error',()=>rej(Object.assign(new Error('premium'),{premium:true})));
+      player.addListener('player_state_changed',onState);
+      player.connect();
+    };
+    window.Spotify?mk():window.onSpotifyWebPlaybackSDKReady=mk;
+  });
+}
+
+let album=null,tracks=[],total=0,cur=0,mounted=false,busyUntil=0,cool=0,finished=false;
+let st={pos:0,paused:true,ts:Date.now()};
+const est=()=>st.paused?st.pos:st.pos+(Date.now()-st.ts)/1000;
+const gpos=()=>tracks.length?tracks[cur].start+Math.min(est(),tracks[cur].dur):0;
+
+async function openAlbum(a){
+  $('#loading').hidden=false;
+  try{
+    try{await initPlayer()}catch(e){
+      toast(e.premium?'Spotify Premium is required for in-browser playback.':'Could not start the Spotify player. Reconnect and try again.',6000);
+      if(!tok()){boot()}return;
+    }
+    player.activateElement?.();
+    let full=await api('/albums/'+a.id);
+    let items=full.tracks.items,next=full.tracks.next;
+    while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
+    let t0=0;
+    tracks=items.map(t=>{const s=t0;const d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s}});
+    total=t0;album=a;cur=0;finished=false;st={pos:0,paused:true,ts:Date.now()};
+    $('#cover').src=a.cover;accentFrom(a.cover);
+    $('#album').textContent=a.name;
+    $('#artist').textContent=[a.artist,a.year].filter(Boolean).join(' · ');
+    const ol=$('#tracklist');ol.innerHTML='';
+    tracks.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"></span><span>${fmt(t.dur)}</span>`;li.querySelector('.t').textContent=t.title;ol.appendChild(li)});
+    const tl=$('#timeline');tl.innerHTML='';
+    tracks.forEach(t=>{const s=document.createElement('div');s.className='seg';s.style.flexGrow=t.dur;s.innerHTML='<div class="fill"></div>';tl.appendChild(s)});
+    mounted=true;show('player');updateTrackUI();updateProgress();
+    const saved=JSON.parse(ls.get('ftb:pos:'+a.id)||'null');
+    if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>30)&&saved.track<tracks.length&&(tracks[saved.track].start+saved.pos)<total-30){
+      $('#resumeText').textContent=`Pick up at track ${saved.track+1}, ${fmt(saved.pos)}?`;
+      $('#resume').hidden=false;
+      $('#resumeYes').onclick=()=>{$('#resume').hidden=true;startAt(saved.track,saved.pos)};
+      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');startAt(0,0)};
+    }else startAt(0,0);
+  }catch(e){toast("Couldn't open that album ("+(e.status||e.message)+").")}
+  finally{$('#loading').hidden=true}
+}
+async function startAt(idx,sec){
+  cur=idx;busyUntil=Date.now()+3500;finished=false;st={pos:sec,paused:false,ts:Date.now()};
+  updateTrackUI();loop();
+  try{
+    await api('/me/player/play?device_id='+deviceId,{method:'PUT',body:{context_uri:'spotify:album:'+album.id,offset:{position:idx},position_ms:Math.round(sec*1000)}});
+    api('/me/player/shuffle?state=false&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
+    api('/me/player/repeat?state=off&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
+  }catch(e){toast(e.status===404?'Spotify device not ready — try again in a moment.':"Couldn't start playback ("+(e.status||'?')+").")}
+}
+function enforce(e){
+  if(Date.now()<cool)return;cool=Date.now()+3000;
+  toast('Front to back — staying on track '+(cur+1)+'.');
+  startAt(cur,Math.max(0,Math.min(e,tracks[cur].dur-2)));
+}
+function onState(s){
+  if(!s||!mounted)return;
+  const e=est();
+  const c=s.track_window.current_track;
+  const uris=[c.uri,c.linked_from?.uri].filter(Boolean);
+  const idx=tracks.findIndex(t=>uris.includes(t.uri));
+  const last=tracks.length-1;
+  st={pos:s.position/1000,paused:s.paused,ts:Date.now()};
+  if(Date.now()<busyUntil){if(idx===cur)busyUntil=0;syncPlay();loop();return}
+  if(idx<0){if(cur===last&&e>=tracks[cur].dur-6){player.pause();finish()}else enforce(e);return}
+  if(idx!==cur){
+    if(idx===cur+1&&e>=tracks[cur].dur-6){cur=idx;updateTrackUI()}
+    else{enforce(e);return}
+  }
+  if(cur===last&&s.paused&&s.position===0&&e>=tracks[cur].dur-6){finish();return}
+  syncPlay();loop();updateProgress();
+}
+function syncPlay(){$('#play').innerHTML=st.paused?'&#9654;':'&#10074;&#10074;'}
+let rafId;
+function loop(){
+  cancelAnimationFrame(rafId);
+  const f=()=>{
+    if(!mounted)return;
+    updateProgress();
+    if(!st.paused&&cur===tracks.length-1&&est()>=tracks[cur].dur+1.5&&!finished){player.pause();finish();return}
+    if(!st.paused)rafId=requestAnimationFrame(f);
+  };f();
+}
+function updateTrackUI(){
+  document.querySelectorAll('#tracklist li').forEach((li,i)=>{li.classList.toggle('cur',i===cur);li.classList.toggle('done',i<cur)});
+  document.querySelectorAll('.seg').forEach((s,i)=>s.classList.toggle('cur',i===cur));
+  $('#trackname').textContent=tracks[cur].title;
+  $('#trackpos').textContent=`Track ${cur+1} of ${tracks.length}`;
+  document.title=`${tracks[cur].title} · ${album.name}`;
+  syncPlay();
+}
+function updateProgress(){
+  if(!tracks.length)return;
+  const t=Math.min(est(),tracks[cur].dur),g=tracks[cur].start+t;
+  document.querySelectorAll('.seg .fill').forEach((f,i)=>{f.style.width=(i<cur?100:i===cur?t/tracks[i].dur*100:0)+'%'});
+  $('#elapsed').textContent=fmt(g);
+  $('#remaining').textContent=left(total-g)+' · '+fmt(total)+' total';
+}
+function save(){
+  if(!mounted||finished)return;
+  ls.set('ftb:pos:'+album.id,JSON.stringify({track:cur,pos:est()}));
+  ls.set('ftb:pct:'+album.id,Math.round(gpos()/total*100));
+}
+setInterval(()=>{if(!st.paused)save()},3000);
+addEventListener('beforeunload',save);
+
+/* controls: only within the current track */
+$('#play').onclick=()=>{player.activateElement?.();player.togglePlay()};
+function seekWithin(sec){
+  sec=Math.min(Math.max(0,sec),tracks[cur].dur-1);
+  st={...st,pos:sec,ts:Date.now()};updateProgress();
+  player.seek(Math.round(sec*1000));
+}
+$('#back').onclick=()=>seekWithin(est()-10);
+$('#fwd').onclick=()=>seekWithin(est()+10);
+const tl=$('#timeline');
+function scrub(e){
+  const seg=document.querySelectorAll('.seg')[cur].getBoundingClientRect();
+  seekWithin((Math.min(1,Math.max(0,(e.clientX-seg.left)/seg.width)))*tracks[cur].dur);
+}
+let dragging=false;
+tl.addEventListener('pointerdown',e=>{
+  const r=document.querySelectorAll('.seg')[cur].getBoundingClientRect();
+  if(e.clientX<r.left-2||e.clientX>r.right+2){toast('Locked — finish this track first.');return}
+  dragging=true;tl.setPointerCapture(e.pointerId);scrub(e);
+});
+tl.addEventListener('pointermove',e=>{if(dragging)scrub(e)});
+tl.addEventListener('pointerup',()=>dragging=false);
+
+$('#eject').onclick=()=>{try{player.pause()}catch{};save();mounted=false;cancelAnimationFrame(rafId);document.body.classList.remove('focus','idle');$('#resume').hidden=true;document.title='Front to Back';renderShelf()};
+function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('on',v);if(v)wake();bumpIdle()}
+$('#focusBtn').onclick=()=>setFocus(!document.body.classList.contains('focus'));
+async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
+let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(document.body.classList.contains('focus')&&!st.paused)document.body.classList.add('idle')},3500)}
+['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
+addEventListener('keydown',e=>{
+  if(e.target.matches('textarea,input')||!mounted||e.metaKey||e.ctrlKey)return;
+  if(e.key===' '){e.preventDefault();$('#play').click()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('#back').click()}
+  else if(e.key==='ArrowRight'){e.preventDefault();$('#fwd').click()}
+  else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
+  else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
+});
+
+/* ---------- finale ---------- */
+function finish(){
+  if(finished)return;finished=true;
+  ls.set('ftb:pos:'+album.id,'');ls.set('ftb:pct:'+album.id,100);
+  $('#finaleSub').textContent=`${album.name} · ${tracks.length} tracks · ${fmt(total)}`;
+  let rev={};try{rev=JSON.parse(ls.get('ftb:rev:'+album.id)||'{}')}catch{}
+  setStars(rev.stars||0);$('#note').value=rev.note||'';
+  $('#finale').hidden=false;
+}
+function setStars(n){
+  const s=$('#stars');s.innerHTML='';
+  for(let i=1;i<=5;i++){const e=document.createElement('span');e.textContent='★';e.className=i<=n?'on':'';e.onclick=()=>{setStars(i);saveRev()};s.appendChild(e)}
+  s.dataset.n=n;
+}
+function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({stars:+$('#stars').dataset.n,note:$('#note').value}))}
+$('#note').addEventListener('input',saveRev);
+$('#closeFinale').onclick=()=>{saveRev();$('#finale').hidden=true;$('#eject').click()};
+$('#again').onclick=()=>{saveRev();$('#finale').hidden=true;startAt(0,0)};
+
+/* ---------- accent color from cover ---------- */
+function accentFrom(src){
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{try{
+    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,16,16);
+    const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);const w=1+(mx-mn)/40;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
+    r/=n;g/=n;b/=n;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);const l=(mx+mn)/510,s=mx===mn?0:(mx-mn)/(255-Math.abs(mx+mn-255));
+    let h=0;if(mx!==mn){const dd=mx-mn;h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360}
+    document.documentElement.style.setProperty('--accent',`hsl(${h|0},${Math.round(Math.min(1,Math.max(.45,s))*100)}%,${Math.round(Math.min(.68,Math.max(.55,l+.2))*100)}%)`);
+  }catch{}};
+  img.src=src;
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  $('#redirect').textContent=REDIRECT;
+  $('#cid').value=CID();
+  show('gate');
+}
+$('#connect').onclick=()=>{
+  const v=$('#cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent='That doesn\'t look like a Client ID (32 characters).';return}
+  ls.set('ftb:cid',v);login();
+};
+(async()=>{
+  if(location.hostname==='localhost'){location.replace(location.href.replace('localhost','127.0.0.1'));return}
+  const q=new URLSearchParams(location.search);
+  const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
+  if(q.get('code')){
+    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:ls.get('ftb:verifier')||''})}
+    catch{ss.set('ftb:failed','1');toast('Spotify login failed. Check the redirect URI matches exactly.',6000)}
+    history.replaceState({},'',REDIRECT);
+  }
+  // No token yet: reconnect automatically (Spotify skips its screens if you already approved). Only show setup if that fails.
+  const reconnect=()=>{if(CID()&&!ss.get('ftb:failed')){ss.set('ftb:failed','1');login()}else boot()};
+  if(!CID()||!tok())return reconnect();
+  try{await renderShelf();ss.set('ftb:failed','');initPlayer().catch(()=>{})}catch{ls.set('ftb:tok','');reconnect()}
+})();
+</script>
+</body>
+</html>
