@@ -222,7 +222,7 @@ body.focus.idle{cursor:none}
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
-    <button class="btn" id="focusBtn" title="Focus mode (F)">Focus</button>
+    <div style="display:flex;gap:8px"><button class="btn" id="fxBtn" title="Surface noise (C)">Crackle on</button><button class="btn" id="focusBtn" title="Focus mode (F)">Focus</button></div>
   </header>
   <section class="stage">
     <div class="deckcol">
@@ -416,6 +416,55 @@ function thunk(v=1){try{
   f.type='lowpass';f.frequency.value=800;ng.gain.value=.1*v;ns.buffer=nb;ns.connect(f).connect(ng).connect(actx.destination);ns.start(t);
 }catch{}}
 
+/* ---------- surface noise: hiss, crackle and pops layered over Spotify ---------- */
+let fxOn=ls.get('ftb:fx')!=='off',fxGain=null,fxSrc=null,fxLast=-1,runout=false,runoutT=null;
+function makeSurface(){
+  const c=actx,sr=c.sampleRate,len=Math.floor(sr*10.8),b=c.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){
+    const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,lp=0;
+    for(let i=0;i<len;i++){ // pink noise -> soft hiss plus a little low rumble
+      const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;
+      const pink=(b0+b1+b2+w*.1848)*.05;lp+=(pink-lp)*.06;
+      d[i]=(pink-lp)*.16+lp*.3;
+    }
+    let i=0; // crackle: sparse, short, random impulses
+    while(true){
+      i+=Math.floor(-Math.log(Math.random())*sr/34);if(i>=len)break;
+      const a=(Math.random()<.07?.45:.11)*Math.random()**2*(Math.random()<.5?-1:1),n=3+Math.floor(Math.random()*22);
+      for(let k=0;k<n&&i+k<len;k++)d[i+k]+=a*Math.exp(-k/(n/4))*(k%2?-1:1);
+    }
+    for(let p=0;p<4;p++){ // a few proper pops
+      const at=Math.floor(Math.random()*len),a=(.3+Math.random()*.3)*(Math.random()<.5?-1:1);
+      for(let k=0;k<sr*.006&&at+k<len;k++)d[at+k]+=a*Math.exp(-k/(sr*.0012));
+    }
+    for(let r=0;r<6;r++){ // one scuff per revolution (33⅓ rpm = 1.8 s), same spot every turn
+      const at=Math.floor((r*1.8+.37)*sr);
+      for(let k=0;k<sr*.004&&at+k<len;k++)d[at+k]+=.18*Math.exp(-k/(sr*.0008))*(k%2?-1:1);
+    }
+  }
+  return b;
+}
+function startFx(){try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  if(fxSrc)return;
+  fxGain=actx.createGain();fxGain.gain.value=0;
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=28;
+  const lpf=actx.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=9000;
+  fxSrc=actx.createBufferSource();fxSrc.buffer=makeSurface();fxSrc.loop=true;
+  fxSrc.connect(hp).connect(lpf).connect(fxGain).connect(actx.destination);fxSrc.start();
+}catch{}}
+function fxTick(){
+  if(!fxGain)return;
+  const playing=mounted&&!$('#player').hidden&&lift<.15&&(!st.paused||needleBusy||runout);
+  const g=fxOn&&playing?.3*vol:0;
+  if(Math.abs(g-fxLast)>.001){fxLast=g;fxGain.gain.setTargetAtTime(g,actx.currentTime,g?.05:.03)}
+}
+function setFx(v){fxOn=v;ls.set('ftb:fx',v?'on':'off');$('#fxBtn').classList.toggle('solid',v);$('#fxBtn').textContent=v?'Crackle on':'Crackle off'}
+/* run-out groove: the needle rides the locked groove, thumping once per turn */
+function startRunout(){runout=true;liftTarget=0;armSlow=true;armTarget=phiAt(1.06);clearInterval(runoutT);runoutT=setInterval(()=>thunk(.3),1800)}
+function stopRunout(){runout=false;clearInterval(runoutT)}
+
 /* ---------- Spotify auth (PKCE, no server) ---------- */
 const REDIRECT=location.origin+'/';
 const SCOPES='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
@@ -508,6 +557,7 @@ addEventListener('resize',()=>{if(!$('#home').hidden)placeShelf()});
 function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:theme',dark?'dark':'light');$('#themeBtn').textContent=dark?'Lights on':'Lights off'}
 setTheme(ls.get('ftb:theme')==='dark');
 $('#themeBtn').onclick=()=>setTheme(!document.body.classList.contains('dark'));
+setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
 
 /* ---------- Spotify player ---------- */
 let player,deviceId,ready;
@@ -602,7 +652,7 @@ function setupRecord(){
 }
 
 /* ---------- animation loop ---------- */
-const motorOn=()=>!st.paused||needleBusy;
+const motorOn=()=>!st.paused||needleBusy||runout;
 let lastT=performance.now(),lastRead='';
 function frame(now){
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
@@ -615,6 +665,7 @@ function frame(now){
     lift+=(liftTarget-lift)*(1-Math.exp(-dt/0.13));
     paint();
   }
+  fxTick();
   requestAnimationFrame(frame);
 }
 function paint(){
@@ -623,7 +674,9 @@ function paint(){
   $('#cueLever').setAttribute('transform',`rotate(${(-28+56*(1-lift)).toFixed(1)})`);
   $('#recFlip').setAttribute('transform',`scale(${Math.max(.002,flipSX).toFixed(3)},1)`);
   const sc=1+.035*lift;
-  $('#arm').setAttribute('transform',`translate(${P.x} ${P.y}) rotate(${armPhi.toFixed(2)}) scale(${sc.toFixed(3)})`);
+  // a slightly warped record: the arm sways a hair once per revolution
+  const wob=(1-lift)*(recSpeed/200)*.16*Math.sin(recAngle*Math.PI/180),bob=(1-lift)*(recSpeed/200)*.004*Math.sin(recAngle*Math.PI/90);
+  $('#arm').setAttribute('transform',`translate(${P.x} ${P.y}) rotate(${(armPhi+wob).toFixed(3)}) scale(${(sc+bob).toFixed(4)})`);
   $('#armShadow').setAttribute('transform',`translate(${(P.x+5+14*lift).toFixed(1)} ${(P.y+8+22*lift).toFixed(1)}) rotate(${armPhi.toFixed(2)})`);
   $('#stylus').setAttribute('opacity',(1-lift).toFixed(2));
   const p=pendingFlip?1:sideProgress(),rNow=rAt(p);
@@ -709,14 +762,15 @@ async function lowerNeedle(){
   armTarget=phiAt(sideProgress());
   await until(()=>Math.abs(armPhi-armTarget)<.8,3500);
   liftTarget=0;await until(()=>lift<.05,1500);
-  thunk();armSlow=false;
-  if(pendingStart){const p=pendingStart;pendingStart=null;await startAt(p.idx,p.sec)}
-  else{try{await player.resume()}catch{}}
+  thunk();armSlow=false;startFx();
+  // a moment of lead-in groove before the music arrives
+  if(pendingStart){const p=pendingStart;pendingStart=null;if(fxOn)await sleep(p.sec<1?1100:450);await startAt(p.idx,p.sec)}
+  else{if(fxOn)await sleep(350);try{await player.resume()}catch{}}
   needleBusy=false;updateNeedleBtn();
 }
 function raiseNeedle(){
   if(needleBusy||pendingFlip)return;
-  liftTarget=1;armSlow=false;try{player.pause()}catch{};save();updateNeedleBtn();
+  liftTarget=1;armSlow=false;try{player.pause()}catch{};thunk(.25);save();updateNeedleBtn();
 }
 const toggleNeedle=()=>liftTarget===0?raiseNeedle():lowerNeedle();
 $('#needleBtn').onclick=toggleNeedle;
@@ -762,10 +816,14 @@ function onState(s){
 
 /* ---------- flipping the record between sides ---------- */
 function beginFlip(){
-  pendingFlip=true;try{player.pause()}catch{};
-  liftTarget=1;armSlow=true;armTarget=REST;save();
-  setTimeout(()=>{if(pendingFlip){$('#flipBtn').hidden=false}},1400);
-  updateNeedleBtn();
+  pendingFlip=true;try{player.pause()}catch{};save();updateNeedleBtn();
+  // ride the run-out groove for three turns, then the arm lifts and returns
+  startRunout();
+  setTimeout(()=>{
+    stopRunout();if(!pendingFlip||!mounted)return;
+    thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
+    setTimeout(()=>{if(pendingFlip&&mounted)$('#flipBtn').hidden=false},1400);
+  },5400);
 }
 $('#flipBtn').onclick=async()=>{
   if(!pendingFlip)return;
@@ -782,10 +840,12 @@ $('#flipBtn').onclick=async()=>{
 /* ---------- finishing the record ---------- */
 async function finish(){
   if(finished)return;finished=true;
-  liftTarget=1;armSlow=true;armTarget=REST;
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
   const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();ls.set('ftb:done:'+album.id,JSON.stringify(d));
-  await sleep(2600);
+  startRunout();await sleep(5400);stopRunout();
+  if(!mounted)return;
+  thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
+  await sleep(1600);
   $('#finaleSub').textContent=`${album.name} · ${tracks.length} tracks · ${fmt(total)}`;
   $('#stampN').textContent=d.n>1?'×'+d.n:'✓';
   const rev=jget('ftb:rev:'+album.id,{});
@@ -815,7 +875,7 @@ function save(){
 setInterval(()=>{if(!st.paused)save()},3000);
 addEventListener('beforeunload',save);
 function leave(){
-  try{player.pause()}catch{};save();mounted=false;
+  try{player.pause()}catch{};save();mounted=false;stopRunout();
   document.body.classList.remove('focus','idle');$('#resume').hidden=true;document.title='Front to Back';renderShelf();
 }
 $('#eject').onclick=leave;
@@ -848,6 +908,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
   else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
+  else if(e.key==='c'||e.key==='C')setFx(!fxOn);
   else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
 });
 
