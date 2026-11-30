@@ -17,14 +17,25 @@ h1,h2{font-family:ui-serif,Georgia,serif;font-weight:600;margin:0}
 .muted{color:var(--muted)}
 
 /* HOME */
-#home{min-height:100%;display:grid;place-items:center;padding:24px}
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:24px}
 #drop{width:min(680px,100%);border:1.5px dashed var(--line);border-radius:24px;padding:64px 32px;text-align:center;transition:.2s}
 #drop.over{border-color:var(--accent);background:rgba(232,162,74,.07)}
 #drop h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.02em;margin-bottom:12px}
 #drop p{margin:6px 0 28px;color:var(--muted)}
 #drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#recent{margin-top:28px;font-size:13px;color:var(--muted)}
-#recent div{margin-top:4px}
+#library{width:min(980px,100%)}
+#library h2{font-size:22px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{position:relative;cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;transition:transform .15s}
+.card:hover img{transform:translateY(-3px)}
+.card .ct{margin-top:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ca{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .prog{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.card .prog i{display:block;height:100%;background:var(--accent)}
+.card .del{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;font-size:11px;background:rgba(0,0,0,.65);opacity:0}
+.card:hover .del{opacity:1}
+#usage{margin-top:14px;font-size:13px}
 
 /* PLAYER */
 #player{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -97,10 +108,10 @@ body.focus #ambient{opacity:.4}
       <button id="pickFolder" class="on">Choose album folder</button>
       <button id="pickFiles">Choose files</button>
     </div>
-    <div id="recent"></div>
-    <input id="inFolder" type="file" webkitdirectory hidden>
+        <input id="inFolder" type="file" webkitdirectory hidden>
     <input id="inFiles" type="file" accept="audio/*,image/*" multiple hidden>
   </div>
+<div id="library"></div>
 </main>
 
 <main id="player" hidden>
@@ -216,6 +227,36 @@ function accentFrom(src){
   img.src=src;
 }
 
+/* ---------- library (IndexedDB) ---------- */
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+let dbp;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{
+  const r=indexedDB.open('ftb',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('albums',{keyPath:'sig'});r.result.createObjectStore('files')};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+}));
+async function libList(){try{const d=await db();return await rq(d.transaction('albums').objectStore('albums').getAll())}catch{return[]}}
+async function libGet(sg){try{const d=await db();return await rq(d.transaction('albums').objectStore('albums').get(sg))}catch{return null}}
+async function libFiles(sg,n){const d=await db();const s=d.transaction('files').objectStore('files');return Promise.all(Array.from({length:n},(_,i)=>rq(s.get(sg+':'+i))))}
+async function libSave(rec,blobs){
+  const d=await db();
+  await new Promise((res,rej)=>{
+    const t=d.transaction(['albums','files'],'readwrite');
+    t.objectStore('albums').put(rec);
+    blobs.forEach((b,i)=>t.objectStore('files').put(b,rec.sig+':'+i));
+    t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);
+  });
+}
+async function libDelete(sg){
+  const d=await db();
+  await new Promise((res,rej)=>{
+    const t=d.transaction(['albums','files'],'readwrite');
+    t.objectStore('albums').delete(sg);
+    t.objectStore('files').delete(IDBKeyRange.bound(sg+':',sg+':￿'));
+    t.oncomplete=res;t.onerror=()=>rej(t.error);
+  });
+}
+
 async function openAlbum(files){
   files=[...files];
   const audio=files.filter(f=>AUDIO_RE.test(f.name)||/^audio\//.test(f.type));
@@ -225,15 +266,14 @@ async function openAlbum(files){
     audio.sort((a,b)=>relPath(a).localeCompare(relPath(b),undefined,{numeric:true}));
     const items=await Promise.all(audio.map(async f=>({file:f,url:URL.createObjectURL(f),tags:await readTags(f)})));
     await Promise.all(items.map(async it=>it.dur=await getDuration(it.url)));
+    items.forEach(i=>URL.revokeObjectURL(i.url));
     const ok=items.filter(t=>t.dur>0);
     if(ok.length<items.length)toast(`${items.length-ok.length} file(s) couldn't be read and were skipped.`);
     if(!ok.length)return;
-    eject(true);
+    const sg=hash(ok.map(i=>i.file.name+i.file.size).join('|'));
+    if(await libGet(sg)){toast('Already in your library — opening it.');await openFromLibrary(sg);return}
     let t0=0;
-    tracks=ok.map(it=>{const s=t0;t0+=it.dur;return{url:it.url,dur:it.dur,start:s,title:it.tags?.title||cleanName(it.file.name)}});
-    total=t0;
-    sig=hash(ok.map(i=>i.file.name+i.file.size).join('|'));
-    // album info
+    const recTracks=ok.map(it=>{const s=t0;t0+=it.dur;return{dur:it.dur,start:s,title:it.tags?.title||cleanName(it.file.name)}});
     const tagged=ok.find(i=>i.tags?.album);
     const path0=relPath(ok[0].file);
     const folder=path0.includes('/')?path0.split('/').slice(-2,-1)[0]:'';
@@ -242,32 +282,79 @@ async function openAlbum(files){
       if(folder.includes(' - ')){const [a,...r]=folder.split(' - ');artist=artist||a.trim();album=r.join(' - ').trim()}
       else album=folder||'Untitled album';
     }
-    info={album,artist,year:ok.find(i=>i.tags?.year)?.tags.year||''};
-    // cover
     let cover=null;
     const pic=ok.find(i=>i.tags?.picture)?.tags.picture;
-    if(pic)cover=URL.createObjectURL(new Blob([new Uint8Array(pic.data)],{type:pic.format}));
+    if(pic)cover=new Blob([new Uint8Array(pic.data)],{type:pic.format});
     else{
       const imgs=files.filter(f=>IMG_RE.test(f.name));
-      const best=imgs.find(f=>/cover|folder|front|album/i.test(f.name))||imgs[0];
-      if(best)cover=URL.createObjectURL(best);
+      cover=imgs.find(f=>/cover|folder|front|album/i.test(f.name))||imgs[0]||null;
     }
-    info.cover=cover||genCover(album);
-    renderAlbum();
-    show('player');
-    setTrack(0,0,false);
-    const saved=JSON.parse(ls.get('ftb:pos:'+sig)||'null');
-    if(saved&&saved.pos>30&&saved.pos<total-30){
-      $('#resumeText').textContent=`Pick up at ${fmt(saved.pos)} (track ${saved.track+1})?`;
-      $('#resume').hidden=false;
-      $('#resumeYes').onclick=()=>{$('#resume').hidden=true;seek(saved.pos,true);play()};
-      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+sig,'');play()};
-    }
+    if(!cover)cover=await (await fetch(genCover(album))).blob();
+    const rec={sig:sg,album,artist,year:ok.find(i=>i.tags?.year)?.tags.year||'',total:t0,added:Date.now(),tracks:recTracks,cover};
+    const blobs=ok.map(i=>i.file);
+    await mount(rec,blobs);
+    try{navigator.storage?.persist?.()}catch{}
+    libSave(rec,blobs).then(()=>toast('Saved to your library.')).catch(e=>toast(e?.name==='QuotaExceededError'?'Library is full — playing without saving.':"Couldn't save to library."));
   }finally{$('#loading').hidden=true}
+}
+async function openFromLibrary(sg){
+  $('#loading').hidden=false;
+  try{
+    const rec=await libGet(sg);
+    const blobs=await libFiles(sg,rec.tracks.length);
+    if(blobs.some(b=>!b))throw new Error('missing');
+    await mount(rec,blobs);
+  }catch{toast("Couldn't open that album.")}
+  finally{$('#loading').hidden=true}
+}
+async function mount(rec,blobs){
+  eject(true);
+  tracks=rec.tracks.map((t,i)=>({...t,url:URL.createObjectURL(blobs[i])}));
+  total=rec.total;sig=rec.sig;
+  info={album:rec.album,artist:rec.artist,year:rec.year,cover:URL.createObjectURL(rec.cover)};
+  renderAlbum();
+  show('player');
+  setTrack(0,0,false);
+  const saved=JSON.parse(ls.get('ftb:pos:'+sig)||'null');
+  if(saved&&saved.pos>30&&saved.pos<total-30){
+    $('#resumeText').textContent=`Pick up at ${fmt(saved.pos)} (track ${saved.track+1})?`;
+    $('#resume').hidden=false;
+    $('#resumeYes').onclick=()=>{$('#resume').hidden=true;seek(saved.pos,true);play()};
+    $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+sig,'');play()};
+  }
+}
+
+async function renderLibrary(){
+  const el=$('#library');
+  const list=await libList();
+  el.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));
+  if(!list.length){el.innerHTML='';return}
+  const stamp=r=>+(ls.get('ftb:played:'+r.sig)||0)||r.added;
+  list.sort((a,b)=>stamp(b)-stamp(a));
+  el.innerHTML='<h2>Your library</h2><div class="grid"></div><div id="usage" class="muted"></div>';
+  const g=el.querySelector('.grid');
+  for(const r of list){
+    const pct=+(ls.get('ftb:pct:'+r.sig)||0);
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<img alt=""><div class="ct"></div><div class="ca muted"></div><div class="prog"><i></i></div><button class="del" title="Remove from library">&#10005;</button>';
+    c.querySelector('img').src=URL.createObjectURL(r.cover);
+    c.querySelector('.ct').textContent=r.album;
+    c.querySelector('.ca').textContent=[r.artist,pct>=100?'finished':pct?pct+'%':'new'].filter(Boolean).join(' · ');
+    c.querySelector('.prog i').style.width=pct+'%';
+    c.onclick=()=>openFromLibrary(r.sig);
+    c.querySelector('.del').onclick=async e=>{
+      e.stopPropagation();
+      if(!confirm(`Remove "${r.album}" from your library? This deletes the saved copy of the audio.`))return;
+      await libDelete(r.sig);['pos','pct','played','rev'].forEach(k=>ls.set('ftb:'+k+':'+r.sig,''));
+      renderLibrary();
+    };
+    g.appendChild(c);
+  }
+  try{const e=await navigator.storage.estimate();$('#usage').textContent=`${list.length} album${list.length>1?'s':''} · ${(e.usage/1e6).toFixed(0)} MB used`}catch{}
 }
 
 /* ---------- rendering ---------- */
-function show(which){$('#home').hidden=which!=='home';$('#player').hidden=which!=='player';if(which==='home')renderRecent()}
+function show(which){$('#home').hidden=which!=='home';$('#player').hidden=which!=='player';if(which==='home')renderLibrary()}
 function renderAlbum(){
   $('#cover').src=info.cover;accentFrom(info.cover);
   $('#album').textContent=info.album;
@@ -300,10 +387,6 @@ function updateProgress(){
   document.querySelectorAll('.seg .fill').forEach((f,i)=>{f.style.width=(i<cur?100:i===cur?Math.min(100,t/tracks[i].dur*100):0)+'%'});
   $('#elapsed').textContent=fmt(g);
   $('#remaining').textContent=left(total-g)+' · '+fmt(total)+' total';
-}
-function renderRecent(){
-  let r=[];try{r=JSON.parse(ls.get('ftb:recent')||'[]')}catch{}
-  $('#recent').innerHTML=r.length?'Last listened:'+r.slice(0,3).map(x=>`<div>${x.album}${x.artist?' · '+x.artist:''} — ${x.pct}%${x.pct<97?' (drop it in again to resume)':''}</div>`).join(''):'';
 }
 
 /* ---------- playback ---------- */
@@ -359,17 +442,15 @@ function save(){
   if(!tracks.length)return;
   const g=pos();
   ls.set('ftb:pos:'+sig,JSON.stringify({pos:g,track:cur}));
-  let r=[];try{r=JSON.parse(ls.get('ftb:recent')||'[]')}catch{}
-  r=r.filter(x=>x.sig!==sig);r.unshift({sig,album:info.album,artist:info.artist,pct:Math.round(g/total*100)});
-  ls.set('ftb:recent',JSON.stringify(r.slice(0,8)));
+  ls.set('ftb:pct:'+sig,Math.round(g/total*100));
+  ls.set('ftb:played:'+sig,Date.now());
 }
 async function wake(){try{if(document.body.classList.contains('focus')&&navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
 
 function finish(){
   playing=false;$('#play').innerHTML='&#9654;';
   ls.set('ftb:pos:'+sig,'');
-  let r=[];try{r=JSON.parse(ls.get('ftb:recent')||'[]')}catch{}
-  r=r.filter(x=>x.sig!==sig);r.unshift({sig,album:info.album,artist:info.artist,pct:100});ls.set('ftb:recent',JSON.stringify(r.slice(0,8)));
+  ls.set('ftb:pct:'+sig,100);ls.set('ftb:played:'+sig,Date.now());
   $('#finaleSub').textContent=`${info.album} · ${tracks.length} tracks · ${fmt(total)}`;
   let rev={};try{rev=JSON.parse(ls.get('ftb:rev:'+sig)||'{}')}catch{}
   setStars(rev.stars||0);$('#note').value=rev.note||'';
@@ -388,7 +469,7 @@ $('#again').onclick=()=>{saveRev();$('#finale').hidden=true;setTrack(0,0,true)};
 function eject(silent){
   if(tracks.length&&!silent)save();
   P.forEach(p=>{p.pause();p.removeAttribute('src');delete p.dataset.idx});
-  tracks.forEach(t=>URL.revokeObjectURL(t.url));
+  tracks.forEach(t=>URL.revokeObjectURL(t.url));if(info.cover)URL.revokeObjectURL(info.cover);
   tracks=[];playing=false;cur=0;act=0;
   document.body.classList.remove('focus','idle');
   $('#resume').hidden=true;$('#finale').hidden=true;
@@ -450,7 +531,7 @@ const dz=$('#drop');
 ['dragenter','dragover'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
 addEventListener('drop',async e=>{e.preventDefault();openAlbum(await filesFromDrop(e.dataTransfer))});
-renderRecent();
+renderLibrary();
 </script>
 </body>
 </html>
