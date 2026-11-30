@@ -177,7 +177,7 @@ function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w)}
 /* ---------- Spotify auth (PKCE, no server) ---------- */
 const REDIRECT=location.origin+'/';
 const SCOPES='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
-const CID=()=>ls.get('ftb:cid')||'';
+const CID=()=>ls.get('ftb:cid')||'93200ea4fc44448f8781acdc84fc78f6';
 const tok=()=>{try{return JSON.parse(ls.get('ftb:tok')||'null')}catch{return null}};
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[x%62]).join('')};
 const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
