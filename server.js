@@ -8,4 +8,4 @@ h.createServer((q,r)=>{
     r.writeHead(200,{'Content-Type':p.endsWith('.html')?'text/html':p.endsWith('.wav')?'audio/wav':'application/octet-stream'});
     r.end(d);
   });
-}).listen(8765);
+}).listen(8765,'127.0.0.1');
