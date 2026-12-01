@@ -276,7 +276,19 @@ body.focus.idle{cursor:none}
 .fcard .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .fcard .btn{border-color:rgba(29,26,21,.4)}.fcard .btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
-#toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);padding:9px 18px;border-radius:999px;max-width:90vw;font-size:14px;box-shadow:0 10px 30px var(--shadow)}
+#toaster{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:356px;max-width:calc(100vw - 32px);margin:0;padding:0;list-style:none;transition:height .4s ease}
+#toaster:empty{pointer-events:none}
+.tst{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:14px 16px;border-radius:10px;
+  background:#1c1a17;color:var(--fg);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.4);
+  font:400 14px/1.4 var(--sans);transform-origin:center bottom;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+  transform:translateY(calc(var(--y,0px) + var(--dy,0px))) scale(var(--s,1));
+  transition:transform .4s ease,opacity .4s ease,height .4s ease}
+.tst[data-mounted=false]{transform:translateY(100%);opacity:0}
+.tst[data-swiping=true]{transition:none;cursor:grabbing}
+.tst[data-front=false]{color:transparent}
+#toaster:hover .tst[data-front=false]{color:var(--fg)}
+.tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
+@media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
 #loading{position:fixed;inset:0;z-index:55;background:var(--overlay);display:grid;place-items:center;font:italic 22px var(--serif);color:var(--muted)}
 
 /* ---------- The Shelf: three crates, one page ---------- */
@@ -768,7 +780,7 @@ body.film::before{display:none}
   </div>
 </section>
 
-<div id="toast" hidden></div>
+<ol id="toaster" aria-live="polite" aria-label="Notifications"></ol>
 <div id="loading" hidden>Pulling the record&hellip;</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
@@ -796,7 +808,46 @@ const mins=s=>{const m=Math.max(0,Math.round(s/60));return m>=60?`${Math.floor(m
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=(fn,ms=3000)=>new Promise(res=>{const t0=performance.now();(function c(){if(fn()||performance.now()-t0>ms)res();else setTimeout(c,30)})()});
 function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
-function toast(msg,ms=3500){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+/* toasts, after Emil Kowalski's Sonner: newest in front, older ones tucked behind and smaller;
+   hover spreads them into a list and pauses their timers; swipe one down to dismiss it */
+const TOAST={gap:14,visible:3,swipe:45};
+let toasts=[],toastHover=false;
+function toast(msg,ms=4000){
+  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
+  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';li.textContent=msg;li.dataset.mounted='false';tl.prepend(li);
+  const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
+  t.h=li.getBoundingClientRect().height;
+  void li.offsetWidth;setTimeout(()=>{li.dataset.mounted='true';layoutToasts()},16);
+  layoutToasts();arm(t);swipeable(t);
+}
+function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden)return;t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
+function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer)return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
+function resumeToasts(){toasts.forEach(t=>{if(!t.gone)arm(t)})}
+function dropToast(t){if(t.gone)return;t.gone=true;clearTimeout(t.timer);t.li.dataset.removed='true';
+  t.li.style.transform=`translateY(${Math.max(t.dy,0)+t.h*.6}px) scale(.96)`;t.li.style.opacity='0';
+  setTimeout(()=>{t.li.remove();toasts=toasts.filter(x=>x!==t)},400);layoutToasts()}
+function layoutToasts(){
+  const live=toasts.filter(t=>!t.gone),front=live[0]?.h||0;let off=0;
+  live.forEach((t,i)=>{
+    const y=toastHover?-off:-i*TOAST.gap,sc=toastHover?1:1-i*.05;off+=t.h+TOAST.gap;
+    t.li.style.setProperty('--y',y+'px');t.li.style.setProperty('--s',sc);
+    t.li.style.height=(toastHover||i===0?t.h:front)+'px';
+    t.li.style.zIndex=100-i;t.li.style.opacity=i<TOAST.visible?'':'0';t.li.style.pointerEvents=i<TOAST.visible?'':'none';
+    t.li.dataset.front=i===0;
+  });
+  $('#toaster').style.height=(toastHover?Math.max(0,off-TOAST.gap):front)+'px';
+}
+function swipeable(t){const li=t.li;let y0=0,t0=0,on=false;
+  li.addEventListener('pointerdown',e=>{if(e.button)return;on=true;y0=e.clientY;t0=performance.now();li.setPointerCapture(e.pointerId);li.dataset.swiping='true'});
+  li.addEventListener('pointermove',e=>{if(!on)return;const d=e.clientY-y0;t.dy=d>0?d:-Math.sqrt(-d)*1.5;li.style.setProperty('--dy',t.dy+'px')});
+  const end=e=>{if(!on)return;on=false;li.dataset.swiping='false';const v=Math.abs(t.dy)/Math.max(1,performance.now()-t0);
+    if(t.dy>TOAST.swipe||(t.dy>8&&v>.11))dropToast(t);else{t.dy=0;li.style.setProperty('--dy','0px')}};
+  li.addEventListener('pointerup',end);li.addEventListener('pointercancel',end);
+}
+{const tl=$('#toaster');
+  tl.addEventListener('mouseenter',()=>{toastHover=true;pauseToasts();layoutToasts()});
+  tl.addEventListener('mouseleave',()=>{toastHover=false;resumeToasts();layoutToasts()});
+  document.addEventListener('visibilitychange',()=>document.hidden?pauseToasts():resumeToasts());}
 function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w)}
 
 /* tiny tactile "thunk" so lowering the needle and flipping feel physical */
