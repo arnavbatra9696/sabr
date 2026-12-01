@@ -3,10 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Shelf · analog</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>analog · whole records, front to back</title>
+<meta name="description" content="A record player for Spotify that plays albums front to back, the way they were sequenced. Pull a record from the crate and it plays straight through, no skipping.">
+<meta name="theme-color" content="#0b0a09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://analog-swart.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="analog">
+<meta property="og:title" content="analog · whole records, front to back">
+<meta property="og:description" content="A record player for Spotify that plays albums front to back, no skipping.">
+<meta property="og:url" content="https://analog-swart.vercel.app/">
+<meta property="og:image" content="https://analog-swart.vercel.app/assets/img/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/img/hero-window.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -25,7 +36,7 @@
   --paper:#fbf8f2;--ink:#1d1a15;--ink2:#6d6455;--brass:#946620;--accent:#c4702a;
   --overlay:rgba(238,232,220,.9);--shadow:rgba(60,42,14,.30);--field:#fffdf8;
   --wood0:#f6ead0;--wood1:#d9bb86;--wood2:#a98250;
-  --sans:'Space Grotesk',Arial,sans-serif;--serif:'EBG Italic',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --sans:'Space Grotesk',Arial,sans-serif;--serif:'EBG Italic',Georgia,'Times New Roman',serif;--mono:'Space Grotesk',Arial,sans-serif;
 }
 body.dark{--bg:#0b0a09;--bg2:#13110e;--fg:#efe8da;--muted:#8e867a;--line:rgba(255,255,255,.12);--paper:#ece5d5;
   --brass:#c9a35b;--overlay:rgba(8,7,6,.92);--shadow:rgba(0,0,0,.65);--field:#17150f;--wood0:#4a3e30;--wood1:#2e261d;--wood2:#15110c}
@@ -521,6 +532,11 @@ body.film::before{display:none}
 .heroGo:hover::after{transform:translateY(2px)}
 .heroGo:active{transform:scale(.97)}
 .heroGo:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+/* one face for figures too: Space Grotesk with tabular figures stands in for the old mono */
+code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
+#crates:focus{outline:none}
+.skip{position:fixed;left:16px;top:16px;z-index:90;background:var(--fg);color:var(--bg);font:500 14px var(--sans);padding:10px 16px;border-radius:999px;text-decoration:none;translate:0 -200%;transition:translate .2s ease-out}
+.skip:focus{translate:0 0;outline:2px solid var(--fg);outline-offset:3px}
 #hero #stat{border:0;padding:0;background:none;color:var(--muted);font:500 13px var(--sans)!important;letter-spacing:0;text-transform:none}
 #home.enter #hero header{animation:rise .9s cubic-bezier(.22,1,.36,1) both}
 #home.enter #heroCv{animation:heroIn 1.6s ease-out both}
@@ -553,6 +569,7 @@ body.film::before{display:none}
 </main>
 
 <main id="home" hidden>
+ <a class="skip" href="#crates">Skip to the crates</a>
  <section id="hero">
   <canvas id="heroCv" aria-hidden="true"></canvas>
   <header>
@@ -567,7 +584,7 @@ body.film::before{display:none}
     </div>
   </header>
  </section>
-  <div id="crates"></div>
+  <div id="crates" tabindex="-1"></div>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Space Grotesk,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
 <div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
