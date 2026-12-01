@@ -405,6 +405,22 @@ body.film::before{display:none}
 #tracklist li.cur .n{color:#a33a26;font-weight:600}
 #tracklist li.cur .n::before{content:none}
 .sleeveback .foot{margin-top:24px;font:400 14px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* p18: one record in focus. Neighbours fall out of focus, the selected sleeve is bigger, the caption is plain text */
+.crateSec .crate{--W:clamp(220px,min(27vw,42vh),390px);height:calc(var(--W) * 1.18)}
+.rec:not(.on),body.dark .rec:not(.on){filter:blur(calc(var(--a,1) * 2.2px)) saturate(.75) brightness(.97)}
+@media (prefers-reduced-motion: reduce){.rec{transition:opacity .2s}}
+.crateSec .capStage{height:118px}
+.capL .ct{font-size:clamp(24px,2.4vw,32px)}
+.capL .ca{margin-top:2px}
+.cs,.cs.prog,.cs.done,.cs.new{border:0!important;padding:0!important;margin-top:6px;font-size:13px!important;color:var(--muted)!important}
+.cs.prog{color:var(--fg)!important}
+.cs.done{color:var(--brass)!important}
+.arrow{border-color:transparent;color:var(--muted)}
+.arrow:hover{color:var(--fg)}
+.crateSec .play,.crateSec .play.solid,.crateSec .btn.solid.play{background:none!important;color:var(--fg)!important;border:0!important;padding:8px 4px!important;
+  font-size:15px!important;font-weight:600!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fg) 30%,transparent);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.crateSec .play:hover{text-decoration-color:var(--fg)}
+.crateSec .play::after{content:" →"}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
@@ -961,8 +977,8 @@ function layoutCrate(C){
     const d=i-C.sel,a=Math.abs(d),s=Math.sign(d);
     el.classList.toggle('on',d===0);
     el.style.zIndex=100-a;
-    el.style.transform=d===0?'perspective(1600px) translateZ(90px)':`perspective(1600px) translateX(${(s*(W*1.1+(a-1)*W*.27)).toFixed(1)}px) translateZ(${-160-a*30}px) rotateY(${-s*55}deg)`;
-    el.style.opacity=a>5?0:1;el.style.pointerEvents=a>5?'none':'';
+    el.style.transform=d===0?'perspective(1600px) translateZ(90px)':`perspective(1600px) translateX(${(s*(W*1.22+(a-1)*W*.24)).toFixed(1)}px) translateZ(${-160-a*30}px) rotateY(${-s*55}deg)`;
+    el.style.setProperty('--a',Math.min(a,4));el.style.opacity=a>5?0:d===0?1:Math.max(.22,.78-a*.14).toFixed(2);el.style.pointerEvents=a>5?'none':'';
     el.tabIndex=d===0?0:-1;
   });
 }
