@@ -358,6 +358,37 @@ body.film::before{display:none}
 #mini{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 #flipBtn{backdrop-filter:none!important;background:#0f0d0b!important}
 @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.04)}}
+/* unslop p15: the shelf. Quiet chrome so the sleeves and the wooden crate carry the page */
+.kick0{font:600 15px system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--fg)!important;margin-bottom:16px}
+.kick0::before{display:none}
+#home h1{letter-spacing:-.03em}
+#home .sub{font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--fg);opacity:.72;margin-top:16px}
+.cno{display:none}
+#stat{border:0!important;background:none!important;padding:0!important;color:var(--muted)!important;font-variant-numeric:tabular-nums}
+#stat b{color:var(--fg);font-weight:600}
+.capL .no::before{display:none}
+.capL .no{color:var(--muted);font-variant-numeric:tabular-nums}
+.capL .ca{font:400 16px system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--fg);opacity:.72}
+.capL .why{font:400 14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--muted)}
+.capL.in,.capL.out{filter:none}
+.cs.prog::before{animation:none}
+.arrow{transition:border-color .2s,background-color .2s,transform .15s ease-out}
+.arrow:hover{transform:none;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.arrow:active{transform:scale(.96)}
+.crateSec .play{transition:background-color .2s,transform .15s ease-out}
+.crateSec .play:hover{transform:none}
+.crateSec .play:active{transform:scale(.97)}
+.chips button{border-color:transparent;transition:background-color .2s,color .2s}
+.chips button:hover{border-color:transparent;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.chips button:active{transform:none}
+#home header{max-width:1240px;width:100%}
+/* unslop p16: the player */
+.sleeveback .artist{font:400 17px system-ui,-apple-system,'Segoe UI',sans-serif;font-style:normal;color:var(--ink2)}
+.sleeveback .kick{font-variant-numeric:tabular-nums}
+#tracklist li .d{font-variant-numeric:tabular-nums}
+#flipBtn{animation:none!important}
+#mini.flip .mdisc::after{animation:none;opacity:.9}
+.chips button:focus-visible,.arrow:focus-visible,.crateSec .play:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -381,7 +412,7 @@ body.film::before{display:none}
   <header>
     <div>
       <div class="kick0">analog</div>
-      <h1>The <em>Shelf</em>.</h1>
+      <h1>The Shelf</h1>
       <p class="sub">Three crates, oldest to newest. Flip through, pull a record, hear it front to back.</p>
     </div>
     <div class="hright">
@@ -616,7 +647,7 @@ body.film::before{display:none}
       <h1 id="album"></h1>
       <div class="artist" id="artist"></div>
       <ul id="tracklist"></ul>
-      <div class="foot"><span id="albumLeft"></span><span>Play it through</span></div>
+      <div class="foot"><span id="albumLeft"></span></div>
     </aside>
   </section>
 
@@ -784,7 +815,7 @@ async function resolveAlbums(){
 const doneInfo=id=>jget('ftb:done:'+id);
 /* ---------- The Shelf: three crates on one page, each flips through in release order ---------- */
 const CRATES=[
-  {key:'mine',no:'01',title:'Your crate',blurb:'Your records'},
+  {key:'mine',no:'01',title:'Your crate',blurb:''},
   {key:'classic',no:'02',title:'Classics',blurb:'Records critics keep coming back to'},
   {key:'new',no:'03',title:'New & acclaimed',blurb:'Recent albums critics loved'}
 ];
@@ -885,7 +916,7 @@ function paintCrate(C,opts={}){
   C.sel=Math.max(0,Math.min(C.albs.length-1,want|0));
   layoutCrate(C);caption(C,true);
   const ys=C.albs.map(a=>+a.year).filter(Boolean);
-  s.querySelector('.cmeta').textContent=`${C.blurb} · ${C.albs.length} records`+(ys.length?` · ${Math.min(...ys)} → ${Math.max(...ys)}`:'');
+  s.querySelector('.cmeta').textContent=[C.blurb,`${C.albs.length} records`,ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:''].filter(Boolean).join(' · ');
   s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
   updateStat();
 }
@@ -928,7 +959,7 @@ function caption(C,instant){
   const L=document.createElement('div');L.className='capL'+(instant?'':' in');
   L.innerHTML='<div class="no"></div><div class="ct"></div><div class="ca"></div>'+(a.note?'<div class="why"></div>':'')+'<div class="cs"></div>';
   if(a.note)L.querySelector('.why').textContent=a.note;
-  L.querySelector('.no').textContent=`No. ${String(C.sel+1).padStart(2,'0')}${a.year?' · '+a.year:''}`;
+  L.querySelector('.no').textContent=[a.year,`${C.sel+1} of ${C.albs.length}`].filter(Boolean).join(' · ');
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
@@ -1374,7 +1405,7 @@ async function openAlbum(a,o={}){
   finally{$('#loading').hidden=true}
 }
 function renderSleeve(){
-  $('#kicker').textContent=`Side notes · ${tracks.length} tracks · ${fmt(total)}`;
+  $('#kicker').textContent=`${tracks.length} tracks · ${fmt(total)}`;
   $('#album').textContent=album.name;
   $('#artist').textContent=[album.artist,album.year].filter(Boolean).join(' · ');
   const ul=$('#tracklist');ul.innerHTML='';
