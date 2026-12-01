@@ -671,14 +671,14 @@ function toast(msg,ms=3500){const t=$('#toast');t.textContent=msg;t.hidden=false
 function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w)}
 
 /* tiny tactile "thunk" so lowering the needle and flipping feel physical */
-let actx;
+let actx,thunkBuf=null;
 function thunk(v=1){try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
   o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);
   g.gain.setValueAtTime(.2*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.22);
-  const nb=actx.createBuffer(1,Math.floor(actx.sampleRate*.05),actx.sampleRate),d=nb.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const nb=thunkBuf||(thunkBuf=(()=>{const b=actx.createBuffer(1,Math.floor(actx.sampleRate*.05),actx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);return b})());
   const ns=actx.createBufferSource(),ng=actx.createGain(),f=actx.createBiquadFilter();
   f.type='lowpass';f.frequency.value=800;ng.gain.value=.1*v;ns.buffer=nb;ns.connect(f).connect(ng).connect(actx.destination);ns.start(t);
 }catch{}}
@@ -1303,6 +1303,10 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function paint(){
+  if(!view3d){paintSvg()}
+  paintText();
+}
+function paintSvg(){
   $('#recRot').setAttribute('transform',`rotate(${recAngle.toFixed(2)})`);
   $('#platRot').setAttribute('transform',`rotate(${recAngle.toFixed(2)})`);
   $('#cueLever').setAttribute('transform',`rotate(${(-28+56*(1-lift)).toFixed(1)})`);
@@ -1320,13 +1324,16 @@ function paint(){
   $('#ledGlow').setAttribute('opacity',on?'1':'0');
   $('#spd33').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
   $('#faderCap').setAttribute('transform',`translate(${FX} ${(FY-vol*FH).toFixed(1)})`);
+}
+let lastLeft='';
+function paintText(){
   if(tracks.length){
     const s=sides[side],t=tracks[cur];
     const sideLeft=pendingFlip?0:Math.max(0,s.dur-(t.start-s.start+Math.min(est(),t.dur)));
     const albLeft=Math.max(0,total-(t.start+Math.min(est(),t.dur)));
     const txt=`<b>${sideName(side)}</b> · track ${Math.min(cur,s.to)-s.from+1} of ${s.to-s.from+1}<br>${mins(sideLeft)} left${sides.length>1?' on this side':''}`;
     if(txt!==lastRead){lastRead=txt;$('#readout').innerHTML=txt}
-    $('#albumLeft').textContent=mins(albLeft)+' left in the album';
+    const lt=mins(albLeft)+' left in the album';if(lt!==lastLeft){lastLeft=lt;$('#albumLeft').textContent=lt}
   }
 }
 requestAnimationFrame(frame);
@@ -1557,12 +1564,13 @@ function buzz(ms){if(lastPtr!=='mouse')try{navigator.vibrate?.(ms)}catch{}}
 const HW={press:[1900,1.1,.018,.42,150,.045,.22],release:[2800,1.4,.010,.22,230,.02,.06],detent:[4300,3,.006,.34,0,0,0],tick:[5200,4,.004,.16,0,0,0],
   lever:[1300,1.2,.03,.4,105,.07,.26],grab:[3400,2,.008,.18,0,0,0],pop:[2400,1.6,.012,.3,320,.03,.12],
   bottom:[900,.9,.014,.26,90,.06,.3],stop:[1500,1.3,.012,.3,120,.05,.2]};
+const hwBufs={};
 function hwSnd(kind,pan=0,vol=1){try{
   const p=HW[kind];if(!p)return;
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   const t=actx.currentTime,[f,q,d,g,lf,ld,lg]=p;
-  const n=Math.max(32,Math.floor(actx.sampleRate*(d+.01))),b=actx.createBuffer(1,n,actx.sampleRate),x=b.getChannelData(0);
-  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const bank=hwBufs[kind]||(hwBufs[kind]=[0,1,2].map(()=>{const n=Math.max(32,Math.floor(actx.sampleRate*(d+.01))),b=actx.createBuffer(1,n,actx.sampleRate),x=b.getChannelData(0);
+    for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);return b})),b=bank[Math.random()*3|0];
   const s=actx.createBufferSource(),bp=actx.createBiquadFilter(),gn=actx.createGain();
   bp.type='bandpass';bp.frequency.value=f*(.94+Math.random()*.12);bp.Q.value=q;gn.gain.value=g*.7*vol;
   const out=actx.createStereoPanner?actx.createStereoPanner():actx.createGain();if(out.pan)out.pan.value=pan*.7;out.connect(actx.destination);

@@ -17,7 +17,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreferenc
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+let dirty=true; // set when a texture or the canvas size changes
 const cv=renderer.domElement;cv.className='deckgl';wrap.prepend(cv);
 document.body.classList.add('webgl');
 
@@ -80,7 +81,7 @@ const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
   [['33',-40],['45',0],['78',40]].forEach(([t,d])=>{const a=(d-90)*deg;x.fillText(t,64+40*Math.cos(a)-5,620+40*Math.sin(a)+3)});
   [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966,y+2.5));
   if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=456;t.height=84;const tx=t.getContext('2d');tx.drawImage(logo,0,0,456,84);tx.globalCompositeOperation='source-in';tx.fillStyle='#dcd9d2';tx.fillRect(0,0,456,84);x.globalAlpha=.9;x.drawImage(t,560,724-14,170,31)}
-  x.restore();decal.needsUpdate=true;
+  x.restore();decal.needsUpdate=true;dirty=true;
 };
 logo.onload=()=>decal.userData.draw();document.fonts?.ready.then(()=>decal.userData.draw());decal.userData.draw();
 const decalPlane=mesh(new THREE.PlaneGeometry(10,7.74),new THREE.MeshStandardMaterial({map:decal,transparent:true,roughness:.7,depthWrite:false}));
@@ -137,7 +138,7 @@ function drawFace(tex,sideIdx){
   x.fillStyle='#f4ebd7';x.font=`500 ${Math.round(11*k)}px "IBM Plex Mono",monospace`;x.textAlign='center';x.textBaseline='middle';
   const rr=86*k,chars=[...txt],sp=Math.min(.085,5.6/chars.length);chars.forEach((ch,i)=>{const a=-Math.PI/2+(i-(chars.length-1)/2)*sp;x.save();x.rotate(a+Math.PI/2);x.fillText(ch,0,-rr);x.restore()});
   x.fillStyle='#d9d3c6';x.beginPath();x.arc(0,0,5*k,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(0,0,3.4*k,0,7);x.fill();
-  x.restore();tex.needsUpdate=true;
+  x.restore();tex.needsUpdate=true;dirty=true;
 }
 function drawFaces(other){const sd=side||0;drawFace(faceA,sd);drawFace(faceB,other??(sd?0:1))}
 drawFaces();
@@ -328,8 +329,9 @@ cv.addEventListener('pointerdown',e=>{
 });
 function sliderFrom(e){const a=toScreen(new THREE.Vector3(slBot.x,.15,slBot.z)),b=toScreen(new THREE.Vector3(slTop.x,.15,slTop.z));
   const dx=b.x-a.x,dy=b.y-a.y,t=((e.clientX-a.x)*dx+(e.clientY-a.y)*dy)/(dx*dx+dy*dy);S.sl.t=Math.min(1.02,Math.max(-.02,t))}
+let hoverE=null,hoverQ=false;
 cv.addEventListener('pointermove',e=>{
-  if(!act){const c=pick(e);cv.style.cursor=c?(c==='slider'?'grab':c==='as'||c==='cw'||c==='speed'?'ns-resize':'pointer'):'default';return}
+  if(!act){hoverE=e;if(!hoverQ){hoverQ=true;requestAnimationFrame(()=>{hoverQ=false;if(act)return;const c=pick(hoverE);cv.style.cursor=c?(c==='slider'?'grab':c==='as'||c==='cw'||c==='speed'?'ns-resize':'pointer'):'default'})}return}
   if(act.c==='as'||act.c==='cw'||act.c==='speed'){const d=S[act.c];d.t=d.t0+(act.y0-e.clientY)/d.px}
   else if(act.c==='slider'){cv.style.cursor='grabbing';sliderFrom(e)}
 });
@@ -345,7 +347,7 @@ let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
 window.D3quietVol=true;
-window.D3={pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
+window.D3={stats:{frames:0,renders:0},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
@@ -368,14 +370,21 @@ const origDeckRect=window.deckRect;window.deckRect=()=>{if(!view3d)return origDe
   return{cx:(x0+x1)/2,cy:(y0+y1)/2,r:(x1-x0)/2,ry:(y1-y0)/2}};
 
 /* ---------- frame ---------- */
-function resize(){const r=wrap.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+function resize(){const r=wrap.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();dirty=true}
 new ResizeObserver(resize).observe(wrap);resize();
-let last=performance.now(),strobeA=0,cueA=0,clipA=0;
+let last=performance.now(),cueA=0,clipA=0,lastDraw=0,lastRot=NaN,lastSig=[],shadowSig=[];
+const playerEl=document.querySelector('#player');
+/* render on demand: physics steps every frame, the GPU only draws when something visibly changed */
+const sigOf=()=>[armYaw.rotation.y,armPitch.rotation.z,recGroup.position.y,recGroup.rotation.x,recGroup.rotation.z,cam.position.x,cam.position.y,cam.position.z,cam.fov,
+  lens.material.emissiveIntensity,leds.s33.material.emissiveIntensity,leds.t8.material.emissiveIntensity,leds.t16.material.emissiveIntensity,
+  clip.rotation.x,cueArm.rotation.x,asKnob.rotation.y,spKnob.rotation.y,slCap.position.z,cwRing.rotation.x,puck.position.y,...Object.values(keys).map(k=>k.cap.position.y)];
+const differs=(a,b,eps)=>{if(a.length!==b.length)return true;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>eps)return true;return false};
 const flipBtn=document.querySelector('#flipBtn');
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(document.hidden||!view3d||document.querySelector('#player').hidden)return;
+  window.D3&&D3.stats.frames++;
+  if(document.hidden||!view3d||playerEl.hidden){dirty=true;return}
   if(album&&album.cover!==coverSrc)loadCover();
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
@@ -418,6 +427,11 @@ function frame(now){
   if(adapterPop>0){adapterPop=Math.max(0,adapterPop-dt*3.2);puck.position.y=.05+Math.sin(adapterPop*Math.PI)*.12;puckHub.position.y=puck.position.y+.01}
   // keep the flip prompt over the record
   if(flipBtn&&!flipBtn.hidden){const p=toScreen(new THREE.Vector3(PC.x,.5,PC.z)),r=wrap.getBoundingClientRect();flipBtn.style.left=(p.x-r.left)+'px';flipBtn.style.top=(p.y-r.top)+'px'}
+  const sig=sigOf(),spun=!(Math.abs(platter.rotation.y-lastRot)<1e-5),moved=differs(sig,lastSig,1e-5);
+  if(!(moved||spun||dirty||now-lastDraw>2000))return;
+  // the platter and record are round, so spinning them never changes the shadow map; the arm's tiny warp sway is ignored too
+  if(dirty||differs(sig,shadowSig,.004)){renderer.shadowMap.needsUpdate=true;shadowSig=sig}
+  lastSig=sig;lastRot=platter.rotation.y;dirty=false;lastDraw=now;window.D3&&D3.stats.renders++;
   renderer.render(scene,cam);
 }
 requestAnimationFrame(frame);
