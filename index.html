@@ -498,6 +498,29 @@ body.film::before{display:none}
 #flipBtn{animation:none!important}
 #mini.flip .mdisc::after{animation:none;opacity:.9}
 .chips button:focus-visible,.arrow:focus-visible,.crateSec .play:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* p33: hero. A record under a raking lamp, drawn in a shader; the headline sits on the dark half */
+#hero{position:relative;isolation:isolate;height:max(560px,calc(100vh - 96px));
+  margin:calc(-1 * clamp(28px,5vw,64px)) calc(-1 * clamp(16px,5vw,72px)) clamp(40px,7vh,80px);
+  padding:0 clamp(16px,5vw,72px);display:flex;align-items:center;overflow:hidden;background:var(--bg)}
+#heroCv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+#hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 82%,transparent) 30%,transparent 58%),linear-gradient(0deg,var(--bg) 0%,transparent 26%)}
+#hero header{margin:0 auto;width:100%;max-width:1240px;align-items:center;translate:0 -4vh}
+#hero h1{font-size:clamp(52px,6.4vw,96px);line-height:.95;letter-spacing:-.03em;max-width:9.5em;text-wrap:balance}
+#hero .sub{max-width:38ch;margin-top:22px}
+#hero .hright{align-self:flex-start}
+.heroAct{display:flex;align-items:center;gap:20px;margin-top:36px}
+.heroGo{font:500 15px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;transition:transform .15s ease-out,background-color .2s}
+.heroGo::after{content:"↓";display:inline-block;margin-left:8px;transition:transform .2s ease-out}
+.heroGo:hover::after{transform:translateY(2px)}
+.heroGo:active{transform:scale(.97)}
+.heroGo:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+#hero #stat{border:0;padding:0;background:none;color:var(--muted);font:500 13px var(--sans)!important;letter-spacing:0;text-transform:none}
+.heroCap{position:absolute;right:clamp(16px,5vw,72px);bottom:28px;font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);opacity:.8}
+#home.enter #hero header{animation:rise .9s cubic-bezier(.22,1,.36,1) both}
+#home.enter #heroCv{animation:heroIn 1.6s ease-out both}
+@keyframes heroIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#home.enter #hero header,#home.enter #heroCv{animation:none}}
 </style>
 </head>
 <body class="dark">
@@ -519,17 +542,21 @@ body.film::before{display:none}
 </main>
 
 <main id="home" hidden>
+ <section id="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
   <header>
     <div>
       <div class="kick0">analog</div>
-      <h1>The Shelf</h1>
-      <p class="sub">Three crates, oldest to newest. Flip through, pull a record, hear it front to back.</p>
+      <h1>Whole records, front to back</h1>
+      <p class="sub">Three crates, oldest to newest. Pull a record and it plays straight through, the way it was sequenced.</p>
+      <div class="heroAct"><button class="heroGo" id="heroGo">Flip through the crates</button><div id="stat"></div></div>
     </div>
     <div class="hright">
       <button class="btn small" id="themeBtn">Lights off</button>
-      <div id="stat"></div>
     </div>
   </header>
+  <div class="heroCap" aria-hidden="true">33⅓ rpm</div>
+ </section>
   <div id="crates"></div>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Space Grotesk,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
@@ -1974,5 +2001,93 @@ $('#connect').onclick=()=>{
 })();
 </script>
 <script type="module" src="deck3d.js"></script>
+<script>
+/* p33: hero record. One fragment shader: grooves, the anisotropic "bowtie" sheen a lamp makes on vinyl,
+   a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
+(()=>{
+const cv=document.getElementById('heroCv');if(!cv)return;
+const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl){cv.remove();return}
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;
+uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 BG;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){
+  vec2 px=gl_FragCoord.xy;
+  float S=min(R.x*.40,R.y*.80);
+  vec2 C=vec2(R.x*.72,R.y*.52)+M*S*.015;
+  vec2 d=(px-C)/S;float r=length(d);float a=atan(d.y,d.x);
+  vec3 col=BG;
+  /* lamp light pooling on the table behind the record */
+  float pool=exp(-pow(length((px-vec2(R.x*.82,R.y*.9))/R.y),2.)*2.2);
+  col+=vec3(.20,.14,.08)*pool*.35;
+  /* soft contact shadow */
+  col*=1.-.55*smoothstep(1.12,.96,length((px-C-vec2(S*.03,-S*.05))/S));
+  float L=.9+.25*sin(T*.05)+M.x*.12; /* lamp angle, drifts slowly */
+  if(r<1.){
+    float spin=-T*3.4907; /* 33 1/3 rpm */
+    vec3 v=vec3(.03,.027,.025);
+    /* grooves: fine rings, bands between tracks, a little wobble */
+    float rr=r*S;
+    float band=step(.36,r)*(1.-step(.985,r));
+    float gaps=smoothstep(.004,.0,abs(fract(r*7.3+.2)-.5)-.47)*step(.4,r);
+    float g=.5+.5*sin(rr*2.1+n(vec2(a*3.,r*40.))*1.5);
+    /* the bowtie: light catches grooves at right angles to the lamp */
+    float an=pow(abs(cos(a-L)),18.)*.9+pow(abs(cos(a-L)),3.)*.12;
+    float sheen=an*band*(.55+.45*g)*(1.-gaps*.7);
+    float fall=smoothstep(.98,.5,r)*.6+.4;
+    v+=vec3(.95,.78,.55)*sheen*fall*.85;
+    v+=vec3(.5,.55,.62)*pow(abs(sin(a-L)),40.)*band*.05;
+    v+=vec3(1.)*gaps*an*.06;
+    /* rim bevel */
+    v+=vec3(.7,.6,.45)*smoothstep(.97,.995,r)*smoothstep(1.,.993,r)*(.25+.75*pow(abs(cos(a-L)),2.));
+    /* dust and hairlines, fixed to the record so they turn with it */
+    float ra=a+spin;vec2 q=vec2(cos(ra),sin(ra))*r*S;
+    float dust=step(.9965,h(floor(q*.9)))*band;
+    v+=vec3(.6,.55,.5)*dust*.35;
+    /* label */
+    if(r<.33){
+      vec3 lab=vec3(.55,.14,.08);
+      lab*=.85+.15*n(q*.05);
+      float ring=smoothstep(.006,.0,abs(r-.29))+smoothstep(.004,.0,abs(r-.12));
+      lab=mix(lab,vec3(.93,.86,.72),ring*.55);
+      /* a printed mark that shows the turn */
+      float mk=step(.18,r)*step(r,.26)*smoothstep(.12,.0,abs(mod(ra,6.2832)-1.2));
+      lab=mix(lab,vec3(.93,.86,.72),mk*.85);
+      lab*=.75+.4*max(0.,cos(a-L-.6));
+      v=mix(v,lab,smoothstep(.332,.326,r));
+      v*=smoothstep(.016,.022,r); /* spindle hole */
+      v+=vec3(.75,.7,.6)*smoothstep(.03,.022,r)*smoothstep(.016,.022,r)*.5;
+    }
+    col=mix(col,v,smoothstep(1.,.997,r));
+  }
+  /* grain */
+  col+=(h(px+fract(T)*91.)-.5)*.025;
+  gl_FragColor=vec4(col,1.);
+}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
+const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs){cv.remove();return}
+const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uM=gl.getUniformLocation(pr,'M'),uB=gl.getUniformLocation(pr,'BG');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let W=0,H=0,vis=false,raf=0,t0=performance.now(),mx=0,my=0,tx=0,ty=0;
+function bg(){const c=getComputedStyle(document.body).getPropertyValue('--bg').trim();const m=c.match(/^#(..)(..)(..)$/);return m?m.slice(1).map(x=>parseInt(x,16)/255):[.043,.039,.035]}
+function size(){const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*d),hh=Math.round(cv.clientHeight*d);if(w!==W||hh!==H){W=cv.width=w;H=cv.height=hh;gl.viewport(0,0,W,H)}}
+function draw(now){
+  size();mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+  gl.uniform2f(uR,W,H);gl.uniform1f(uT,still.matches?2.:(now-t0)/1000);gl.uniform2f(uM,mx,my);gl.uniform3fv(uB,bg());
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function loop(now){raf=0;if(!vis||document.hidden)return;draw(now);if(!still.matches)raf=requestAnimationFrame(loop)}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)kick()}).observe(cv);
+document.addEventListener('visibilitychange',kick);
+new ResizeObserver(()=>{if(vis){size();draw(performance.now())}}).observe(cv);
+addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=-(e.clientY/innerHeight*2-1)},{passive:true});
+document.getElementById('heroGo').onclick=()=>{const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:still.matches?'auto':'smooth'})};
+})();
+</script>
 </body>
 </html>
