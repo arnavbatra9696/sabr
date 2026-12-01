@@ -503,8 +503,11 @@ body.film::before{display:none}
   margin:calc(-1 * clamp(28px,5vw,64px)) calc(-1 * clamp(16px,5vw,72px)) clamp(40px,7vh,80px);
   padding:0 clamp(16px,5vw,72px);display:flex;align-items:center;overflow:hidden;background:var(--bg)}
 #heroCv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+#hero::before{content:"";position:absolute;inset:-12px;z-index:-3;pointer-events:none;
+  background:linear-gradient(color-mix(in srgb,var(--bg) 52%,transparent),color-mix(in srgb,var(--bg) 52%,transparent)),url(assets/img/hero-shop.webp) center 55%/cover no-repeat;
+  filter:blur(2px) saturate(.7) sepia(.2)}
 #hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 82%,transparent) 30%,transparent 58%),linear-gradient(0deg,var(--bg) 0%,transparent 26%)}
+  background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 88%,transparent) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 34%,transparent 60%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
 #hero header{margin:0 auto;width:100%;max-width:1240px;align-items:center;translate:0 -4vh}
 #hero h1{font-size:clamp(52px,6.4vw,96px);line-height:.95;letter-spacing:-.03em;max-width:9.5em;text-wrap:balance}
 #hero .sub{max-width:38ch;margin-top:22px}
@@ -2010,7 +2013,7 @@ $('#connect').onclick=()=>{
    a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
 (()=>{
 const cv=document.getElementById('heroCv');if(!cv)return;
-const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl){cv.remove();return}
+const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl){cv.remove();return}
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;
 uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 BG;
@@ -2018,15 +2021,14 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
   vec2 px=gl_FragCoord.xy;
-  float S=min(R.x*.40,R.y*.80);
-  vec2 C=vec2(R.x*.72,R.y*.52)+M*S*.015;
+  float S=min(R.x*.30,R.y*.58);
+  vec2 C=vec2(R.x*.73,R.y*.5)+M*S*.015;
   vec2 d=(px-C)/S;float r=length(d);float a=atan(d.y,d.x);
-  vec3 col=BG;
-  /* lamp light pooling on the table behind the record */
+  /* the photo shows through: outside the record only a lamp glow and the contact shadow (premultiplied) */
   float pool=exp(-pow(length((px-vec2(R.x*.82,R.y*.9))/R.y),2.)*2.2);
-  col+=vec3(.20,.14,.08)*pool*.35;
-  /* soft contact shadow */
-  col*=1.-.55*smoothstep(1.12,.96,length((px-C-vec2(S*.03,-S*.05))/S));
+  float shd=.7*smoothstep(1.14,.96,length((px-C-vec2(S*.03,-S*.05))/S));
+  vec4 out4=vec4(vec3(.20,.14,.08)*pool*.18*(1.-shd),shd);
+  vec3 col=vec3(0.);float A=0.;
   float L=.9+.25*sin(T*.05)+M.x*.12; /* lamp angle, drifts slowly */
   if(r<1.){
     float spin=-T*3.4907; /* 33 1/3 rpm */
@@ -2063,11 +2065,10 @@ void main(){
       v*=smoothstep(.016,.022,r); /* spindle hole */
       v+=vec3(.75,.7,.6)*smoothstep(.03,.022,r)*smoothstep(.016,.022,r)*.5;
     }
-    col=mix(col,v,smoothstep(1.,.997,r));
+    v+=(h(px+fract(T)*91.)-.5)*.025; /* grain */
+    A=smoothstep(1.,.997,r);col=v*A;
   }
-  /* grain */
-  col+=(h(px+fract(T)*91.)-.5)*.025;
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(col,A)+out4*(1.-A);
 }`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
 const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs){cv.remove();return}
