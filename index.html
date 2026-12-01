@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" href="assets/fonts/geist/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Geist (SIL OFL, assets/fonts/geist): geometric Swiss sans for all body and interface text */
-@font-face{font-family:'Geist';src:url(assets/fonts/geist/geist-latin-ext-wght-normal.woff2) format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Geist';src:url(assets/fonts/geist/geist-latin-wght-normal.woff2) format('woff2-variations');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Space Grotesk (SIL OFL, assets/fonts/spacegrotesk): geometric grotesk for all body, interface and deck-label text */
+@font-face{font-family:'Space Grotesk';src:url(assets/fonts/spacegrotesk/space-grotesk-latin-ext-wght-normal.woff2) format('woff2-variations');font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Space Grotesk';src:url(assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2) format('woff2-variations');font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* EB Garamond Italic (SIL OFL, assets/fonts/ebgaramond): the italic cut is registered as the family's normal style, so every serif heading is set in italic */
 @font-face{font-family:'EBG Italic';src:url(assets/fonts/ebgaramond/eb-garamond-latin-ext-400-italic.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'EBG Italic';src:url(assets/fonts/ebgaramond/eb-garamond-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -25,7 +25,7 @@
   --paper:#fbf8f2;--ink:#1d1a15;--ink2:#6d6455;--brass:#946620;--accent:#c4702a;
   --overlay:rgba(238,232,220,.9);--shadow:rgba(60,42,14,.30);--field:#fffdf8;
   --wood0:#f6ead0;--wood1:#d9bb86;--wood2:#a98250;
-  --sans:'Geist',Arial,sans-serif;--serif:'EBG Italic',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --sans:'Space Grotesk',Arial,sans-serif;--serif:'EBG Italic',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
 }
 body.dark{--bg:#0b0a09;--bg2:#13110e;--fg:#efe8da;--muted:#8e867a;--line:rgba(255,255,255,.12);--paper:#ece5d5;
   --brass:#c9a35b;--overlay:rgba(8,7,6,.92);--shadow:rgba(0,0,0,.65);--field:#17150f;--wood0:#4a3e30;--wood1:#2e261d;--wood2:#15110c}
@@ -515,7 +515,7 @@ body.film::before{display:none}
   </header>
   <div id="crates"></div>
 </main>
-<div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Geist,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
+<div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Space Grotesk,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
 <div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
 
 <main id="player" hidden>
@@ -575,7 +575,7 @@ body.film::before{display:none}
               <g id="specks"></g>
               <g clip-path="url(#cLabel)"><rect x="-104" y="-104" width="208" height="208" fill="var(--accent)"/><image id="labelImg" x="-104" y="-104" width="208" height="208" preserveAspectRatio="xMidYMid slice"/></g>
               <circle r="87" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="34"/>
-              <text font-family="Geist,Arial,sans-serif" font-size="10" letter-spacing="3.2" fill="#f4ebd7"><textPath href="#labelPath" startOffset="25%" text-anchor="middle" id="labelText">SIDE A</textPath></text>
+              <text font-family="Space Grotesk,Arial,sans-serif" font-size="10" letter-spacing="3.2" fill="#f4ebd7"><textPath href="#labelPath" startOffset="25%" text-anchor="middle" id="labelText">SIDE A</textPath></text>
               <circle r="104" fill="none" stroke="rgba(255,255,255,.16)"/>
               <circle r="54" fill="none" stroke="rgba(255,255,255,.1)"/>
             </g></g>
@@ -621,7 +621,7 @@ body.film::before{display:none}
 </g>
 </g>
 </g>
-          <text x="880" y="748" text-anchor="end" font-family="Geist,Arial,sans-serif" font-size="10" letter-spacing="2" fill="#8d877c">AT-LP120XBT-USB</text>
+          <text x="880" y="748" text-anchor="end" font-family="Space Grotesk,Arial,sans-serif" font-size="10" letter-spacing="2" fill="#8d877c">AT-LP120XBT-USB</text>
 
           <!-- start/stop: square key, front-left -->
           <g id="startBtn" class="hw">
@@ -629,18 +629,18 @@ body.film::before{display:none}
             <g class="face"><rect x="31" y="679" width="66" height="62" rx="5" fill="url(#gBtn)" stroke="#5f5b54"/>
               <rect x="35" y="682" width="58" height="3" rx="1.5" fill="rgba(255,255,255,.65)"/>
               <rect x="31" y="735" width="66" height="6" rx="3" fill="rgba(0,0,0,.12)"/>
-              <text x="64" y="713" text-anchor="middle" font-family="Geist,Arial,sans-serif" font-size="7.5" font-weight="600" letter-spacing="1" fill="#2a2824">START/STOP</text></g>
+              <text x="64" y="713" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="7.5" font-weight="600" letter-spacing="1" fill="#2a2824">START/STOP</text></g>
           </g>
           <!-- speed selector knob behind it (33 / 45 / 78) -->
           <g id="speedKnob" class="hw" transform="translate(64,620)" style="cursor:grab">
             <circle r="30" fill="#040404" stroke="#2f2d2a"/>
-            <g font-family="Geist,Arial,sans-serif" font-size="7.5" fill="#9a9488" text-anchor="middle"><text x="-25" y="-27">33</text><text x="0" y="-36">45</text><text x="25" y="-27">78</text></g>
+            <g font-family="Space Grotesk,Arial,sans-serif" font-size="7.5" fill="#9a9488" text-anchor="middle"><text x="-25" y="-27">33</text><text x="0" y="-36">45</text><text x="25" y="-27">78</text></g>
             <g id="spKnob" transform="rotate(-40)"><circle r="22" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="22" fill="url(#gKnob)" stroke="#2b2824"/>
               <circle r="13" fill="#1b1a18" stroke="#57534b"/><rect x="-1.3" y="-21" width="2.6" height="10" rx="1" fill="#f3f0e8"/></g>
-            <text y="44" font-family="Geist,Arial,sans-serif" font-size="7" letter-spacing="2" fill="#8d877c" text-anchor="middle">SPEED</text>
+            <text y="44" font-family="Space Grotesk,Arial,sans-serif" font-size="7" letter-spacing="2" fill="#8d877c" text-anchor="middle">SPEED</text>
           </g>
           <!-- speed indicator lamps -->
-          <g font-family="Geist,Arial,sans-serif" font-size="7" fill="#8d877c">
+          <g font-family="Space Grotesk,Arial,sans-serif" font-size="7" fill="#8d877c">
             <circle class="sled" id="spd33" cx="112" cy="694" r="2.6" fill="#3a1a12"/><text x="119" y="696.5">33</text>
             <circle class="sled" id="spd45" cx="112" cy="710" r="2.6" fill="#3a1a12"/><text x="119" y="712.5">45</text>
             <circle class="sled" id="spd78" cx="112" cy="726" r="2.6" fill="#3a1a12"/><text x="119" y="728.5">78</text>
@@ -650,7 +650,7 @@ body.film::before{display:none}
           <g id="cue" class="hw" transform="translate(868,690)">
             <rect x="-16" y="-22" width="32" height="46" rx="6" fill="url(#gBlack)" stroke="#4a4844"/>
             <g id="cueLever"><rect x="-3" y="-36" width="6" height="38" rx="3" fill="url(#gSteel)"/><circle cy="-36" r="5" fill="url(#gSteel)"/></g>
-            <text y="42" text-anchor="middle" font-family="Geist,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">LIFT</text>
+            <text y="42" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">LIFT</text>
           </g>
 
           <!-- volume fader (pitch-fader style) -->
@@ -664,7 +664,7 @@ body.film::before{display:none}
               <rect x="-19" y="-14" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-12.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-10" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-8.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-6" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-4.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="4" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="5.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="8" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="9.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="12" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="13.4" width="38" height="1" fill="rgba(255,255,255,.14)"/>
               <rect x="-23" y="-1.2" width="46" height="2.4" fill="#efece4"/>
             </g>
-            <text x="948" y="726" text-anchor="middle" font-family="Geist,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
+            <text x="948" y="726" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
           </g>
 
           <!-- tempo range key + lamps, above the slider -->
@@ -672,7 +672,7 @@ body.film::before{display:none}
             <rect x="919" y="321" width="34" height="22" rx="4" fill="#020202"/>
             <g class="face"><rect x="920" y="318" width="32" height="20" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/></g>
           </g>
-          <g font-family="Geist,Arial,sans-serif" font-size="7" fill="#8d877c">
+          <g font-family="Space Grotesk,Arial,sans-serif" font-size="7" fill="#8d877c">
             <circle id="t8" cx="961" cy="322" r="2.4" fill="#3a1a12"/><text x="966" y="324.5">8</text>
             <circle id="t16" cx="961" cy="335" r="2.4" fill="#3a1a12"/><text x="966" y="337.5">16</text>
             <text x="936" y="356" text-anchor="middle" font-size="6.5" letter-spacing="1.4">TEMPO RANGE</text>
@@ -684,12 +684,12 @@ body.film::before{display:none}
           <!-- anti-skate dial -->
           <g id="antiskate" class="hw" transform="translate(944,224)" style="cursor:grab">
             <circle r="29" fill="#040404" stroke="#2f2d2a"/>
-            <g id="asNums" font-family="Geist,Arial,sans-serif" font-size="7.5" fill="#9a9488" text-anchor="middle"></g>
+            <g id="asNums" font-family="Space Grotesk,Arial,sans-serif" font-size="7.5" fill="#9a9488" text-anchor="middle"></g>
             <g id="asKnob"><circle r="21" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="21" fill="url(#gKnob)" stroke="#2b2824"/><g id="asKnurl"></g>
               <circle r="12" fill="#1b1a18" stroke="#57534b"/><rect x="-1.3" y="-20" width="2.6" height="10" rx="1" fill="#f3f0e8"/></g>
-            <text y="46" font-family="Geist,Arial,sans-serif" font-size="7.5" letter-spacing="2" fill="#8d877c" text-anchor="middle">ANTI-SKATE</text>
+            <text y="46" font-family="Space Grotesk,Arial,sans-serif" font-size="7.5" letter-spacing="2" fill="#8d877c" text-anchor="middle">ANTI-SKATE</text>
           </g>
-          <text id="cwRead" x="796" y="112" font-family="Geist,Arial,sans-serif" font-size="11" letter-spacing="2" fill="#efe8da" text-anchor="end" opacity="0" style="transition:opacity .35s">2.0 g</text>
+          <text id="cwRead" x="796" y="112" font-family="Space Grotesk,Arial,sans-serif" font-size="11" letter-spacing="2" fill="#efe8da" text-anchor="end" opacity="0" style="transition:opacity .35s">2.0 g</text>
 
           <!-- tonearm -->
           <g id="armShadow" opacity=".55" filter="url(#fBlur)">
@@ -1771,7 +1771,7 @@ dial($('#cw'),{get:()=>cwG,set:v=>{cwG=Math.round(v*10)/10;ls.set('ftb:cw',cwG);
 function buildHardware(){
   // slider: printed scale like the real pitch slider
   const ft=$('#faderTicks');
-  for(let i=0;i<=10;i+=5){const y=FY-i*FH/10;mkEl('text',{x:928,y:y+3,'font-family':'Geist,Arial,sans-serif','font-size':8,fill:'#8d877c'},ft).textContent=i?String(i):'0'}
+  for(let i=0;i<=10;i+=5){const y=FY-i*FH/10;mkEl('text',{x:928,y:y+3,'font-family':'Space Grotesk,Arial,sans-serif','font-size':8,fill:'#8d877c'},ft).textContent=i?String(i):'0'}
   // knurled collar round the arm base
   const bk=$('#baseKnurl');bk.innerHTML='';
   for(let i=0;i<72;i++)mkEl('line',{x1:0,y1:-59,x2:0,y2:-53,stroke:i%2?'#2a2826':'#4a4743','stroke-width':2.4,transform:`rotate(${i*5})`},bk);

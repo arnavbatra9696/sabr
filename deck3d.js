@@ -9,8 +9,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const wrap=document.querySelector('.deckwrap');
 const gl=(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch{return false}})();
-/* wait (briefly) for Geist so the printed legends are drawn in it, not a fallback */
-if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(['500 10px Geist','600 40px Geist','bold 30px Geist'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(init);
+/* wait (briefly) for the font so the printed legends are drawn in Space Grotesk, not a fallback */
+if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(['500 10px "Space Grotesk"','600 40px "Space Grotesk"','bold 30px "Space Grotesk"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(init);
 
 function init(){
 /* ---------- renderer, scene, camera ---------- */
@@ -73,11 +73,11 @@ const logo=new Image();logo.src='assets/at-logo.svg';
 const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
   const c=decal.userData.canvas,x=c.getContext('2d'),s=2048/1000;x.clearRect(0,0,c.width,c.height);
   x.save();x.scale(s,s);x.fillStyle='#bdb8ad';x.textBaseline='alphabetic';
-  x.font='500 10px Geist,Arial,sans-serif';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880,748);
-  x.textAlign='center';x.font='500 8px Geist,Arial,sans-serif';
+  x.font='500 10px "Space Grotesk",Arial,sans-serif';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880,748);
+  x.textAlign='center';x.font='500 8px "Space Grotesk",Arial,sans-serif';
   [['LIFT',868,732],['VOLUME',948,726],['ANTI-SKATE',944,270],['SPEED',64,664],['TEMPO RANGE',936,356]].forEach(([t,a,b])=>x.fillText(t,a,b));
   for(let i=0;i<=10;i++){const y=690-i*29;x.fillRect(i%5?931:927,y-.5,i%5?7:11,1);x.fillRect(958,y-.5,i%5?7:11,1)}
-  x.font='500 8px Geist,Arial,sans-serif';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912,690-v*29+3));
+  x.font='500 8px "Space Grotesk",Arial,sans-serif';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912,690-v*29+3));
   for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,944+33*Math.cos(a)-2.5,224+33*Math.sin(a)+3)}
   [['33',-40],['45',0],['78',40]].forEach(([t,d])=>{const a=(d-90)*deg;x.fillText(t,64+40*Math.cos(a)-5,620+40*Math.sin(a)+3)});
   [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966,y+2.5));
@@ -136,7 +136,7 @@ function drawFace(tex,sideIdx){
   x.restore();
   x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.arc(0,0,lr,0,7);x.stroke();
   const txt=((sides?.length>1)?'SIDE '+'AB'[sideIdx]:'LONG PLAYER')+'  ·  33⅓ RPM  ·  '+(album?.name||'').toUpperCase();
-  x.fillStyle='#f4ebd7';x.font=`500 ${Math.round(11*k)}px Geist,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#f4ebd7';x.font=`500 ${Math.round(11*k)}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
   const rr=86*k,chars=[...txt],sp=Math.min(.085,5.6/chars.length);chars.forEach((ch,i)=>{const a=-Math.PI/2+(i-(chars.length-1)/2)*sp;x.save();x.rotate(a+Math.PI/2);x.fillText(ch,0,-rr);x.restore()});
   x.fillStyle='#d9d3c6';x.beginPath();x.arc(0,0,5*k,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(0,0,3.4*k,0,7);x.fill();
   x.restore();tex.needsUpdate=true;dirty=true;
@@ -166,7 +166,7 @@ const tube=mesh(new THREE.TubeGeometry(tubeCurve,240,.036,20),M.chrome);armPitch
 // counterweight with a printed scale collar that turns with the dial
 const cwGroup=new THREE.Group();cwGroup.position.set(-.92,.06,0);armPitch.add(cwGroup);
 const cwBody=mesh(new THREE.CylinderGeometry(.21,.21,.5,48),M.black);cwBody.rotation.z=Math.PI/2;cwBody.position.x=-.08;cwGroup.add(cwBody);
-const scaleTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#dedad1';x.fillRect(0,0,w,h);x.fillStyle='#1d1c1a';x.font='bold 30px Geist,Arial,sans-serif';x.textAlign='center';
+const scaleTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#dedad1';x.fillRect(0,0,w,h);x.fillStyle='#1d1c1a';x.font='bold 30px "Space Grotesk",Arial,sans-serif';x.textAlign='center';
   for(let i=0;i<40;i++){const px=i*w/40;x.fillRect(px,i%5?80:60,2,h);if(i%10===0)x.fillText(String((i/10)|0),px+2,44)}});
 const cwRing=mesh(new THREE.CylinderGeometry(.215,.215,.14,48,1,true),new THREE.MeshPhysicalMaterial({map:scaleTex,roughness:.5,metalness:.3}));cwRing.rotation.z=Math.PI/2;cwRing.position.x=.24;cwGroup.add(cwRing);
 const cwIdx=mesh(new THREE.BoxGeometry(.04,.02,.02),M.red);cwIdx.position.set(.32,.0,.22);armPitch.add(cwIdx);cwIdx.position.set(-.6,.06,.225);
@@ -199,7 +199,7 @@ const cueKnob=mesh(new THREE.SphereGeometry(.06,20,12),M.chrome);cueKnob.positio
 tag(cue,'cue');
 
 /* ---------- controls ---------- */
-function labelTex(t,w=256,h=128,fs=40,col='#2a2824'){return canvasTex(w,h,(x,W2,H)=>{x.fillStyle='#cfcbc2';x.fillRect(0,0,W2,H);x.fillStyle=col;x.font=`600 ${fs}px Geist,Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,W2/2,H/2+2)})}
+function labelTex(t,w=256,h=128,fs=40,col='#2a2824'){return canvasTex(w,h,(x,W2,H)=>{x.fillStyle='#cfcbc2';x.fillRect(0,0,W2,H);x.fillStyle=col;x.font=`600 ${fs}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,W2/2,H/2+2)})}
 function key3(name,x,y,w,d,label,fs){
   const g=new THREE.Group();g.position.copy(W(x,y));deck.add(g);
   g.add(mesh(new RoundedBoxGeometry(w+.06,.06,d+.06,2,.02),M.well).translateY(.0));
