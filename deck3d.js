@@ -73,10 +73,12 @@ const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
   x.save();x.scale(s,s);x.fillStyle='#bdb8ad';x.textBaseline='alphabetic';
   x.font='500 10px "IBM Plex Mono",monospace';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880,748);
   x.textAlign='center';x.font='500 8px "IBM Plex Mono",monospace';
-  [['LIFT',944,304],['VOLUME',948,726],['ANTI-SKATE',780,262],['DIRECT DRIVE',81,757]].forEach(([t,a,b])=>x.fillText(t,a,b));
+  [['LIFT',868,732],['VOLUME',948,726],['ANTI-SKATE',944,270],['SPEED',64,664],['TEMPO RANGE',936,356]].forEach(([t,a,b])=>x.fillText(t,a,b));
   for(let i=0;i<=10;i++){const y=690-i*29;x.fillRect(i%5?931:927,y-.5,i%5?7:11,1);x.fillRect(958,y-.5,i%5?7:11,1)}
   x.font='500 8px "IBM Plex Mono",monospace';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912,690-v*29+3));
-  for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,780+33*Math.cos(a)-2.5,214+33*Math.sin(a)+3)}
+  for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,944+33*Math.cos(a)-2.5,224+33*Math.sin(a)+3)}
+  [['33',-40],['45',0],['78',40]].forEach(([t,d])=>{const a=(d-90)*deg;x.fillText(t,64+40*Math.cos(a)-5,620+40*Math.sin(a)+3)});
+  [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966,y+2.5));
   if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=456;t.height=84;const tx=t.getContext('2d');tx.drawImage(logo,0,0,456,84);tx.globalCompositeOperation='source-in';tx.fillStyle='#dcd9d2';tx.fillRect(0,0,456,84);x.globalAlpha=.9;x.drawImage(t,560,724-14,170,31)}
   x.restore();decal.needsUpdate=true;
 };
@@ -187,7 +189,7 @@ const cradle=mesh(new RoundedBoxGeometry(.26,.1,.14,2,.03),M.black);cradle.posit
 const clip=new THREE.Group();clip.position.set(0,.68,0);clip.rotation.y=-REST*deg;rest.add(clip);
 const clipBar=mesh(new THREE.BoxGeometry(.04,.03,.2),M.chrome);clipBar.position.set(0,.06,.1);clip.add(clipBar);
 // cue lever (fluid-damped in the logic)
-const cueP=W(944,262);const cue=new THREE.Group();cue.position.copy(cueP);deck.add(cue);
+const cueP=W(868,690);const cue=new THREE.Group();cue.position.copy(cueP);deck.add(cue);
 cue.add(mesh(new RoundedBoxGeometry(.32,.16,.46,3,.05),M.satin).translateY(.08));
 const cueArm=new THREE.Group();cueArm.position.y=.16;cue.add(cueArm);
 const cueStick=mesh(new THREE.CylinderGeometry(.03,.03,.36,16),M.chrome);cueStick.position.y=.18;cueArm.add(cueStick);
@@ -206,13 +208,12 @@ function key3(name,x,y,w,d,label,fs){
   tag(g,name);shadowy(g);return {g,cap};
 }
 const keys={
-  start:{...key3('start',81,714,1.0,.54,'START/STOP',30),x:0,phase:'up'},
-  s33:{...key3('s33',152,738,.3,.25,'33',64),x:0,phase:'up'},
-  s45:{...key3('s45',186,738,.3,.25,'45',64),x:0,phase:'up'},
-  s78:{...key3('s78',220,738,.3,.25,'78',64),x:0,phase:'up'},
+  start:{...key3('start',64,710,.66,.62,'START/STOP',30),x:0,phase:'up'},
+  tempo:{...key3('tempo',936,328,.32,.2,'',30),x:0,phase:'up'},
 };
 const ledMat=()=>new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4a20,emissiveIntensity:0,roughness:.3});
-const leds={s33:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(152,758)),s45:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(186,758)),s78:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(220,758))};
+const led=(x,y)=>mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(x,y));
+const leds={s33:led(112,694),s45:led(112,710),s78:led(112,726),t8:led(961,322),t16:led(961,335)};
 Object.values(leds).forEach(l=>{l.position.y=.02;deck.add(l)});
 // 45 adapter in its recess
 const adP=W(70,70);const ad=new THREE.Group();ad.position.copy(adP);deck.add(ad);
@@ -220,15 +221,23 @@ ad.add(mesh(new THREE.CylinderGeometry(.33,.33,.02,48),M.well).translateY(.0));
 const puck=mesh(new THREE.CylinderGeometry(.25,.26,.1,64),M.alu);puck.position.y=.05;ad.add(puck);
 const puckHub=mesh(new THREE.CylinderGeometry(.07,.07,.12,24),M.black);puckHub.position.y=.06;ad.add(puckHub);
 tag(ad,'adapter');shadowy(ad);
+// speed selector knob behind start/stop
+const spP=W(64,620);const spG=new THREE.Group();spG.position.copy(spP);deck.add(spG);
+spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));
+const spKnob=new THREE.Group();spG.add(spKnob);
+spKnob.add(mesh(new THREE.CylinderGeometry(.22,.23,.15,64),[new THREE.MeshPhysicalMaterial({map:asTexOf(),metalness:.6,roughness:.45}),M.satin,M.satin]).translateY(.085));
+const spIdx=mesh(new THREE.BoxGeometry(.025,.01,.1),new THREE.MeshStandardMaterial({color:0xf3f0e8}));spIdx.position.set(0,.166,-.14);spKnob.add(spIdx);
+tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
-const lampP=W(66,628);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
+const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
 lamp.add(mesh(new THREE.CylinderGeometry(.17,.19,.08,32),M.satin).translateY(.04));
 const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
 const strobeLight=new THREE.PointLight(0xff3c18,0,3.2,1.6);strobeLight.position.set(lampP.x+.25,.3,lampP.z-.25);deck.add(strobeLight);
 // anti-skate dial
-const asP=W(780,214);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
+const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
 const asKnob=new THREE.Group();asG.add(asKnob);
+function asTexOf(){return canvasTex(512,32,(x,w,h)=>{x.fillStyle='#2a2826';x.fillRect(0,0,w,h);x.fillStyle='#0c0c0c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)})}
 const asTex=canvasTex(512,32,(x,w,h)=>{x.fillStyle='#bdb9b0';x.fillRect(0,0,w,h);x.fillStyle='#55524c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)});
 asKnob.add(mesh(new THREE.CylinderGeometry(.21,.22,.13,64),[new THREE.MeshPhysicalMaterial({map:asTex,metalness:.9,roughness:.35}),M.alu,M.alu]).translateY(.075));
 const asIdx=mesh(new THREE.BoxGeometry(.025,.01,.11),new THREE.MeshStandardMaterial({color:0xf3f0e8}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
@@ -246,8 +255,9 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
 /* ---------- physical models ---------- */
 const S={as:{a:0,v:0,drag:false,t:0,min:0,max:12,step:.25,kf:120,kd:300,c:22,px:7,val:()=>antiSkate,set:v=>{antiSkate=v;ls.set('ftb:as',v)}},
          cw:{a:0,v:0,drag:false,t:0,min:0,max:40,step:.1,kf:120,kd:260,c:20,px:5,val:()=>cwG,set:v=>{cwG=v;ls.set('ftb:cw',v)}},
+         speed:{a:0,v:0,drag:false,t:0,min:0,max:2,step:1,kf:120,kd:150,c:18,px:18,home:0,val:()=>0,set:v=>{if(v)speedTry(v)}},
          sl:{p:vol,v:0,drag:false,t:vol,stuck:true,lastTick:Math.round(vol*20),wasEdge:0}};
-for(const k of ['as','cw']){const d=S[k];d.a=d.t=d.val()/d.step}
+for(const k of ['as','cw','speed']){const d=S[k];d.a=d.t=d.val()/d.step}
 const pan=p=>Math.max(-1,Math.min(1,p.x/4.6));
 const snd=(k,p,v=1)=>window.hwSnd?.(k,p?pan(p):0,v);
 const haptic=(ms,s=.4)=>{window.buzz?.(ms);try{const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.vibrationActuator);gp?.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s*.6})}catch{}};
@@ -268,14 +278,14 @@ function stepKey(name,k,dt){
 }
 function actuate(name){
   if(name==='start')window.startStop?.();
-  else if(name==='s45'||name==='s78'){leds[name].material.emissiveIntensity=3;setTimeout(()=>leds[name].material.emissiveIntensity=0,260);window.toast?.('Albums spin at 33⅓. Staying put.',2200)}
+  else if(name==='tempo')toggleTempo();
 }
 /* rotary dial: follows your drag through a spring, but every notch pulls it in and resists leaving */
 function stepDial(d,dt,onTurn){
   const n=8;const h=dt/n;
   for(let i=0;i<n;i++){
     let f=-d.kd*Math.sin(2*Math.PI*d.a)/(2*Math.PI)-d.c*d.v;
-    if(d.drag)f+=d.kf*(d.t-d.a);
+    if(d.drag)f+=d.kf*(d.t-d.a);else if(d.home!=null)f+=-45*(d.a-d.home);
     d.v+=f*h;d.a+=d.v*h;
     if(d.a<d.min){d.a=d.min;if(d.v<-1.5){snd('stop',onTurn.p,.6);haptic(10,.5)}d.v=0}
     if(d.a>d.max){d.a=d.max;if(d.v>1.5){snd('stop',onTurn.p,.6);haptic(10,.5)}d.v=0}
@@ -311,7 +321,7 @@ cv.addEventListener('pointerdown',e=>{
   if(window.lastPtr!==undefined)window.lastPtr=e.pointerType;
   act={c,y0:e.clientY,x0:e.clientX,t0:performance.now()};
   if(keys[c])keyDown(c,e);
-  else if(c==='as'||c==='cw'){const d=S[c];d.drag=true;d.t0=d.a;d.t=d.a;snd('grab',c==='as'?asP:PV,.6)}
+  else if(c==='as'||c==='cw'||c==='speed'){const d=S[c];d.drag=true;d.t0=d.a;d.t=d.a;snd('grab',c==='as'?asP:c==='speed'?spP:PV,.6)}
   else if(c==='slider'){const s=S.sl;s.drag=true;s.stuck=true;s.t=s.p;snd('grab',slTop,.6);sliderFrom(e)}
   else if(c==='cue'||c==='arm'){snd('lever',cueP,1);haptic(12,.5);toggleNeedle?.()}
   else if(c==='adapter'){adapterPop=1;snd('pop',adP,.8);haptic(8,.3)}
@@ -319,13 +329,13 @@ cv.addEventListener('pointerdown',e=>{
 function sliderFrom(e){const a=toScreen(new THREE.Vector3(slBot.x,.15,slBot.z)),b=toScreen(new THREE.Vector3(slTop.x,.15,slTop.z));
   const dx=b.x-a.x,dy=b.y-a.y,t=((e.clientX-a.x)*dx+(e.clientY-a.y)*dy)/(dx*dx+dy*dy);S.sl.t=Math.min(1.02,Math.max(-.02,t))}
 cv.addEventListener('pointermove',e=>{
-  if(!act){const c=pick(e);cv.style.cursor=c?(c==='slider'?'grab':c==='as'||c==='cw'?'ns-resize':'pointer'):'default';return}
-  if(act.c==='as'||act.c==='cw'){const d=S[act.c];d.t=d.t0+(act.y0-e.clientY)/d.px}
+  if(!act){const c=pick(e);cv.style.cursor=c?(c==='slider'?'grab':c==='as'||c==='cw'||c==='speed'?'ns-resize':'pointer'):'default';return}
+  if(act.c==='as'||act.c==='cw'||act.c==='speed'){const d=S[act.c];d.t=d.t0+(act.y0-e.clientY)/d.px}
   else if(act.c==='slider'){cv.style.cursor='grabbing';sliderFrom(e)}
 });
 const end=e=>{if(!act)return;const c=act.c;
   if(keys[c])keyUp(c);
-  else if(c==='as'||c==='cw'){S[c].drag=false}
+  else if(c==='as'||c==='cw'||c==='speed'){S[c].drag=false}
   else if(c==='slider'){S.sl.drag=false;S.sl.stuck=true}
   act=null;cv.style.cursor='default'};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -402,6 +412,8 @@ function frame(now){
   for(const n in keys)stepKey(n,keys[n],dt);
   stepDial(S.as,dt,{p:asP});asKnob.rotation.y=-(-135+S.as.a*S.as.step*90)*deg;
   stepDial(S.cw,dt,{p:PV});
+  stepDial(S.speed,dt,{p:spP});spKnob.rotation.y=-(-40+S.speed.a*40)*deg;
+  leds.t8.material.emissiveIntensity=tempoR===8?2:0;leds.t16.material.emissiveIntensity=tempoR===16?2:0;
   stepSlider(S.sl,dt);const sz=slBot.z+(slTop.z-slBot.z)*S.sl.p;slCap.position.set(slTop.x,0,sz);
   if(adapterPop>0){adapterPop=Math.max(0,adapterPop-dt*3.2);puck.position.y=.05+Math.sin(adapterPop*Math.PI)*.12;puckHub.position.y=puck.position.y+.01}
   // keep the flip prompt over the record

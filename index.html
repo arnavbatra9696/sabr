@@ -452,7 +452,7 @@ body.film::before{display:none}
               <circle r="7" fill="#151412" stroke="#6a665e"/></g>
           </g>
           <!-- strobe illuminator: glows when the motor runs, lighting the platter dots -->
-          <g transform="translate(66,628)">
+          <g transform="translate(118,650)">
             <circle r="95" fill="url(#gStrobe)" id="ledGlow" opacity="0" style="transition:opacity .5s"/>
             <circle r="17" fill="#080807" stroke="#3a3936"/>
             <circle id="led" r="9.5" fill="#3a1a12" style="transition:fill .4s"/>
@@ -483,34 +483,31 @@ body.film::before{display:none}
 </g>
           <text x="880" y="748" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="2" fill="#8d877c">AT-LP120XBT-USB</text>
 
-          <!-- start/stop + speed -->
+          <!-- start/stop: square key, front-left -->
           <g id="startBtn" class="hw">
-            <rect x="28" y="690" width="106" height="60" rx="7" fill="#020202"/>
-            <g class="face"><rect x="31" y="686" width="100" height="56" rx="6" fill="url(#gBtn)" stroke="#5f5b54"/>
-              <rect x="36" y="689" width="90" height="3" rx="1.5" fill="rgba(255,255,255,.65)"/>
-              <rect x="31" y="736" width="100" height="6" rx="3" fill="rgba(0,0,0,.12)"/>
-              <text x="81" y="718" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#2a2824">START/STOP</text></g>
+            <rect x="29" y="683" width="70" height="66" rx="6" fill="#020202"/>
+            <g class="face"><rect x="31" y="679" width="66" height="62" rx="5" fill="url(#gBtn)" stroke="#5f5b54"/>
+              <rect x="35" y="682" width="58" height="3" rx="1.5" fill="rgba(255,255,255,.65)"/>
+              <rect x="31" y="735" width="66" height="6" rx="3" fill="rgba(0,0,0,.12)"/>
+              <text x="64" y="713" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" font-weight="600" letter-spacing="1" fill="#2a2824">START/STOP</text></g>
           </g>
-          <g font-family="IBM Plex Mono,monospace" font-size="11" font-weight="600" text-anchor="middle">
-            <g class="hw spd" data-rpm="33" transform="translate(152,734)">
-              <rect x="-16" y="-5" width="32" height="27" rx="4" fill="#020202"/>
-              <g class="face"><rect x="-15" y="-8" width="30" height="25" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-12" y="-6" width="24" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="9" font-size="10" fill="#2a2824">33</text></g>
-              <circle class="sled" id="spd33" cy="24" r="2.6" fill="#3a1a12"/>
-            </g>
-            <g class="hw spd" data-rpm="45" transform="translate(186,734)">
-              <rect x="-16" y="-5" width="32" height="27" rx="4" fill="#020202"/>
-              <g class="face"><rect x="-15" y="-8" width="30" height="25" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-12" y="-6" width="24" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="9" font-size="10" fill="#2a2824">45</text></g>
-              <circle class="sled" cy="24" r="2.6" fill="#3a1a12"/>
-            </g>
-            <g class="hw spd" data-rpm="78" transform="translate(220,734)">
-              <rect x="-16" y="-5" width="32" height="27" rx="4" fill="#020202"/>
-              <g class="face"><rect x="-15" y="-8" width="30" height="25" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-12" y="-6" width="24" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="9" font-size="10" fill="#2a2824">78</text></g>
-              <circle class="sled" cy="24" r="2.6" fill="#3a1a12"/>
-            </g>
+          <!-- speed selector knob behind it (33 / 45 / 78) -->
+          <g id="speedKnob" class="hw" transform="translate(64,620)" style="cursor:grab">
+            <circle r="30" fill="#040404" stroke="#2f2d2a"/>
+            <g font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#9a9488" text-anchor="middle"><text x="-25" y="-27">33</text><text x="0" y="-36">45</text><text x="25" y="-27">78</text></g>
+            <g id="spKnob" transform="rotate(-40)"><circle r="22" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="22" fill="url(#gKnob)" stroke="#2b2824"/>
+              <circle r="13" fill="#1b1a18" stroke="#57534b"/><rect x="-1.3" y="-21" width="2.6" height="10" rx="1" fill="#f3f0e8"/></g>
+            <text y="44" font-family="IBM Plex Mono,monospace" font-size="7" letter-spacing="2" fill="#8d877c" text-anchor="middle">SPEED</text>
+          </g>
+          <!-- speed indicator lamps -->
+          <g font-family="IBM Plex Mono,monospace" font-size="7" fill="#8d877c">
+            <circle class="sled" id="spd33" cx="112" cy="694" r="2.6" fill="#3a1a12"/><text x="119" y="696.5">33</text>
+            <circle class="sled" id="spd45" cx="112" cy="710" r="2.6" fill="#3a1a12"/><text x="119" y="712.5">45</text>
+            <circle class="sled" id="spd78" cx="112" cy="726" r="2.6" fill="#3a1a12"/><text x="119" y="728.5">78</text>
           </g>
 
           <!-- cue lever -->
-          <g id="cue" class="hw" transform="translate(944,262)">
+          <g id="cue" class="hw" transform="translate(868,690)">
             <rect x="-16" y="-22" width="32" height="46" rx="6" fill="url(#gBlack)" stroke="#4a4844"/>
             <g id="cueLever"><rect x="-3" y="-36" width="6" height="38" rx="3" fill="url(#gSteel)"/><circle cy="-36" r="5" fill="url(#gSteel)"/></g>
             <text y="42" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="2.4" fill="#8d877c">LIFT</text>
@@ -530,12 +527,22 @@ body.film::before{display:none}
             <text x="948" y="726" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
           </g>
 
+          <!-- tempo range key + lamps, above the slider -->
+          <g id="tempoBtn" class="hw">
+            <rect x="919" y="321" width="34" height="22" rx="4" fill="#020202"/>
+            <g class="face"><rect x="920" y="318" width="32" height="20" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/></g>
+          </g>
+          <g font-family="IBM Plex Mono,monospace" font-size="7" fill="#8d877c">
+            <circle id="t8" cx="961" cy="322" r="2.4" fill="#3a1a12"/><text x="966" y="324.5">8</text>
+            <circle id="t16" cx="961" cy="335" r="2.4" fill="#3a1a12"/><text x="966" y="337.5">16</text>
+            <text x="936" y="356" text-anchor="middle" font-size="6.5" letter-spacing="1.4">TEMPO RANGE</text>
+          </g>
           <!-- arm rest -->
           <g id="armRest"></g>
           <!-- arm base: height-adjust collar -->
           <g transform="translate(865,140)"><circle r="60" fill="#070707" stroke="#34322f"/><g id="baseKnurl"></g><circle r="51" fill="#121110" stroke="#3d3b37"/></g>
           <!-- anti-skate dial -->
-          <g id="antiskate" class="hw" transform="translate(780,214)" style="cursor:grab">
+          <g id="antiskate" class="hw" transform="translate(944,224)" style="cursor:grab">
             <circle r="29" fill="#040404" stroke="#2f2d2a"/>
             <g id="asNums" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#9a9488" text-anchor="middle"></g>
             <g id="asKnob"><circle r="21" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="21" fill="url(#gKnob)" stroke="#2b2824"/><g id="asKnurl"></g>
@@ -1554,12 +1561,15 @@ function pressable(el,onPress){
   el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up);
 }
 pressable($('#startBtn'),()=>startStop());
-document.querySelectorAll('#deck .spd').forEach(b=>pressable(b,()=>{
-  if(b.dataset.rpm!=='33'){
-    const led=b.querySelector('.sled');led.setAttribute('fill','#ff5a2a');setTimeout(()=>led.setAttribute('fill','#3a1a12'),260);
-    toast('Albums spin at 33⅓. Staying put.',2200);
-  }
-}));
+/* speed knob: 45 and 78 click in, then it springs back to 33 (albums are 33⅓) */
+let spd=0;const paintSpd=()=>$('#spKnob').setAttribute('transform',`rotate(${-40+spd*40})`);
+function speedTry(v){if(!v)return;const led=$(v===1?'#spd45':'#spd78');led.setAttribute('fill','#ff5a2a');setTimeout(()=>led.setAttribute('fill','#3a1a12'),420);toast('Albums spin at 33⅓. Staying put.',2200)}
+dial($('#speedKnob'),{get:()=>spd,set:v=>{spd=v;paintSpd();speedTry(v)},step:1,min:0,max:2,px:18,onEnd:()=>{if(spd)setTimeout(()=>{spd=0;paintSpd();hwSnd('detent')},320)}});
+/* tempo range: ±8 / ±16 (the slider here is volume, so it only lights the lamp) */
+let tempoR=+(ls.get('ftb:tr')||8);
+const paintTempo=()=>{$('#t8').setAttribute('fill',tempoR===8?'#ff5a2a':'#3a1a12');$('#t16').setAttribute('fill',tempoR===16?'#ff5a2a':'#3a1a12')};
+function toggleTempo(){tempoR=tempoR===8?16:8;ls.set('ftb:tr',tempoR);paintTempo()}
+pressable($('#tempoBtn'),()=>toggleTempo());paintTempo();
 pressable($('#adapter'),()=>{});
 $('#adapter').addEventListener('pointerup',()=>hwSnd('pop'));
 
