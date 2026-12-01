@@ -477,9 +477,15 @@ body.focus.idle{cursor:none}
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
 <script>
 /* ============ THE LIST (artist spelling as Spotify has it) ============ */
+/* your shelf, v1. Format: 'Album title|Artist'. Artist is optional but makes the match exact. */
 const ALBUMS=[
-  'Nayab Seedhe Maut','The Off-Season J. Cole','Mamafication Naam Sujal','Rodeo Travis Scott','Night Song Nusrat Fateh Ali Khan Michael Brook',
-  'Lunch Break Seedhe Maut','RUAB Dhanji','Curry Chatti Beats Parimal Shais','Inferno Jxggi'
+  'Mamafication|Naam Sujal','Bayaan|Seedhe Maut','Nayaab|Seedhe Maut','Mad Dawgs 101','The Off-Season|J. Cole',
+  'Night Song|Nusrat Fateh Ali Khan','Why Lawd?|NxWorries','Dissimulation (Deluxe)','All Over The Place (Deluxe)','Things Change|SX',
+  'Hard Drive Vol. 1','Hard Drive Vol. 2','Heroes & Villains|Metro Boomin','Hotel Paranoia','RUAB|Dhanji',
+  'Hard Choices','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar',
+  'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful','DL91 FM','P-POP CULTURE|Karan Aujla',
+  'Pyaar N Stuff','Parvana','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays',
+  'Always Moving','Let God Sort Em Out|Clipse'
 ];
 /* ====================================================================== */
 
@@ -594,15 +600,17 @@ async function resolveAlbums(){
   const key='ftb:shelf:'+ALBUMS.join('|');
   const c=jget(key);if(c)return c;
   const out=[];
+  const L=$('#loading'),txt=L.textContent;let n=0;
   for(const q of ALBUMS){
+    const [title,artist]=q.split('|');L.textContent=`Pulling sleeves… ${++n}/${ALBUMS.length}`;
     try{
-      const r=await api('/search?type=album&limit=5&q='+encodeURIComponent(q));
-      const items=r.albums.items;
-      const a=items.find(x=>x.album_type==='album')||items[0];
-      out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:q});
-    }catch{out.push({missing:q})}
+      const r=await api('/search?type=album&limit=8&q='+encodeURIComponent(artist?`album:${title} artist:${artist}`:title));
+      const items=(r?.albums?.items||[]).filter(Boolean),t=norm(title);
+      const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||items.find(x=>x.album_type==='album')||items[0];
+      out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
+    }catch{out.push({missing:artist?`${title} (${artist})`:title})}
   }
-  ls.set(key,JSON.stringify(out));return out;
+  L.textContent='Pulling the record…';ls.set(key,JSON.stringify(out));return out;
 }
 const doneInfo=id=>jget('ftb:done:'+id);
 /* the crate: flip through, the chosen record faces you and its vinyl slides out */
@@ -629,7 +637,7 @@ async function resolveSet(key){
       cache[ck(x)]=a?{id:a.id,cover:a.images?.[0]?.url}:{missing:1};
     }catch(e){if(e.status===429)await sleep(1500)}
     L.textContent=`Pulling sleeves… ${++n}/${tot}`}};
-  try{await Promise.all([work(),work(),work()])}finally{L.hidden=true;L.textContent=txt}
+  try{await Promise.all([work(),work(),work()])}finally{L.hidden=true;L.textContent='Pulling the record…'}
   ls.set('ftb:disc',JSON.stringify(cache));
   return items.map(x=>{const c=cache[ck(x)];return c?.id?{id:c.id,cover:c.cover,name:x.title,artist:x.artist,year:x.year,note:x.note,tags:x.tags}:{missing:`${x.title} (${x.artist})`,tags:x.tags}});
 }
