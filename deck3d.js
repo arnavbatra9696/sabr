@@ -17,7 +17,7 @@ function init(){
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.35; /* AgX: softer highlight roll-off, deeper blacks than ACES */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 let dirty=true; // set when a texture or the canvas size changes
 const cv=renderer.domElement;cv.className='deckgl';wrap.prepend(cv);
@@ -25,8 +25,21 @@ document.body.classList.add('webgl');
 
 const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(renderer);
-scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+/* a product-photo studio instead of a generic room: a big warm softbox above-left (where the key light is),
+   a tall strip on the right that draws one long highlight down the rim, a cool strip behind for edge light */
+function studioEnv(){
+  const s=new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.BoxGeometry(24,12,24),new THREE.MeshBasicMaterial({color:0x0c0b0a,side:THREE.BackSide})));
+  const panel=(w,h,i,col,pos)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(0,0,0);s.add(m)};
+  panel(7,4.5,5,0xfff0da,[-4.5,5.5,4]);
+  panel(1.1,9,3.6,0xffffff,[9,1.5,-1]);
+  panel(12,1.2,2.2,0xdbe6ff,[0,2.5,-10]);
+  panel(5,5,.9,0xffe4c4,[2,5.8,-2]);
+  return pm.fromScene(s,.015).texture;
+}
+scene.environment=studioEnv();scene.environmentIntensity=1.05;
 const cam=new THREE.PerspectiveCamera(28,1,.1,100);
+
 
 const key=new THREE.DirectionalLight(0xfff3e2,1.7);key.position.set(-5,11,6);key.castShadow=true;
 key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});key.shadow.bias=-.0004;key.shadow.normalBias=.02;
@@ -34,6 +47,10 @@ scene.add(key);
 const fill=new THREE.DirectionalLight(0xdfe8ff,.35);fill.position.set(6,5,-4);scene.add(fill);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.32}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.98;ground.receiveShadow=true;scene.add(ground);
+/* a baked contact shadow: the dark band right under the plinth that a shadow map is too soft to draw */
+const contact=(()=>{const c=document.createElement('canvas');c.width=512;c.height=400;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,40,420,320,30);x.fill();
+  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(12.2,9.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,color:0}));
+  m.rotation.x=-Math.PI/2;m.position.y=-.975;return m})();scene.add(contact);
 
 /* svg units -> world: 100 svg units = 1 world unit, deck centred */
 const W=(x,y)=>new THREE.Vector3((x-500)/100,0,(y-390)/100);
@@ -47,10 +64,13 @@ function canvasTex(w,h,draw,{srgb=true,repeat}={}){
   if(repeat){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...repeat)}
   t.userData.canvas=c;return t;
 }
-const noise=canvasTex(256,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=118+Math.random()*20;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)},{srgb:false,repeat:[8,6]});
+/* plinth: a fine powder-coat grain (two scales of noise, softened) used for both bump and roughness */
+const noise=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);const co=new Float32Array(64*64).map(()=>Math.random());
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,c=co[((j>>3)%64)*64+((i>>3)%64)],v=112+Math.random()*26+c*14;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}
+  x.putImageData(d,0,0);x.filter='blur(.6px)';x.drawImage(x.canvas,0,0)},{srgb:false,repeat:[12,9]});
 const M={
-  plinth:new THREE.MeshPhysicalMaterial({color:0x151413,roughness:.62,metalness:.05,clearcoat:.12,clearcoatRoughness:.7,bumpMap:noise,bumpScale:.6}),
-  alu:new THREE.MeshPhysicalMaterial({color:0xcfccc5,metalness:1,roughness:.42}),
+  plinth:new THREE.MeshPhysicalMaterial({color:0x141312,roughness:.78,roughnessMap:noise,metalness:.05,clearcoat:.08,clearcoatRoughness:.6,bumpMap:noise,bumpScale:.35,sheen:.25,sheenRoughness:.8,sheenColor:0x3a3632}),
+  alu:new THREE.MeshPhysicalMaterial({color:0xcfccc5,metalness:1,roughness:.3,anisotropy:.7}), /* lathe-turned: the highlight stretches around the circle */
   chrome:new THREE.MeshPhysicalMaterial({color:0xe6e5e1,metalness:1,roughness:.22}),
   black:new THREE.MeshPhysicalMaterial({color:0x111111,roughness:.45,metalness:.2,clearcoat:.3,clearcoatRoughness:.4}),
   satin:new THREE.MeshPhysicalMaterial({color:0x1c1b1a,roughness:.55,metalness:.35}),
@@ -62,10 +82,15 @@ const M={
 const shadowy=o=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o};
 const tag=(o,ctrl)=>{o.traverse(m=>{m.userData.ctrl=ctrl});return o};
 const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);if(p)o.position.copy(p);return o};
+/* a turned part with rounded edges, a drop-in for CylinderGeometry(rTop,rBottom,h): real parts never have knife edges */
+function bevCyl(rt,rb,h,seg=64,b){b=b??Math.min(.025,h*.3,rt*.25);const P=[[0,-h/2]];
+  for(let i=0;i<=4;i++){const a=-Math.PI/2+i/4*Math.PI/2;P.push([rb-b+b*Math.cos(a),-h/2+b+b*Math.sin(a)])}
+  for(let i=0;i<=4;i++){const a=i/4*Math.PI/2;P.push([rt-b+b*Math.cos(a),h/2-b+b*Math.sin(a)])}
+  P.push([0,h/2]);return new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(Math.max(0,r),y)),seg)}
 
 /* ---------- plinth ---------- */
 const plinth=mesh(new RoundedBoxGeometry(9.72,.9,7.52,6,.14),M.plinth);plinth.position.set(0,-.45,0);deck.add(plinth);
-[[-4.3,-3.2],[4.3,-3.2],[-4.3,3.2],[4.3,3.2]].forEach(([x,z])=>{const f=mesh(new THREE.CylinderGeometry(.55,.62,.12,48),M.satin);f.position.set(x,-.96,z);deck.add(f)});
+[[-4.3,-3.2],[4.3,-3.2],[-4.3,3.2],[4.3,3.2]].forEach(([x,z])=>{const f=mesh(bevCyl(.55,.62,.12,48),M.satin);f.position.set(x,-.96,z);deck.add(f)});
 [[150,14],[600,14]].forEach(([x,y])=>{const p=W(x+32,y+4);const hg=mesh(new RoundedBoxGeometry(.64,.12,.16,3,.03),M.satin);hg.position.set(p.x,.03,p.z-.02);deck.add(hg)});
 
 /* printed graphics on the plinth: logo, model, control legends */
@@ -88,6 +113,13 @@ logo.onload=()=>decal.userData.draw();document.fonts?.ready.then(()=>decal.userD
 const decalPlane=mesh(new THREE.PlaneGeometry(10,7.74),new THREE.MeshStandardMaterial({map:decal,transparent:true,roughness:.7,depthWrite:false}));
 decalPlane.rotation.x=-Math.PI/2;decalPlane.position.set(0,.002,.0);decalPlane.renderOrder=1;deck.add(decalPlane);
 
+/* baked occlusion: where a part meets the plinth the light is blocked from every side, so the surface darkens
+   in a soft pool around its foot. Real-time AO would cost a second pass every frame; these never change. */
+const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.55,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const aoMat=new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,color:0});
+function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),op===1?aoMat:aoMat.clone());if(op!==1)m.material.opacity=op;m.rotation.x=-Math.PI/2;m.position.set(p.x,.003,p.z);m.renderOrder=2;deck.add(m);return m}
+
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);deck.add(platter);
@@ -95,7 +127,7 @@ const prof=[[0,.02],[3.44,.02],[3.5,.06],[3.5,.08],[3.385,.28],[3.37,.30],[3.36,
 const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
-const rim=mesh(new THREE.CylinderGeometry(3.388,3.503,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.32}));rim.position.y=.18;platter.add(rim);
+const rim=mesh(new THREE.CylinderGeometry(3.388,3.503,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,160),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
@@ -108,8 +140,12 @@ const RS=1024;
 const faceA=canvasTex(RS*2,RS*2,()=>{}),faceB=canvasTex(RS*2,RS*2,()=>{});
 const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   d.data[k]=(-dy/l*.5+.5)*255;d.data[k+1]=(dx/l*.5+.5)*255;d.data[k+2]=l>w*.16&&l<w*.49?255:30;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
-const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.58,metalness:0,clearcoat:.18,clearcoatRoughness:.45,envMapIntensity:.35});
-const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.55,clearcoat:.15,envMapIntensity:.4}),vinyl(faceA),vinyl(faceB)];
+/* groove relief: a normal map of fine concentric ridges across the playing area (flat over the label) */
+const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
+  let nx=0,ny=0;if(l>w*.165&&l<w*.488){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
+  d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
+const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.36,metalness:0,clearcoat:.3,clearcoatRoughness:.25,normalMap:grooveN,normalScale:new THREE.Vector2(.3,.3),anisotropy:.9,anisotropyMap:aniso,envMapIntensity:1});
+const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
 const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,192),recMats);recSpin.add(record);
 let cover=null,coverSrc='';
 function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSrc=src;cover=null;if(!src)return drawFaces();
@@ -147,11 +183,11 @@ drawFaces();
 /* ---------- tonearm: base, gimbal, S-tube, counterweight, headshell, cartridge, stylus ---------- */
 const PV=W(P.x,P.y);
 const base=new THREE.Group();base.position.copy(PV);deck.add(base);
-base.add(mesh(new THREE.CylinderGeometry(.6,.62,.1,96),M.satin).translateY(.05));
+base.add(mesh(bevCyl(.6,.62,.1,96),M.satin).translateY(.05));
 const knurl=canvasTex(1024,32,(x,w,h)=>{x.fillStyle='#3a3936';x.fillRect(0,0,w,h);x.fillStyle='#111';for(let i=0;i<w;i+=8)x.fillRect(i,0,4,h)},{srgb:true});
 base.add(mesh(new THREE.CylinderGeometry(.56,.56,.14,96,1,false),[new THREE.MeshPhysicalMaterial({map:knurl,metalness:.8,roughness:.4}),M.satin,M.satin]).translateY(.17));
-base.add(mesh(new THREE.CylinderGeometry(.34,.36,.24,64),M.chrome).translateY(.36));
-base.add(mesh(new THREE.CylinderGeometry(.22,.22,.12,48),M.black).translateY(.53));
+base.add(mesh(bevCyl(.34,.36,.24,64),M.chrome).translateY(.36));
+base.add(mesh(bevCyl(.22,.22,.12,48),M.black).translateY(.53));
 const armYaw=new THREE.Group();armYaw.position.set(PV.x,.569,PV.z);deck.add(armYaw);
 const armPitch=new THREE.Group();armYaw.add(armPitch);
 const gimbal=mesh(new THREE.TorusGeometry(.2,.04,16,48),M.chrome);gimbal.rotation.x=Math.PI/2;gimbal.position.y=.02;armPitch.add(gimbal);
@@ -165,7 +201,7 @@ const tubeCurve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x/
 const tube=mesh(new THREE.TubeGeometry(tubeCurve,240,.036,20),M.chrome);armPitch.add(tube);
 // counterweight with a printed scale collar that turns with the dial
 const cwGroup=new THREE.Group();cwGroup.position.set(-.92,.06,0);armPitch.add(cwGroup);
-const cwBody=mesh(new THREE.CylinderGeometry(.21,.21,.5,48),M.black);cwBody.rotation.z=Math.PI/2;cwBody.position.x=-.08;cwGroup.add(cwBody);
+const cwBody=mesh(bevCyl(.21,.21,.5,48,.04),M.black);cwBody.rotation.z=Math.PI/2;cwBody.position.x=-.08;cwGroup.add(cwBody);
 const scaleTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#dedad1';x.fillRect(0,0,w,h);x.fillStyle='#1d1c1a';x.font='bold 30px "Space Grotesk",Arial,sans-serif';x.textAlign='center';
   for(let i=0;i<40;i++){const px=i*w/40;x.fillRect(px,i%5?80:60,2,h);if(i%10===0)x.fillText(String((i/10)|0),px+2,44)}});
 const cwRing=mesh(new THREE.CylinderGeometry(.215,.215,.14,48,1,true),new THREE.MeshPhysicalMaterial({map:scaleTex,roughness:.5,metalness:.3}));cwRing.rotation.z=Math.PI/2;cwRing.position.x=.24;cwGroup.add(cwRing);
@@ -220,7 +256,7 @@ Object.values(leds).forEach(l=>{l.position.y=.02;deck.add(l)});
 // 45 adapter in its recess
 const adP=W(70,70);const ad=new THREE.Group();ad.position.copy(adP);deck.add(ad);
 ad.add(mesh(new THREE.CylinderGeometry(.33,.33,.02,48),M.well).translateY(.0));
-const puck=mesh(new THREE.CylinderGeometry(.25,.26,.1,64),M.alu);puck.position.y=.05;ad.add(puck);
+const puck=mesh(bevCyl(.25,.26,.1,64),M.alu);puck.position.y=.05;ad.add(puck);
 const puckHub=mesh(new THREE.CylinderGeometry(.07,.07,.12,24),M.black);puckHub.position.y=.06;ad.add(puckHub);
 tag(ad,'adapter');shadowy(ad);
 // speed selector knob behind start/stop
@@ -232,7 +268,7 @@ const spIdx=mesh(new THREE.BoxGeometry(.025,.01,.1),new THREE.MeshStandardMateri
 tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
-lamp.add(mesh(new THREE.CylinderGeometry(.17,.19,.08,32),M.satin).translateY(.04));
+lamp.add(mesh(bevCyl(.17,.19,.08,32),M.satin).translateY(.04));
 const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
 const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);strobeLight.position.set(lampP.x+.25,.3,lampP.z-.25);deck.add(strobeLight);
 // anti-skate dial
@@ -348,8 +384,12 @@ let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>!!view3d,configurable:true});
-window.D3={stats:{frames:0,renders:0},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
+window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
+
+/* occlusion pools under every part that stands on the plinth */
+aoPool(PC,3.95,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
+aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28},
