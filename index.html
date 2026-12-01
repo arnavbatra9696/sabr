@@ -139,6 +139,29 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
 #shelfNote{max-width:980px;margin:10px auto 0;color:var(--muted);font-size:13px;text-align:center}
 #home.enter header,#home.enter .deckinfo,#home.enter .playrow,#home.enter .tl{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 #home.enter .deckinfo{animation-delay:.08s}#home.enter .playrow{animation-delay:.14s}#home.enter .tl{animation-delay:.2s}
+/* mini player: the record keeps spinning down here while you browse */
+#mini{position:fixed;right:clamp(12px,2vw,26px);bottom:clamp(12px,2vw,26px);z-index:30;display:flex;align-items:center;gap:12px;max-width:min(330px,calc(100vw - 24px));
+  padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 16px 38px var(--shadow);cursor:pointer;
+  transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+#mini:hover{transform:translateY(-3px);box-shadow:0 22px 44px var(--shadow)}
+#mini:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+#mini .mtxt{display:flex;flex-direction:column;min-width:0;order:-1}
+#mini b{font:600 15px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini span{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#mini .mdisc{position:relative;width:76px;height:76px;flex:none}
+#mini .mrot{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0d 0 2px,#17171a 2px 3px);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#mini .mrot::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0),rgba(255,255,255,.1) 7%,rgba(255,255,255,0) 15%,rgba(255,255,255,0) 50%,rgba(255,255,255,.1) 57%,rgba(255,255,255,0) 65%)}
+#mini .mlab{position:absolute;left:34.3%;top:34.3%;width:31.4%;height:31.4%;border-radius:50%;background:var(--accent) center/cover}
+#mini .mrot::after{content:"";position:absolute;left:48%;top:48%;width:4%;height:4%;border-radius:50%;background:#e9e3d6}
+#mini .mx{all:unset;cursor:pointer;position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);opacity:0;transition:opacity .2s,transform .2s}
+#mini:hover .mx,#mini:focus-within .mx{opacity:1}
+#mini .mx:hover{transform:scale(1.12);border-color:var(--fg)}
+#mini.flip .mdisc::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--accent);animation:miniPulse 1.4s ease-out infinite}
+#mini.flip span{color:var(--accent)}
+@keyframes miniPulse{from{opacity:.9;transform:scale(.94)}to{opacity:0;transform:scale(1.18)}}
+body.hasmini #home{padding-bottom:120px}
+@media(max-width:600px){#mini{padding-left:12px}#mini .mdisc{width:64px;height:64px}#mini .mx{opacity:1}}
 /* zoom into the disc */
 #zoom{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
 #zoom .bd{position:absolute;inset:0;background:var(--bg);opacity:0}
@@ -283,6 +306,7 @@ body.focus.idle{cursor:none}
   <div id="shelfNote"></div>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
+<div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
 
 <main id="player" hidden>
   <div id="ambient"></div>
@@ -554,7 +578,7 @@ function startFx(){try{
 }catch{}}
 function fxTick(){
   if(!fxGain)return;
-  const playing=mounted&&!$('#player').hidden&&lift<.15&&(motor||braking||runout)&&(!st.paused||needleBusy||runout);
+  const playing=mounted&&(!$('#player').hidden||docked)&&lift<.15&&(motor||braking||runout)&&(!st.paused||needleBusy||runout);
   const g=fxOn&&playing?.3*vol:0;
   if(Math.abs(g-fxLast)>.001){fxLast=g;fxGain.gain.setTargetAtTime(g,actx.currentTime,g?.05:.03)}
 }
@@ -802,7 +826,11 @@ const EASE='cubic-bezier(.7,0,.2,1)';
 const anim=(el,kf,ms,o={})=>el.animate(kf,{duration:ms,easing:EASE,fill:'both',...o}).finished.catch(()=>{});
 async function openFromShelf(){
   const a=shelfAlb[sel],el=shelfEls[sel];if(!a||zooming)return;
+  /* same record still playing in the mini player? just bring it back; anything else replaces it */
+  const same=mounted&&album&&album.id===a.id&&!finished;
+  if(mounted&&!same)stopAll();
   zooming=true;document.body.classList.add('zoomin');
+  if(same)$('#mini').style.visibility='hidden';
   const vin=el.querySelector('.vinyl'),from=rectOf(vin);
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a);placeCov(cov,el.querySelector('.sleeve'));vin.style.visibility='hidden';
   const fly=Promise.all([
@@ -811,7 +839,8 @@ async function openFromShelf(){
     anim(bd,[{opacity:0},{opacity:1}],700,{delay:150}),
     anim(svg,[{opacity:0},{opacity:1}],500,{delay:550})
   ]);
-  await openAlbum(a,{quiet:true,beforeShow:()=>fly});await fly;
+  if(same){await fly;hideMini();docked=false;show('player');updateTrackUI();updateNeedleBtn()}
+  else{await openAlbum(a,{quiet:true,beforeShow:()=>fly});await fly}
   if(!mounted){ /* could not load: drop the disc back into its sleeve */
     show('home');
     await Promise.all([anim(cov,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],800),anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt(from,D,70)}],800),anim(bd,[{opacity:1},{opacity:0}],600)]);
@@ -826,14 +855,58 @@ async function openFromShelf(){
   ]);
   Z.hidden=true;vin.style.visibility='';zooming=false;document.body.classList.remove('zoomin');
 }
-/* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve */
+/* ---------- mini player: keep the record spinning while you browse ---------- */
+let miniLast='';
+function showMini(a,hidden){
+  const m=$('#mini');m.querySelector('.mlab').style.backgroundImage=a.cover?'url("'+a.cover+'")':'none';
+  miniLast='';m.hidden=false;m.style.visibility=hidden?'hidden':'';document.body.classList.add('hasmini');miniTick();
+}
+function hideMini(){const m=$('#mini');m.hidden=true;m.style.visibility='';document.body.classList.remove('hasmini')}
+function miniTick(){
+  const m=$('#mini');if(m.hidden||!album)return;
+  m.querySelector('.mrot').style.transform='rotate('+recAngle.toFixed(1)+'deg)';
+  const t=tracks[cur],key=(pendingFlip?'F':'')+cur+'|'+side;
+  if(key!==miniLast){miniLast=key;
+    $('#miniT').textContent=pendingFlip?'Time to flip':(t?t.title:'');
+    $('#miniS').textContent=pendingFlip?'Back to the deck':album.name+' · '+sideName(side);
+    m.classList.toggle('flip',!!pendingFlip)}
+}
+/* fully stop whatever is mounted (position is saved so you can pick it back up) */
+function stopAll(){
+  try{player.pause()}catch{};save();mounted=false;motor=false;stopRunout();pendingFlip=false;docked=false;hideMini();document.title='Front to Back';
+}
+/* the mini record grows back into the turntable */
+async function undock(){
+  if(zooming||!docked||!mounted)return;
+  zooming=true;document.body.classList.add('zoomin');
+  const a=album,m=$('#mini'),from=rectOf(m.querySelector('.mdisc')),rot0=recAngle%360;
+  const {Z,disc,D,bd,svg}=zoomDisc(a);
+  await Promise.all([
+    anim(disc,[{transform:discAt(from,D,rot0)},{transform:discAt(from,D,rot0)}],1),
+    anim(svg,[{opacity:0},{opacity:0}],1),
+    anim(bd,[{opacity:0},{opacity:1}],280)
+  ]);
+  hideMini();docked=false;show('player');updateTrackUI();updateNeedleBtn();
+  const to=deckRect(),rot=360+(recAngle%360);
+  await Promise.all([
+    anim(disc,[{transform:discAt(from,D,rot0)},{transform:discAt(to,D,rot)}],900),
+    anim(bd,[{opacity:1},{opacity:0}],600,{delay:250})
+  ]);
+  Z.hidden=true;zooming=false;document.body.classList.remove('zoomin');
+}
+$('#mini').onclick=undock;
+$('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
+$('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)caption(true)};
+/* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve
+   (or, if the record is still playing, into the mini player) */
 async function leave(){
   if(zooming)return;
   const a=album,canZoom=a&&!$('#player').hidden;
-  try{player.pause()}catch{};save();mounted=false;motor=false;stopRunout();
-  document.body.classList.remove('focus','idle');$('#resume').hidden=true;document.title='Front to Back';
+  const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
+  document.body.classList.remove('focus','idle');$('#resume').hidden=true;
+  if(keep){save();docked=true}else stopAll();
   const idx=a?shelfAlb.findIndex(x=>x.id===a.id):-1;
-  if(!canZoom||idx<0)return renderShelf(idx>=0?{sel:idx}:{});
+  if(!canZoom||idx<0){await renderShelf(idx>=0?{sel:idx}:{});if(keep)showMini(a);return}
   zooming=true;
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a),from=deckRect(),rot=recAngle%360;
   await Promise.all([
@@ -842,6 +915,16 @@ async function leave(){
     anim(svg,[{opacity:0},{opacity:1}],400,{delay:450})
   ]);
   ls.set(selKey(),idx);await renderShelf({sel:idx,quiet:true});
+  if(keep){
+    showMini(a,true);await sleep(100);
+    const to=rectOf($('#mini .mdisc'));enterHome();
+    await Promise.all([
+      anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(to,D,rot-340)}],900),
+      anim(svg,[{opacity:1},{opacity:0}],350,{delay:100}),
+      anim(bd,[{opacity:1},{opacity:0}],700,{delay:200})
+    ]);
+    $('#mini').style.visibility='';Z.hidden=true;zooming=false;return;
+  }
   const vin=shelfEls[sel].querySelector('.vinyl');vin.style.visibility='hidden';
   await sleep(150);
   const to=rectOf(vin);placeCov(cov,shelfEls[sel].querySelector('.sleeve'));enterHome();
@@ -878,7 +961,7 @@ function initPlayer(){
 }
 
 /* ---------- album + side state ---------- */
-let album=null,tracks=[],sides=[],side=0,total=0,cur=0,mounted=false,busyUntil=0,cool=0,finished=false;
+let album=null,tracks=[],sides=[],side=0,total=0,cur=0,mounted=false,busyUntil=0,cool=0,finished=false,docked=false;
 let pendingStart=null,pendingFlip=false,needleBusy=false,motor=false,braking=false,ssBusy=false,selfUntil=0;
 let st={pos:0,paused:true,ts:Date.now()};
 const est=()=>st.paused?st.pos:st.pos+(Date.now()-st.ts)/1000;
@@ -956,7 +1039,7 @@ const motorOn=()=>motor||runout;
 let lastT=performance.now(),lastRead='';
 function frame(now){
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  if(!$('#player').hidden&&mounted){
+  if(mounted&&(!$('#player').hidden||docked)){
     const target=motorOn()?200:0;
     recSpeed+=(target-recSpeed)*(1-Math.exp(-dt/(target?0.3:0.24))); // direct drive: quick spin-up, electronic brake
     recAngle=(recAngle+recSpeed*dt)%360;
@@ -964,6 +1047,7 @@ function frame(now){
     armPhi+=(armTarget-armPhi)*(1-Math.exp(-dt/(armSlow?0.38:0.1)));
     lift+=(liftTarget-lift)*(1-Math.exp(-dt/0.13));
     paint();
+    if(docked)miniTick();
   }
   fxTick();
   requestAnimationFrame(frame);
@@ -1192,6 +1276,7 @@ function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({stars:+$('#stars')
 $('#note').addEventListener('input',saveRev);
 $('#closeFinale').onclick=()=>{saveRev();$('#finale').hidden=true;leave()};
 $('#again').onclick=()=>{
+  if(docked){hideMini();docked=false;show('player')}
   saveRev();$('#finale').hidden=true;finished=false;side=0;cur=0;setupRecord();lastRead='';
   st={pos:0,paused:true,ts:Date.now()};pendingStart={idx:0,sec:0};updateTrackUI();armTarget=REST;sleep(500).then(lowerNeedle);
 };
@@ -1240,7 +1325,7 @@ async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request
 let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(document.body.classList.contains('focus')&&!st.paused)document.body.classList.add('idle')},3500)}
 ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
 addEventListener('keydown',e=>{
-  if(e.target.matches('textarea,input')||!mounted||e.metaKey||e.ctrlKey||!$('#finale').hidden)return;
+  if(e.target.matches('textarea,input')||!mounted||docked||e.metaKey||e.ctrlKey||!$('#finale').hidden)return;
   if(e.key===' '){e.preventDefault();toggleNeedle()}
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
