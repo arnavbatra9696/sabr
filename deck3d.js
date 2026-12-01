@@ -73,7 +73,7 @@ const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
   x.save();x.scale(s,s);x.fillStyle='#bdb8ad';x.textBaseline='alphabetic';
   x.font='500 10px "IBM Plex Mono",monospace';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880,748);
   x.textAlign='center';x.font='500 8px "IBM Plex Mono",monospace';
-  [['LIFT',944,304],['VOLUME',948,726],['ANTI-SKATE',780,262],['DIRECT DRIVE',89,768]].forEach(([t,a,b])=>x.fillText(t,a,b));
+  [['LIFT',944,304],['VOLUME',948,726],['ANTI-SKATE',780,262],['DIRECT DRIVE',81,757]].forEach(([t,a,b])=>x.fillText(t,a,b));
   for(let i=0;i<=10;i++){const y=690-i*29;x.fillRect(i%5?931:927,y-.5,i%5?7:11,1);x.fillRect(958,y-.5,i%5?7:11,1)}
   x.font='500 8px "IBM Plex Mono",monospace';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912,690-v*29+3));
   for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,780+33*Math.cos(a)-2.5,214+33*Math.sin(a)+3)}
@@ -206,13 +206,13 @@ function key3(name,x,y,w,d,label,fs){
   tag(g,name);shadowy(g);return {g,cap};
 }
 const keys={
-  start:{...key3('start',89,712,1.1,.54,'START/STOP',30),x:0,phase:'up'},
-  s33:{...key3('s33',198,740,.4,.34,'33',60),x:0,phase:'up'},
-  s45:{...key3('s45',248,740,.4,.34,'45',60),x:0,phase:'up'},
-  s78:{...key3('s78',298,740,.4,.34,'78',60),x:0,phase:'up'},
+  start:{...key3('start',81,714,1.0,.54,'START/STOP',30),x:0,phase:'up'},
+  s33:{...key3('s33',152,738,.3,.25,'33',64),x:0,phase:'up'},
+  s45:{...key3('s45',186,738,.3,.25,'45',64),x:0,phase:'up'},
+  s78:{...key3('s78',220,738,.3,.25,'78',64),x:0,phase:'up'},
 };
 const ledMat=()=>new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4a20,emissiveIntensity:0,roughness:.3});
-const leds={s33:mesh(new THREE.SphereGeometry(.035,16,10),ledMat(),W(198,713)),s45:mesh(new THREE.SphereGeometry(.035,16,10),ledMat(),W(248,713)),s78:mesh(new THREE.SphereGeometry(.035,16,10),ledMat(),W(298,713))};
+const leds={s33:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(152,758)),s45:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(186,758)),s78:mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(220,758))};
 Object.values(leds).forEach(l=>{l.position.y=.02;deck.add(l)});
 // 45 adapter in its recess
 const adP=W(70,70);const ad=new THREE.Group();ad.position.copy(adP);deck.add(ad);
