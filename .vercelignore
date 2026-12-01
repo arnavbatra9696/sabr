@@ -1,0 +1,11 @@
+.claude
+index.v1.html
+index.v2-dark.html
+index.v3-grid.html
+local.html
+server.js
+start.bat
+testalbum
+_rec
+.env.local
+.env*
