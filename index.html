@@ -189,7 +189,15 @@ body.dark #ambient{opacity:.2}
 .deckwrap{position:relative;width:min(100%,calc((100vh - 190px) * 1000 / 780));aspect-ratio:1000/780;filter:drop-shadow(0 34px 40px var(--shadow)) drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 #deck{width:100%;height:100%;display:block;touch-action:none}
 #armHit,#startBtn,#cue{cursor:pointer}
-#startBtn:active .face{transform:translateY(1.5px)}
+#startBtn:active .face{transform:none}
+.hw{cursor:pointer}
+.hw .face,.hw .cap{transition:transform .07s ease-out,filter .15s;transform-box:fill-box;transform-origin:center}
+.hw:hover .face,.hw:hover .cap{filter:brightness(1.06)}
+.hw.down .face{transform:translateY(3px);filter:brightness(.9)}
+#adapter.down .cap{transform:translateY(-4px) scale(1.06)}
+.spd .sled{transition:fill .25s}
+#asKnob{transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+#fader.down{cursor:grabbing}
 #flipBtn{position:absolute;left:40%;top:51.3%;transform:translate(-50%,-50%);z-index:3;background:rgba(10,9,8,.8);backdrop-filter:blur(6px);
   border:1px solid #c9a35b;color:#efe8da;border-radius:999px;padding:.8em 1.6em;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(201,163,91,.16)}}
@@ -388,6 +396,11 @@ body.film::before{display:none}
             <linearGradient id="gBtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#9c988f"/></linearGradient>
             <radialGradient id="gSheen" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></radialGradient>
             <radialGradient id="gGlow"><stop offset="0" stop-color="var(--accent)" stop-opacity=".8"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gStrobe"><stop offset="0" stop-color="#ff5a2a" stop-opacity=".9"/><stop offset=".45" stop-color="#ff3d1a" stop-opacity=".28"/><stop offset="1" stop-color="#ff3d1a" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gLens" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+            <linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4845"/><stop offset=".5" stop-color="#2a2927"/><stop offset="1" stop-color="#141312"/></linearGradient>
+            <radialGradient id="gKnob" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f4f2ec"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#57544d"/></radialGradient>
+            <clipPath id="cCW"><rect x="-84" y="-19" width="16" height="38" rx="2"/></clipPath>
             <filter id="fBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
             <clipPath id="cRecord"><circle r="330"/></clipPath>
             <clipPath id="cLabel"><circle r="104"/></clipPath>
@@ -426,11 +439,21 @@ body.film::before{display:none}
             <circle r="10" fill="url(#gSteel)"/><circle r="3.5" fill="#201e1a"/>
           </g>
 
-          <!-- target light -->
-          <circle cx="62" cy="60" r="26" fill="url(#gGlow)" id="ledGlow" opacity="0"/>
-          <circle cx="62" cy="60" r="13" fill="url(#gSteel)" stroke="#2a2927"/>
-          <circle id="led" cx="62" cy="60" r="6.5" fill="#3a352c"/>
-          <text x="84" y="64" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="3" fill="#8d877c">MOTOR</text>
+          <!-- 45 rpm adapter, stored in its recess top-left -->
+          <g id="adapter" class="hw" transform="translate(70,70)">
+            <circle r="33" fill="#040404" stroke="#2c2b28"/>
+            <circle r="31" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="3"/>
+            <g class="cap"><circle r="25" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="25" fill="url(#gKnob)" stroke="#3a3833"/>
+              <circle r="20" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.2" stroke-dasharray="1.6 2.1"/>
+              <circle r="7" fill="#151412" stroke="#6a665e"/></g>
+          </g>
+          <!-- strobe illuminator: glows when the motor runs, lighting the platter dots -->
+          <g transform="translate(66,628)">
+            <circle r="95" fill="url(#gStrobe)" id="ledGlow" opacity="0" style="transition:opacity .5s"/>
+            <circle r="17" fill="#080807" stroke="#3a3936"/>
+            <circle id="led" r="9.5" fill="#3a1a12" style="transition:fill .4s"/>
+            <circle r="9.5" fill="url(#gLens)"/>
+          </g>
 
           <!-- audio-technica badge -->
           <g id="brand" transform="translate(560 724) scale(.372)" opacity=".92"><g>
@@ -457,40 +480,65 @@ body.film::before{display:none}
           <text x="880" y="748" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="2" fill="#8d877c">AT-LP120XBT-USB</text>
 
           <!-- start/stop + speed -->
-          <g id="startBtn">
-            <rect x="34" y="700" width="88" height="46" rx="6" fill="#050505"/>
-            <g class="face"><rect x="36" y="698" width="84" height="44" rx="5" fill="url(#gBtn)" stroke="#5f5b54"/>
-            <text x="78" y="724" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" font-weight="500" letter-spacing="1.6" fill="#2a2824">START·STOP</text></g>
+          <g id="startBtn" class="hw">
+            <rect x="30" y="690" width="118" height="60" rx="7" fill="#020202"/>
+            <g class="face"><rect x="33" y="686" width="112" height="56" rx="6" fill="url(#gBtn)" stroke="#5f5b54"/>
+              <rect x="38" y="689" width="102" height="3" rx="1.5" fill="rgba(255,255,255,.65)"/>
+              <rect x="33" y="736" width="112" height="6" rx="3" fill="rgba(0,0,0,.12)"/>
+              <text x="89" y="718" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" font-weight="600" letter-spacing="2" fill="#2a2824">START/STOP</text></g>
           </g>
-          <g font-family="IBM Plex Mono,monospace" font-size="10" text-anchor="middle">
-            <rect x="134" y="716" width="40" height="26" rx="4" fill="url(#gBtn)" stroke="#5f5b54"/><text x="154" y="733" fill="#2a2824">33</text>
-            <circle id="spd33" cx="154" cy="706" r="2.6" fill="#3a352c"/>
-            <rect x="182" y="716" width="40" height="26" rx="4" fill="url(#gBtn)" stroke="#5f5b54" opacity=".55"/><text x="202" y="733" fill="#2a2824" opacity=".55">45</text>
-            <circle cx="202" cy="706" r="2.6" fill="#3a352c"/>
+          <g font-family="IBM Plex Mono,monospace" font-size="11" font-weight="600" text-anchor="middle">
+            <g class="hw spd" data-rpm="33" transform="translate(184,714)">
+              <rect x="-21" y="-6" width="42" height="36" rx="5" fill="#020202"/>
+              <g class="face"><rect x="-20" y="-9" width="40" height="34" rx="4" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-16" y="-7" width="32" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="13" fill="#2a2824">33</text></g>
+              <circle class="sled" id="spd33" cy="-19" r="3" fill="#3a1a12"/>
+            </g>
+            <g class="hw spd" data-rpm="45" transform="translate(236,714)">
+              <rect x="-21" y="-6" width="42" height="36" rx="5" fill="#020202"/>
+              <g class="face"><rect x="-20" y="-9" width="40" height="34" rx="4" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-16" y="-7" width="32" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="13" fill="#2a2824">45</text></g>
+              <circle class="sled" cy="-19" r="3" fill="#3a1a12"/>
+            </g>
+            <g class="hw spd" data-rpm="78" transform="translate(288,714)">
+              <rect x="-21" y="-6" width="42" height="36" rx="5" fill="#020202"/>
+              <g class="face"><rect x="-20" y="-9" width="40" height="34" rx="4" fill="url(#gBtn)" stroke="#5f5b54"/><rect x="-16" y="-7" width="32" height="2" rx="1" fill="rgba(255,255,255,.6)"/><text y="13" fill="#2a2824">78</text></g>
+              <circle class="sled" cy="-19" r="3" fill="#3a1a12"/>
+            </g>
           </g>
 
           <!-- cue lever -->
-          <g id="cue" transform="translate(944,262)">
+          <g id="cue" class="hw" transform="translate(944,262)">
             <rect x="-16" y="-22" width="32" height="46" rx="6" fill="url(#gBlack)" stroke="#4a4844"/>
             <g id="cueLever"><rect x="-3" y="-36" width="6" height="38" rx="3" fill="url(#gSteel)"/><circle cy="-36" r="5" fill="url(#gSteel)"/></g>
             <text y="42" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="2.4" fill="#8d877c">LIFT</text>
           </g>
 
           <!-- volume fader (pitch-fader style) -->
-          <g id="fader" style="cursor:grab">
-            <rect x="926" y="384" width="44" height="322" rx="6" fill="#090908" stroke="#33322f"/>
-            <rect x="945.5" y="394" width="5" height="302" rx="2.5" fill="#000"/>
+          <g id="fader" class="hw" style="cursor:grab">
+            <rect x="922" y="380" width="52" height="330" rx="7" fill="#060606" stroke="#2f2e2b"/>
+            <rect x="944.5" y="392" width="7" height="306" rx="3.5" fill="#000" stroke="#1c1b19"/>
             <g id="faderTicks"></g>
             <g id="faderCap">
-              <rect x="-21" y="-14" width="42" height="28" rx="4" fill="#000" opacity=".5" transform="translate(2,4)"/>
-              <rect x="-20" y="-14" width="40" height="28" rx="4" fill="url(#gBtn)" stroke="#5f5b54"/>
-              <rect x="-20" y="-1" width="40" height="2" fill="var(--accent)"/>
+              <rect x="-24" y="-18" width="48" height="36" rx="4" fill="#000" opacity=".6" transform="translate(2,6)"/>
+              <rect x="-23" y="-18" width="46" height="36" rx="4" fill="url(#gCap)" stroke="#5a5750"/>
+              <rect x="-19" y="-14" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-12.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-10" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-8.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-6" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-4.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="4" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="5.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="8" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="9.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="12" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="13.4" width="38" height="1" fill="rgba(255,255,255,.14)"/>
+              <rect x="-23" y="-1.2" width="46" height="2.4" fill="#efece4"/>
             </g>
             <text x="948" y="726" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
           </g>
 
           <!-- arm rest -->
           <g id="armRest"></g>
+          <!-- arm base: height-adjust collar -->
+          <g transform="translate(865,140)"><circle r="60" fill="#070707" stroke="#34322f"/><g id="baseKnurl"></g><circle r="51" fill="#121110" stroke="#3d3b37"/></g>
+          <!-- anti-skate dial -->
+          <g id="antiskate" class="hw" transform="translate(780,214)" style="cursor:grab">
+            <circle r="29" fill="#040404" stroke="#2f2d2a"/>
+            <g id="asNums" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#9a9488" text-anchor="middle"></g>
+            <g id="asKnob"><circle r="21" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="21" fill="url(#gKnob)" stroke="#2b2824"/><g id="asKnurl"></g>
+              <circle r="12" fill="#1b1a18" stroke="#57534b"/><rect x="-1.3" y="-20" width="2.6" height="10" rx="1" fill="#f3f0e8"/></g>
+            <text y="46" font-family="IBM Plex Mono,monospace" font-size="7.5" letter-spacing="2" fill="#8d877c" text-anchor="middle">ANTI-SKATE</text>
+          </g>
+          <text id="cwRead" x="796" y="112" font-family="IBM Plex Mono,monospace" font-size="11" letter-spacing="2" fill="#efe8da" text-anchor="end" opacity="0" style="transition:opacity .35s">2.0 g</text>
 
           <!-- tonearm -->
           <g id="armShadow" opacity=".55" filter="url(#fBlur)">
@@ -501,8 +549,14 @@ body.film::before{display:none}
           </g>
           <g id="arm">
             <rect x="-66" y="-6" width="24" height="12" fill="url(#gSteel)"/>
+            <g id="cw" class="hw" style="cursor:ns-resize">
             <rect x="-124" y="-20" width="60" height="40" rx="6" fill="url(#gBlack)" stroke="#55514a"/>
-            <g stroke="#58544c" stroke-width="1.2"><line x1="-112" y1="-18" x2="-112" y2="18"/><line x1="-104" y1="-18" x2="-104" y2="18"/><line x1="-96" y1="-18" x2="-96" y2="18"/><line x1="-88" y1="-18" x2="-88" y2="18"/></g>
+            <g stroke="#58544c" stroke-width="1.2"><line x1="-114" y1="-18" x2="-114" y2="18"/><line x1="-108" y1="-18" x2="-108" y2="18"/><line x1="-102" y1="-18" x2="-102" y2="18"/><line x1="-96" y1="-18" x2="-96" y2="18"/></g>
+            <rect x="-84" y="-19" width="16" height="38" rx="2" fill="#d9d5cc"/>
+            <g clip-path="url(#cCW)"><g id="cwRing"></g></g>
+            <rect x="-84" y="-19" width="16" height="38" rx="2" fill="url(#gTube)" opacity=".35"/>
+            <rect x="-86" y="-1" width="3" height="2" fill="#c43a22"/>
+            </g>
             <use href="#tube" fill="none" stroke="#4d4a44" stroke-width="10" stroke-linecap="round"/>
             <use href="#tube" fill="none" stroke="#c9c5bd" stroke-width="7" stroke-linecap="round"/>
             <use href="#tube" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round" transform="translate(0,-1.6)"/>
@@ -1024,21 +1078,14 @@ function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:
 setTheme(ls.get('ftb:theme')==='dark');
 $('#themeBtn').onclick=()=>setTheme(!document.body.classList.contains('dark'));
 setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
-/* ---------- camera: 3D view of the deck, with a slight parallax as you move ---------- */
+/* ---------- camera: a fixed 3D view of the deck, or straight down ---------- */
 let view3d=ls.get('ftb:view')!=='top';
 function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
   $('#viewBtn').textContent=v?'3D view':'Top view';$('#viewBtn').classList.toggle('solid',v);
   if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
 setView(view3d);
 $('#viewBtn').onclick=()=>setView(!view3d);
-let parT=0;
-$('#player').addEventListener('pointermove',e=>{
-  if(!view3d||parT)return;
-  parT=requestAnimationFrame(()=>{parT=0;
-    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5,d=$('.deck3d');
-    d.style.setProperty('--py',(x*5).toFixed(2)+'deg');d.style.setProperty('--px',(-y*3).toFixed(2)+'deg');
-  });
-});
+
 
 /* ---------- the flip: lift the record off the platter, turn it over, set it down ---------- */
 async function flipRecord(fromSide,toSide){
@@ -1187,6 +1234,7 @@ function buildStatic(){
     mkEl('path',{d:`M0,0 L${p(-w)} L${p(w)} Z`,fill:'url(#gSheen)'},sh)});
   const ft=$('#faderTicks');ft.innerHTML='';
   for(let i=0;i<=10;i++){const y=FY-i*FH/10,big=i%5===0;mkEl('line',{x1:big?930:933,y1:y,x2:939,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft);mkEl('line',{x1:957,y1:y,x2:big?966:963,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft)}
+  buildHardware();
   // strobe dots on the platter rim
   const sb=$('#strobe');sb.innerHTML='';
   [[336.5,150],[341.5,156],[346.5,162]].forEach(([r,n])=>{for(let i=0;i<n;i++)mkEl('rect',{x:r-1.3,y:-1.3,width:2.6,height:2.6,fill:'#2e2c28',transform:`rotate(${(i*360/n).toFixed(2)})`},sb)});
@@ -1240,9 +1288,9 @@ function paint(){
   const p=pendingFlip?1:sideProgress(),rNow=rAt(p);
   const pl=$('#played');pl.setAttribute('r',((R_OUT+rNow)/2).toFixed(1));pl.setAttribute('stroke-width',Math.max(0,R_OUT-rNow).toFixed(1));
   const on=motorOn();
-  $('#led').setAttribute('fill',on?'var(--accent)':'#3a352c');
+  $('#led').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
   $('#ledGlow').setAttribute('opacity',on?'1':'0');
-  $('#spd33').setAttribute('fill',on?'var(--accent)':'#3a352c');
+  $('#spd33').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
   $('#faderCap').setAttribute('transform',`translate(${FX} ${(FY-vol*FH).toFixed(1)})`);
   if(tracks.length){
     const s=sides[side],t=tracks[cur];
@@ -1468,12 +1516,85 @@ addEventListener('beforeunload',save);
 $('#eject').onclick=leave;
 
 /* ---------- volume knob ---------- */
-function setVol(v){vol=Math.min(1,Math.max(0,v));ls.set('ftb:vol',vol);try{player&&player.setVolume(vol)}catch{}}
+function setVol(v){const nv=Math.min(1,Math.max(0,v));if(Math.round(nv*20)!==Math.round(vol*20)){hwSnd(Math.round(nv*20)%10===0?'detent':'tick');buzz(4)}vol=nv;ls.set('ftb:vol',vol);try{player&&player.setVolume(vol)}catch{}}
 let knobDrag=false;
 const knob=$('#fader');
 let kY=0,kV=0;
 function knobFrom(e){const b=$('#recBox').getBoundingClientRect();setVol(kV+(kY-e.clientY)/(FH*b.height/662))}
-$('#startBtn').addEventListener('pointerdown',e=>{e.stopPropagation();startStop()});
+/* ---------- hardware feel: mechanical sounds, haptics, press states ---------- */
+var lastPtr='mouse';
+addEventListener('pointerdown',e=>{lastPtr=e.pointerType},true);
+function buzz(ms){if(lastPtr!=='mouse')try{navigator.vibrate?.(ms)}catch{}}
+/* tiny synthesized switch sounds: a filtered noise click plus a low body thump */
+const HW={press:[1900,1.1,.018,.42,150,.045,.22],release:[2800,1.4,.010,.22,230,.02,.06],detent:[4300,3,.006,.34,0,0,0],tick:[5200,4,.004,.16,0,0,0],
+  lever:[1300,1.2,.03,.4,105,.07,.26],grab:[3400,2,.008,.18,0,0,0],pop:[2400,1.6,.012,.3,320,.03,.12]};
+function hwSnd(kind){try{
+  const p=HW[kind];if(!p)return;
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const t=actx.currentTime,[f,q,d,g,lf,ld,lg]=p;
+  const n=Math.max(32,Math.floor(actx.sampleRate*(d+.01))),b=actx.createBuffer(1,n,actx.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=actx.createBufferSource(),bp=actx.createBiquadFilter(),gn=actx.createGain();
+  bp.type='bandpass';bp.frequency.value=f*(.94+Math.random()*.12);bp.Q.value=q;gn.gain.value=g*.7;
+  s.buffer=b;s.connect(bp).connect(gn).connect(actx.destination);s.start(t);
+  if(lf){const o=actx.createOscillator(),og=actx.createGain();o.type='sine';o.frequency.setValueAtTime(lf,t);o.frequency.exponentialRampToValueAtTime(lf*.55,t+ld);
+    og.gain.setValueAtTime(lg*.7,t);og.gain.exponentialRampToValueAtTime(.001,t+ld);o.connect(og).connect(actx.destination);o.start(t);o.stop(t+ld+.02)}
+}catch{}}
+/* any .hw button: sinks on press with a click, springs back with a lighter click */
+function pressable(el,onPress){
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();el.classList.add('down');hwSnd('press');buzz(14);onPress?.(e)});
+  const up=()=>{if(el.classList.contains('down')){el.classList.remove('down');hwSnd('release')}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up);
+}
+pressable($('#startBtn'),()=>startStop());
+document.querySelectorAll('#deck .spd').forEach(b=>pressable(b,()=>{
+  if(b.dataset.rpm!=='33'){
+    const led=b.querySelector('.sled');led.setAttribute('fill','#ff5a2a');setTimeout(()=>led.setAttribute('fill','#3a1a12'),260);
+    toast('Albums spin at 33⅓. Staying put.',2200);
+  }
+}));
+pressable($('#adapter'),()=>{});
+$('#adapter').addEventListener('pointerup',()=>hwSnd('pop'));
+
+/* rotary controls: drag to turn, with detents you can hear (and feel on a phone) */
+function dial(el,{get,set,step,min,max,px=6,onEnd}){
+  let y0=0,v0=0,on=false;
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();on=true;y0=e.clientY;v0=get();el.setPointerCapture(e.pointerId);el.classList.add('down');hwSnd('grab')});
+  el.addEventListener('pointermove',e=>{if(!on)return;
+    const v=Math.min(max,Math.max(min,v0+Math.round((y0-e.clientY)/px)*step));
+    if(Math.abs(v-get())>1e-9){set(v);hwSnd('detent');buzz(5)}});
+  const end=()=>{if(!on)return;on=false;el.classList.remove('down');onEnd?.()};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('wheel',e=>{e.preventDefault();const v=Math.min(max,Math.max(min,get()-Math.sign(e.deltaY)*step));if(v!==get()){set(v);hwSnd('detent')}},{passive:false});
+}
+/* anti-skate: 0 to 3, in quarter steps */
+let antiSkate=+(ls.get('ftb:as')||2);
+const paintAS=()=>$('#asKnob').setAttribute('transform',`rotate(${(-135+antiSkate*90).toFixed(1)})`);
+dial($('#antiskate'),{get:()=>antiSkate,set:v=>{antiSkate=v;ls.set('ftb:as',v);paintAS()},step:.25,min:0,max:3,px:8});
+/* counterweight: tracking force 0 to 4 g, in 0.1 g steps; the printed ring scrolls as it turns */
+let cwG=+(ls.get('ftb:cw')||2);
+const paintCW=()=>{$('#cwRing').setAttribute('transform',`translate(0 ${((cwG*10)%10*3.8).toFixed(2)})`);$('#cwRead').textContent=`TRACKING ${cwG.toFixed(1)} g`};
+let cwT;
+dial($('#cw'),{get:()=>cwG,set:v=>{cwG=Math.round(v*10)/10;ls.set('ftb:cw',cwG);paintCW();$('#cwRead').setAttribute('opacity','1');clearTimeout(cwT)},step:.1,min:0,max:4,px:5,
+  onEnd:()=>{cwT=setTimeout(()=>$('#cwRead').setAttribute('opacity','0'),900)}});
+function buildHardware(){
+  // slider: printed scale like the real pitch slider
+  const ft=$('#faderTicks');
+  for(let i=0;i<=10;i+=5){const y=FY-i*FH/10;mkEl('text',{x:928,y:y+3,'font-family':'IBM Plex Mono,monospace','font-size':8,fill:'#8d877c'},ft).textContent=i?String(i):'0'}
+  // knurled collar round the arm base
+  const bk=$('#baseKnurl');bk.innerHTML='';
+  for(let i=0;i<72;i++)mkEl('line',{x1:0,y1:-59,x2:0,y2:-53,stroke:i%2?'#2a2826':'#4a4743','stroke-width':2.4,transform:`rotate(${i*5})`},bk);
+  // anti-skate knob grip + printed numbers
+  const ak=$('#asKnurl');ak.innerHTML='';
+  for(let i=0;i<36;i++)mkEl('line',{x1:0,y1:-21,x2:0,y2:-17.5,stroke:'rgba(0,0,0,.35)','stroke-width':1.4,transform:`rotate(${i*10})`},ak);
+  const an=$('#asNums');an.innerHTML='';
+  for(let v=0;v<=3;v++){const a=(-135+v*90-90)*Math.PI/180;mkEl('text',{x:(26.5*Math.cos(a)).toFixed(1),y:(26.5*Math.sin(a)+2.6).toFixed(1)},an).textContent=v}
+  // counterweight scale ring (scrolls across as it turns)
+  const cr=$('#cwRing');cr.innerHTML='';
+  for(let i=-12;i<=12;i++){const big=i%5===0;mkEl('rect',{x:big?-84:-80,y:i*3.8-.5,width:big?16:9,height:1,fill:'#2a2824'},cr)}
+  paintAS();paintCW();
+}
+
 /* PROTOTYPE ONLY: jump to the end of this side to try the run-out + flip */
 function testFlip(){
   if(!mounted||pendingFlip||needleBusy||finished)return;
@@ -1484,10 +1605,10 @@ function testFlip(){
   cur=sides[other].from;beginFlip();updateTrackUI();
 }
 $('#testFlip').onclick=testFlip;
-$('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
-knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol});
+$('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();hwSnd('lever');buzz(12);toggleNeedle()});
+knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.classList.add('down');hwSnd('grab');knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol});
 knob.addEventListener('pointermove',e=>{if(knobDrag)knobFrom(e)});
-knob.addEventListener('pointerup',()=>{knobDrag=false;knob.style.cursor='grab'});
+knob.addEventListener('pointerup',()=>{knobDrag=false;knob.classList.remove('down');knob.style.cursor='grab'});
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
 
 /* ---------- focus, keys ---------- */
