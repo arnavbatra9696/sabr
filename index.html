@@ -503,9 +503,10 @@ body.film::before{display:none}
   margin:calc(-1 * clamp(28px,5vw,64px)) calc(-1 * clamp(16px,5vw,72px)) clamp(40px,7vh,80px);
   padding:0 clamp(16px,5vw,72px);display:flex;align-items:center;overflow:hidden;background:var(--bg)}
 #heroCv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
-#hero::before{content:"";position:absolute;inset:-12px;z-index:-3;pointer-events:none;
-  background:linear-gradient(color-mix(in srgb,var(--bg) 52%,transparent),color-mix(in srgb,var(--bg) 52%,transparent)),url(assets/img/hero-shop.webp) center 55%/cover no-repeat;
-  filter:blur(2px) saturate(.7) sepia(.2)}
+/* the photo is a panel, not a backdrop: it rises out of the black and fades back into it on every side */
+#hero::before{content:"";position:absolute;top:0;bottom:0;left:54%;aspect-ratio:646/1200;translate:-50% 0;z-index:-3;pointer-events:none;
+  background:url(assets/img/hero-window.webp) center/cover no-repeat;filter:saturate(.8) brightness(.72) sepia(.12);
+  -webkit-mask-image:radial-gradient(closest-side,#000 42%,transparent);mask-image:radial-gradient(closest-side,#000 42%,transparent)}
 #hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 88%,transparent) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 34%,transparent 60%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
 #hero header{margin:0 auto;width:100%;max-width:1240px;align-items:center;translate:0 -4vh}
@@ -2021,8 +2022,8 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
   vec2 px=gl_FragCoord.xy;
-  float S=min(R.x*.30,R.y*.58);
-  vec2 C=vec2(R.x*.73,R.y*.5)+M*S*.015;
+  float S=min(R.x*.27,R.y*.52);
+  vec2 C=vec2(R.x*.86,R.y*.5)+M*S*.015;
   vec2 d=(px-C)/S;float r=length(d);float a=atan(d.y,d.x);
   /* the photo shows through: outside the record only a lamp glow and the contact shadow (premultiplied) */
   float pool=exp(-pow(length((px-vec2(R.x*.82,R.y*.9))/R.y),2.)*2.2);
