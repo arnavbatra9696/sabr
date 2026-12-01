@@ -440,6 +440,17 @@ body.film::before{display:none}
 .capL>*{flex-shrink:0}
 .capL .ct{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12;padding-bottom:.06em}
 @media(max-width:640px){.crateSec .chips{justify-content:flex-start}.capL .why{-webkit-line-clamp:3}}
+/* desktop only for now: phones get a note instead of the app */
+#desktopOnly{display:none}
+@media (max-width:767px){
+  body>*:not(#desktopOnly){display:none!important}
+  #desktopOnly{display:grid;place-items:center;min-height:100%;padding:32px 24px;text-align:left}
+  #desktopOnly>div{max-width:32ch}
+  #desktopOnly .dw{font:600 15px system-ui,-apple-system,'Segoe UI',sans-serif;margin:0 0 16px}
+  #desktopOnly h1{font-family:var(--serif);font-size:36px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+  #desktopOnly p{font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;color:var(--fg);opacity:.72}
+  #desktopOnly .dw{opacity:1}
+}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
@@ -449,6 +460,7 @@ body.film::before{display:none}
 </style>
 </head>
 <body>
+<div id="desktopOnly" role="note"><div><p class="dw">analog</p><h1>Desktop only, for now</h1><p>Open analog on a laptop or desktop to play records front to back.</p></div></div>
 
 <main id="gate" hidden>
   <div class="box">
