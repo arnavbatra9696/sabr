@@ -469,6 +469,8 @@ body.film::before{display:none}
 #finale .fcard{animation:rise .45s .12s cubic-bezier(.22,1,.36,1) both}
 .stamp{animation-delay:.45s}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+/* the deck is hardware: its printed labels are not text to select */
+.deckwrap,.deckwrap *,.needlebar,.crate,.crate *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
