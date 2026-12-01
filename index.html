@@ -10,6 +10,9 @@
 <link rel="preload" href="assets/fonts/sprat/Sprat-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Sprat by Ethan Nakache / Collletttivo, SIL Open Font License (assets/fonts/sprat/OFL.txt) */
+/* TeX Gyre Heros (GUST Font License, assets/fonts/heros): a free Helvetica, used where real Helvetica isn't installed */
+@font-face{font-family:'Helv';src:local('Helvetica Neue'),local('HelveticaNeue'),local('Helvetica'),url(assets/fonts/heros/texgyreheros-regular.otf) format('opentype');font-weight:400 500;font-display:swap}
+@font-face{font-family:'Helv';src:local('Helvetica Neue Bold'),local('HelveticaNeue-Bold'),local('Helvetica Bold'),local('Helvetica-Bold'),url(assets/fonts/heros/texgyreheros-bold.otf) format('opentype');font-weight:600 700;font-display:swap}
 @font-face{font-family:'Sprat';src:url(assets/fonts/sprat/Sprat-Regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Sprat';src:url(assets/fonts/sprat/Sprat-Medium.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:'Sprat';src:url(assets/fonts/sprat/Sprat-Bold.woff2) format('woff2');font-weight:600 700;font-style:normal;font-display:swap}
@@ -18,13 +21,13 @@
   --paper:#fbf8f2;--ink:#1d1a15;--ink2:#6d6455;--brass:#946620;--accent:#c4702a;
   --overlay:rgba(238,232,220,.9);--shadow:rgba(60,42,14,.30);--field:#fffdf8;
   --wood0:#f6ead0;--wood1:#d9bb86;--wood2:#a98250;
-  --serif:'Sprat',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --sans:'Helv',Arial,sans-serif;--serif:'Sprat',Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
 }
 body.dark{--bg:#0b0a09;--bg2:#13110e;--fg:#efe8da;--muted:#8e867a;--line:rgba(255,255,255,.12);--paper:#ece5d5;
   --brass:#c9a35b;--overlay:rgba(8,7,6,.92);--shadow:rgba(0,0,0,.65);--field:#17150f;--wood0:#4a3e30;--wood1:#2e261d;--wood2:#15110c}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.09;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body.dark::before{opacity:.07;mix-blend-mode:overlay;
@@ -349,13 +352,13 @@ body.film::before{display:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* audit p13: labels in the text face, sentence case; flat UI chrome */
 .btn.small,.kick0,#stat,.capL .no,.cs,.crateSec .play,.sets button,.chips button,#mini span,#player header .tag,#flipBtn,#needleBtn,.readout,.needlebar .hint,.sleeveback .kick,#tracklist li.side-h,.sleeveback .foot,.fcard .kick,.cmeta,.cno,.tl .yr,.tl .mark b{
-  font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+  font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important}
 .btn.small,.kick0,#stat,.cs,.sets button,.chips button,.cmeta,.cno,.tl .yr,.tl .mark b,#player header .tag,.sleeveback .foot,.fcard .kick,.sleeveback .kick,#tracklist li.side-h,.capL .no{font-size:13px!important}
 #needleBtn,.crateSec .play,#flipBtn{font-size:15px!important;font-weight:600!important}
 .readout{font-size:14px!important;line-height:1.5!important}
 #mini span{font-size:12px!important}
 .needlebar .hint{font-size:13px!important;border:0!important;padding:0!important;color:var(--fg)!important;opacity:.72}
-.needlebar .hint kbd{font:600 12px system-ui,sans-serif;background:var(--field,rgba(0,0,0,.06));border-radius:4px;padding:2px 6px}
+.needlebar .hint kbd{font:600 12px var(--sans);background:var(--field,rgba(0,0,0,.06));border-radius:4px;padding:2px 6px}
 #needleBtn:hover,.crateSec .play:hover{box-shadow:none!important}
 #home,body.dark #home{background:var(--bg)!important}
 #player{background:var(--bg)!important}
@@ -364,17 +367,17 @@ body.film::before{display:none}
 #flipBtn{backdrop-filter:none!important;background:#0f0d0b!important}
 @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.04)}}
 /* unslop p15: the shelf. Quiet chrome so the sleeves and the wooden crate carry the page */
-.kick0{font:600 15px system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--fg)!important;margin-bottom:16px}
+.kick0{font:600 15px var(--sans)!important;color:var(--fg)!important;margin-bottom:16px}
 .kick0::before{display:none}
 #home h1{letter-spacing:-.03em}
-#home .sub{font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--fg);opacity:.72;margin-top:16px}
+#home .sub{font:400 17px/1.5 var(--sans)!important;color:var(--fg);opacity:.72;margin-top:16px}
 .cno{display:none}
 #stat{border:0!important;background:none!important;padding:0!important;color:var(--muted)!important;font-variant-numeric:tabular-nums}
 #stat b{color:var(--fg);font-weight:600}
 .capL .no::before{display:none}
 .capL .no{color:var(--muted);font-variant-numeric:tabular-nums}
-.capL .ca{font:400 16px system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--fg);opacity:.72}
-.capL .why{font:400 14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--muted)}
+.capL .ca{font:400 16px var(--sans);color:var(--fg);opacity:.72}
+.capL .why{font:400 14px/1.4 var(--sans);color:var(--muted)}
 .capL.in,.capL.out{filter:none}
 .cs.prog::before{animation:none}
 .arrow{transition:border-color .2s,background-color .2s,transform .15s ease-out}
@@ -389,7 +392,7 @@ body.film::before{display:none}
 #home header{max-width:1240px;width:100%}
 .crate .board{display:none}
 /* p17: the sleeve back. One display serif for the title, one text face for the rest; rows separated by space, not rules */
-.sleeveback{--sans:system-ui,-apple-system,'Segoe UI',sans-serif;border-radius:4px}
+.sleeveback{border-radius:4px}
 .sleeveback .kick{display:none}
 .sleeveback h1{font-size:clamp(30px,3.2vw,44px);line-height:1.02;letter-spacing:-.025em;margin:0 0 12px;text-wrap:balance}
 .sleeveback .artist{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:32px;font:400 16px/1.4 var(--sans)!important;color:var(--ink)}
@@ -451,9 +454,9 @@ body.film::before{display:none}
   body>*:not(#desktopOnly){display:none!important}
   #desktopOnly{display:grid;place-items:center;min-height:100%;padding:32px 24px;text-align:left}
   #desktopOnly>div{max-width:32ch}
-  #desktopOnly .dw{font:600 15px system-ui,-apple-system,'Segoe UI',sans-serif;margin:0 0 16px}
+  #desktopOnly .dw{font:600 15px var(--sans);margin:0 0 16px}
   #desktopOnly h1{font-family:var(--serif);font-size:36px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
-  #desktopOnly p{font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;color:var(--fg);opacity:.72}
+  #desktopOnly p{font:400 17px/1.5 var(--sans);margin:0;color:var(--fg);opacity:.72}
   #desktopOnly .dw{opacity:1}
 }
 /* p23: transitions. Shorter entrances that travel less, a staged finish card, morphing view changes */
