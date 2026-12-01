@@ -433,6 +433,13 @@ body.film::before{display:none}
 #needleBtn{transition:background-color .15s ease,opacity .2s ease,transform .12s ease-out}
 #needleBtn:active:not(:disabled){transform:scale(.97)}
 .chips button:active{transform:scale(.96)}
+/* p21: captions size to their content, so nothing gets squashed; the outgoing line overlays while it fades */
+.crateSec .capStage{height:auto;min-height:150px}
+.capL{position:relative}
+.capL.out{position:absolute;left:0;right:0;top:0}
+.capL>*{flex-shrink:0}
+.capL .ct{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12;padding-bottom:.06em}
+@media(max-width:640px){.crateSec .chips{justify-content:flex-start}.capL .why{-webkit-line-clamp:3}}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
