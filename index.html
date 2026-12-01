@@ -383,8 +383,29 @@ body.film::before{display:none}
 .chips button:active{transform:none}
 #home header{max-width:1240px;width:100%}
 .crate .board{display:none}
+/* p17: the sleeve back. One display serif for the title, one text face for the rest; rows separated by space, not rules */
+.sleeveback{--sans:system-ui,-apple-system,'Segoe UI',sans-serif;border-radius:4px}
+.sleeveback .kick{display:none}
+.sleeveback h1{font-size:clamp(30px,3.2vw,44px);line-height:1.02;letter-spacing:-.025em;margin:0 0 12px;text-wrap:balance}
+.sleeveback .artist{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:32px;font:400 16px/1.4 var(--sans)!important;color:var(--ink)}
+.sleeveback .artist .meta{color:var(--ink2);font-size:14px;font-variant-numeric:tabular-nums}
+#tracklist li{grid-template-columns:24px 1fr auto;gap:12px;align-items:baseline;padding:9px 12px;margin:0 -12px;border:0;border-radius:6px;position:relative;
+  font:400 16px/1.35 var(--sans);color:var(--ink);transition:color .3s}
+#tracklist li>span{position:relative;z-index:1}
+#tracklist li .n,#tracklist li .d{font:400 14px/1.35 var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums}
+#tracklist li .n{text-align:right}
+#tracklist li.side-h{display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;
+  color:var(--ink);border:0;padding:28px 0 8px;margin:0}
+#tracklist li.side-h .sd{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+#tracklist li.side-h:first-child{padding-top:0}
+#tracklist li.done{color:color-mix(in srgb,var(--ink) 42%,transparent);text-decoration:none}
+#tracklist li.done .n,#tracklist li.done .d{color:color-mix(in srgb,var(--ink) 34%,transparent)}
+#tracklist li.cur{background:color-mix(in srgb,var(--ink) 4%,transparent);font-weight:600;color:var(--ink)}
+#tracklist li.cur::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);border-radius:6px;background:color-mix(in srgb,var(--ink) 11%,transparent);transition:width .25s linear}
+#tracklist li.cur .n{color:#a33a26;font-weight:600}
+#tracklist li.cur .n::before{content:none}
+.sleeveback .foot{margin-top:24px;font:400 14px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink2);font-variant-numeric:tabular-nums}
 /* unslop p16: the player */
-.sleeveback .artist{font:400 17px system-ui,-apple-system,'Segoe UI',sans-serif;font-style:normal;color:var(--ink2)}
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
 #flipBtn{animation:none!important}
@@ -1357,7 +1378,7 @@ function paintSvg(){
   $('#spd33').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
   $('#faderCap').setAttribute('transform',`translate(${FX} ${(FY-vol*FH).toFixed(1)})`);
 }
-let lastLeft='';
+let lastLeft='',lastLi=null,lastTp=-1;
 function paintText(){
   if(tracks.length){
     const s=sides[side],t=tracks[cur];
@@ -1365,6 +1386,8 @@ function paintText(){
     const albLeft=Math.max(0,total-(t.start+Math.min(est(),t.dur)));
     const txt=`<b>${sideName(side)}</b> · track ${Math.min(cur,s.to)-s.from+1} of ${s.to-s.from+1}<br>${mins(sideLeft)} left${sides.length>1?' on this side':''}`;
     if(txt!==lastRead){lastRead=txt;$('#readout').innerHTML=txt}
+    const tp=Math.max(0,Math.min(1,est()/t.dur)),li=document.querySelector('#tracklist li.cur');
+    if(li&&(li!==lastLi||Math.abs(tp-lastTp)>.002)){lastLi=li;lastTp=tp;li.style.setProperty('--p',tp.toFixed(4))}
     const lt=mins(albLeft)+' left in the album';if(lt!==lastLeft){lastLeft=lt;$('#albumLeft').textContent=lt}
   }
 }
@@ -1406,15 +1429,16 @@ async function openAlbum(a,o={}){
   finally{$('#loading').hidden=true}
 }
 function renderSleeve(){
-  $('#kicker').textContent=`${tracks.length} tracks · ${fmt(total)}`;
+  $('#kicker').textContent='';
   $('#album').textContent=album.name;
-  $('#artist').textContent=[album.artist,album.year].filter(Boolean).join(' · ');
+  $('#artist').innerHTML='';const who=document.createElement('span');who.className='who';who.textContent=[album.artist,album.year].filter(Boolean).join(' · ');
+  const meta=document.createElement('span');meta.className='meta';meta.textContent=`${tracks.length} tracks · ${fmt(total)}`;$('#artist').append(who,meta);
   const ul=$('#tracklist');ul.innerHTML='';
   sides.forEach((s,si)=>{
-    if(sides.length>1){const h=document.createElement('li');h.className='side-h';h.textContent=`Side ${'AB'[si]} · ${fmt(s.dur)}`;ul.appendChild(h)}
+    if(sides.length>1){const h=document.createElement('li');h.className='side-h';h.innerHTML=`<span>Side ${'AB'[si]}</span><span class="sd">${fmt(s.dur)}</span>`;ul.appendChild(h)}
     for(let i=s.from;i<=s.to;i++){
       const li=document.createElement('li');li.dataset.i=i;
-      li.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"></span><span class="d">${fmt(tracks[i].dur)}</span>`;
+      li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="d">${fmt(tracks[i].dur)}</span>`;
       li.querySelector('.t').textContent=tracks[i].title;ul.appendChild(li);
     }
   });
