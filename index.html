@@ -1439,7 +1439,7 @@ function paintSvg(){
   const pl=$('#played');pl.setAttribute('r',((R_OUT+rNow)/2).toFixed(1));pl.setAttribute('stroke-width',Math.max(0,R_OUT-rNow).toFixed(1));
   const on=motorOn();
   $('#led').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
-  $('#ledGlow').setAttribute('opacity',on?'1':'0');
+  $('#ledGlow').setAttribute('opacity',on?'.45':'0');
   $('#spd33').setAttribute('fill',on?'#ff5a2a':'#3a1a12');
   $('#faderCap').setAttribute('transform',`translate(${FX} ${(FY-vol*FH).toFixed(1)})`);
 }

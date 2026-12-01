@@ -233,7 +233,7 @@ tag(spG,'speed');shadowy(spG);
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
 lamp.add(mesh(new THREE.CylinderGeometry(.17,.19,.08,32),M.satin).translateY(.04));
 const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
-const strobeLight=new THREE.PointLight(0xff3c18,0,3.2,1.6);strobeLight.position.set(lampP.x+.25,.3,lampP.z-.25);deck.add(strobeLight);
+const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);strobeLight.position.set(lampP.x+.25,.3,lampP.z-.25);deck.add(strobeLight);
 // anti-skate dial
 const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
@@ -396,9 +396,9 @@ function frame(now){
   // strobe: with the lamp on and the platter locked at 33⅓, the dots look frozen
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
-  lens.material.emissiveIntensity+=((on?2.4:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
-  strobeLight.intensity=lens.material.emissiveIntensity*1.6;
-  leds.s33.material.emissiveIntensity=on?2.2:0;
+  lens.material.emissiveIntensity+=((on?1.3:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
+  strobeLight.intensity=lens.material.emissiveIntensity*.55;
+  leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+dt/1.9);const t=flipT;
     const up=t<.26?(1-Math.cos(t/.26*Math.PI))/2:t<.7?1:t<.92?(1+Math.cos((t-.7)/.22*Math.PI))/2:0;
