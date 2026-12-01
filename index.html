@@ -451,6 +451,16 @@ body.film::before{display:none}
   #desktopOnly p{font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;color:var(--fg);opacity:.72}
   #desktopOnly .dw{opacity:1}
 }
+/* p23: transitions. Shorter entrances that travel less, a staged finish card, morphing view changes */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#home.enter header,#home.enter .deckinfo,#home.enter .playrow,#home.enter .tl,#home.enter .crateSec,.deckcol{animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+.sleeveback{animation:rise .5s .08s cubic-bezier(.22,1,.36,1) both}
+#resume{animation:riseX .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes riseX{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+#finale{backdrop-filter:none;animation:fade .3s ease-out both}
+#finale .fcard{animation:rise .45s .12s cubic-bezier(.22,1,.36,1) both}
+.stamp{animation-delay:.45s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
@@ -1086,6 +1096,9 @@ const rectOf=el=>{const b=el.getBoundingClientRect();return{cx:b.left+b.width/2,
 function deckRect(){const b=$('#recBox').getBoundingClientRect();return{cx:b.left+b.width/2,cy:b.top+b.height/2,r:b.width/2,ry:b.height/2}}
 const placeCov=(cov,el)=>{const b=el.getBoundingClientRect();Object.assign(cov.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'})};
 const hero=D=>({cx:innerWidth/2,cy:innerHeight/2,r:D/2});
+const arcMid=(a,b,lift)=>({cx:(a.cx+b.cx)/2,cy:(a.cy+b.cy)/2-lift,r:(a.r+b.r)/2,ry:((a.ry??a.r)+(b.ry??b.r))/2});
+/* screen changes morph instead of cutting, where the browser supports it */
+const vt=fn=>{if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return fn();document.startViewTransition(fn)};
 const EASE='cubic-bezier(.7,0,.2,1)';
 const anim=(el,kf,ms,o={})=>el.animate(kf,{duration:ms,easing:EASE,fill:'both',...o}).finished.catch(()=>{});
 async function openFromShelf(C){
@@ -1112,7 +1125,7 @@ async function openFromShelf(C){
     await Promise.all([anim(cov,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],800),anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt(from,D,70)}],800),anim(bd,[{opacity:1},{opacity:0}],600)]);
     vin.style.visibility='';Z.hidden=true;zooming=false;document.body.classList.remove('zoomin');return;
   }
-  scrollTo(0,0);await sleep(250);
+  scrollTo(0,0);await sleep(120);
   const to=deckRect(),rot=360+(recAngle%360);
   await Promise.all([
     anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt({cx:(innerWidth/2+to.cx)/2,cy:(innerHeight/2+to.cy)/2-50,r:(D/2+to.r)/2,ry:(D/2+(to.ry??to.r))/2},D,(250+rot)/2),offset:.5},{transform:discAt(to,D,rot)}],950),
@@ -1178,7 +1191,7 @@ async function leave(){
   zooming=true;
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a),from=deckRect(),rot=recAngle%360;
   await Promise.all([
-    anim(disc,[{transform:discAt(from,D,rot)},{transform:discAt(hero(D),D,rot-160)}],900),
+    anim(disc,[{transform:discAt(from,D,rot)},{transform:discAt({...from,r:from.r*1.03,ry:(from.ry??from.r)*1.03},D,rot-8),offset:.12},{transform:discAt(arcMid(from,hero(D),60),D,rot-90),offset:.55},{transform:discAt(hero(D),D,rot-160)}],850),
     anim(bd,[{opacity:0},{opacity:1}],600),
     anim(svg,[{opacity:0},{opacity:1}],400,{delay:450})
   ]);
@@ -1189,7 +1202,7 @@ async function leave(){
     showMini(a,true);await sleep(100);
     const to=rectOf($('#mini .mdisc'));enterHome();
     await Promise.all([
-      anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(to,D,rot-340)}],900),
+      anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(arcMid(hero(D),to,80),D,rot-250),offset:.5},{transform:discAt(to,D,rot-340)}],850),
       anim(svg,[{opacity:1},{opacity:0}],350,{delay:100}),
       anim(bd,[{opacity:1},{opacity:0}],700,{delay:200})
     ]);
@@ -1200,7 +1213,7 @@ async function leave(){
   const to=rectOf(vin);placeCov(cov,el.querySelector('.sleeve'));enterHome();
   await Promise.all([
     anim(cov,[{opacity:0},{opacity:1}],350,{delay:520}),
-    anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(to,D,rot-360+70)}],950),
+    anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(arcMid(hero(D),to,90),D,rot-245),offset:.5},{transform:discAt({...to,r:to.r*1.03},D,rot-292),offset:.88},{transform:discAt(to,D,rot-360+70)}],900),
     anim(svg,[{opacity:1},{opacity:0}],400,{delay:200}),
     anim(bd,[{opacity:1},{opacity:0}],700,{delay:250})
   ]);
@@ -1217,7 +1230,7 @@ function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.class
   $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);
   if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
 setView(view3d);
-$('#viewBtn').onclick=()=>setView(!view3d);
+$('#viewBtn').onclick=()=>vt(()=>setView(!view3d));
 
 
 /* ---------- the flip: lift the record off the platter, turn it over, set it down ---------- */
@@ -1777,7 +1790,7 @@ knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.delt
 
 /* ---------- focus, keys ---------- */
 function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v)wake();bumpIdle()}
-$('#focusBtn').onclick=()=>setFocus(!document.body.classList.contains('focus'));
+$('#focusBtn').onclick=()=>vt(()=>setFocus(!document.body.classList.contains('focus')));
 async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
 let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(document.body.classList.contains('focus')&&!st.paused)document.body.classList.add('idle')},3500)}
 ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
@@ -1789,7 +1802,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
   else if(e.key==='s'||e.key==='S')startStop();
   else if(e.key==='c'||e.key==='C')setFx(!fxOn);
-  else if(e.key==='v'||e.key==='V')setView(!view3d);
+  else if(e.key==='v'||e.key==='V')$('#viewBtn').click();
   else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
 });
 
