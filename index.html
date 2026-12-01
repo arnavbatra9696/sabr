@@ -421,6 +421,18 @@ body.film::before{display:none}
   font-size:15px!important;font-weight:600!important;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fg) 30%,transparent);text-underline-offset:5px;text-decoration-thickness:1.5px}
 .crateSec .play:hover{text-decoration-color:var(--fg)}
 .crateSec .play::after{content:" →"}
+/* p19: motion. Shorter, ease-out timing for things you do often; press feedback on every control */
+.rec{transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s ease-out,filter .4s ease-out}
+.vinyl{transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.rec.on .vinyl{transition-delay:.22s}
+.capL{transition:opacity .25s ease-out,transform .4s cubic-bezier(.22,1,.36,1)}
+.rec .sleeve{transition:translate .2s ease-out}
+@media (hover:hover) and (pointer:fine){.rec:not(.on):hover .sleeve{translate:0 -6px}}
+.btn{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease-out}
+.btn:active{transform:scale(.97)}
+#needleBtn{transition:background-color .15s ease,opacity .2s ease,transform .12s ease-out}
+#needleBtn:active:not(:disabled){transform:scale(.97)}
+.chips button:active{transform:scale(.96)}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
 #tracklist li .d{font-variant-numeric:tabular-nums}
@@ -978,11 +990,13 @@ function layoutCrate(C){
     el.classList.toggle('on',d===0);
     el.style.zIndex=100-a;
     el.style.transform=d===0?'perspective(1600px) translateZ(90px)':`perspective(1600px) translateX(${(s*(W*1.22+(a-1)*W*.24)).toFixed(1)}px) translateZ(${-160-a*30}px) rotateY(${-s*55}deg)`;
-    el.style.setProperty('--a',Math.min(a,4));el.style.opacity=a>5?0:d===0?1:Math.max(.22,.78-a*.14).toFixed(2);el.style.pointerEvents=a>5?'none':'';
+    el.style.setProperty('--a',Math.min(a,4));el.style.transitionDelay=drag.on?'0ms':Math.min(a,6)*14+'ms';el.style.opacity=a>5?0:d===0?1:Math.max(.22,.78-a*.14).toFixed(2);el.style.pointerEvents=a>5?'none':'';
     el.tabIndex=d===0?0:-1;
   });
 }
+function bump(C,dir){if(zooming||!C.st3.animate)return;C.st3.animate([{transform:'translateX(0)'},{transform:`translateX(${dir*-18}px)`,offset:.35},{transform:'translateX(0)'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});hwSnd?.('stop',0,.35)}
 function select(C,i){
+  if(!drag.on&&(i<0||i>C.albs.length-1)&&C.albs.length){bump(C,i<0?-1:1);return}
   i=Math.max(0,Math.min(C.albs.length-1,i));if(i===C.sel||zooming)return;
   C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);
 }
@@ -1025,9 +1039,12 @@ const drag={on:false,moved:false,x:0,s:0,C:null};
 addEventListener('pointermove',e=>{
   if(!drag.on||!drag.C)return;const dx=e.clientX-drag.x;
   if(Math.abs(dx)>8)drag.moved=true;
-  if(drag.moved)select(drag.C,drag.s-Math.round(dx/90));
+  if(drag.moved){const C=drag.C,n=C.albs.length,want=drag.s-Math.round(dx/90),got=Math.max(0,Math.min(n-1,want));select(C,got);
+    const resid=dx-(drag.s-got)*90,over=want!==got;
+    const off=over?Math.sign(resid)*44*Math.tanh(Math.abs(resid)/160):resid*.3;
+    C.st3.style.transition='none';C.st3.style.translate=off.toFixed(1)+'px 0'}
 });
-addEventListener('pointerup',()=>{if(drag.on){drag.on=false;setTimeout(()=>drag.moved=false,0)}});
+addEventListener('pointerup',()=>{if(drag.on){drag.on=false;const C=drag.C;if(C){C.st3.style.transition='translate .5s cubic-bezier(.3,1.35,.5,1)';C.st3.style.translate='0 0'}setTimeout(()=>drag.moved=false,0)}});
 let wheelT=0;
 addEventListener('resize',()=>{if(!$('#home').hidden)Object.values(crates).forEach(C=>{if(C.loaded)layoutCrate(C)})});
 
@@ -1065,7 +1082,7 @@ async function openFromShelf(C){
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a);placeCov(cov,el.querySelector('.sleeve'));vin.style.visibility='hidden';
   const fly=Promise.all([
     anim(cov,[{opacity:1},{opacity:1,offset:.3},{opacity:0}],750),
-    anim(disc,[{transform:discAt(from,D,70)},{transform:discAt(hero(D),D,250)}],1000),
+    anim(disc,[{transform:discAt(from,D,70)},{transform:discAt({...from,r:from.r*.96},D,62),offset:.1},{transform:discAt({cx:(from.cx+innerWidth/2)/2,cy:(from.cy+innerHeight/2)/2-Math.min(120,innerHeight*.12),r:(from.r+D/2)/2},D,165),offset:.55},{transform:discAt(hero(D),D,250)}],1050),
     anim(bd,[{opacity:0},{opacity:1}],700,{delay:150}),
     anim(svg,[{opacity:0},{opacity:1}],500,{delay:550})
   ]);
@@ -1079,7 +1096,7 @@ async function openFromShelf(C){
   scrollTo(0,0);await sleep(250);
   const to=deckRect(),rot=360+(recAngle%360);
   await Promise.all([
-    anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt(to,D,rot)}],950),
+    anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt({cx:(innerWidth/2+to.cx)/2,cy:(innerHeight/2+to.cy)/2-50,r:(D/2+to.r)/2,ry:(D/2+(to.ry??to.r))/2},D,(250+rot)/2),offset:.5},{transform:discAt(to,D,rot)}],950),
     anim(svg,[{opacity:1},{opacity:0}],400),
     anim(bd,[{opacity:1},{opacity:0}],700,{delay:300})
   ]);
