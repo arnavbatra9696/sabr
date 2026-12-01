@@ -505,7 +505,9 @@ body.film::before{display:none}
 #heroCv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
 /* the photo is a panel, not a backdrop: it rises out of the black and fades back into it on every side */
 #hero::before{content:"";position:absolute;top:0;bottom:0;left:54%;aspect-ratio:646/1200;translate:-50% 0;z-index:-3;pointer-events:none;
-  background:url(assets/img/hero-window.webp) center/cover no-repeat;filter:saturate(.8) brightness(.72) sepia(.12);
+  /* tint: the photo keeps its light but takes the brass from the palette (luminosity over a brass fill), then sits back */
+  background:url(assets/img/hero-window.webp) center/cover no-repeat,linear-gradient(var(--brass),var(--brass));background-blend-mode:luminosity,normal;
+  filter:saturate(.5) brightness(.68) contrast(1.05);
   -webkit-mask-image:radial-gradient(closest-side,#000 42%,transparent);mask-image:radial-gradient(closest-side,#000 42%,transparent)}
 #hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 88%,transparent) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 34%,transparent 60%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
