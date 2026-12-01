@@ -386,7 +386,7 @@ function frame(now){
   const sp=recSpeed/200;recGroup.position.y=flipT<0?.333+.004*sp*Math.sin(recAngle*deg*2):recGroup.position.y;
   // strobe: with the lamp on and the platter locked at 33⅓, the dots look frozen
   const on=motorOn?.();
-  const lockd=on&&Math.abs(recSpeed-200)<3;strobeA=lockd?strobeA+(recSpeed-200)*dt*deg:ra;rim.rotation.y=lockd?strobeA-ra:0;
+  rim.rotation.y=0; // rim turns with the platter, same as the top view
   lens.material.emissiveIntensity+=((on?2.4:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
   strobeLight.intensity=lens.material.emissiveIntensity*1.6;
   leds.s33.material.emissiveIntensity=on?2.2:0;
