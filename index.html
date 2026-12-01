@@ -1644,7 +1644,22 @@ function setVol(v){const nv=Math.min(1,Math.max(0,v));if(!window.D3quietVol&&Mat
 let knobDrag=false;
 const knob=$('#fader');
 let kY=0,kV=0;
-function knobFrom(e){const b=$('#recBox').getBoundingClientRect();setVol(kV+(kY-e.clientY)/(FH*b.height/662))}
+function knobFrom(e){const b=$('#recBox').getBoundingClientRect();fd.t=kV+(kY-e.clientY)/(FH*b.height/662);fKick()}
+/* fader feel, same as the 3D slider: it grips until pushed past breakaway, lags a hair behind the finger,
+   catches in a centre notch, and clunks against its end stops */
+const fd={p:0,t:0,stuck:true,hit:0,raf:0,last:0};
+function fKick(){if(!fd.raf){fd.last=performance.now();fd.raf=requestAnimationFrame(fTick)}}
+function fTick(now){fd.raf=0;const dt=Math.min(.033,(now-fd.last)/1000);fd.last=now;
+  if(fd.stuck&&Math.abs(fd.t-fd.p)<.018){if(knobDrag)fKick();return}
+  fd.stuck=false;
+  let tg=Math.min(1,Math.max(0,fd.t));const dn=tg-.5;if(Math.abs(dn)<.03)tg=.5+dn*.2;
+  const over=fd.t>1?1:fd.t<0?-1:0;
+  if(over&&fd.hit!==over&&(over>0?fd.p>.97:fd.p<.03)){hwSnd('stop');buzz(10);fd.hit=over}else if(!over)fd.hit=0;
+  const np=fd.p+(tg-fd.p)*(1-Math.exp(-dt/.05));
+  if(Math.abs(np-.5)<.006&&Math.abs(fd.p-.5)>=.006){hwSnd('detent');buzz(6)}
+  fd.p=np;setVol(np);
+  if(knobDrag||Math.abs(tg-fd.p)>.001)fKick();else{fd.p=tg;setVol(tg)}
+}
 /* ---------- hardware feel: mechanical sounds, haptics, press states ---------- */
 var lastPtr='mouse';
 addEventListener('pointerdown',e=>{lastPtr=e.pointerType},true);
@@ -1736,9 +1751,9 @@ function testFlip(){
 }
 $('#testFlip').onclick=testFlip;if(new URLSearchParams(location.search).has('debug'))$('#testFlip').hidden=false;
 $('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();hwSnd('lever');buzz(12);toggleNeedle()});
-knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.classList.add('down');hwSnd('grab');knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol});
+knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.classList.add('down');hwSnd('grab');knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol;fd.p=vol;fd.t=vol;fd.stuck=true;fd.hit=0;fKick()});
 knob.addEventListener('pointermove',e=>{if(knobDrag)knobFrom(e)});
-knob.addEventListener('pointerup',()=>{knobDrag=false;knob.classList.remove('down');knob.style.cursor='grab'});
+knob.addEventListener('pointerup',()=>{knobDrag=false;fd.t=Math.min(1,Math.max(0,fd.t));knob.classList.remove('down');knob.style.cursor='grab'});
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
 
 /* ---------- focus, keys ---------- */

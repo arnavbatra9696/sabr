@@ -346,7 +346,7 @@ cv.addEventListener('wheel',e=>{const c=pick(e);if(c!=='as'&&c!=='cw'&&c!=='slid
 let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
-window.D3quietVol=true;
+Object.defineProperty(window,'D3quietVol',{get:()=>!!view3d,configurable:true});
 window.D3={stats:{frames:0,renders:0},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
