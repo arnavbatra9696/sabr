@@ -350,7 +350,7 @@ addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySel
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28},
-             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.45),fov:30}};
+             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:28.5}};
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,to:v};camT=1}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,to:v};camT=0}}
 applyView('persp',true);

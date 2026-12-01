@@ -342,6 +342,22 @@ body.film::before{display:none}
   #player header .tag{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* audit p13: labels in the text face, sentence case; flat UI chrome */
+.btn.small,.kick0,#stat,.capL .no,.cs,.crateSec .play,.sets button,.chips button,#mini span,#player header .tag,#flipBtn,#needleBtn,.readout,.needlebar .hint,.sleeveback .kick,#tracklist li.side-h,.sleeveback .foot,.fcard .kick,.cmeta,.cno,.tl .yr,.tl .mark b{
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+.btn.small,.kick0,#stat,.cs,.sets button,.chips button,.cmeta,.cno,.tl .yr,.tl .mark b,#player header .tag,.sleeveback .foot,.fcard .kick,.sleeveback .kick,#tracklist li.side-h,.capL .no{font-size:13px!important}
+#needleBtn,.crateSec .play,#flipBtn{font-size:15px!important;font-weight:600!important}
+.readout{font-size:14px!important;line-height:1.5!important}
+#mini span{font-size:12px!important}
+.needlebar .hint{font-size:13px!important;border:0!important;padding:0!important;color:var(--fg)!important;opacity:.72}
+.needlebar .hint kbd{font:600 12px system-ui,sans-serif;background:var(--field,rgba(0,0,0,.06));border-radius:4px;padding:2px 6px}
+#needleBtn:hover,.crateSec .play:hover{box-shadow:none!important}
+#home,body.dark #home{background:var(--bg)!important}
+#player{background:var(--bg)!important}
+#ambient{display:none}
+#mini{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
+#flipBtn{backdrop-filter:none!important;background:#0f0d0b!important}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.04)}}
 </style>
 </head>
 <body>
@@ -383,7 +399,7 @@ body.film::before{display:none}
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
-    <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="Camera (V)">3D view</button><button class="btn" id="fxBtn" title="Surface noise (C)">Crackle on</button><button class="btn" id="focusBtn" title="Focus mode (F)">Focus</button></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="3D view (V)" aria-pressed="true">3D</button><button class="btn" id="fxBtn" title="Surface noise (C)" aria-pressed="true">Crackle</button><button class="btn" id="focusBtn" title="Focus mode (F)" aria-pressed="false">Focus</button></div>
   </header>
   <section class="stage">
     <div class="deckcol">
@@ -589,8 +605,8 @@ body.film::before{display:none}
       </div>
       <div class="needlebar">
         <button id="needleBtn">Set the needle down</button>
-        <span class="hint">Space needle &middot; S start/stop</span>
-        <button class="btn small" id="testFlip" title="Prototype: skip to the end of this side">Test flip</button>
+        <span class="hint"><kbd>Space</kbd> lifts the needle &middot; <kbd>S</kbd> starts and stops</span>
+        <button class="btn small" id="testFlip" title="Skip to the end of this side" hidden>Test flip</button>
         <div class="readout" id="readout"></div>
       </div>
     </div>
@@ -711,7 +727,7 @@ function fxTick(){
   const g=fxOn&&playing?.3*vol:0;
   if(Math.abs(g-fxLast)>.001){fxLast=g;fxGain.gain.setTargetAtTime(g,actx.currentTime,g?.05:.03)}
 }
-function setFx(v){fxOn=v;ls.set('ftb:fx',v?'on':'off');$('#fxBtn').classList.toggle('solid',v);$('#fxBtn').textContent=v?'Crackle on':'Crackle off'}
+function setFx(v){fxOn=v;ls.set('ftb:fx',v?'on':'off');$('#fxBtn').classList.toggle('solid',v);$('#fxBtn').setAttribute('aria-pressed',v)}
 /* run-out groove: the needle rides the locked groove, thumping once per turn */
 function startRunout(){runout=true;liftTarget=0;armSlow=true;armTarget=phiAt(1.06);clearInterval(runoutT);runoutT=setInterval(()=>thunk(.3),1800)}
 function stopRunout(){runout=false;clearInterval(runoutT)}
@@ -1093,7 +1109,7 @@ setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
 /* ---------- camera: a fixed 3D view of the deck, or straight down ---------- */
 let view3d=ls.get('ftb:view')!=='top';
 function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
-  $('#viewBtn').textContent=v?'3D view':'Top view';$('#viewBtn').classList.toggle('solid',v);
+  $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);
   if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
 setView(view3d);
 $('#viewBtn').onclick=()=>setView(!view3d);
@@ -1347,7 +1363,7 @@ async function openAlbum(a,o={}){
       $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
       $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
-  }catch(e){toast("Couldn't pull that record ("+(e.status||e.message)+").")}
+  }catch(e){toast("Spotify won't play this one. Try another record.");console.warn('record load',e)}
   finally{$('#loading').hidden=true}
 }
 function renderSleeve(){
@@ -1432,11 +1448,11 @@ async function startAt(idx,sec){
     await api('/me/player/play?device_id='+deviceId,{method:'PUT',body:{context_uri:'spotify:album:'+album.id,offset:{position:idx},position_ms:Math.round(sec*1000)}});
     api('/me/player/shuffle?state=false&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
     api('/me/player/repeat?state=off&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
-  }catch(e){toast(e.status===404?'Spotify device not ready — try again in a moment.':"Couldn't start playback ("+(e.status||'?')+").");st={...st,paused:true};liftTarget=1;updateNeedleBtn()}
+  }catch(e){toast(e.status===404?'Spotify isn’t ready yet. Try again in a moment.':'Playback didn’t start. Check that Spotify Premium is active, then try again.');console.warn('playback',e);st={...st,paused:true};liftTarget=1;updateNeedleBtn()}
 }
 function enforce(e){
   if(Date.now()<cool)return;cool=Date.now()+3000;
-  toast('Front to back — back to the groove.');
+  toast('No skipping. Back where you were.');
   startAt(cur,Math.max(0,Math.min(e,tracks[cur].dur-2)));
 }
 function onState(s){
@@ -1621,7 +1637,7 @@ function testFlip(){
   motor=true;startFx();fxRate(1,0);
   cur=sides[other].from;beginFlip();updateTrackUI();
 }
-$('#testFlip').onclick=testFlip;
+$('#testFlip').onclick=testFlip;if(new URLSearchParams(location.search).has('debug'))$('#testFlip').hidden=false;
 $('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();hwSnd('lever');buzz(12);toggleNeedle()});
 knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.classList.add('down');hwSnd('grab');knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol});
 knob.addEventListener('pointermove',e=>{if(knobDrag)knobFrom(e)});
@@ -1629,7 +1645,7 @@ knob.addEventListener('pointerup',()=>{knobDrag=false;knob.classList.remove('dow
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
 
 /* ---------- focus, keys ---------- */
-function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);if(v)wake();bumpIdle()}
+function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v)wake();bumpIdle()}
 $('#focusBtn').onclick=()=>setFocus(!document.body.classList.contains('focus'));
 async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
 let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(document.body.classList.contains('focus')&&!st.paused)document.body.classList.add('idle')},3500)}
@@ -1674,7 +1690,7 @@ $('#connect').onclick=()=>{
   const q=new URLSearchParams(location.search);
   if(q.get('code')){
     try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:ls.get('ftb:verifier')||''})}
-    catch{ss.set('ftb:failed','1');toast('Spotify login failed. Check the redirect URI matches exactly.',6000)}
+    catch{ss.set('ftb:failed','1');toast('Spotify rejected the login. The redirect URI must be exactly '+location.origin+'/',7000)}
     history.replaceState({},'',REDIRECT);
   }
   const reconnect=()=>{if(CID()&&!ss.get('ftb:failed')){ss.set('ftb:failed','1');login()}else boot()};
