@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Front to Back</title>
+<title>The Shelf · analog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -106,8 +106,8 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
 @keyframes blink{50%{opacity:.25}}
 .cs.done{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 45%,transparent)}
 .playrow{display:flex;justify-content:center;margin-top:4px}
-#playSel{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:.9em 1.9em;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
-#playSel:hover{transform:translateY(-2px);box-shadow:0 12px 26px var(--shadow)}
+.crateSec .play{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:.9em 1.9em;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.crateSec .play:hover{transform:translateY(-2px);box-shadow:0 12px 26px var(--shadow)}
 /* set tabs: a pill slides under the active one */
 .sets{position:relative;align-self:center;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .sets button{position:relative;z-index:1;background:none;border:0;border-radius:999px;padding:.6em 1.15em;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .35s}
@@ -255,6 +255,74 @@ body.focus.idle{cursor:none}
 #toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);padding:9px 18px;border-radius:999px;max-width:90vw;font-size:14px;box-shadow:0 10px 30px var(--shadow)}
 #loading{position:fixed;inset:0;z-index:55;background:var(--overlay);display:grid;place-items:center;font:italic 22px var(--serif);color:var(--muted)}
 
+/* ---------- The Shelf: three crates, one page ---------- */
+#crates{display:flex;flex-direction:column;gap:clamp(48px,8vh,110px);margin-top:clamp(4px,1vh,14px)}
+.crateSec{position:relative;max-width:1240px;width:100%;margin:0 auto}
+.crateHead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;margin-bottom:clamp(8px,1.6vh,18px)}
+.crateHead .ch{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+.cno{font:500 11px var(--mono);letter-spacing:.2em;color:var(--brass)}
+.crateHead h2{font-size:clamp(28px,2.8vw,40px);letter-spacing:-.02em;line-height:1}
+.cmeta{font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.crateSec .chips{margin:0;justify-content:flex-end;min-height:0}
+.crateSec .crate{--W:clamp(200px,min(22vw,34vh),310px);height:calc(var(--W) * 1.3)}
+.cload{position:absolute;inset:0;display:grid;place-items:center;font:italic 18px var(--serif);color:var(--muted);z-index:2}
+.crateSec .capStage{height:150px}
+.crateSec .shelfNote{max-width:980px;margin:10px auto 0;color:var(--muted);font-size:13px;text-align:center}
+.crateSec .shelfNote:empty{display:none}
+/* the crate's front board: sleeves stand behind a stencilled wooden lip */
+.crate .board{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--W) * 1.02);width:min(100% - 40px,calc(var(--W) * 3.6));height:calc(var(--W) * .14);z-index:150;pointer-events:none;
+  border-radius:3px 3px 6px 6px;display:grid;place-items:center;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 37px,rgba(0,0,0,.05) 38px 40px),
+    repeating-linear-gradient(2deg,rgba(255,255,255,.06) 0 2px,rgba(0,0,0,.04) 3px 7px),
+    linear-gradient(180deg,var(--wood1),var(--wood2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 6px rgba(0,0,0,.25),0 18px 28px -14px var(--shadow)}
+.crate .board::before,.crate .board::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9e2d2,#6f6656);box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.crate .board::before{left:14px}.crate .board::after{right:14px}
+.crate .board span{font:600 clamp(9px,.9vw,12px) var(--mono);letter-spacing:.32em;text-transform:uppercase;color:rgba(30,20,8,.55);mix-blend-mode:multiply;filter:blur(.2px)}
+body.dark .crate .board span{color:rgba(255,240,215,.28);mix-blend-mode:normal}
+.crateSec .crate::after{display:none}
+.crateSec .sleeve,body.dark .crateSec .sleeve{-webkit-box-reflect:below 0 linear-gradient(transparent,transparent)}
+/* worn sleeves: ring wear, soft edges, paper grain */
+.rec .gloss{background:
+  linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.07)),
+  radial-gradient(circle at 50% 50%,transparent 40.5%,rgba(255,255,255,.10) 42%,rgba(0,0,0,.05) 44%,transparent 46%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 22px rgba(40,25,5,.22)}
+.rec .gloss::after{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;border-radius:2px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#home.enter .crateSec{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+#home.enter .crateSec:nth-child(2){animation-delay:.08s}#home.enter .crateSec:nth-child(3){animation-delay:.16s}
+
+/* ---------- 3D turntable ---------- */
+.deckwrap{perspective:1900px;perspective-origin:50% 20%}
+.deck3d{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform-origin:50% 58%;
+  transform:rotateX(calc(var(--tilt,0deg) + var(--px,0deg))) rotateY(var(--py,0deg));transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+body.view3d .deck3d{--tilt:34deg}
+body.view3d .deckwrap{margin-top:-2%;margin-bottom:1%}
+.deck3d .edge{position:absolute;left:1.4%;right:1.4%;top:98.2%;height:30px;transform-origin:50% 0;transform:rotateX(-90deg);border-radius:0 0 12px 12px;
+  background:linear-gradient(180deg,#3b3936 0,#1b1a18 18%,#0f0e0d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:space-between;padding:0 4%}
+.deck3d .edge::before{content:"";position:absolute;left:0;right:0;top:46%;height:2px;background:linear-gradient(90deg,transparent,rgba(214,206,190,.35) 20%,rgba(214,206,190,.35) 80%,transparent)}
+.deck3d .edge i{width:9%;height:60%;border-radius:4px;background:linear-gradient(#2c2b29,#090908)}
+.deck3d .floor{position:absolute;left:4%;right:4%;top:6%;bottom:-2%;transform:translateZ(-34px);border-radius:24px;background:rgba(0,0,0,.55);filter:blur(22px);opacity:0;transition:opacity .9s}
+body.view3d .deck3d .floor{opacity:.55}
+/* the record, lifted and turned over in 3D */
+.flip3d{position:absolute;left:6.9%;top:8.846%;width:66.2%;height:84.87%;transform-style:preserve-3d;pointer-events:none}
+.flip3d .fsh{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.35) 70%,transparent);opacity:.0}
+.flip3d .fd{position:absolute;inset:0;transform-style:preserve-3d}
+.flip3d .face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:conic-gradient(from 20deg,rgba(255,255,255,0),rgba(255,255,255,.09) 7%,rgba(255,255,255,0) 15%,rgba(255,255,255,0) 50%,rgba(255,255,255,.09) 57%,rgba(255,255,255,0) 65%),repeating-radial-gradient(circle,#0b0b0c 0 2px,#18181a 2px 3.4px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.45)}
+.flip3d .face.b{transform:rotateY(180deg)}
+.flip3d .lab{position:absolute;left:34.3%;top:34.3%;width:31.4%;height:31.4%;border-radius:50%;background:var(--accent) center/cover;box-shadow:0 0 0 8px rgba(0,0,0,.35)}
+.flip3d .lab::after{content:"";position:absolute;left:47%;top:47%;width:6%;height:6%;border-radius:50%;background:#d9d3c6}
+.flip3d .face b{position:absolute;left:0;right:0;top:69%;text-align:center;font:500 clamp(8px,.8vw,11px) var(--mono);letter-spacing:.3em;color:#efe6d2}
+#viewBtn.solid{background:var(--fg);color:var(--bg)}
+
+/* ---------- film: grain, dust and vignette rendered by a tiny shader ---------- */
+#film{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:48;mix-blend-mode:soft-light;opacity:.85}
+body.dark #film{opacity:.7}
+body.film::before{display:none}
+
 @media(max-width:900px){
   .stage{grid-template-columns:1fr}
   .deckwrap{width:100%}
@@ -284,26 +352,16 @@ body.focus.idle{cursor:none}
 <main id="home" hidden>
   <header>
     <div>
-      <div class="kick0">The listening room</div>
-      <h1>Front <em>to</em> back.</h1>
-      <p class="sub">Nine records. Pick one, drop the needle, and hear it the way it was made.</p>
+      <div class="kick0">analog</div>
+      <h1>The <em>Shelf</em>.</h1>
+      <p class="sub">Three crates, oldest to newest. Flip through, pull a record, hear it front to back.</p>
     </div>
     <div class="hright">
       <button class="btn small" id="themeBtn">Lights off</button>
       <div id="stat"></div>
     </div>
   </header>
-  <nav class="sets" id="sets" aria-label="Collections"><i></i><button data-set="mine">Your shelf</button><button data-set="classic">Classics</button><button data-set="new">New &amp; acclaimed</button></nav>
-  <div class="chips" id="chips"></div>
-  <div class="crate" id="crate"><div class="stage3" id="stage3"></div></div>
-  <div class="deckinfo">
-    <button class="arrow" id="prevRec" aria-label="Previous record">&larr;</button>
-    <div class="capStage" id="capStage" aria-live="polite"></div>
-    <button class="arrow" id="nextRec" aria-label="Next record">&rarr;</button>
-  </div>
-  <div class="playrow"><button class="btn solid" id="playSel">Put it on</button></div>
-  <div class="tl" id="tl"></div>
-  <div id="shelfNote"></div>
+  <div id="crates"></div>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
 <div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
@@ -313,11 +371,12 @@ body.focus.idle{cursor:none}
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
-    <div style="display:flex;gap:8px"><button class="btn" id="fxBtn" title="Surface noise (C)">Crackle on</button><button class="btn" id="focusBtn" title="Focus mode (F)">Focus</button></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="Camera (V)">3D view</button><button class="btn" id="fxBtn" title="Surface noise (C)">Crackle on</button><button class="btn" id="focusBtn" title="Focus mode (F)">Focus</button></div>
   </header>
   <section class="stage">
     <div class="deckcol">
       <div class="deckwrap">
+        <div class="deck3d"><div class="floor"></div>
         <svg id="deck" viewBox="0 0 1000 780" role="img" aria-label="Turntable">
           <defs>
             <linearGradient id="gPlinth" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#2a2927"/><stop offset=".55" stop-color="#171615"/><stop offset="1" stop-color="#0c0c0b"/></linearGradient>
@@ -344,6 +403,7 @@ body.focus.idle{cursor:none}
           <rect x="150" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
           <rect x="600" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
 
+          <circle id="recBox" cx="400" cy="400" r="331" fill="none" pointer-events="none"/>
           <g transform="translate(400,400)">
             <circle r="354" fill="#000" opacity=".6" transform="translate(5,9)" filter="url(#fBlur)"/>
             <g id="platRot">
@@ -457,6 +517,9 @@ body.focus.idle{cursor:none}
             <g id="armHit"><line x1="-60" y1="0" x2="456" y2="0" stroke="transparent" stroke-width="56"/><circle r="52" fill="transparent"/></g>
           </g>
         </svg>
+        <div class="flip3d" id="flip3d" hidden><div class="fsh"></div><div class="fd"><div class="face a"><div class="lab"></div><b></b></div><div class="face b"><div class="lab"></div><b></b></div></div></div>
+        <div class="edge"><i></i><i></i></div>
+        </div>
         <button id="flipBtn" hidden>Side complete &middot; Flip the record</button>
       </div>
       <div class="needlebar">
@@ -637,22 +700,20 @@ async function resolveAlbums(){
   L.textContent='Pulling the record…';ls.set(key,JSON.stringify(out));return out;
 }
 const doneInfo=id=>jget('ftb:done:'+id);
-/* the crate: flip through, the chosen record faces you and its vinyl slides out */
-let shelfEls=[],shelfAlb=[],sel=0,zooming=false;
-/* collections: your own shelf, plus curated discovery sets from discover.json */
-let setKey=['mine','classic','new'].includes(ls.get('ftb:set'))?ls.get('ftb:set'):'mine',genre='all',disc=null;
-const SUBS={
-  mine:n=>`Your shelf: ${n} records. Pick one, drop the needle, and hear it the way it was made.`,
-  classic:()=>'Records critics keep coming back to. Start to finish, as intended.',
-  new:()=>'Recent albums critics loved, heard the way they were sequenced.'
-};
+/* ---------- The Shelf: three crates on one page, each flips through in release order ---------- */
+const CRATES=[
+  {key:'mine',no:'01',title:'Your crate',blurb:'Your records'},
+  {key:'classic',no:'02',title:'Classics',blurb:'Records critics keep coming back to'},
+  {key:'new',no:'03',title:'New & acclaimed',blurb:'Recent albums critics loved'}
+];
+let crates={},active=null,openedFrom=null,zooming=false,disc=null,shelfBuilt=false;
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-async function resolveSet(key){
+const byYear=(a,b)=>(+a.year||9999)-(+b.year||9999);
+async function resolveSet(key,onProg){
   if(!disc)disc=await fetch('discover.json',{cache:'no-cache'}).then(r=>r.json());
   const items=disc[key]||[],cache=jget('ftb:disc',{}),ck=x=>x.artist+'|'+x.title;
   const todo=items.filter(x=>!cache[ck(x)]);let n=0;const tot=todo.length;
-  const L=$('#loading'),txt=L.textContent;
-  if(tot){L.hidden=false;L.textContent=`Pulling sleeves… 0/${tot}`}
+  if(tot)onProg?.(0,tot);
   const work=async()=>{while(todo.length){const x=todo.shift();
     try{
       const r=await api('/search?type=album&limit=8&q='+encodeURIComponent(`album:${x.title} artist:${x.artist}`));
@@ -660,149 +721,164 @@ async function resolveSet(key){
       const a=it.find(y=>norm(y.name)===t)||it.find(y=>norm(y.name).startsWith(t))||it.find(y=>y.album_type==='album')||it[0];
       cache[ck(x)]=a?{id:a.id,cover:a.images?.[0]?.url}:{missing:1};
     }catch(e){if(e.status===429)await sleep(1500)}
-    L.textContent=`Pulling sleeves… ${++n}/${tot}`}};
-  try{await Promise.all([work(),work(),work()])}finally{L.hidden=true;L.textContent='Pulling the record…'}
+    onProg?.(++n,tot)}};
+  await Promise.all([work(),work(),work()]);
   ls.set('ftb:disc',JSON.stringify(cache));
   return items.map(x=>{const c=cache[ck(x)];return c?.id?{id:c.id,cover:c.cover,name:x.title,artist:x.artist,year:x.year,note:x.note,tags:x.tags}:{missing:`${x.title} (${x.artist})`,tags:x.tags}});
 }
-function paintSets(){
-  const nav=$('#sets');nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.set===setKey));
-  const b=nav.querySelector('.on'),i=nav.querySelector('i');if(b&&b.offsetWidth){i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}
-  $('#home').classList.toggle('disc',setKey!=='mine');
+function buildShelf(){
+  if(shelfBuilt)return;shelfBuilt=true;
+  const host=$('#crates');host.innerHTML='';
+  for(const c of CRATES){
+    const s=document.createElement('section');s.className='crateSec';s.dataset.set=c.key;
+    s.innerHTML=`<div class="crateHead"><div class="ch"><span class="cno">${c.no}</span><h2></h2><span class="cmeta"></span></div><div class="chips"></div></div>
+<div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
+<div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
+<div class="playrow"><button class="btn solid play">Put it on</button></div><div class="shelfNote"></div>`;
+    s.querySelector('h2').textContent=c.title;
+    s.querySelector('.board span').textContent=`Crate ${c.no} · ${c.title}`;
+    host.appendChild(s);
+    const C=crates[c.key]={...c,sec:s,st3:s.querySelector('.stage3'),cap:s.querySelector('.capStage'),els:[],albs:[],all:[],sel:0,genre:'all',loaded:false,loading:null};
+    s.querySelector('.prev').onclick=()=>select(C,C.sel-1);
+    s.querySelector('.next').onclick=()=>select(C,C.sel+1);
+    s.querySelector('.play').onclick=()=>openFromShelf(C);
+    s.querySelector('.chips').addEventListener('click',async e=>{
+      const b=e.target.closest('button');if(!b||b.dataset.g===C.genre||zooming)return;
+      C.genre=b.dataset.g;const cr=s.querySelector('.crate');cr.classList.add('swap');await sleep(220);
+      paintCrate(C,{sel:0});cr.classList.remove('swap');
+    });
+    const cr=s.querySelector('.crate');
+    cr.addEventListener('pointerdown',e=>{if(e.button)return;active=C;drag.C=C;drag.on=true;drag.moved=false;drag.x=e.clientX;drag.s=C.sel});
+    cr.addEventListener('wheel',e=>{
+      const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;if(!d)return;
+      e.preventDefault();const now=Date.now();if(now-wheelT<220)return;wheelT=now;active=C;select(C,C.sel+Math.sign(d));
+    },{passive:false});
+    s.addEventListener('pointerenter',()=>{active=C});
+    s.addEventListener('focusin',()=>{active=C});
+  }
+  active=crates.mine;
+  /* discovery crates pull their sleeves when you scroll near them */
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const C=crates[en.target.dataset.set];if(!C.loaded)loadCrate(C)}}),{rootMargin:'300px 0px'});
+  Object.values(crates).forEach(C=>{if(C.key!=='mine')io.observe(C.sec)});
 }
-$('#sets').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||b.dataset.set===setKey||zooming)return;
-  setKey=b.dataset.set;genre='all';ls.set('ftb:set',setKey);paintSets();
-  $('#crate').classList.add('swap');await sleep(220);
-  await renderShelf({quiet:true});$('#crate').classList.remove('swap');
-});
-$('#chips').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b||b.dataset.g===genre||zooming)return;
-  genre=b.dataset.g;$('#crate').classList.add('swap');await sleep(220);
-  await renderShelf({quiet:true,sel:0});$('#crate').classList.remove('swap');
-});
-const selKey=()=>'ftb:sel:'+setKey+(genre==='all'?'':':'+genre);
-async function renderShelf(opts={}){
-  show('home');paintSets();
-  const tok=renderShelf.tok=(renderShelf.tok||0)+1;
-  let list;
-  if(setKey==='mine'){
-    if(!shelf.length){$('#loading').hidden=false;try{shelf=await resolveAlbums()}finally{$('#loading').hidden=true}}
-    list=shelf;
-  }else{
-    try{list=await resolveSet(setKey)}catch{list=[];toast("Couldn't load the discovery list.")}
+async function loadCrate(C){
+  if(C.loading)return C.loading;
+  return C.loading=(async()=>{
+    const ld=C.sec.querySelector('.cload');
+    try{
+      let list;
+      if(C.key==='mine'){
+        if(!shelf.length){$('#loading').hidden=false;try{shelf=await resolveAlbums()}finally{$('#loading').hidden=true}}
+        list=shelf;
+      }else{
+        ld.hidden=false;ld.textContent='Pulling sleeves…';
+        list=await resolveSet(C.key,(n,t)=>{ld.textContent=`Pulling sleeves… ${n}/${t}`});
+      }
+      C.all=list.slice().sort(byYear);C.loaded=true;
+    }catch{ld.hidden=false;ld.textContent="Couldn't pull this crate. Reload to try again.";C.loading=null;return}
+    ld.hidden=true;paintCrate(C);
+  })();
+}
+const selKeyOf=C=>'ftb:sel:'+C.key+(C.genre==='all'?'':':'+C.genre);
+function paintCrate(C,opts={}){
+  const s=C.sec,chips=s.querySelector('.chips');chips.innerHTML='';
+  if(C.key!=='mine'){
+    const tags=[...new Set(C.all.flatMap(a=>a.tags||[]))].sort();
+    ['all',...tags].forEach(g=>{const b=document.createElement('button');b.dataset.g=g;b.textContent=g==='all'?'Everything':g;b.classList.toggle('on',g===C.genre);chips.appendChild(b)});
   }
-  if(tok!==renderShelf.tok)return;
-  const chips=$('#chips');chips.innerHTML='';
-  if(setKey!=='mine'){
-    const tags=[...new Set(list.flatMap(a=>a.tags||[]))].sort();
-    ['all',...tags].forEach(g=>{const c=document.createElement('button');c.dataset.g=g;c.textContent=g==='all'?'Everything':g;c.classList.toggle('on',g===genre);chips.appendChild(c)});
-    if(genre!=='all')list=list.filter(a=>(a.tags||[]).includes(genre));
-  }
-  $('#home .sub').textContent=SUBS[setKey](list.filter(a=>!a.missing).length);
-  const miss=[];let nDone=0;shelfEls=[];shelfAlb=[];
-  const st3=$('#stage3');st3.innerHTML='';
+  const list=C.genre==='all'?C.all:C.all.filter(a=>(a.tags||[]).includes(C.genre));
+  const miss=[];C.els=[];C.albs=[];C.st3.innerHTML='';
   for(const a of list){
     if(a.missing){miss.push(a.missing);continue}
-    const d=doneInfo(a.id);if(d?.n)nDone++;
-    const i=shelfAlb.length;
+    const d=doneInfo(a.id),i=C.albs.length;
     const c=document.createElement('button');c.className='rec';c.setAttribute('aria-label',`${a.name} by ${a.artist}`);
     c.innerHTML='<div class="vinyl"></div><img class="sleeve" alt="" draggable="false"><div class="gloss"></div><span class="seal" hidden></span>';
     c.querySelector('.sleeve').src=a.cover||'';
-    if(d?.n){const s=c.querySelector('.seal');s.hidden=false;s.textContent=d.n>1?'×'+d.n:'✓';s.title='Played front to back'}
-    c.onclick=()=>{if(drag.moved)return;i===sel?openFromShelf():select(i)};
-    st3.appendChild(c);shelfEls.push(c);shelfAlb.push(a);
+    if(d?.n){const sl=c.querySelector('.seal');sl.hidden=false;sl.textContent=d.n>1?'×'+d.n:'✓';sl.title='Played front to back'}
+    c.onclick=()=>{if(drag.moved)return;active=C;i===C.sel?openFromShelf(C):select(C,i)};
+    C.st3.appendChild(c);C.els.push(c);C.albs.push(a);
   }
-  const want=opts.sel??+(ls.get(selKey())||0);
-  sel=Math.max(0,Math.min(shelfAlb.length-1,want|0));
-  buildTimeline();layoutCrate();caption(true);
-  $('#stat').innerHTML=`<b>${nDone}</b> of ${shelfEls.length} played front to back`;
-  $('#shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
-  requestAnimationFrame(paintSets);
+  let want=opts.sel??+(ls.get(selKeyOf(C))||0);
+  if(opts.id){const k=C.albs.findIndex(x=>x.id===opts.id);if(k>=0)want=k}
+  C.sel=Math.max(0,Math.min(C.albs.length-1,want|0));
+  layoutCrate(C);caption(C,true);
+  const ys=C.albs.map(a=>+a.year).filter(Boolean);
+  s.querySelector('.cmeta').textContent=`${C.blurb} · ${C.albs.length} records`+(ys.length?` · ${Math.min(...ys)} → ${Math.max(...ys)}`:'');
+  s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
+  updateStat();
+}
+function updateStat(){
+  const M=crates.mine;if(!M)return;
+  const n=M.all.filter(a=>!a.missing&&doneInfo(a.id)?.n).length,t=M.all.filter(a=>!a.missing).length;
+  $('#stat').innerHTML=`<b>${n}</b> of ${t} in your crate played front to back`;
+}
+/* show The Shelf. opts.focus={crate,id}: land on that record; opts.quiet: no entrance animation */
+async function renderShelf(opts={}){
+  show('home');buildShelf();
+  await loadCrate(crates.mine);
+  Object.values(crates).forEach(C=>{if(C.loaded)paintCrate(C,opts.focus&&opts.focus.crate===C?{id:opts.focus.id}:{})});
   if(!opts.quiet)enterHome();
 }
 function enterHome(){const h=$('#home');h.classList.remove('enter');void h.offsetWidth;h.classList.add('enter')}
-function layoutCrate(){
-  const W=$('#stage3').offsetWidth||260;
-  shelfEls.forEach((el,i)=>{
-    const d=i-sel,a=Math.abs(d),s=Math.sign(d);
+function layoutCrate(C){
+  const W=C.st3.offsetWidth||260;
+  C.els.forEach((el,i)=>{
+    const d=i-C.sel,a=Math.abs(d),s=Math.sign(d);
     el.classList.toggle('on',d===0);
     el.style.zIndex=100-a;
     el.style.transform=d===0?'perspective(1600px) translateZ(90px)':`perspective(1600px) translateX(${(s*(W*1.1+(a-1)*W*.27)).toFixed(1)}px) translateZ(${-160-a*30}px) rotateY(${-s*55}deg)`;
-    el.style.opacity=a>4?0:1;el.style.pointerEvents=a>4?'none':'';
+    el.style.opacity=a>5?0:1;el.style.pointerEvents=a>5?'none':'';
     el.tabIndex=d===0?0:-1;
   });
 }
-function select(i){
-  i=Math.max(0,Math.min(shelfAlb.length-1,i));if(i===sel||zooming)return;
-  sel=i;ls.set(selKey(),i);layoutCrate();caption();
+function select(C,i){
+  i=Math.max(0,Math.min(C.albs.length-1,i));if(i===C.sel||zooming)return;
+  C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);
 }
 /* caption: old line drifts up and blurs away, new one rises in */
-function caption(instant){
-  const a=shelfAlb[sel],host=$('#capStage');if(!a)return;
+function caption(C,instant){
+  const a=C.albs[C.sel],host=C.cap;
   host.querySelectorAll('.capL').forEach(o=>{if(instant)o.remove();else{o.classList.add('out');setTimeout(()=>o.remove(),600)}});
+  const prev=C.sec.querySelector('.prev'),next=C.sec.querySelector('.next');
+  prev.disabled=C.sel<=0;next.disabled=C.sel>=C.albs.length-1;
+  if(!a)return;
   const d=doneInfo(a.id),prog=ls.get('ftb:prog:'+a.id);
   const L=document.createElement('div');L.className='capL'+(instant?'':' in');
   L.innerHTML='<div class="no"></div><div class="ct"></div><div class="ca"></div>'+(a.note?'<div class="why"></div>':'')+'<div class="cs"></div>';
   if(a.note)L.querySelector('.why').textContent=a.note;
-  L.querySelector('.no').textContent=`No. ${String(sel+1).padStart(2,'0')}${a.year?' · '+a.year:''}`;
+  L.querySelector('.no').textContent=`No. ${String(C.sel+1).padStart(2,'0')}${a.year?' · '+a.year:''}`;
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
-  const cs=L.querySelector('.cs');cs.textContent=prog?prog:d?.n?`Played ${d.n}×`:'Unplayed';cs.classList.add(prog?'prog':d?.n?'done':'new');
+  const playingNow=mounted&&album&&album.id===a.id&&!finished;
+  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`:'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
   host.appendChild(L);
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
-  $('#prevRec').disabled=sel===0;$('#nextRec').disabled=sel===shelfAlb.length-1;
-  $('#playSel').textContent=prog?'Pick it back up':'Put it on';
-  const m=$('#tl .mark');if(m&&tlPos){m.style.left=tlPos(+a.year||tlY0)+'%';m.querySelector('b').textContent=a.year||''}
+  C.sec.querySelector('.play').textContent=playingNow?'Back to the deck':prog?'Pick it back up':'Put it on';
 }
-/* year timeline: waveform ticks, one pin per record, a marker that slides */
-let tlPos=null,tlY0=0;
-function buildTimeline(){
-  const tl=$('#tl');tl.innerHTML='';tlPos=null;
-  const ys=shelfAlb.map(a=>+a.year).filter(Boolean);if(!ys.length)return;
-  let y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;if(y1-y0<6){y0-=3;y1+=3}
-  tlY0=y0;tlPos=y=>(y-y0)/(y1-y0)*100;
-  const bars=document.createElement('div');bars.className='bars';
-  const n=(y1-y0)*4+1;
-  for(let i=0;i<n;i++){const t=document.createElement('i'),yr=i%4===0;
-    const h=yr?22:5+Math.abs(Math.sin(i*1.73)+Math.sin(i*.41))*6;
-    t.style.height=h.toFixed(1)+'px';if(yr)t.className='y';bars.appendChild(t)}
-  tl.appendChild(bars);
-  const step=y1-y0>24?10:5;
-  for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step){const l=document.createElement('span');l.className='yr';l.style.left=tlPos(y)+'%';l.textContent=y;tl.appendChild(l)}
-  const seen={};
-  shelfAlb.forEach((a,i)=>{
-    const y=+a.year;if(!y)return;const k=seen[y]=(seen[y]||0)+1;
-    const p=document.createElement('button');p.className='pin'+(doneInfo(a.id)?.n?' dn':'');
-    p.style.left=`calc(${tlPos(y)}% + ${(k-1)*6}px)`;p.title=`${a.name} · ${a.year}`;p.setAttribute('aria-label',p.title);
-    p.onclick=()=>select(i);tl.appendChild(p);
-  });
-  const m=document.createElement('div');m.className='mark';m.innerHTML='<b></b>';tl.appendChild(m);
-}
-$('#prevRec').onclick=()=>select(sel-1);
-$('#nextRec').onclick=()=>select(sel+1);
-$('#playSel').onclick=()=>openFromShelf();
+const refreshCaptions=()=>Object.values(crates).forEach(C=>{if(C.loaded)caption(C,true)});
 addEventListener('keydown',e=>{
-  if($('#home').hidden||zooming||e.target.matches('textarea,input')||e.metaKey||e.ctrlKey)return;
-  if(e.key==='ArrowLeft'){e.preventDefault();select(sel-1)}
-  else if(e.key==='ArrowRight'){e.preventDefault();select(sel+1)}
-  else if(e.key==='Enter'&&!e.target.matches('button:not(.rec)')){e.preventDefault();openFromShelf()}
+  if($('#home').hidden||zooming||!active||e.target.matches('textarea,input')||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();select(active,active.sel-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();select(active,active.sel+1)}
+  else if(e.key==='Enter'&&!e.target.matches('button:not(.rec)')){e.preventDefault();openFromShelf(active)}
 });
-/* drag / swipe through the crate */
-const drag={on:false,moved:false,x:0,s:0};
-$('#crate').addEventListener('pointerdown',e=>{if(e.button)return;drag.on=true;drag.moved=false;drag.x=e.clientX;drag.s=sel});
+/* the crate nearest the middle of the screen is the one the arrow keys drive */
+addEventListener('scroll',()=>{
+  if($('#home').hidden||!shelfBuilt)return;
+  let best=null,bd=1e9;
+  Object.values(crates).forEach(C=>{const b=C.sec.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-innerHeight/2);if(d<bd){bd=d;best=C}});
+  if(best)active=best;
+},{passive:true});
+/* drag / swipe through a crate */
+const drag={on:false,moved:false,x:0,s:0,C:null};
 addEventListener('pointermove',e=>{
-  if(!drag.on)return;const dx=e.clientX-drag.x;
+  if(!drag.on||!drag.C)return;const dx=e.clientX-drag.x;
   if(Math.abs(dx)>8)drag.moved=true;
-  if(drag.moved)select(drag.s-Math.round(dx/90));
+  if(drag.moved)select(drag.C,drag.s-Math.round(dx/90));
 });
 addEventListener('pointerup',()=>{if(drag.on){drag.on=false;setTimeout(()=>drag.moved=false,0)}});
 let wheelT=0;
-$('#crate').addEventListener('wheel',e=>{
-  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;if(!d)return;
-  e.preventDefault();const now=Date.now();if(now-wheelT<220)return;wheelT=now;select(sel+Math.sign(d));
-},{passive:false});
-addEventListener('resize',()=>{if(!$('#home').hidden)layoutCrate()});
+addEventListener('resize',()=>{if(!$('#home').hidden)Object.values(crates).forEach(C=>{if(C.loaded)layoutCrate(C)})});
 
 /* ---------- zoom into the disc, and back out ---------- */
 function zoomDisc(a){
@@ -817,18 +893,21 @@ function zoomDisc(a){
   const cov=Z.querySelector('.cov');cov.src=a.cover||'';
   Z.hidden=false;return {Z,disc,D,cov,bd:Z.querySelector('.bd'),svg:disc.querySelector('svg')};
 }
-const discAt=(r,D,rot)=>`translate(${(r.cx-innerWidth/2).toFixed(1)}px,${(r.cy-innerHeight/2).toFixed(1)}px) scale(${(2*r.r/D).toFixed(4)}) rotate(${rot}deg)`;
+/* r = radius; ry (optional) = vertical radius, so the disc can match the tilted deck */
+const discAt=(r,D,rot)=>`translate(${(r.cx-innerWidth/2).toFixed(1)}px,${(r.cy-innerHeight/2).toFixed(1)}px) scale(${(2*r.r/D).toFixed(4)},${(2*(r.ry??r.r)/D).toFixed(4)}) rotate(${rot}deg)`;
 const rectOf=el=>{const b=el.getBoundingClientRect();return{cx:b.left+b.width/2,cy:b.top+b.height/2,r:Math.min(b.width,b.height)/2}};
-function deckRect(){const m=$('#deck').getScreenCTM();return{cx:m.a*400+m.e,cy:m.d*400+m.f,r:331*m.a}}
+function deckRect(){const b=$('#recBox').getBoundingClientRect();return{cx:b.left+b.width/2,cy:b.top+b.height/2,r:b.width/2,ry:b.height/2}}
 const placeCov=(cov,el)=>{const b=el.getBoundingClientRect();Object.assign(cov.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'})};
 const hero=D=>({cx:innerWidth/2,cy:innerHeight/2,r:D/2});
 const EASE='cubic-bezier(.7,0,.2,1)';
 const anim=(el,kf,ms,o={})=>el.animate(kf,{duration:ms,easing:EASE,fill:'both',...o}).finished.catch(()=>{});
-async function openFromShelf(){
-  const a=shelfAlb[sel],el=shelfEls[sel];if(!a||zooming)return;
+async function openFromShelf(C){
+  C=C||active;if(!C)return;
+  const a=C.albs[C.sel],el=C.els[C.sel];if(!a||zooming)return;
   /* same record still playing in the mini player? just bring it back; anything else replaces it */
   const same=mounted&&album&&album.id===a.id&&!finished;
   if(mounted&&!same)stopAll();
+  openedFrom=C;homeScroll=scrollY;
   zooming=true;document.body.classList.add('zoomin');
   if(same)$('#mini').style.visibility='hidden';
   const vin=el.querySelector('.vinyl'),from=rectOf(vin);
@@ -842,11 +921,11 @@ async function openFromShelf(){
   if(same){await fly;hideMini();docked=false;show('player');updateTrackUI();updateNeedleBtn()}
   else{await openAlbum(a,{quiet:true,beforeShow:()=>fly});await fly}
   if(!mounted){ /* could not load: drop the disc back into its sleeve */
-    show('home');
+    show('home');scrollTo(0,homeScroll);
     await Promise.all([anim(cov,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],800),anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt(from,D,70)}],800),anim(bd,[{opacity:1},{opacity:0}],600)]);
     vin.style.visibility='';Z.hidden=true;zooming=false;document.body.classList.remove('zoomin');return;
   }
-  await sleep(250);
+  scrollTo(0,0);await sleep(250);
   const to=deckRect(),rot=360+(recAngle%360);
   await Promise.all([
     anim(disc,[{transform:discAt(hero(D),D,250)},{transform:discAt(to,D,rot)}],950),
@@ -855,6 +934,7 @@ async function openFromShelf(){
   ]);
   Z.hidden=true;vin.style.visibility='';zooming=false;document.body.classList.remove('zoomin');
 }
+let homeScroll=0;
 /* ---------- mini player: keep the record spinning while you browse ---------- */
 let miniLast='';
 function showMini(a,hidden){
@@ -873,12 +953,12 @@ function miniTick(){
 }
 /* fully stop whatever is mounted (position is saved so you can pick it back up) */
 function stopAll(){
-  try{player.pause()}catch{};save();mounted=false;motor=false;stopRunout();pendingFlip=false;docked=false;hideMini();document.title='Front to Back';
+  try{player.pause()}catch{};save();mounted=false;motor=false;stopRunout();pendingFlip=false;docked=false;hideMini();document.title='The Shelf · analog';
 }
 /* the mini record grows back into the turntable */
 async function undock(){
   if(zooming||!docked||!mounted)return;
-  zooming=true;document.body.classList.add('zoomin');
+  zooming=true;document.body.classList.add('zoomin');homeScroll=scrollY;
   const a=album,m=$('#mini'),from=rectOf(m.querySelector('.mdisc')),rot0=recAngle%360;
   const {Z,disc,D,bd,svg}=zoomDisc(a);
   await Promise.all([
@@ -886,7 +966,7 @@ async function undock(){
     anim(svg,[{opacity:0},{opacity:0}],1),
     anim(bd,[{opacity:0},{opacity:1}],280)
   ]);
-  hideMini();docked=false;show('player');updateTrackUI();updateNeedleBtn();
+  hideMini();docked=false;show('player');scrollTo(0,0);updateTrackUI();updateNeedleBtn();
   const to=deckRect(),rot=360+(recAngle%360);
   await Promise.all([
     anim(disc,[{transform:discAt(from,D,rot0)},{transform:discAt(to,D,rot)}],900),
@@ -896,7 +976,7 @@ async function undock(){
 }
 $('#mini').onclick=undock;
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
-$('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)caption(true)};
+$('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)refreshCaptions()};
 /* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve
    (or, if the record is still playing, into the mini player) */
 async function leave(){
@@ -905,8 +985,9 @@ async function leave(){
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
   document.body.classList.remove('focus','idle');$('#resume').hidden=true;
   if(keep){save();docked=true}else stopAll();
-  const idx=a?shelfAlb.findIndex(x=>x.id===a.id):-1;
-  if(!canZoom||idx<0){await renderShelf(idx>=0?{sel:idx}:{});if(keep)showMini(a);return}
+  const C=a&&(openedFrom&&openedFrom.all.some(x=>x.id===a.id)?openedFrom:Object.values(crates).find(c=>c.all.some(x=>x.id===a.id)));
+  const focus=C?{crate:C,id:a.id}:null;
+  if(!canZoom||!C){await renderShelf({focus});if(keep)showMini(a);return}
   zooming=true;
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a),from=deckRect(),rot=recAngle%360;
   await Promise.all([
@@ -914,7 +995,9 @@ async function leave(){
     anim(bd,[{opacity:0},{opacity:1}],600),
     anim(svg,[{opacity:0},{opacity:1}],400,{delay:450})
   ]);
-  ls.set(selKey(),idx);await renderShelf({sel:idx,quiet:true});
+  await renderShelf({focus,quiet:true});
+  if(C.albs[C.sel]?.id===a.id)ls.set(selKeyOf(C),C.sel);
+  C.sec.scrollIntoView({block:'center',behavior:'instant'});
   if(keep){
     showMini(a,true);await sleep(100);
     const to=rectOf($('#mini .mdisc'));enterHome();
@@ -925,9 +1008,9 @@ async function leave(){
     ]);
     $('#mini').style.visibility='';Z.hidden=true;zooming=false;return;
   }
-  const vin=shelfEls[sel].querySelector('.vinyl');vin.style.visibility='hidden';
+  const el=C.els[C.sel],vin=el.querySelector('.vinyl');vin.style.visibility='hidden';
   await sleep(150);
-  const to=rectOf(vin);placeCov(cov,shelfEls[sel].querySelector('.sleeve'));enterHome();
+  const to=rectOf(vin);placeCov(cov,el.querySelector('.sleeve'));enterHome();
   await Promise.all([
     anim(cov,[{opacity:0},{opacity:1}],350,{delay:520}),
     anim(disc,[{transform:discAt(hero(D),D,rot-160)},{transform:discAt(to,D,rot-360+70)}],950),
@@ -941,6 +1024,97 @@ function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:
 setTheme(ls.get('ftb:theme')==='dark');
 $('#themeBtn').onclick=()=>setTheme(!document.body.classList.contains('dark'));
 setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
+/* ---------- camera: 3D view of the deck, with a slight parallax as you move ---------- */
+let view3d=ls.get('ftb:view')!=='top';
+function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
+  $('#viewBtn').textContent=v?'3D view':'Top view';$('#viewBtn').classList.toggle('solid',v);
+  if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
+setView(view3d);
+$('#viewBtn').onclick=()=>setView(!view3d);
+let parT=0;
+$('#player').addEventListener('pointermove',e=>{
+  if(!view3d||parT)return;
+  parT=requestAnimationFrame(()=>{parT=0;
+    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5,d=$('.deck3d');
+    d.style.setProperty('--py',(x*5).toFixed(2)+'deg');d.style.setProperty('--px',(-y*3).toFixed(2)+'deg');
+  });
+});
+
+/* ---------- the flip: lift the record off the platter, turn it over, set it down ---------- */
+async function flipRecord(fromSide,toSide){
+  const F=$('#flip3d'),fd=F.querySelector('.fd'),sh=F.querySelector('.fsh');
+  F.querySelectorAll('.lab').forEach(l=>l.style.backgroundImage=album?.cover?`url("${album.cover}")`:'none');
+  F.querySelector('.a b').textContent='SIDE '+'AB'[fromSide]+' · 33⅓';
+  F.querySelector('.b b').textContent='SIDE '+'AB'[toSide]+' · 33⅓';
+  const r=(recAngle%360).toFixed(1);
+  F.querySelector('.a').style.transform=`rotate(${r}deg)`;
+  F.querySelector('.b').style.transform=`rotateY(180deg) rotate(${r}deg)`;
+  F.hidden=false;$('#recFlip').style.opacity=0;
+  const T=1900;
+  const lift='translateZ(170px) rotateX(-12deg)';
+  const a=fd.animate([
+    {transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)'},
+    {transform:`${lift} rotateY(0deg) rotateZ(-8deg)`,offset:.26,easing:'cubic-bezier(.5,0,.3,1)'},
+    {transform:`${lift} rotateY(180deg) rotateZ(10deg)`,offset:.68,easing:'cubic-bezier(.6,0,.8,.3)'},
+    {transform:'translateZ(0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.92},
+    {transform:'translateZ(7px) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.96},
+    {transform:'translateZ(0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)'}
+  ],{duration:T,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  sh.animate([{opacity:0,transform:'scale(1)'},{opacity:.55,transform:'scale(.92) translateY(4%)',offset:.26},{opacity:.55,transform:'scale(.92) translateY(4%)',offset:.68},{opacity:.0,transform:'scale(1)',offset:.92},{opacity:0}],{duration:T,fill:'forwards'});
+  setTimeout(()=>thunk(.25),T*.2);setTimeout(()=>thunk(.65),T*.92);
+  await a.finished.catch(()=>{});
+}
+
+/* ---------- film: grain, dust, a stray scratch and a soft vignette (WebGL, ~18fps, cheap) ---------- */
+(function film(){
+  const cv=document.createElement('canvas');cv.id='film';cv.setAttribute('aria-hidden','true');
+  const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+  if(!gl)return;
+  document.body.appendChild(cv);document.body.classList.add('film');
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision mediump float;
+uniform vec2 uR;uniform float uT,uS,uD;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uS*17.13)*43758.5453);}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uR;
+  float g=h(gl_FragCoord.xy)-.5;
+  vec2 c=uv-.5;c.x*=uR.x/uR.y;
+  float v=smoothstep(.45,1.2,length(c));
+  vec2 gs=vec2(40.,24.),cell=floor(uv*gs),f=fract(uv*gs);
+  float dust=0.;
+  if(h(cell+.37)>.9965){vec2 q=vec2(h(cell+1.3),h(cell+2.7));float s=.05+.14*h(cell+4.1);
+    vec2 e=(f-q)*vec2(1.,1.+2.*h(cell+5.5));dust=1.-smoothstep(s*.45,s,length(e));}
+  float t2=floor(uT*1.3),scr=0.;
+  if(fract(sin(t2*12.9898)*43758.5453)>.72){float sx=fract(sin(t2*78.233)*43758.5453);
+    scr=(1.-smoothstep(0.,.0012,abs(uv.x-sx-.002*sin(uv.y*9.+t2))))*step(.3,fract(sin(floor(uv.y*14.)+t2)*9.1));}
+  float flick=.02*(fract(sin(uS*3.7)*91.3)-.5);
+  float lum=.5+g*.13-v*.24+flick;
+  float s=uD>.5?1.:-1.;
+  lum+=s*(dust*.42+scr*.2);
+  vec2 lc=uv-vec2(.92+.04*sin(uT*.07),.88);
+  float leak=exp(-dot(lc,lc)*5.)*.07;
+  gl_FragColor=vec4(vec3(lum)+vec3(leak,leak*.45,-leak*.3),1.);
+}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();document.body.classList.remove('film');return}
+  gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+  const uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uS=gl.getUniformLocation(pr,'uS'),uD=gl.getUniformLocation(pr,'uD');
+  const size=()=>{const k=.5;cv.width=Math.max(1,Math.round(innerWidth*k));cv.height=Math.max(1,Math.round(innerHeight*k));gl.viewport(0,0,cv.width,cv.height)};
+  size();addEventListener('resize',size);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last=0;
+  const draw=now=>{
+    gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,now/1000);gl.uniform1f(uS,Math.random()*100);
+    gl.uniform1f(uD,document.body.classList.contains('dark')?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+  const loop=now=>{if(!document.hidden&&now-last>55){last=now;draw(now)}requestAnimationFrame(loop)};
+  if(still){draw(0);new MutationObserver(()=>draw(0)).observe(document.body,{attributes:true,attributeFilter:['class']})}
+  else requestAnimationFrame(loop);
+})();
+
 
 /* ---------- Spotify player ---------- */
 let player,deviceId,ready;
@@ -1242,12 +1416,13 @@ function beginFlip(){
 }
 $('#flipBtn').onclick=async()=>{
   if(!pendingFlip)return;
-  $('#flipBtn').hidden=true;thunk(.7);if(motor){motor=false;motorSfx(false)}
-  await tween(240,k=>flipSX=1-k);
-  side=tracks[cur].side;setupRecord();lastRead='';
+  $('#flipBtn').hidden=true;if(motor){motor=false;motorSfx(false);await sleep(700)}
+  const from=side,to=tracks[cur].side;
+  await flipRecord(from,to);
+  side=to;setupRecord();lastRead='';
   st={pos:0,paused:true,ts:Date.now()};pendingFlip=false;pendingStart={idx:cur,sec:0};
   updateTrackUI();
-  await tween(240,k=>flipSX=k);
+  $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
   toast(`${sideName(side)} — set the needle down.`,2600);
 };
@@ -1296,11 +1471,8 @@ $('#eject').onclick=leave;
 function setVol(v){vol=Math.min(1,Math.max(0,v));ls.set('ftb:vol',vol);try{player&&player.setVolume(vol)}catch{}}
 let knobDrag=false;
 const knob=$('#fader');
-function knobFrom(e){
-  const pt=$('#deck').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-  const m=pt.matrixTransform($('#deck').getScreenCTM().inverse());
-  setVol((FY-m.y)/FH);
-}
+let kY=0,kV=0;
+function knobFrom(e){const b=$('#recBox').getBoundingClientRect();setVol(kV+(kY-e.clientY)/(FH*b.height/662))}
 $('#startBtn').addEventListener('pointerdown',e=>{e.stopPropagation();startStop()});
 /* PROTOTYPE ONLY: jump to the end of this side to try the run-out + flip */
 function testFlip(){
@@ -1313,7 +1485,7 @@ function testFlip(){
 }
 $('#testFlip').onclick=testFlip;
 $('#cue').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
-knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';knobFrom(e)});
+knob.addEventListener('pointerdown',e=>{knobDrag=true;knob.setPointerCapture(e.pointerId);knob.style.cursor='grabbing';kY=e.clientY;kV=vol});
 knob.addEventListener('pointermove',e=>{if(knobDrag)knobFrom(e)});
 knob.addEventListener('pointerup',()=>{knobDrag=false;knob.style.cursor='grab'});
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
@@ -1332,6 +1504,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
   else if(e.key==='s'||e.key==='S')startStop();
   else if(e.key==='c'||e.key==='C')setFx(!fxOn);
+  else if(e.key==='v'||e.key==='V')setView(!view3d);
   else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
 });
 
