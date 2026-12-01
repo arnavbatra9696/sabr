@@ -17,7 +17,7 @@ function init(){
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.35; /* AgX: softer highlight roll-off, deeper blacks than ACES */
+renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.2; /* AgX: softer highlight roll-off, deeper blacks than ACES */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 let dirty=true; // set when a texture or the canvas size changes
 const cv=renderer.domElement;cv.className='deckgl';wrap.prepend(cv);
@@ -37,7 +37,7 @@ function studioEnv(){
   panel(5,5,.9,0xffe4c4,[2,5.8,-2]);
   return pm.fromScene(s,.015).texture;
 }
-scene.environment=studioEnv();scene.environmentIntensity=1.05;
+scene.environment=studioEnv();scene.environmentIntensity=.85;
 const cam=new THREE.PerspectiveCamera(28,1,.1,100);
 
 
@@ -128,6 +128,8 @@ const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBod
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 const rim=mesh(new THREE.CylinderGeometry(3.388,3.503,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
+const lip=mesh(new THREE.LatheGeometry([[3.33,.296],[3.355,.302],[3.38,.3],[3.4,.292],[3.415,.279],[3.424,.262]].map(([r,y])=>new THREE.Vector2(r,y)),256),
+  new THREE.MeshPhysicalMaterial({color:0xdedbd4,metalness:1,roughness:.2,envMapIntensity:.9}));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,160),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
@@ -144,7 +146,7 @@ const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j
 const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   let nx=0,ny=0;if(l>w*.165&&l<w*.488){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
   d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
-const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.36,metalness:0,clearcoat:.3,clearcoatRoughness:.25,normalMap:grooveN,normalScale:new THREE.Vector2(.3,.3),anisotropy:.9,anisotropyMap:aniso,envMapIntensity:1});
+const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.44,metalness:0,clearcoat:.16,clearcoatRoughness:.35,normalMap:grooveN,normalScale:new THREE.Vector2(.22,.22),anisotropy:.6,anisotropyMap:aniso,envMapIntensity:.55});
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
 const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,192),recMats);recSpin.add(record);
 let cover=null,coverSrc='';
@@ -393,7 +395,7 @@ aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28},
-             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:28.5}};
+             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5}};
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,to:v};camT=1}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,to:v};camT=0}}
 applyView('persp',true);
