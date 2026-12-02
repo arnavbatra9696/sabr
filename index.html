@@ -632,8 +632,8 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
           <rect x="150" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
           <rect x="600" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
 
-          <circle id="recBox" cx="400" cy="400" r="297.9" fill="none" pointer-events="none"/>
-          <g transform="translate(400,400) scale(.9)">
+          <circle id="recBox" cx="400" cy="400" r="314.45" fill="none" pointer-events="none"/>
+          <g transform="translate(400,400) scale(.95)">
             <circle r="364" fill="#000" opacity=".6" transform="translate(5,9)" filter="url(#fBlur)"/>
             <g id="platRot">
               <circle r="360" fill="url(#gPlatter)"/>
@@ -1484,9 +1484,9 @@ const sideName=i=>sides.length>1?'Side '+'AB'[i]:'The record';
 
 /* ---------- turntable geometry ---------- */
 const C={x:400,y:400},P={x:865,y:140},L=430,R_OUT=322,R_IN=130,FX=948,FY=690,FH=290;
-/* the platter is shown at 90% so the rim has room from the controls and the badge; everything on it
+/* the platter is shown at 95% so the rim has room from the controls and the badge; everything on it
    is drawn in its own space, and the arm math converts with PS */
-const PS=.9;
+const PS=.95;
 const dist=Math.hypot(C.x-P.x,C.y-P.y),phi0=Math.atan2(C.y-P.y,C.x-P.x)*180/Math.PI;
 const rAt=f=>R_OUT-(R_OUT-R_IN)*f;
 function phiAt(f){

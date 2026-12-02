@@ -274,8 +274,8 @@ tag(spG,'speed');shadowy(spG);
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
 lamp.add(mesh(bevCyl(.17,.19,.08,32),M.satin).translateY(.04));
 const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
-const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);
-{const tw=new THREE.Vector3(PC.x-lampP.x,0,PC.z-lampP.z).normalize();strobeLight.position.set(lampP.x+tw.x*.1,.2,lampP.z+tw.z*.1)}deck.add(strobeLight);
+/* the strobe light sits right over the lens, so its pool on the plinth is centred on the lamp */
+const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);strobeLight.position.set(lampP.x,.3,lampP.z);deck.add(strobeLight);
 // anti-skate dial
 const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
