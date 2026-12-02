@@ -638,15 +638,24 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 .rFoot{margin-top:auto;display:grid;gap:10px}
 .rFoot>a{padding:0 8px;font:500 12px var(--sans);color:var(--muted)!important;transition:color .2s ease}
 .rFoot>a:hover{color:var(--fg)!important}
-/* p58: your account sits at the top right of the shelf, out of the sidebar */
-.rMe{position:absolute;right:16px;top:16px;z-index:5;display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 7px;border:1px solid var(--line);border-radius:999px;color:var(--fg);
-  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.rMe[hidden]{display:none}
-.rMe .av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 13px var(--sans);color:#0b0a09}
-.rMe .who{min-width:0;max-width:180px;display:grid}
-.rMe .who b{font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rOut{border:0;background:transparent;cursor:pointer;font:500 12px var(--sans)!important;color:var(--muted)!important;padding:6px 8px!important;border-radius:8px;transition:color .2s ease,background-color .2s ease}
-.rOut:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 7%,transparent)!important}
+/* p59: your account is just your picture, bottom left. Hover, focus or click it for your name and Log out */
+.rMe{position:fixed;left:20px;bottom:20px;z-index:28;display:none;color:var(--fg)}
+body[data-view=home] .rMe:not([hidden]){display:block}
+body[data-view=home]:has(#rMe:not([hidden])) #rail{padding-bottom:66px}
+.meBtn{display:block;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s ease-out}
+.meBtn:hover{transform:scale(1.05)}
+.meBtn:active{transform:scale(.96)}
+.rMe .av{width:100%;height:100%;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 14px var(--sans);color:#0b0a09}
+/* the padding bridges the gap, so the pointer can travel from the picture to the card */
+.mePop{position:absolute;left:0;bottom:100%;padding-bottom:8px;visibility:hidden;opacity:0;transform:translateY(4px);transition:opacity .16s ease-out,transform .16s ease-out,visibility 0s .16s}
+.rMe:hover .mePop,.rMe:focus-within .mePop{visibility:visible;opacity:1;transform:none;transition:opacity .16s ease-out,transform .16s ease-out}
+.meCard{display:grid;gap:2px;min-width:184px;max-width:260px;padding:12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.meCard b{font:500 14px var(--sans);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meCard>span{font:400 11px var(--sans);color:var(--muted);padding:0 8px;margin-bottom:6px}
+.rOut{border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;font:500 13px var(--sans);color:var(--fg);padding:9px 8px 5px;transition:color .2s ease}
+.rOut:hover{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.mePop,.meBtn{transform:none!important}}
+@media(max-width:1250px){body.railOff:has(#rMe:not([hidden])) .fMeta{padding-left:28px}}
 #railShow{position:fixed;left:16px;top:16px;z-index:26;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;font:500 13px var(--sans);color:var(--fg);cursor:pointer;
   background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);
   transform:translateX(-140%);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease-out,background-color .2s ease}
@@ -654,11 +663,11 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 #railShow:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
 #railShow:active{scale:.97}
-#rail :focus-visible,#railShow:focus-visible,.rOut:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#rail :focus-visible,#railShow:focus-visible,.rMe :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 @media(max-width:1100px){:root{--rail:76px}#rail{padding:14px 8px 8px;align-items:center}
   .rBrand span,.rHead,.rList .tx,#rNow>span,#rNow .eq,.rFoot>a{display:none}
   .rTop{flex-direction:column;gap:12px;padding:0}.rList a{grid-template-columns:52px;padding:6px}.rList a::before{left:-8px}
-  #rNow{width:auto;padding:6px}}
+  #rNow{width:auto;padding:6px}body:not(.railOff) .rMe{left:30px}}
 @media(prefers-reduced-motion:reduce){#rail,#railShow,body[data-view=home] #home,.rList .cov i,.rList a::before,.rBrand img{transition:none}#rNow .d,#rNow .eq i{animation:none}}
 
 /* first-run guide in the hero: three things to do, each ticks itself off */
@@ -904,15 +913,14 @@ body.hasmini .fMeta{padding-right:360px}
   </div>
 </nav>
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
+<div class="rMe" id="rMe" hidden>
+  <button type="button" class="meBtn" id="meBtn" aria-label="Your account"><span class="av" id="rAv" aria-hidden="true"></span></button>
+  <div class="mePop"><div class="meCard"><b id="rName"></b><span>Spotify connected</span><button type="button" class="rOut" id="logout">Log out</button></div></div>
+</div>
 <main id="home" hidden>
  <a class="skip" href="#crates">Skip to the crates</a>
  <section id="hero">
   <canvas id="heroCv" aria-hidden="true"></canvas>
-  <div class="rMe" id="rMe" hidden title="Spotify connected">
-    <span class="av" id="rAv" aria-hidden="true"></span>
-    <div class="who"><b id="rName"></b></div>
-    <button type="button" class="rOut" id="logout">Log out</button>
-  </div>
   <header>
     <div>
       <div class="kick0">analog</div>
@@ -1489,7 +1497,7 @@ addEventListener('keydown',e=>{if(e.key!=='['&&e.key!==']')return;if(e.target.cl
 setRail(ls.get('ftb:rail2')!=='on',false); /* p58: collapsed by default */
 /* your Spotify account at the foot of the rail */
 function paintMe(){const m=jget('ftb:me');$('#rMe').hidden=!m;if(!m)return;
-  $('#rName').textContent=m.name||'Spotify listener';const av=$('#rAv');
+  $('#rName').textContent=m.name||'Spotify listener';$('#meBtn').setAttribute('aria-label','Your account: '+(m.name||'Spotify listener'));const av=$('#rAv');
   if(m.img){av.style.backgroundImage=`url("${m.img}")`;av.textContent=''}else{av.style.backgroundImage='';av.textContent=(m.name||'?').trim()[0].toUpperCase()}}
 async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display_name||r.id,img:r.images?.[0]?.url||''};if(OWNER_IDS.includes(r.id))ls.set('ftb:owner','1');ls.set('ftb:me',JSON.stringify(m));paintMe();return m}
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
@@ -1501,6 +1509,8 @@ function logout(){
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;
+$('#meBtn').onclick=e=>e.currentTarget.focus(); /* some browsers don't focus a clicked button */
+$('#rMe').addEventListener('keydown',e=>{if(e.key==='Escape')document.activeElement.blur();e.stopPropagation()});
 railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 /* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
