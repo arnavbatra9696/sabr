@@ -1,139 +1,120 @@
-# Full Spectrum Audit: analog, optimization pass
+# Full Spectrum Audit: analog, loop 1
 
 **Date**: 2026-12-02
-**Mode**: Repo health, focused on performance
-**Source**: working tree (`index.html`, `deck3d.js`). The folder is not a git repo.
-**Lenses Run**: 4/10 (Frontend, Repo Maintainer, Production Readiness, Performance)
-**Lenses Skipped**:
-- Design, UX and Accessibility: covered by the design and copy audit earlier the same day.
-- Backend: no Rust or Tauri code.
-- Structural: single-file app; no new modules.
-- DX: not a developer tool.
+**Mode**: Repo health (general), plus an AARRR funnel lens
+**Source**: working tree (`index.html` 212 KB, `deck3d.js` 40 KB). Not a git repo. The previous audit is kept at `reviews/audit-plan-full.loop0.md`.
+**Lenses Run**: 9/10 plus AARRR
+**Lenses Skipped**: Backend (no server code ships; `server.js` is local only)
 
-The audiorective skill was loaded as reference. The app is a single HTML file with no build step, and its audio graph is small: one looping noise bed plus short one-shot sounds. Adopting `@audiorective/*` would mean a bundler or extra CDN modules for little gain, so it is not recommended. One of its rules still applies: keep all audio work in one layer (`hwSnd`, `thunk`, `motorSfx`, `startFx`), never inside UI handlers. This app already does that.
+Measured locally at 1440×900 on the onboarding gate (`?bye=1`): DOMContentLoaded 345 ms, load 392 ms, 597 DOM nodes, no console errors, no unnamed controls, heading order correct (H1 then H2).
 
 ---
 
-## Master Verdict: APPROVE WITH CHANGES (changes applied)
+## Master Verdict: APPROVE WITH CHANGES
 
-The biggest cost was the three.js deck. It redrew the whole scene, including a 2048² soft shadow map, every frame, even when nothing moved. The hidden SVG deck was also rewritten every frame in 3D view. Both are fixed. Audio allocation per click is fixed. Nothing found leaks over a long listening session.
+The app is in good shape after loop 0. The biggest remaining cost is paid by the people the X post brings in: before they log in, the gate downloads and starts the whole 3D deck (three.js, about 205 KB compressed) and Spotify's SDK, and asks for the high-performance GPU, all for a screen that shows neither. The funnel has a bigger problem than speed, though: nothing is measured, so you cannot tell where visitors drop off.
 
 ## Verdict by Lens
 
 | # | Lens | Verdict | Critical | Recommendations |
 |---|------|---------|----------|-----------------|
-| 3 | Frontend | APPROVE WITH CHANGES | 1 | 2 |
-| 6 | Repo Maintainer | APPROVE | 0 | 2 |
+| 1 | Design Engineer | APPROVE | 0 | 1 |
+| 2 | UX Engineer | APPROVE WITH CHANGES | 0 | 2 |
+| 3 | Frontend Engineer | APPROVE WITH CHANGES | 1 | 2 |
+| 4 | Backend Engineer | Skipped | – | – |
+| 5 | Structural Engineer | APPROVE | 0 | 1 |
+| 6 | Repo Maintainer | APPROVE WITH CHANGES | 0 | 2 |
 | 7 | Production Readiness | APPROVE WITH CHANGES | 0 | 2 |
-| 9 | Performance | APPROVE WITH CHANGES | 2 | 3 |
+| 8 | DX Engineer | APPROVE | 0 | 1 |
+| 9 | Performance Engineer | APPROVE WITH CHANGES | 2 | 2 |
+| 10 | Accessibility Engineer | APPROVE | 0 | 1 |
+| + | AARRR funnel | NEEDS WORK | 1 | 3 |
 
 ## All Critical Issues (Must Fix)
 
-| # | Issue | Lens(es) | File(s) | Impact | Fix (status) |
+| # | Issue | Lens(es) | File(s) | Impact | Fix |
 |---|-------|----------|---------|--------|-----|
-| 1 | The 3D scene renders every frame, even when idle. | Perf, Frontend | deck3d.js `frame()` | Full GPU load (shadows, PBR, antialiasing at DPR 1.75) while the record is stopped. Battery drain and fan noise on laptops. | Render on demand. Physics still steps every frame; `renderer.render` runs only when a pose signature changes, a texture or the size is dirty, or 2 s have passed. **Done.** Measured idle: 4 renders in 18 frames. Spinning: every frame. |
-| 2 | The shadow map is rebuilt every frame. | Perf | deck3d.js renderer setup | The 2048² PCF-soft depth pass doubles the cost of each frame. | `shadowMap.autoUpdate=false`. The shadow map now redraws only when a shadow-casting part moves more than 0.004. The platter and record are round, so spinning never needs it. **Done.** |
-| 3 | The hidden SVG deck is repainted every frame in 3D view. | Perf, Frontend | index.html `paint()` | About 12 `setAttribute` calls per frame on an invisible SVG, which invalidates style and layout. | Split into `paintSvg()` (top view only) and `paintText()` (readout). `#albumLeft` is written only when its text changes. **Done.** |
+| C1 | The 3D deck loads and starts on the gate and home screens. three.js (about 205 KB compressed, about 1.2 MB to parse), a WebGL2 renderer with `powerPreference:'high-performance'`, an environment map and shadows all start before login. | Perf, Frontend, AARRR (Activation) | `index.html:2545`, `deck3d.js:13-20` | First-time visitors pay for a deck they can't see yet. Main-thread time during onboarding, and on dual-GPU laptops the discrete GPU wakes up. | Import `deck3d.js` only once the visitor is logged in (home or player view), at idle time, so it is ready before they open a record. |
+| C2 | The hero and gate shader calls `getComputedStyle(document.body)` on every frame (`bg()`). | Perf | `index.html` shader `draw()` | Forces a style recalculation 60 times a second while the hero or gate is on screen. | Read `--bg` once and again only when the body class changes. |
+| C3 | Nothing is measured: no page views, steps or plays. | AARRR | the whole app | You can't tell how many X visitors reach step 2, finish making an app, or play a record. Every funnel decision is a guess. | Turn on Vercel Web Analytics (cookieless). Add custom events for gate step views, Client ID saved, login success, first record played and log out. This needs a Vercel dashboard change, so it needs your yes. |
 
 ## Cross-Cutting Concerns
 
 | Concern | Flagged By | Root Cause | Unified Fix |
 |---------|-----------|------------|-------------|
-| Work done for things nobody sees | Perf, Frontend | Every loop assumed something changed each frame. | Dirty checks: a pose signature in 3D, view gating for the SVG, text compared before it is written. |
-| Exponential easing never settles | Perf | `x += (t-x)*k` gets close to the target but never reaches it. The braking platter kept "moving" by about 1e-9 deg and blocked idle. | Compare with an epsilon (1e-5) instead of `!==`. |
+| Logged-in code runs for visitors who are not logged in. | Perf, Frontend, Prod, AARRR | Everything loads at boot in one file. | Gate heavy work on login: the deck module (C1) and the Spotify SDK (R3). |
+| The funnel can't be seen. | AARRR, UX, Prod | No analytics and no error reporting. | C3. Errors can go out as events in the same place. |
 
 ## All Recommendations
 
 | # | Recommendation | Lens | File(s) | Fix |
 |---|---------------|------|---------|-----|
-| 1 | Reuse noise buffers for click sounds. | Perf | index.html `hwSnd`, `thunk` | Three pre-made bursts per sound kind, chosen at random, and one cached thunk burst. Dial drags no longer allocate a buffer per detent. **Done.** |
-| 2 | Run hover raycasting at most once per frame. | Perf, Frontend | deck3d.js `pointermove` | Hover picks are batched into one per frame (`requestAnimationFrame`). **Done.** |
-| 3 | Cache DOM lookups on hot paths. | Frontend | deck3d.js `frame()` | `#player` is now cached as `playerEl`. `index.html` `frame()` still calls `$('#player')` each frame (cheap; left alone). |
-| 4 | The Spotify SDK logs "onSpotifyWebPlaybackSDKReady is not defined" on load. | Prod Readiness | index.html script order | The SDK script tag loads before the callback is defined. Playback still works, but define `window.onSpotifyWebPlaybackSDKReady` before the SDK tag, or load the SDK on demand. **Follow-up.** |
-| 5 | Building the surface-noise buffer (10.8 s, stereo) blocks the main thread for about 30–60 ms on the first needle drop. | Perf | index.html `makeSurface` | Build it when the app is idle (`requestIdleCallback`) after the player opens, or keep it as it is. It only runs once. **Optional.** |
-| 6 | Make the `D3` debug hook opt-in. | Repo Maintainer | deck3d.js | It now also carries `stats` (frame and render counts). It is harmless, but it could be gated behind `?debug` like Test flip. |
-| 7 | The project has no version control. | Repo Maintainer, Prod Readiness | the D:\FrontToBack folder | Backups live in scratchpads. `git init` would give real history and diffs. |
+| R1 | Film grain wakes `requestAnimationFrame` 60 times a second but draws only about 18. | Perf | `index.html` `film()` | Use a 55 ms `setTimeout` loop, and stop it when the tab is hidden. |
+| R2 | The film overlay uses `mix-blend-mode:soft-light` on a full-screen fixed layer. | Perf, Design | CSS `#film` | It costs compositing over everything, including the 3D deck. Keep the look, but pause redraws while the player is on screen. |
+| R3 | The Spotify SDK `<script>` loads on every visit and before its callback exists, so the "onSpotifyWebPlaybackSDKReady is not defined" warning comes back. | Prod, Perf | `index.html:1162`, `:1865` | Inject the SDK script inside the player-ready promise, after login. |
+| R4 | Step 2 ("Make your Spotify app") is the biggest drop-off risk: four outside steps on another site. | UX, AARRR (Activation) | gate step 2 | Show a progress cue ("Step 2 of 3, about 2 min") and keep the Client ID when the tab reloads (already saved). Measure it first (C3). |
+| R5 | There's no referral loop. Visitors can't share a record or the app from inside it. | AARRR (Referral) | player | A "Share this record" button that copies the `analog-swart.vercel.app/?from=share&album=ID` link. The OG image and description are already good. |
+| R6 | Revenue for a portfolio project means contact or hire, and `OWNER.x` is empty, so the guest list has no direct channel. | AARRR (Revenue) | `OWNER` | Add your X handle. |
+| R7 | Retention already works: last record, the cover on the label, and position saved every 3 s. There's no "pick up where you left off" prompt on home. | AARRR (Retention), UX | home | A small "Continue: <album>, side A, track 4" card at the top of the crates. |
+| R8 | Old builds (`index.v1-v5.html`, `local.html`) sit in the project root. They are excluded from deploys. | Repo | root | Move them to `_archive/` and `git init`. |
+| R9 | Fonts and images rely on Vercel's default caching. | Prod | `vercel.json` | Add `Cache-Control: immutable` headers for `/assets/fonts/*`. |
+| R10 | The `D3` debug hook is always on. | DX, Repo | `deck3d.js:392` | Gate it behind `?debug`. |
+| R11 | Contrast is fine on the gate. Re-check muted text on the light sleeve paper. | A11y | tracklist | Spot-check in loop 2. |
 
 ---
 
 # Lens Reports
 
 ## 1. Design Engineer
-**Skipped**: a design audit (taste skill) was completed earlier the same day, and its fixes are deployed.
+**Verdict**: APPROVE. The gate and hero match: the same shader, photo panel and type. The cover rotation fades and crossfades with ease-in-out. One note: the film overlay's soft-light blend affects everything, and it is a cost (R2).
 
 ## 2. UX Engineer
-**Skipped**: covered by the UX copy review earlier the same day.
+**Verdict**: APPROVE WITH CHANGES. The journey runs: arrive (personal kicker) → needs → make your app → connect → tour (flip, open, needle). One action per step, back links, and inline validation work. The step 2 drop-off risk (R4) and the missing resume entry point (R7) remain.
 
 ## 3. Frontend Engineer
-**Verdict**: APPROVE WITH CHANGES
-
-**Render path analysis**
-- There are three `requestAnimationFrame` loops:
-  - the app logic loop (index.html `frame`)
-  - the film-grain shader (self-throttled to about 18 fps, skipped when the tab is hidden)
-  - the three.js loop (deck3d.js `frame`)
-- The logic loop must run every frame, because it drives `recAngle`, the arm and the needle lift. Its DOM output did not need to run every frame, and is now gated.
-- The three.js loop's physics (keys, dials, slider) must step every frame. Its GPU render did not need to, and is now on demand.
-
-**Type safety**: plain JS with no types. The lexical globals shared between the classic script and the module (`album`, `vol`, `view3d` and others) are a known coupling. They are documented in the session notes.
+**Verdict**: APPROVE WITH CHANGES. C1 (the module loads at boot), C2 (style read every frame), R3 (SDK order).
 
 ## 4. Backend Engineer
-**Skipped**: no backend. `server.js` is a local static file server only.
+**Skipped**. No server code ships.
 
 ## 5. Structural Engineer
-**Skipped**: single-file app plus one module; no new boundaries.
+**Verdict**: APPROVE. One 2,679-line HTML file plus one module. Workable for a solo project; the patch-script workflow is the only safe way to edit it. Split out CSS and JS only if it keeps growing.
 
 ## 6. Repo Maintainer
-**Verdict**: APPROVE
-
-**Convention checks**
-- Patches follow the existing compact style.
-- Comments explain *why*, for example: "the platter and record are round, so…".
-- Backups were taken before each patch: `index.pre14.html` and `deck3d.pre14.js` in the session scratchpad.
-- Recommendations 6 and 7 above.
+**Verdict**: APPROVE WITH CHANGES. R8 (old files, no git), R10.
 
 ## 7. Production Readiness
-**Verdict**: APPROVE WITH CHANGES
-
-**Failure modes**
-
-| Failure | Behaviour |
-|---------|-----------|
-| WebGL unavailable | The 3D module fails; the SVG deck remains. |
-| Tab hidden | All loops skip work; Chrome throttles requestAnimationFrame. |
-| Texture loaded while idle | `dirty=true` forces a render. |
-| Canvas resized | `ResizeObserver` sets `dirty=true`. |
-| Anything missed by the signature | The 2 s fallback render repairs it. |
-
-**Environment**
-- `.vercelignore` excludes `.env*`, `server.js` and backups.
-- See recommendation 4 for the Spotify SDK warning.
+**Verdict**: APPROVE WITH CHANGES. No console errors on the gate. `.vercelignore` keeps the secrets and backups out. There's no error telemetry (C3), and caching uses defaults (R9).
 
 ## 8. DX Engineer
-**Skipped**: end-user music app, not a developer tool.
+**Verdict**: APPROVE. `?debug` exists for Test flip; extend it to D3 (R10).
 
 ## 9. Performance Engineer
-**Verdict**: APPROVE WITH CHANGES
+**Verdict**: APPROVE WITH CHANGES.
 
-**Resource budget, before → after**
-
-| Resource | Before | After |
-|----------|--------|-------|
-| 3D renders while idle | every frame (60–144/s) | 1 every 2 s |
-| Shadow-map passes while the record spins | every frame | only when the arm, record or keys move |
-| SVG `setAttribute` calls per frame in 3D | ~12 | 0 |
-| AudioBuffer allocations per click or detent | 1 | 0 (3 cached per kind) |
-| Thunk buffer allocations in the run-out groove | 1 per 1.8 s | 0 |
-| Hover raycasts | 1 per pointer event | ≤1 per frame |
-
-**Long-session memory**
-- The face and cover textures redraw into the same canvases, so there is no texture growth.
-- One-shot audio nodes are released after `stop()`.
-- The surface-noise source is created once.
-- The 3 s `save()` interval writes a small localStorage entry.
-- No leaks found.
-
-**Measured**: in the built-in browser (throttled pane), idle showed 4 renders in 18 frames and spinning showed 155 renders in 155 frames.
+| Resource on the gate | Now | After C1 and R3 |
+|---|---|---|
+| WebGL contexts | 3 (hero/gate shader, film, three.js deck) | 2 |
+| JS downloaded before login | three.js (about 205 KB br), deck3d (40 KB), Spotify SDK | none of these |
+| Style recalculations per frame (hero) | 1 forced | 0 |
 
 ## 10. Accessibility Engineer
-**Skipped**: covered in the earlier audit (`aria-pressed` toggles, keyboard hint).
+**Verdict**: APPROVE. Every visible control has a name, focus moves to the step H1, the reduced-motion paths hold, and the decorative canvases are `aria-hidden`. R11.
+
+## + AARRR Funnel
+**Verdict**: NEEDS WORK, because it can't be measured.
+- **Acquisition**: good. `?from=x|portfolio` personalisation, OG card, description.
+- **Activation**: the step 2 app setup is the cliff (R4). Gate speed (C1).
+- **Retention**: good under the hood. No visible resume path (R7).
+- **Referral**: none (R5).
+- **Revenue**: portfolio contact. The X handle is missing (R6).
+- **Measurement**: none (C3).
+
+---
+
+## Loop 1 outcome (council verdict applied)
+
+Shipped: C1 (the 3D deck loads after login), R3 (the Spotify SDK loads after login, with its callback defined first), C2 (`--bg` is cached), R1 (film grain wakes at about 18/s), plus a step 2 line that reassures about the Client ID.
+Measured on the gate: 11 requests became 5. three.js, the deck and the SDK are not fetched until the home view, and there are no console errors.
+Waiting on the owner: C3 analytics (needs a Vercel dashboard yes) and R6 (X handle).
+Loop 2 candidates from the council: a silent "see it play" clip above the wall; a fresh-browser smoke test before the X post; success thresholds per step; a "request access" path on the allowlist.

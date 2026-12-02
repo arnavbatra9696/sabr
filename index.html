@@ -817,7 +817,7 @@ body.hasmini .fMeta{padding-right:360px}
           <li><div><b>Add this redirect URI</b><span>Any app name and description work. The redirect URI has to match exactly.</span>
             <div class="gCopyRow"><code id="redirect"></code><button class="gMini" id="gCopyUri">Copy</button></div></div></li>
           <li><div><b>Tick Web API and Web Playback SDK, then save</b><span>They're under the question about which APIs you'll use.</span></div></li>
-          <li><div><b>Paste your Client ID</b><span>It's on your app's page under <b>Basic Information</b>, 32 letters and numbers.</span>
+          <li><div><b>Paste your Client ID</b><span>It's on your app's page under <b>Basic Information</b>, 32 letters and numbers. It isn't a password: it only tells Spotify which app is asking, and it stays in this browser.</span>
             <input id="cid" placeholder="Your Client ID" autocomplete="off" spellcheck="false" aria-label="Your Spotify Client ID" aria-describedby="err"><div id="err" role="alert"></div></div></li>
         </ol>
         <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn" id="g2next">Continue</button></div>
@@ -1159,7 +1159,6 @@ body.hasmini .fMeta{padding-right:360px}
 
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script src="https://sdk.scdn.co/spotify-player.js"></script>
 <script>
 /* ============ THE LIST (artist spelling as Spotify has it) ============ */
 /* your shelf, v1. Format: 'Album title|Artist'. Artist is optional but makes the match exact. */
@@ -1842,7 +1841,7 @@ void main(){
     gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,now/1000);gl.uniform1f(uS,Math.random()*100);
     gl.uniform1f(uD,document.body.classList.contains('dark')?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
   };
-  const loop=now=>{if(!document.hidden&&now-last>55){last=now;draw(now)}requestAnimationFrame(loop)};
+  const loop=now=>{last=now;draw(now);setTimeout(()=>requestAnimationFrame(loop),50)};
   if(still){draw(0);new MutationObserver(()=>draw(0)).observe(document.body,{attributes:true,attributeFilter:['class']})}
   else requestAnimationFrame(loop);
 })();
@@ -1862,7 +1861,8 @@ function initPlayer(){
       player.addListener('player_state_changed',onState);
       player.connect();
     };
-    window.Spotify?mk():window.onSpotifyWebPlaybackSDKReady=mk;
+    if(window.Spotify)mk();else{window.onSpotifyWebPlaybackSDKReady=mk;
+      if(!document.getElementById('spSdk')){const s=document.createElement('script');s.id='spSdk';s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=()=>rej(new Error('sdk'));document.head.appendChild(s)}}
   });
 }
 
@@ -2542,7 +2542,13 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
   catch{ls.set('ftb:tok','');boot('expired')}
 })();
 </script>
-<script type="module" src="deck3d.js"></script>
+<script>/* p48: three.js and the 3D deck load after login, not on the onboarding gate */
+(()=>{let go=0;const want=()=>{const v=document.body.dataset.view;return v==='home'||v==='player'};
+const load=()=>{if(go)return;go=1;const s=document.createElement('script');s.type='module';s.src='deck3d.js';document.body.appendChild(s);
+  if(!document.getElementById('spSdk')){window.onSpotifyWebPlaybackSDKReady=window.onSpotifyWebPlaybackSDKReady||(()=>{});const k=document.createElement('script');k.id='spSdk';k.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(k)}};
+const soon=()=>document.body.dataset.view==='player'?load():(window.requestIdleCallback||setTimeout)(load,{timeout:1200});
+if(want())soon();else new MutationObserver((m,o)=>{if(want()){o.disconnect();soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});})();
+</script>
 <script>
 /* p33: hero record. One fragment shader: grooves, the anisotropic "bowtie" sheen a lamp makes on vinyl,
    a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
@@ -2656,7 +2662,8 @@ function coverTick(now){
 }
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let W=0,H=0,vis=false,raf=0,t0=performance.now(),mx=0,my=0,tx=0,ty=0;
-function bg(){const c=getComputedStyle(document.body).getPropertyValue('--bg').trim();const m=c.match(/^#(..)(..)(..)$/);return m?m.slice(1).map(x=>parseInt(x,16)/255):[.043,.039,.035]}
+let bgC=null;new MutationObserver(()=>{bgC=null}).observe(document.body,{attributes:true,attributeFilter:['class']});
+function bg(){if(bgC)return bgC;const c=getComputedStyle(document.body).getPropertyValue('--bg').trim();const m=c.match(/^#(..)(..)(..)$/);return bgC=m?m.slice(1).map(x=>parseInt(x,16)/255):[.043,.039,.035]}
 function size(){const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*d),hh=Math.round(cv.clientHeight*d);if(w!==W||hh!==H){W=cv.width=w;H=cv.height=hh;gl.viewport(0,0,W,H)}}
 function draw(now){
   size();mx+=(tx-mx)*.04;my+=(ty-my)*.04;
