@@ -1393,7 +1393,8 @@ async function resolvePicks(){
 /* the owner never gets "Your three" or Your Crate; everyone else still gets my crate below theirs */
 const OWNER_IDS=[]; /* your Spotify username(s), from spotify.com/account/profile */
 (()=>{const u=new URL(location.href);if(!u.searchParams.has('owner'))return;ls.set('ftb:owner',u.searchParams.get('owner')==='0'?'':'1');u.searchParams.delete('owner');history.replaceState(null,'',u.pathname+u.search+u.hash)})();
-const isOwner=()=>ls.get('ftb:owner')==='1'||OWNER_IDS.includes(jget('ftb:me')?.id);
+const OWNER_OFF=true; /* paused while Arnav tests the full visitor flow; set false to bring the exception back */
+const isOwner=()=>!OWNER_OFF&&(ls.get('ftb:owner')==='1'||OWNER_IDS.includes(jget('ftb:me')?.id));
 const CRATES=[
   ...(!isOwner()&&jget('ftb:picks',[]).length?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
   {key:'mine',no:'01',title:"Arnav's Crate",blurb:''},
