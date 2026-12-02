@@ -2018,7 +2018,7 @@ async function openAlbum(a,o={}){
     total=t0;album=a;cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
     st={pos:0,paused:true,ts:Date.now()};
-    $('#labelImg').setAttribute('href',a.cover||'');accentFrom(a.cover);
+    $('#labelImg').setAttribute('href',a.cover||'');accentFrom(a.cover);if(a.cover)ls.set('ftb:lastCover',JSON.stringify(a.cover));
     buildStatic();setupRecord();renderSleeve();
     recSpeed=0;lift=liftTarget=1;armPhi=armTarget=REST;armSlow=false;flipSX=1;
     $('#flipBtn').hidden=true;$('#finale').hidden=true;
@@ -2547,7 +2547,21 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
 /* p33: hero record. One fragment shader: grooves, the anisotropic "bowtie" sheen a lamp makes on vinyl,
    a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
 /* the covers on the label: my crate's sleeves, shuffled once per visit */
-window.__covers=window.__covers||fetch('assets/covers/covers.json').then(r=>r.ok?r.json():[]).then(l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l}).catch(()=>[]);
+/* the sleeves on the label come from Spotify itself: the record you last played, then sleeves from my
+   crate that Spotify already gave this browser, then five from my crate checked against Spotify. At most five,
+   shuffled; each image is fetched once and shared by both records, and any that fails is dropped */
+window.__covers=(()=>{
+  const FALLBACK=['ab67616d00001e02daec894c14c0ca42d76eeb32','ab67616d00001e02f8000675abb4d2d1f4543fc4','ab67616d00001e02e08b1250db5f75643f1508c9',
+    'ab67616d00001e02e2a0a166493a2bde5480a420','ab67616d00001e0210e6745bb2f179dd3616b85f'].map(h=>'https://i.scdn.co/image/'+h); /* ASTROWORLD, Rodeo, Miseducation, GNX, The Off-Season */
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+  const shuffle=l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+  const mine=[];try{for(const k of Object.keys(localStorage))if(k.startsWith('ftb:shelf:'))(get(k)||[]).forEach(a=>a?.cover&&mine.push(a.cover))}catch{}
+  const pick=[...new Set([get('ftb:lastCover'),...shuffle(mine),...shuffle(FALLBACK)].filter(Boolean))].slice(0,5);
+  const list=[pick[0],...shuffle(pick.slice(1))].filter(Boolean),cache=new Map();
+  const load=url=>{if(!cache.has(url))cache.set(url,new Promise((res,rej)=>{const img=new Image();img.crossOrigin='anonymous';img.decoding='async';
+    img.onload=()=>res(img);img.onerror=()=>{const i=list.indexOf(url);if(i>=0)list.splice(i,1);rej()};img.src=url}));return cache.get(url)};
+  return {list,load};
+})();
 /* mounted twice: the hero and the onboarding screen; each draws only while it is on screen */
 ['heroCv','gateCv'].forEach(id=>{
 const cv=document.getElementById(id);if(!cv)return;
@@ -2599,11 +2613,11 @@ void main(){
       float mk=step(.18,r)*step(r,.26)*smoothstep(.12,.0,abs(mod(ra,6.2832)-1.2));
       lab=mix(lab,vec3(.93,.86,.72),mk*.85);
       /* a sleeve from my crate printed on the label: it turns with the record and crossfades to the next */
-      if(HAS>.5){
+      if(HAS>.001){ /* HAS eases 0 to 1 when the first sleeve arrives, so it fades in over the plain label */
         vec2 lp=vec2(cos(ra),sin(ra))*(r/.33)*.5+.5;
         vec3 cv=mix(texture2D(TA,lp).rgb,texture2D(TB,lp).rgb,K);
         cv=mix(cv,vec3(dot(cv,vec3(.3,.59,.11))),.12)*.9;
-        lab=mix(cv,vec3(.93,.86,.72),smoothstep(.004,.0,abs(r-.322))*.35);
+        lab=mix(lab,mix(cv,vec3(.93,.86,.72),smoothstep(.004,.0,abs(r-.322))*.35),HAS);
       }
       lab*=.75+.4*max(0.,cos(a-L-.6));
       v=mix(v,lab,smoothstep(.332,.326,r));
@@ -2625,16 +2639,20 @@ const uK=gl.getUniformLocation(pr,'K'),uH=gl.getUniformLocation(pr,'HAS');
 gl.uniform1i(gl.getUniformLocation(pr,'TA'),0);gl.uniform1i(gl.getUniformLocation(pr,'TB'),1);
 const mkTex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([140,36,20,255]));
   [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));return t};
-let tA=mkTex(),tB=mkTex(),has=0,kf=0,fadeAt=0,shownAt=0,ci=-1,loading=false;
+let tA=mkTex(),tB=mkTex(),has=0,hasAt=0,kf=0,fadeAt=0,shownAt=0,ci=-1,loading=false;
 const upTex=(t,img)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)};
-/* every 8 s the next sleeve from my crate fades onto the label */
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; /* ease-in-out cubic */
+/* every 8 s the next sleeve fades onto the label. Only sleeves that actually loaded are used;
+   one that fails is dropped from the list for good, and if none load the plain label stays */
 function coverTick(now){
-  if(fadeAt){kf=Math.min(1,(now-fadeAt)/1400);if(kf>=1){[tA,tB]=[tB,tA];kf=0;fadeAt=0;shownAt=now}}
-  if(loading||fadeAt||(has&&(now-shownAt<8000||still.matches)))return;
-  loading=true;window.__covers.then(list=>{if(!list.length){loading=false;return}
-    ci=(ci+1)%list.length;const img=new Image();img.decoding='async';
-    img.onload=()=>{loading=false;if(!has){upTex(tA,img);has=1;shownAt=performance.now()}else{upTex(tB,img);fadeAt=performance.now()}kick()};
-    img.onerror=()=>{loading=false};img.src='assets/covers/'+list[ci].file});
+  if(hasAt&&has<1)has=still.matches?1:ease(Math.min(1,(now-hasAt)/1600));
+  if(fadeAt){kf=ease(Math.min(1,(now-fadeAt)/1400));if(now-fadeAt>=1400){[tA,tB]=[tB,tA];kf=0;fadeAt=0;shownAt=now}}
+  if(loading||fadeAt||(hasAt&&(now-shownAt<8000||still.matches)))return;
+  const list=window.__covers.list;if(!list.length||(hasAt&&list.length<2))return;
+  loading=true;ci=(ci+1)%list.length;const url=list[ci];
+  window.__covers.load(url).then(img=>{loading=false;
+    if(!hasAt){upTex(tA,img);hasAt=shownAt=performance.now()}else{upTex(tB,img);fadeAt=performance.now()}kick();
+  },()=>{loading=false;ci--;kick()});
 }
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let W=0,H=0,vis=false,raf=0,t0=performance.now(),mx=0,my=0,tx=0,ty=0;
