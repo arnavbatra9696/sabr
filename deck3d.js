@@ -123,7 +123,7 @@ function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
-const prof=[[0,.02],[3.53,.02],[3.59,.06],[3.59,.08],[3.385,.285],[3.37,.30],[3.36,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
+const prof=[[0,.02],[3.52,.02],[3.575,.06],[3.575,.08],[3.372,.283],[3.36,.30],[3.35,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
@@ -148,7 +148,7 @@ const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j
 const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   let nx=0,ny=0;if(l>w*.165&&l<w*.488){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
   d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
-const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.44,metalness:0,clearcoat:.16,clearcoatRoughness:.35,normalMap:grooveN,normalScale:new THREE.Vector2(.22,.22),anisotropy:.6,anisotropyMap:aniso,envMapIntensity:.55});
+const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.52,metalness:0,clearcoat:.06,clearcoatRoughness:.5,specularIntensity:.6,normalMap:grooveN,normalScale:new THREE.Vector2(.16,.16),anisotropy:.35,anisotropyMap:aniso,envMapIntensity:.3});
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
 const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,192),recMats);recSpin.add(record);
 let cover=null,coverSrc='';
@@ -274,7 +274,8 @@ tag(spG,'speed');shadowy(spG);
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
 lamp.add(mesh(bevCyl(.17,.19,.08,32),M.satin).translateY(.04));
 const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
-const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);strobeLight.position.set(lampP.x+.25,.3,lampP.z-.25);deck.add(strobeLight);
+const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);
+{const tw=new THREE.Vector3(PC.x-lampP.x,0,PC.z-lampP.z).normalize();strobeLight.position.set(lampP.x+tw.x*.1,.2,lampP.z+tw.z*.1)}deck.add(strobeLight);
 // anti-skate dial
 const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
