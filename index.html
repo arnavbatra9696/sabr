@@ -775,6 +775,8 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 #gate .gPickRow input:disabled,.gMini:disabled{opacity:.45;cursor:default}
 @keyframes pickIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.gPicks li.on .sl{animation:none}}
+/* p54: no scrolling while the hero loading bar runs */
+html:has(body.pulling[data-view=home]){overflow:hidden;scrollbar-gutter:stable}
 /* p43: footer. A big quiet sign-off, three short columns, the wordmark set huge and cut by the page edge */
 #foot{margin:clamp(96px,16vh,180px) calc(-1 * clamp(16px,5vw,72px)) -80px;padding:clamp(56px,8vh,88px) clamp(16px,5vw,72px) 0;border-top:1px solid var(--line);overflow:hidden;position:relative}
 body.hasmini #foot{margin-bottom:-120px}
@@ -1348,11 +1350,15 @@ async function api(path,{method='GET',body}={},retry=true){
 }
 
 /* ---------- the shelf ---------- */
-let shelf=[],hlT=null;
+let shelf=[],hlT=null,hlStall=null;
+/* the page stays on the hero while sleeves are being pulled. Released at 100%, or if progress stalls for 45 s */
+const scrollLocked=()=>document.body.classList.contains('pulling')&&document.body.dataset.view==='home';
+function scrollLock(on){clearTimeout(hlStall);if(on){if(!document.body.classList.contains('pulling'))scrollTo(0,0);hlStall=setTimeout(()=>scrollLock(false),45000)}document.body.classList.toggle('pulling',on)}
 /* hero loading bar: heroLoad(0..1); at 1 it holds full for a beat, then fades out */
 function heroLoad(f){
   const el=$('#heroLoad');if(!el)return;clearTimeout(hlT);
   const pc=Math.round(Math.max(0,Math.min(1,f))*100);
+  scrollLock(pc<100);
   el.hidden=false;el.classList.remove('done');el.style.setProperty('--p',pc/100);el.setAttribute('aria-valuenow',pc);
   el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled · 100%';
   if(pc>=100)hlT=setTimeout(()=>{el.classList.add('done');hlT=setTimeout(()=>{el.hidden=true},420)},700);
@@ -1433,6 +1439,7 @@ function railCounts(){
     const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n+' records'}
 }
 function railGo(to){
+  if(scrollLocked())return toast('Hang on, still pulling sleeves.',1800);
   const el=document.getElementById(to);if(!el)return;
   const k=to.startsWith('crate-')?to.slice(6):null;if(k&&crates[k]){active=crates[k];if(!crates[k].loaded)loadCrate(crates[k])}
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2787,7 +2794,7 @@ document.addEventListener('visibilitychange',kick);
 new ResizeObserver(()=>{if(vis){size();draw(performance.now())}}).observe(cv);
 addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=-(e.clientY/innerHeight*2-1)},{passive:true});
 });
-document.getElementById('heroGo').onclick=()=>{const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+document.getElementById('heroGo').onclick=()=>{if(scrollLocked())return toast('Hang on, still pulling sleeves.',1800);const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 </script>
 </body>
 </html>
