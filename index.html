@@ -287,6 +287,16 @@ body.focus.idle{cursor:none}
 .fcard .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .fcard .btn{border-color:rgba(29,26,21,.4)}.fcard .btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
+/* p56: leaving a record mid-way takes a moment */
+#switch{margin:auto;border:0;padding:0;background:none;color:var(--ink);width:min(460px,calc(100vw - 32px));overflow:visible}
+#switch::backdrop{background:rgba(10,8,6,.66)}
+#switch .fcard{width:100%}
+#switch h2{font-size:30px;line-height:1.15}
+#swSub{font-size:18px;line-height:1.4;margin-top:6px;text-wrap:balance}
+#switch .row+.row{margin-top:12px}
+#swLift{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;border-style:dashed}
+#swLift i{position:absolute;inset:0;background:rgba(163,74,36,.3);transform-origin:left;transform:scaleX(var(--p,0))}
+#swLift span{position:relative}
 #toaster{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:356px;max-width:calc(100vw - 32px);margin:0;padding:0;list-style:none;transition:height .4s ease}
 #toaster:empty{pointer-events:none}
 .tst{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:14px 16px;border-radius:10px;
@@ -1183,9 +1193,19 @@ body.hasmini .fMeta{padding-right:360px}
     <div class="stamp"><div>Front<b id="stampN">&#10003;</b>to back</div></div>
     <div id="stars"></div>
     <textarea id="note" placeholder="One line for the sleeve: how did it land?"></textarea>
-    <div class="row"><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to the shelf</button></div>
+    <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to the shelf</button></div>
   </div>
 </section>
+
+<dialog id="switch" aria-labelledby="swH" aria-describedby="swSub">
+  <div class="fcard">
+    <div class="kick">Needle's down</div>
+    <h2 id="swH"></h2>
+    <div class="sub" id="swSub"></div>
+    <div class="row"><button type="button" id="swNext" class="btn solid">Play it next</button><button type="button" id="swKeep" class="btn">Keep listening</button></div>
+    <div class="row"><button type="button" id="swLift" class="btn"><i></i><span></span></button></div>
+  </div>
+</dialog>
 
 <ol id="toaster" aria-live="polite" aria-label="Notifications"></ol>
 
@@ -1654,7 +1674,7 @@ function caption(C,instant){
   const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`:'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
   host.appendChild(L);
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
-  C.sec.querySelector('.play').textContent=playingNow?'Back to the deck':prog?'Pick it back up':'Put it on';
+  C.sec.querySelector('.play').textContent=playingNow?'Back to the deck':upNext?.a.id===a.id?'Up next':prog?'Pick it back up':'Put it on';
 }
 const refreshCaptions=()=>Object.values(crates).forEach(C=>{if(C.loaded)caption(C,true)});
 addEventListener('keydown',e=>{
@@ -1713,6 +1733,7 @@ async function openFromShelf(C){
   const a=C.albs[C.sel],el=C.els[C.sel];if(!a||zooming)return;
   /* same record still playing in the mini player? just bring it back; anything else replaces it */
   const same=mounted&&album&&album.id===a.id&&!finished;
+  if(!same&&midRecord())return askSwitch({C,a});
   if(mounted&&!same)stopAll();
   openedFrom=C;homeScroll=scrollY;
   zooming=true;document.body.classList.add('zoomin');
@@ -1752,10 +1773,10 @@ function hideMini(){const m=$('#mini');m.hidden=true;m.style.visibility='';docum
 function miniTick(){
   const m=$('#mini');if(m.hidden||!album)return;
   m.querySelector('.mrot').style.transform='rotate('+recAngle.toFixed(1)+'deg)';
-  const t=tracks[cur],key=(pendingFlip?'F':'')+cur+'|'+side;
+  const t=tracks[cur],key=(pendingFlip?'F':'')+cur+'|'+side+'|'+(upNext?.a.id||'');
   if(key!==miniLast){miniLast=key;
     $('#miniT').textContent=pendingFlip?'Time to flip':(t?t.title:'');
-    $('#miniS').textContent=pendingFlip?'Back to the deck':album.name+' · '+sideName(side);
+    $('#miniS').textContent=pendingFlip?'Back to the deck':upNext?'Next: '+upNext.a.name:album.name+' · '+sideName(side);
     m.classList.toggle('flip',!!pendingFlip)}
 }
 /* fully stop whatever is mounted (position is saved so you can pick it back up) */
@@ -1784,7 +1805,49 @@ async function undock(){
 $('#mini').onclick=undock;
 $('#toTop').onclick=()=>railGo('hero');
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
-$('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)refreshCaptions()};
+$('#miniX').onclick=e=>{e.stopPropagation();if(midRecord())return askSwitch({});stopAll();if(!$('#home').hidden)refreshCaptions()};
+
+/* ---------- p56: switching mid-record. Queue it (default), keep listening, or hold to lift the needle.
+   Free on the first track, at a side break, in the run-out and whenever the music is paused ---------- */
+var upNext=null; /* {C: crate, a: album} waiting its turn */
+let swReq=null,holdRaf=0,liftArmed=false;
+const HOLD_MS=2000,midRecord=()=>mounted&&!!album&&!finished&&!runout&&!pendingFlip&&!st.paused&&cur>0;
+const liftLabel=t=>{$('#swLift span').textContent=t};
+function stopHold(){cancelAnimationFrame(holdRaf);holdRaf=0;$('#swLift').style.setProperty('--p',0)}
+function startHold(){
+  if(holdRaf)return;const t0=performance.now();
+  const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/HOLD_MS));$('#swLift').style.setProperty('--p',k);if(k<1)holdRaf=requestAnimationFrame(f);else{holdRaf=0;liftOff()}};
+  holdRaf=requestAnimationFrame(f);
+}
+function askSwitch(req){
+  const d=$('#switch');if(d.open)return;
+  swReq=req;liftArmed=false;stopHold();liftLabel('Hold to lift the needle');
+  const at=`track ${cur+1} of ${tracks.length}`;
+  $('#swH').textContent=req.a?'This one is still playing':'Stop this record?';
+  $('#swSub').textContent=req.a?`You're on ${at} of ${album.name}. ${req.a.name} can go on after it.`:`You're on ${at} of ${album.name}. Your place is saved.`;
+  $('#swNext').hidden=!req.a;
+  d.showModal();$(req.a?'#swNext':'#swKeep').focus();
+}
+function closeSwitch(){stopHold();swReq=null;const d=$('#switch');if(d.open)d.close()}
+function liftOff(){
+  const r=swReq;if(!r)return;closeSwitch();thunk(.25);stopAll();
+  if(r.a)openFromShelf(r.C);else if(!$('#home').hidden)refreshCaptions();
+}
+$('#switch').addEventListener('close',()=>{stopHold();swReq=null});
+/* the shelf's own keys stay quiet while the question is up; a held Enter can't answer it by accident */
+$('#switch').addEventListener('keydown',e=>{e.stopPropagation();if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
+$('#swKeep').onclick=closeSwitch;
+$('#swNext').onclick=()=>{const r=swReq;if(!r)return;closeSwitch();upNext={C:r.C,a:r.a};miniLast='';miniTick();refreshCaptions();toast(`${r.a.name} is up next.`,2600)};
+{const b=$('#swLift'),isHold=e=>e.key===' '||e.key==='Enter';
+  const letGo=()=>{if(holdRaf){stopHold();liftLabel('Keep holding for two seconds')}};
+  b.addEventListener('pointerdown',e=>{if(e.button===0)startHold()});
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(n=>b.addEventListener(n,letGo));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if(!isHold(e))return;e.preventDefault();if(!e.repeat)startHold()});
+  b.addEventListener('keyup',e=>{if(!isHold(e))return;e.preventDefault();letGo()});
+  /* screen readers send a bare click and can't hold: ask them twice instead */
+  b.onclick=e=>{if(e.detail!==0)return;if(liftArmed)liftOff();else{liftArmed=true;liftLabel('Press again to lift the needle')}};
+}
 /* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve
    (or, if the record is still playing, into the mini player) */
 async function leave(){
@@ -2093,7 +2156,7 @@ async function openAlbum(a,o={}){
     recSpeed=0;lift=liftTarget=1;armPhi=armTarget=REST;armSlow=false;flipSX=1;
     $('#flipBtn').hidden=true;$('#finale').hidden=true;
     if(o.beforeShow)await o.beforeShow();
-    mounted=true;show('player');updateTrackUI();updateNeedleBtn();tour('open');
+    mounted=true;if(upNext?.a.id===a.id)upNext=null;show('player');updateTrackUI();updateNeedleBtn();tour('open');
     pendingStart={idx:0,sec:0};
     const saved=jget('ftb:pos:'+a.id);
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
@@ -2247,6 +2310,7 @@ $('#flipBtn').onclick=async()=>{
 /* ---------- finishing the record ---------- */
 async function finish(){
   if(finished)return;finished=true;
+  if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
   const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();ls.set('ftb:done:'+album.id,JSON.stringify(d));
   startRunout();await sleep(5400);stopRunout();
@@ -2257,6 +2321,7 @@ async function finish(){
   $('#stampN').textContent=d.n>1?'×'+d.n:'✓';
   const rev=jget('ftb:rev:'+album.id,{});
   setStars(rev.stars||0);$('#note').value=rev.note||'';
+  const nx=upNext&&upNext.a.id!==album.id?upNext:null;$('#nextUp').hidden=!nx;$('#nextUp').textContent=nx?'Put on '+nx.a.name:'';$('#closeFinale').classList.toggle('solid',!nx);
   $('#finale').hidden=false;updateNeedleBtn();
 }
 function setStars(n){
@@ -2266,6 +2331,17 @@ function setStars(n){
 }
 function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({stars:+$('#stars').dataset.n,note:$('#note').value}))}
 $('#note').addEventListener('input',saveRev);
+$('#nextUp').onclick=async()=>{
+  if(!upNext||zooming)return;const {C,a}=upNext;
+  saveRev();$('#finale').hidden=true;stopAll();
+  await renderShelf({quiet:true});
+  const find=()=>C.albs.findIndex(x=>x.id===a.id);
+  if(find()<0){C.genre='all';C.sec.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b.dataset.g==='all'));paintCrate(C)}
+  const i=find();if(i<0)return;
+  C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C,true);active=C;
+  C.sec.scrollIntoView({block:'center',behavior:'instant'});
+  await sleep(450);openFromShelf(C);
+};
 $('#closeFinale').onclick=()=>{saveRev();$('#finale').hidden=true;leave()};
 $('#again').onclick=()=>{
   if(docked){hideMini();docked=false;show('player')}
