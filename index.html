@@ -300,7 +300,7 @@ body.focus.idle{cursor:none}
 #toaster:hover .tst[data-front=false]{color:var(--fg)}
 .tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
 @media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
-#loading{position:fixed;inset:0;z-index:55;background:var(--overlay);display:grid;place-items:center;font:italic 22px var(--serif);color:var(--muted)}
+/* hero loader helpers */
 
 /* ---------- The Shelf: three crates, one page ---------- */
 #crates{display:flex;flex-direction:column;gap:clamp(48px,8vh,110px);margin-top:clamp(4px,1vh,14px)}
@@ -535,6 +535,14 @@ body.film::before{display:none}
 /* one face for figures too: Space Grotesk with tabular figures stands in for the old mono */
 code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 #crates:focus{outline:none}
+/* hero loader: a thin brass bar that fills to 100%, then fades */
+#heroLoad{margin-top:28px;width:min(360px,100%);display:grid;gap:10px;transition:opacity .4s ease-out}
+#heroLoad[hidden]{display:none}
+#heroLoad.done{opacity:0}
+#heroLoad .hlBar{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+#heroLoad .hlBar i{display:block;height:100%;width:100%;background:var(--brass);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .35s cubic-bezier(.22,1,.36,1)}
+#heroLoad .hlTxt{font:500 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#heroLoad .hlBar i,#heroLoad{transition:none}}
 .skip{position:fixed;left:16px;top:16px;z-index:90;background:var(--fg);color:var(--bg);font:500 14px var(--sans);padding:10px 16px;border-radius:999px;text-decoration:none;translate:0 -200%;transition:translate .2s ease-out}
 .skip:focus{translate:0 0;outline:2px solid var(--fg);outline-offset:3px}
 #hero #stat{border:0;padding:0;background:none;color:var(--muted);font:500 13px var(--sans)!important;letter-spacing:0;text-transform:none}
@@ -578,6 +586,7 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
       <h1>Whole records, front to back</h1>
       <p class="sub">Three crates, oldest to newest. Pull a record and it plays straight through, the way it was sequenced.</p>
       <div class="heroAct"><button class="heroGo" id="heroGo">Flip through the crates</button><div id="stat"></div></div>
+      <div id="heroLoad" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Pulling sleeves"><div class="hlBar"><i></i></div><span class="hlTxt">Pulling sleeves… 0%</span></div>
     </div>
     <div class="hright">
       <button class="btn small" id="themeBtn">Lights off</button>
@@ -840,7 +849,7 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 </section>
 
 <ol id="toaster" aria-live="polite" aria-label="Notifications"></ol>
-<div id="loading" hidden>Pulling the record&hellip;</div>
+
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
@@ -1003,22 +1012,31 @@ async function api(path,{method='GET',body}={},retry=true){
 }
 
 /* ---------- the shelf ---------- */
-let shelf=[];
+let shelf=[],hlT=null;
+/* hero loading bar: heroLoad(0..1); at 1 it holds full for a beat, then fades out */
+function heroLoad(f){
+  const el=$('#heroLoad');if(!el)return;clearTimeout(hlT);
+  const pc=Math.round(Math.max(0,Math.min(1,f))*100);
+  el.hidden=false;el.classList.remove('done');el.style.setProperty('--p',pc/100);el.setAttribute('aria-valuenow',pc);
+  el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled · 100%';
+  if(pc>=100)hlT=setTimeout(()=>{el.classList.add('done');hlT=setTimeout(()=>{el.hidden=true},420)},700);
+}
 async function resolveAlbums(){
   const key='ftb:shelf:'+ALBUMS.join('|');
   const c=jget(key);if(c)return c;
   const out=[];
-  const L=$('#loading'),txt=L.textContent;let n=0;
+  let n=0;heroLoad(0);
   for(const q of ALBUMS){
-    const [title,artist]=q.split('|');L.textContent=`Pulling sleeves… ${++n}/${ALBUMS.length}`;
+    const [title,artist]=q.split('|');
     try{
       const r=await api('/search?type=album&limit=8&q='+encodeURIComponent(artist?`album:${title} artist:${artist}`:title));
       const items=(r?.albums?.items||[]).filter(Boolean),t=norm(title);
       const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||items.find(x=>x.album_type==='album')||items[0];
       out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
     }catch{out.push({missing:artist?`${title} (${artist})`:title})}
+    heroLoad(++n/ALBUMS.length);
   }
-  L.textContent='Pulling the record…';ls.set(key,JSON.stringify(out));return out;
+  ls.set(key,JSON.stringify(out));return out;
 }
 const doneInfo=id=>jget('ftb:done:'+id);
 /* ---------- The Shelf: three crates on one page, each flips through in release order ---------- */
@@ -1089,7 +1107,7 @@ async function loadCrate(C){
     try{
       let list;
       if(C.key==='mine'){
-        if(!shelf.length){$('#loading').hidden=false;try{shelf=await resolveAlbums()}finally{$('#loading').hidden=true}}
+        if(!shelf.length){try{shelf=await resolveAlbums()}finally{if($('#heroLoad').hidden===false)heroLoad(1)}}
         list=shelf;
       }else{
         ld.hidden=false;ld.textContent='Pulling sleeves…';
@@ -1153,9 +1171,29 @@ function layoutCrate(C){
   });
 }
 function bump(C,dir){if(zooming||!C.st3.animate)return;C.st3.animate([{transform:'translateX(0)'},{transform:`translateX(${dir*-18}px)`,offset:.35},{transform:'translateX(0)'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});hwSnd?.('stop',0,.35)}
+/* flipping a sleeve: a short papery swish (noise swept through a bandpass) and a soft card tap as it lands;
+   panned toward the side it moves to, throttled so a fast drag reads as a riffle, not a buzz */
+let sleeveBuf=null,sleeveT=0;
+function sleeveSnd(dir=1,v=1){try{
+  const now=performance.now();if(now-sleeveT<45)return;sleeveT=now;
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const t=actx.currentTime,sr=actx.sampleRate;
+  const b=sleeveBuf||(sleeveBuf=(()=>{const n=Math.floor(sr*.16),bb=actx.createBuffer(1,n,sr),x=bb.getChannelData(0);let lp=0;
+    for(let i=0;i<n;i++){const w=Math.random()*2-1;lp+=(w-lp)*.5;const k=i/n;x[i]=lp*Math.sin(Math.PI*Math.min(1,k*5))*Math.pow(1-k,1.6)}return bb})());
+  const out=actx.createStereoPanner?actx.createStereoPanner():actx.createGain();if(out.pan)out.pan.value=Math.max(-1,Math.min(1,dir*.45));out.connect(actx.destination);
+  const src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();
+  bp.type='bandpass';bp.Q.value=1.1;const f0=1800+Math.random()*500;
+  bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f0*2.2,t+.09);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+  src.buffer=b;src.playbackRate.value=.9+Math.random()*.2;src.connect(bp).connect(g).connect(out);src.start(t);src.stop(t+.17);
+  const o=actx.createOscillator(),og=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(210+Math.random()*30,t+.05);o.frequency.exponentialRampToValueAtTime(120,t+.11);
+  og.gain.setValueAtTime(.0001,t+.05);og.gain.exponentialRampToValueAtTime(.07*v,t+.056);og.gain.exponentialRampToValueAtTime(.0001,t+.12);
+  o.connect(og).connect(out);o.start(t+.05);o.stop(t+.13);
+}catch{}}
 function select(C,i){
   if(!drag.on&&(i<0||i>C.albs.length-1)&&C.albs.length){bump(C,i<0?-1:1);return}
   i=Math.max(0,Math.min(C.albs.length-1,i));if(i===C.sel||zooming)return;
+  sleeveSnd(Math.sign(i-C.sel),Math.min(1,.75+Math.abs(i-C.sel)*.1));
   C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);
 }
 /* caption: old line drifts up and blurs away, new one rises in */
@@ -1592,7 +1630,8 @@ requestAnimationFrame(frame);
 
 /* ---------- open an album ---------- */
 async function openAlbum(a,o={}){
-  if(!o.quiet)$('#loading').hidden=false;
+  const pb=!o.quiet&&active?.sec?.querySelector('.play'),pbTxt=pb?.textContent;
+  if(pb){pb.textContent='Pulling the record…';pb.disabled=true}
   try{
     try{await initPlayer()}catch(e){
       toast(e.premium?'Spotify Premium is required for in-browser playback.':'Could not start the Spotify player. Use Chrome or Edge, then reconnect.',6000);
@@ -1623,7 +1662,7 @@ async function openAlbum(a,o={}){
       $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
   }catch(e){toast("Spotify won't play this one. Try another record.");console.warn('record load',e)}
-  finally{$('#loading').hidden=true}
+  finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
 }
 function renderSleeve(){
   $('#kicker').textContent='';
