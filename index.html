@@ -584,7 +584,10 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 #rail,#railShow{display:none}
 body[data-view=home] #rail{display:flex}
 body[data-view=home] #railShow{display:flex}
-body[data-view=home] #home{margin-left:calc(var(--rail) + var(--railGap));transition:margin-left .45s cubic-bezier(.22,1,.36,1)}
+/* the page root takes the dark ground too, so nothing light shows around the floating panel when you scroll */
+html:has(body.dark){background:#0b0a09}
+/* the shelf shifts in one step (no margin animation: that re-lays out every crate each frame); the panel's slide carries the motion */
+body[data-view=home] #home{margin-left:calc(var(--rail) + var(--railGap))}
 body[data-view=home].railOff #home{margin-left:0}
 #rail{position:fixed;left:var(--railGap);top:var(--railGap);bottom:var(--railGap);width:var(--rail);z-index:25;flex-direction:column;gap:24px;padding:18px 12px 12px;
   background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));border:1px solid var(--line);border-radius:18px;
