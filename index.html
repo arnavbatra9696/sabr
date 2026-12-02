@@ -1199,7 +1199,7 @@ const ALBUMS=[
   'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar',
   'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM','P-POP CULTURE|Karan Aujla',
   'Pyaar N Stuff','Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays',
-  'Always Moving','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada'
+  'Always Moving','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','So Far Gone (Deluxe)|Drake','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
 ];
 /* ====================================================================== */
 
@@ -1365,9 +1365,11 @@ async function resolveAlbums(){
   for(const q of ALBUMS){
     const [title,artist]=q.split('|');
     try{
-      const r=await api('/search?type=album&limit=8&q='+encodeURIComponent(artist?`album:${title} artist:${artist}`:title));
-      const items=(r?.albums?.items||[]).filter(Boolean),t=norm(title);
-      const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||items.find(x=>x.album_type==='album')||items[0];
+      const base=title.replace(/s*(([^)]*))s*$/,''),ed=title===base?'':norm(title.slice(base.length));
+      const q=tt=>api('/search?type=album&limit=10&q='+encodeURIComponent(artist?`album:${tt} artist:${artist}`:tt)).then(r=>(r?.albums?.items||[]).filter(Boolean));
+      let items=await q(title);if(ed&&!items.some(x=>norm(x.name).startsWith(norm(title))))items=[...items,...await q(base)];
+      const t=norm(title),b=norm(base);
+      const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||(ed&&items.find(x=>norm(x.name).startsWith(b)&&norm(x.name).includes(ed)))||items.find(x=>norm(x.name)===b)||items.find(x=>x.album_type==='album')||items[0];
       out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
     }catch{out.push({missing:artist?`${title} (${artist})`:title})}
     heroLoad(++n/ALBUMS.length);
@@ -1393,7 +1395,7 @@ async function resolvePicks(){
 /* the owner never gets "Your three" or Your Crate; everyone else still gets my crate below theirs */
 const OWNER_IDS=['312inyigbqu2ktktv67bbiu7yrki']; /* your Spotify username(s), from spotify.com/account/profile */
 (()=>{const u=new URL(location.href);if(!u.searchParams.has('owner'))return;ls.set('ftb:owner',u.searchParams.get('owner')==='0'?'':'1');u.searchParams.delete('owner');history.replaceState(null,'',u.pathname+u.search+u.hash)})();
-const OWNER_OFF=true; /* paused while Arnav tests the full visitor flow; set false to bring the exception back */
+const OWNER_OFF=false; /* true pauses the owner exception, so the owner sees the visitor flow */
 const isOwner=()=>!OWNER_OFF&&(ls.get('ftb:owner')==='1'||OWNER_IDS.includes(jget('ftb:me')?.id));
 const CRATES=[
   ...(!isOwner()&&jget('ftb:picks',[]).length?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
