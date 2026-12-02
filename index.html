@@ -505,6 +505,26 @@ body.film::before{display:none}
 #themeBtn{display:none}
 /* unslop p16: the player */
 .sleeveback .kick{font-variant-numeric:tabular-nums}
+/* scroll cue: the tracklist fades and softens into the bottom of the sleeve, with an arrow that nudges down.
+   Sticky inside the sleeve's own scroller; it bows out once you reach the end */
+.sleeveback{--sbPad:clamp(22px,2.6vw,38px)}
+.scrollCue{position:sticky;bottom:calc(-1 * var(--sbPad) + 8px);height:112px;margin:-112px calc(-1 * var(--sbPad)) calc(-1 * var(--sbPad));z-index:2;pointer-events:none;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;
+  background:linear-gradient(to top,var(--paper) 18%,color-mix(in srgb,var(--paper) 70%,transparent) 55%,transparent);
+  transition:opacity .3s ease-out,translate .3s ease-out}
+.scrollCue::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+.scrollCue.off{opacity:0;translate:0 8px}
+.scrollCue button{pointer-events:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+  background:color-mix(in srgb,var(--paper) 80%,#fff);border:1px solid rgba(29,26,21,.14);box-shadow:0 4px 12px -4px rgba(60,42,14,.35);
+  transition:transform .15s ease-out,background-color .2s ease;animation:cueBob 2.4s ease-in-out infinite}
+.scrollCue button svg{width:18px;height:18px}
+.scrollCue button:hover{background:#fff;animation-play-state:paused}
+.scrollCue button:active{transform:scale(.94)}
+.scrollCue button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.scrollCue.off button{pointer-events:none}
+@keyframes cueBob{0%,100%{translate:0 0}50%{translate:0 3px}}
+@media(prefers-reduced-motion:reduce){.scrollCue{transition:none}.scrollCue button{animation:none}}
 #tracklist li .d{font-variant-numeric:tabular-nums}
 #flipBtn{animation:none!important}
 #mini.flip .mdisc::after{animation:none;opacity:.9}
@@ -1114,6 +1134,7 @@ body.hasmini .fMeta{padding-right:360px}
       <div class="artist" id="artist"></div>
       <ul id="tracklist"></ul>
       <div class="foot"><span id="albumLeft"></span></div>
+      <div class="scrollCue" id="scrollCue"><button id="scrollCueBtn" aria-label="Scroll down the tracklist"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11M5 10.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </aside>
   </section>
 
@@ -2410,6 +2431,15 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 if(pipOK){$('#pipBtn').hidden=false;$('#pipBtn').onclick=togglePip;
   /* Chrome can open the mini deck by itself when you switch tabs while music plays */
   try{navigator.mediaSession.setActionHandler('enterpictureinpicture',()=>openPip())}catch{}}
+
+/* ---------- tracklist scroll cue: shown while there is more list below ---------- */
+{const sb=$('.sleeveback'),cue=$('#scrollCue');
+  const sync=()=>{const more=sb.scrollHeight-sb.clientHeight-sb.scrollTop>24;cue.classList.toggle('off',!more)};
+  sb.addEventListener('scroll',sync,{passive:true});
+  new ResizeObserver(sync).observe(sb);
+  new MutationObserver(sync).observe($('#tracklist'),{childList:true,subtree:true});
+  $('#scrollCueBtn').onclick=()=>sb.scrollBy({top:sb.clientHeight*.6,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  sync();}
 
 /* ---------- onboarding: hello, guest list, connect ---------- */
 /* where people come from changes the first line: ?from=x or ?from=portfolio on the links you share,
