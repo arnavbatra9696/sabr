@@ -638,13 +638,14 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 .rFoot{margin-top:auto;display:grid;gap:10px}
 .rFoot>a{padding:0 8px;font:500 12px var(--sans);color:var(--muted)!important;transition:color .2s ease}
 .rFoot>a:hover{color:var(--fg)!important}
-.rMe{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);margin:0 -12px -12px;padding:12px 14px;border-radius:0 0 18px 18px}
+/* p58: your account sits at the top right of the shelf, out of the sidebar */
+.rMe{position:absolute;right:16px;top:16px;z-index:5;display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 7px;border:1px solid var(--line);border-radius:999px;color:var(--fg);
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .rMe[hidden]{display:none}
 .rMe .av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 13px var(--sans);color:#0b0a09}
-.rMe .who{flex:1;min-width:0;display:grid;gap:1px}
+.rMe .who{min-width:0;max-width:180px;display:grid}
 .rMe .who b{font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rMe .who span{font:400 11px var(--sans);color:var(--muted)}
-.rOut{font:500 12px var(--sans)!important;color:var(--muted)!important;padding:6px 8px!important;border-radius:8px;transition:color .2s ease,background-color .2s ease}
+.rOut{border:0;background:transparent;cursor:pointer;font:500 12px var(--sans)!important;color:var(--muted)!important;padding:6px 8px!important;border-radius:8px;transition:color .2s ease,background-color .2s ease}
 .rOut:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 7%,transparent)!important}
 #railShow{position:fixed;left:16px;top:16px;z-index:26;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;font:500 13px var(--sans);color:var(--fg);cursor:pointer;
   background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);
@@ -653,11 +654,11 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 #railShow:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
 #railShow:active{scale:.97}
-#rail :focus-visible,#railShow:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#rail :focus-visible,#railShow:focus-visible,.rOut:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 @media(max-width:1100px){:root{--rail:76px}#rail{padding:14px 8px 8px;align-items:center}
-  .rBrand span,.rHead,.rList .tx,#rNow>span,#rNow .eq,.rFoot>a,.rMe .who,.rOut{display:none}
+  .rBrand span,.rHead,.rList .tx,#rNow>span,#rNow .eq,.rFoot>a{display:none}
   .rTop{flex-direction:column;gap:12px;padding:0}.rList a{grid-template-columns:52px;padding:6px}.rList a::before{left:-8px}
-  #rNow{width:auto;padding:6px}.rMe{margin:0;padding:8px 0 0;border-radius:0;justify-content:center}}
+  #rNow{width:auto;padding:6px}}
 @media(prefers-reduced-motion:reduce){#rail,#railShow,body[data-view=home] #home,.rList .cov i,.rList a::before,.rBrand img{transition:none}#rNow .d,#rNow .eq i{animation:none}}
 
 /* first-run guide in the hero: three things to do, each ticks itself off */
@@ -900,11 +901,6 @@ body.hasmini .fMeta{padding-right:360px}
   </div>
   <div class="rFoot">
     <a href="#foot" data-to="foot">About analog</a>
-    <div class="rMe" id="rMe" hidden>
-      <span class="av" id="rAv" aria-hidden="true"></span>
-      <div class="who"><b id="rName"></b><span>Spotify connected</span></div>
-      <button class="rOut" id="logout">Log out</button>
-    </div>
   </div>
 </nav>
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
@@ -912,6 +908,11 @@ body.hasmini .fMeta{padding-right:360px}
  <a class="skip" href="#crates">Skip to the crates</a>
  <section id="hero">
   <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="rMe" id="rMe" hidden title="Spotify connected">
+    <span class="av" id="rAv" aria-hidden="true"></span>
+    <div class="who"><b id="rName"></b></div>
+    <button type="button" class="rOut" id="logout">Log out</button>
+  </div>
   <header>
     <div>
       <div class="kick0">analog</div>
@@ -1478,14 +1479,14 @@ let railRaf=0;addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimatio
 addEventListener('resize',()=>{railOn='';railSpy()});
 document.addEventListener('click',e=>{const a=e.target.closest('#rail [data-to],#foot [data-to]');if(!a)return;e.preventDefault();railGo(a.dataset.to)});
 /* hide or show the rail: the button, the tab it leaves behind, or [ */
-function setRail(off,save=true){document.body.classList.toggle('railOff',off);if(save)ls.set('ftb:rail',off?'off':'on');
+function setRail(off,save=true){document.body.classList.toggle('railOff',off);if(save)ls.set('ftb:rail2',off?'off':'on');
   $('#railHide').setAttribute('aria-expanded',!off);$('#railShow').setAttribute('aria-expanded',!off);
   setTimeout(()=>{Object.values(crates).forEach(C=>{if(C.loaded)layoutCrate(C)});dispatchEvent(new Event('resize'))},460)}
 $('#railHide').onclick=()=>{setRail(true);$('#railShow').focus({preventScroll:true})};
 $('#railShow').onclick=()=>{setRail(false);$('#railHide').focus({preventScroll:true})};
 addEventListener('keydown',e=>{if(e.key!=='['&&e.key!==']')return;if(e.target.closest?.('input,textarea,[contenteditable]')||$('#home').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
   setRail(!document.body.classList.contains('railOff'))});
-setRail(ls.get('ftb:rail')==='off',false);
+setRail(ls.get('ftb:rail2')!=='on',false); /* p58: collapsed by default */
 /* your Spotify account at the foot of the rail */
 function paintMe(){const m=jget('ftb:me');$('#rMe').hidden=!m;if(!m)return;
   $('#rName').textContent=m.name||'Spotify listener';const av=$('#rAv');
