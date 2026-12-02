@@ -557,42 +557,187 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 .crateSec .playrow{margin-top:clamp(10px,1.6vh,16px)}
 .crateSec .shelfNote{margin-top:8px}
 
-/* p43: navigation. A fixed rail on the shelf: brand, the three crates with a brass marker that slides to the
-   section you are reading, the record that is playing, and a way down to the footer */
-:root{--rail:216px}
-#rail{display:none}
+/* p44: navigation. A floating panel, not a ruled column: each crate is an index card with its own sleeves
+   fanned beside it, a brass tab marks where you are, the record playing sits above your Spotify account.
+   It hides with one click or [ and leaves a small tab behind */
+:root{--rail:256px;--railGap:12px}
+#rail,#railShow{display:none}
 body[data-view=home] #rail{display:flex}
-body[data-view=home] #home{margin-left:var(--rail)}
-#rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:25;flex-direction:column;gap:28px;padding:28px 16px 24px;
-  background:var(--bg);border-right:1px solid var(--line)}
+body[data-view=home] #railShow{display:flex}
+body[data-view=home] #home{margin-left:calc(var(--rail) + var(--railGap));transition:margin-left .45s cubic-bezier(.22,1,.36,1)}
+body[data-view=home].railOff #home{margin-left:0}
+#rail{position:fixed;left:var(--railGap);top:var(--railGap);bottom:var(--railGap);width:var(--rail);z-index:25;flex-direction:column;gap:24px;padding:18px 12px 12px;
+  background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));border:1px solid var(--line);border-radius:18px;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease-out}
+body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none}
 #rail a,#rail button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
-.rBrand{display:flex;align-items:center;gap:10px;padding:0 8px;font:italic 500 24px/1 var(--serif);color:var(--fg)!important;letter-spacing:-.01em}
-.rBrand img{width:22px;height:22px;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.rBrand:hover img{transform:rotate(200deg)}
-.rHead{font:500 12px var(--sans);color:var(--muted);padding:0 8px;margin:0 0 8px}
-.rNav{position:relative}
-.rList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.rList a{display:flex;align-items:baseline;gap:10px;height:36px;align-items:center;padding:0 8px;border-radius:8px;color:var(--muted)!important;font:500 14px var(--sans);transition:color .2s ease,background-color .2s ease}
-.rList a:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 5%,transparent)}
-.rList a.on{color:var(--fg)!important}
-.rList .n{font:500 11px var(--sans);font-variant-numeric:tabular-nums;width:18px;color:var(--muted);opacity:.7}
-.rList .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rList .c{font:500 11px var(--sans);font-variant-numeric:tabular-nums;color:var(--muted);opacity:.8}
-.rInd{position:absolute;left:-16px;top:0;width:2px;height:36px;background:var(--brass);border-radius:0 2px 2px 0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .2s;opacity:0}
-#rNow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:10px;text-align:left;border:1px solid var(--line)!important;transition:background-color .2s ease,transform .15s ease-out}
+.rTop{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 8px}
+.rBrand{display:flex;align-items:center;gap:10px;font:italic 500 24px/1 var(--serif);color:var(--fg)!important;letter-spacing:-.01em}
+.rBrand img{width:22px;height:22px;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.rBrand:hover img{transform:rotate(240deg)}
+.rIcon{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--muted)!important;transition:color .2s ease,background-color .2s ease,transform .15s ease-out}
+.rIcon svg{width:20px;height:20px}
+.rIcon:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.rIcon:active{transform:scale(.94)}
+.rHead{display:flex;justify-content:space-between;align-items:center;font:500 12px var(--sans);color:var(--muted);padding:0 8px;margin:0 0 10px}
+.rHint{font-size:11px;opacity:.8}
+.rHint kbd,.gNote kbd{font:500 10px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;margin-right:2px}
+.rList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rList a{position:relative;display:grid;grid-template-columns:52px 1fr;align-items:center;gap:12px;padding:8px;border-radius:12px;color:var(--fg)!important;
+  transition:background-color .2s ease}
+.rList a::before{content:"";position:absolute;left:-12px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--brass);transform:scaleY(0);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.rList a:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.rList a.on{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.rList a.on::before{transform:scaleY(1)}
+/* three sleeves from the crate, fanned like you just thumbed them */
+.rList .cov{position:relative;width:52px;height:44px}
+.rList .cov i{position:absolute;left:6px;top:2px;width:40px;height:40px;border-radius:3px;background:#2a2620 center/cover no-repeat;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 3px 8px rgba(0,0,0,.45);
+  transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.rList .cov i:nth-child(1){transform:rotate(-9deg) translateX(-5px)}
+.rList .cov i:nth-child(2){transform:rotate(-2deg)}
+.rList .cov i:nth-child(3){transform:rotate(6deg) translateX(5px)}
+.rList a:hover .cov i:nth-child(1),.rList a.on .cov i:nth-child(1){transform:rotate(-14deg) translateX(-8px) translateY(1px)}
+.rList a:hover .cov i:nth-child(3),.rList a.on .cov i:nth-child(3){transform:rotate(10deg) translateX(8px) translateY(1px)}
+.rList .tx{min-width:0;display:grid;gap:3px}
+.rList .t{font:500 14px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rList .m{font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rNow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;text-align:left;background:color-mix(in srgb,var(--brass) 10%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--brass) 30%,transparent)!important;transition:background-color .2s ease,transform .15s ease-out}
 #rNow[hidden]{display:none}
-#rNow:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+#rNow:hover{background:color-mix(in srgb,var(--brass) 16%,transparent)!important}
 #rNow:active{transform:scale(.98)}
-#rNow .d{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--brass) 0 22%,#0b0a09 23% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:rspin 1.8s linear infinite}
+#rNow .d{flex:none;position:relative;width:34px;height:34px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1px,#1b1916 1px 2px);box-shadow:0 2px 6px rgba(0,0,0,.4);animation:rspin 1.8s linear infinite}
+#rNow .d i{position:absolute;inset:11px;border-radius:50%;background:var(--brass) center/cover no-repeat}
 @keyframes rspin{to{transform:rotate(360deg)}}
+#rNow>span:nth-of-type(1){flex:1;min-width:0}
 #rNow .k{display:block;font:500 11px var(--sans);color:var(--muted)}
-#rNow b{display:block;font:500 13px var(--sans);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}
-.rFoot{margin-top:auto;display:grid;gap:6px;padding:0 8px;font:500 12px var(--sans);color:var(--muted)}
-.rFoot a{color:var(--muted)!important;transition:color .2s ease}.rFoot a:hover{color:var(--fg)!important}
-.rFoot kbd{font:500 11px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-right:2px}
-#rail :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-@media(max-width:1100px){:root{--rail:64px}#rail{padding:24px 10px;align-items:center}.rBrand span,.rHead,.rList .t,.rList .c,#rNow>span,.rFoot{display:none}.rBrand{padding:0}.rList a{justify-content:center;padding:0;width:44px}.rList .n{width:auto;opacity:1}.rInd{left:-10px}#rNow{width:auto;padding:6px;border:0!important}}
-@media(prefers-reduced-motion:reduce){.rInd,.rBrand img{transition:none}#rNow .d{animation:none}}
+#rNow b{display:block;font:500 13px var(--sans);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rNow .eq{display:flex;align-items:flex-end;gap:2px;height:12px;margin-right:4px}
+#rNow .eq i{width:2px;background:var(--brass);border-radius:1px;animation:req 1s ease-in-out infinite}
+#rNow .eq i:nth-child(2){animation-delay:-.4s}#rNow .eq i:nth-child(3){animation-delay:-.7s}
+@keyframes req{0%,100%{height:3px}50%{height:12px}}
+.rFoot{margin-top:auto;display:grid;gap:10px}
+.rFoot>a{padding:0 8px;font:500 12px var(--sans);color:var(--muted)!important;transition:color .2s ease}
+.rFoot>a:hover{color:var(--fg)!important}
+.rMe{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);margin:0 -12px -12px;padding:12px 14px;border-radius:0 0 18px 18px}
+.rMe[hidden]{display:none}
+.rMe .av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 13px var(--sans);color:#0b0a09}
+.rMe .who{flex:1;min-width:0;display:grid;gap:1px}
+.rMe .who b{font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rMe .who span{font:400 11px var(--sans);color:var(--muted)}
+.rOut{font:500 12px var(--sans)!important;color:var(--muted)!important;padding:6px 8px!important;border-radius:8px;transition:color .2s ease,background-color .2s ease}
+.rOut:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 7%,transparent)!important}
+#railShow{position:fixed;left:16px;top:16px;z-index:26;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;font:500 13px var(--sans);color:var(--fg);cursor:pointer;
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);
+  transform:translateX(-140%);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease-out,background-color .2s ease}
+#railShow svg{width:18px;height:18px}
+body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
+#railShow:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
+#railShow:active{scale:.97}
+#rail :focus-visible,#railShow:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media(max-width:1100px){:root{--rail:76px}#rail{padding:14px 8px 8px;align-items:center}
+  .rBrand span,.rHead,.rList .tx,#rNow>span,#rNow .eq,.rFoot>a,.rMe .who,.rOut{display:none}
+  .rTop{flex-direction:column;gap:12px;padding:0}.rList a{grid-template-columns:52px;padding:6px}.rList a::before{left:-8px}
+  #rNow{width:auto;padding:6px}.rMe{margin:0;padding:8px 0 0;border-radius:0;justify-content:center}}
+@media(prefers-reduced-motion:reduce){#rail,#railShow,body[data-view=home] #home,.rList .cov i,.rList a::before,.rBrand img{transition:none}#rNow .d,#rNow .eq i{animation:none}}
+
+/* first-run guide in the hero: three things to do, each ticks itself off */
+#tour{margin-top:28px;width:min(440px,100%);padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  animation:tourIn .5s cubic-bezier(.22,1,.36,1) both}
+#tour[hidden]{display:none}
+@keyframes tourIn{from{opacity:0;transform:translateY(8px)}}
+#tour .tHd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+#tour .tHd b{font:500 15px var(--sans);color:var(--fg)}
+#tour .tHd button{font:500 12px var(--sans);color:var(--muted);background:none;border:0;cursor:pointer;padding:4px}
+#tour .tHd button:hover{color:var(--fg)}
+#tour ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:t}
+#tour li{display:flex;align-items:center;gap:10px;font:400 14px var(--sans);color:var(--muted);counter-increment:t;transition:color .3s ease}
+#tour li::before{content:counter(t);flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:500 11px var(--sans);color:var(--muted);
+  transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+#tour li.now{color:var(--fg)}
+#tour li.now::before{border-color:var(--brass);color:var(--brass)}
+#tour li.done{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+#tour li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
+
+/* p44: onboarding. One screen, three short steps, one action each; the record turns on the right */
+#gate{min-height:100%;display:block;padding:0;background:var(--bg)}
+.gWrap{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+.gCol{display:flex;flex-direction:column;gap:28px;padding:clamp(28px,5vh,56px) clamp(24px,6vw,96px);max-width:720px}
+.gBrand{display:flex;align-items:center;gap:10px;font:italic 500 26px/1 var(--serif);color:var(--fg);text-decoration:none;width:max-content}
+.gBrand img{width:24px;height:24px}
+.gSteps{list-style:none;margin:0;padding:0;display:flex;gap:6px;font:500 12px var(--sans);color:var(--muted)}
+.gSteps li{display:flex;align-items:center;gap:8px;padding-right:14px}
+.gSteps i{width:28px;height:3px;border-radius:2px;background:var(--line);transition:background-color .3s ease}
+.gSteps li.done i,.gSteps li.on i{background:var(--brass)}
+.gSteps li.on{color:var(--fg)}
+.gStep{display:flex;flex-direction:column;gap:20px;animation:gIn .35s cubic-bezier(.22,1,.36,1) both}
+.gStep[hidden]{display:none}
+@keyframes gIn{from{opacity:0;transform:translateY(10px)}}
+.gKick{margin:0;font:500 14px var(--sans);color:var(--brass)}
+.gStep h1{margin:0;font:italic 500 clamp(44px,5vw,72px)/1 var(--serif);letter-spacing:-.02em;max-width:11em;text-wrap:balance}
+.gLead{margin:0;max-width:48ch;font:400 17px/1.55 var(--sans);color:color-mix(in srgb,var(--fg) 78%,transparent)}
+.gSub{margin:8px 0 0;font:500 13px var(--sans);color:var(--muted);letter-spacing:0}
+.gNeeds{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
+.gNeeds li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.gNeeds b{display:block;font:500 15px var(--sans);color:var(--fg)}
+.gNeeds span:not(.gDot){display:block;font:400 14px/1.45 var(--sans);color:var(--muted);margin-top:3px}
+.gDot{flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--muted);opacity:.6}
+.gNeeds li.ok .gDot{background:#7fae6b;opacity:1}
+.gNeeds li.bad .gDot{background:#c8643f;opacity:1}
+.gNeeds li.bad span:not(.gDot){color:#d98a68}
+.gAct{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.gNav{margin-top:4px}
+.gBtn{display:inline-flex;align-items:center;gap:10px;font:500 15px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:999px;padding:13px 24px;cursor:pointer;
+  transition:transform .15s ease-out,opacity .2s ease,background-color .2s ease}
+.gBtn:hover{background:color-mix(in srgb,var(--fg) 88%,var(--brass))}
+.gBtn:active{transform:scale(.97)}
+.gBtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.gBtn svg{width:20px;height:20px}
+.gGhost{color:var(--fg);background:none;border:1px solid var(--line)}
+.gGhost:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.gBack{font:500 15px var(--sans);color:var(--muted);background:none;border:0;cursor:pointer;padding:13px 4px;transition:color .2s ease}
+.gBack:hover{color:var(--fg)}
+.gTime{font:400 13px var(--sans);color:var(--muted)}
+.gLink{font:500 15px var(--sans);color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--brass)}
+.gChoice{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.gOpt{display:grid;gap:6px;text-align:left;padding:18px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;
+  transition:border-color .2s ease,background-color .2s ease,transform .15s ease-out}
+.gOpt b{font:500 16px var(--sans)}
+.gOpt span{font:400 13px/1.45 var(--sans);color:var(--muted)}
+.gOpt:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.gOpt:active{transform:scale(.98)}
+.gOpt[aria-checked=true]{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 9%,transparent)}
+.gAsk{max-width:560px;display:grid;gap:14px;padding:18px;border-radius:14px;background:color-mix(in srgb,var(--fg) 4%,transparent);animation:gIn .3s cubic-bezier(.22,1,.36,1) both}
+.gAsk[hidden]{display:none}
+.gAsk p{margin:0;font:400 15px/1.55 var(--sans);color:color-mix(in srgb,var(--fg) 82%,transparent)}
+.gPerm{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:560px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gPerm .gSub{margin:0 0 10px}
+.gPerm ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:400 15px var(--sans);color:var(--fg)}
+.gPerm div:last-child ul{color:var(--muted)}
+.gFine{margin:0;font:400 13px var(--sans);color:var(--muted)}
+.gNote{max-width:560px;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--brass) 35%,transparent);background:color-mix(in srgb,var(--brass) 9%,transparent);font:400 15px/1.5 var(--sans);color:var(--fg)}
+.gNote[hidden]{display:none}
+.gNote b{font-weight:500}
+.gDev{margin-top:auto;max-width:560px;font:400 14px/1.5 var(--sans);color:var(--muted)}
+.gDev summary{cursor:pointer;width:max-content;transition:color .2s ease}
+.gDev summary:hover{color:var(--fg)}
+.gDev ol{padding-left:20px;margin:14px 0}
+.gDev li{margin:4px 0}
+.gDev input{width:100%;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 12px;font:400 14px var(--sans)}
+.gStep :focus-visible,.gDev :focus-visible,.gBrand:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+/* the art side: the window photo rising out of the dark, a record turning slowly in front of it */
+.gArt{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
+.gArt::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:url(assets/img/hero-window.webp) center/cover no-repeat,linear-gradient(var(--brass),var(--brass));background-blend-mode:luminosity,normal;filter:saturate(.5) brightness(.6) contrast(1.05);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.gDisc{position:absolute;left:8%;top:50%;width:min(64vh,46vw);aspect-ratio:1;translate:0 -50%;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 15%,rgba(0,0,0,.35) 15.5%,transparent 16%),repeating-radial-gradient(circle,#0d0c0b 0 1.5px,#171512 1.5px 3px);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05)}
+.gDisc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,240,215,.13) 14%,transparent 20% 60%,rgba(255,240,215,.1) 64%,transparent 70%)}
+/* the sheen holds still, the label turns at 33⅓ */
+.gDisc i{position:absolute;inset:34%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);animation:rspin 1.8s linear infinite;
+  background:radial-gradient(circle,#e9e3d6 0 3%,transparent 3.5%),radial-gradient(circle at 50% 22%,rgba(255,236,200,.55) 0 3%,transparent 3.5%),linear-gradient(transparent 61%,rgba(0,0,0,.22) 61% 64%,transparent 64%),#8d2a1f}@media(max-width:1000px){.gWrap{grid-template-columns:1fr}.gArt{display:none}}
+@media(prefers-reduced-motion:reduce){.gStep,.gAsk{animation:none}.gDisc i{animation:none}}
 
 /* p43: footer. A big quiet sign-off, three short columns, the wordmark set huge and cut by the page edge */
 #foot{margin:clamp(96px,16vh,180px) calc(-1 * clamp(16px,5vw,72px)) -80px;padding:clamp(56px,8vh,88px) clamp(16px,5vw,72px) 0;border-top:1px solid var(--line);overflow:hidden;position:relative}
@@ -622,29 +767,91 @@ body.hasmini .fMeta{padding-right:360px}
 <div id="desktopOnly" role="note"><div><p class="dw">analog</p><h1>Desktop only, for now</h1><p>Open analog on a laptop or desktop to play records front to back.</p></div></div>
 
 <main id="gate" hidden>
-  <div class="box">
-    <h1>Front to back.</h1>
-    <p class="muted">One-time Spotify setup (needs Premium):</p>
-    <ol>
-      <li>Open <code>developer.spotify.com/dashboard</code> and create an app.</li>
-      <li>Add this redirect URI: <code id="redirect"></code></li>
-      <li>Tick <b>Web Playback SDK</b>, save, then paste the Client ID below.</li>
-    </ol>
-    <input id="cid" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
-    <button id="connect" class="btn solid">Connect Spotify</button>
-    <div id="err"></div>
+  <div class="gWrap">
+    <div class="gCol">
+      <a class="gBrand" href="./" aria-label="analog"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
+      <ol class="gSteps" aria-label="Setup progress"><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Guest list</li><li data-s="3"><i></i>Connect</li></ol>
+      <div class="gNote" id="gNote" role="status" hidden></div>
+
+      <!-- step 1: who I am and what you need -->
+      <section class="gStep" data-step="1" aria-labelledby="g1h">
+        <p class="gKick" id="gKick">A small thing I built</p>
+        <h1 id="g1h">Albums, played front to back</h1>
+        <p class="gLead">I built analog because I kept skipping tracks. It's a turntable for your Spotify account: pull a record from my crates, set the needle down, and it plays the whole album in order, the way it was sequenced.</p>
+        <h2 class="gSub">Before you start</h2>
+        <ul class="gNeeds">
+          <li id="needBrowser"><span class="gDot"></span><div><b>A desktop browser</b><span>Checking your browser…</span></div></li>
+          <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Spotify only plays music inside a browser for Premium accounts.</span></div></li>
+          <li><span class="gDot"></span><div><b>A spot on the guest list</b><span>Spotify keeps new apps invite-only, so I add people myself. It takes me a minute.</span></div></li>
+        </ul>
+        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button><span class="gTime">About a minute, once</span></div>
+      </section>
+
+      <!-- step 2: the guest list -->
+      <section class="gStep" data-step="2" aria-labelledby="g2h" hidden>
+        <p class="gKick">Step 2 of 3</p>
+        <h1 id="g2h">Are you on the guest list?</h1>
+        <p class="gLead">Spotify only lets this app play for people I've added by email. You only need to do this once.</p>
+        <div class="gChoice" role="radiogroup" aria-label="Guest list">
+          <button class="gOpt" role="radio" aria-checked="false" data-list="yes"><b>Yes, I'm on it</b><span>I've already added the email on your Spotify account</span></button>
+          <button class="gOpt" role="radio" aria-checked="false" data-list="no"><b>Not yet</b><span>Send me your Spotify email and I'll add you</span></button>
+        </div>
+        <div class="gAsk" id="gAsk" hidden>
+          <p>Send me the email on your Spotify account. It's in Spotify under <b>Account</b>, then <b>Edit profile</b>. I'll reply when you're in, then come back to this page.</p>
+          <div class="gAct"><button class="gBtn" id="gCopy">Copy a message to send me</button><a class="gLink" id="gX" target="_blank" rel="noopener" hidden>Message me on X</a></div>
+        </div>
+        <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn" data-go="3" id="g2next" disabled>Continue</button></div>
+      </section>
+
+      <!-- step 3: connect -->
+      <section class="gStep" data-step="3" aria-labelledby="g3h" hidden>
+        <p class="gKick">Step 3 of 3</p>
+        <h1 id="g3h">Connect your Spotify</h1>
+        <p class="gLead">You'll hop over to Spotify to say yes, then land back here with the crates out.</p>
+        <div class="gPerm">
+          <div><h2 class="gSub">analog can</h2><ul><li>Play albums in this tab</li><li>See what's playing on your account</li><li>See your name and email</li></ul></div>
+          <div><h2 class="gSub">analog can't</h2><ul><li>Read or change your playlists</li><li>Touch your saved music</li><li>Post anything</li></ul></div>
+        </div>
+        <div class="gAct gNav"><button class="gBack" data-go="2">Back</button><button class="gBtn gSpot" id="gLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7.2 12.4c3.1-.8 6.5-.5 9.2 1M7.9 15.4c2.4-.6 4.9-.4 7 .8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Log in with Spotify</button></div>
+        <p class="gFine">You can log out any time from the sidebar.</p>
+      </section>
+
+      <details class="gDev">
+        <summary>Running it with your own Spotify app?</summary>
+        <ol>
+          <li>Create an app at <code>developer.spotify.com/dashboard</code>.</li>
+          <li>Add this redirect URI: <code id="redirect"></code></li>
+          <li>Tick <b>Web Playback SDK</b>, save, then paste the Client ID below.</li>
+        </ol>
+        <input id="cid" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false" aria-label="Spotify Client ID">
+        <button id="connect" class="gBtn gGhost">Connect with this app</button>
+        <div id="err" role="alert"></div>
+      </details>
+    </div>
+    <div class="gArt" aria-hidden="true"><div class="gDisc"><i></i></div></div>
   </div>
 </main>
 
 <nav id="rail" aria-label="Shelf">
-  <a class="rBrand" href="#hero" data-to="hero" aria-label="analog, back to the top"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
-  <div>
-    <p class="rHead">The shelf</p>
-    <div class="rNav"><i class="rInd" aria-hidden="true"></i><ol class="rList" id="rList"></ol></div>
+  <div class="rTop">
+    <a class="rBrand" href="#hero" data-to="hero" aria-label="analog, back to the top"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
+    <button class="rIcon" id="railHide" aria-label="Hide sidebar" title="Hide sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M13.5 8 11.5 10l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <button id="rNow" hidden aria-label="Back to the record that is playing"><i class="d" aria-hidden="true"></i><span><span class="k">Now playing</span><b id="rNowT"></b></span></button>
-  <div class="rFoot"><span><kbd>←</kbd><kbd>→</kbd> flip the crate</span><a href="#foot" data-to="foot">About analog</a></div>
+  <div class="rNav">
+    <p class="rHead"><span>Crates</span><span class="rHint"><kbd>←</kbd><kbd>→</kbd> to flip</span></p>
+    <ol class="rList" id="rList"></ol>
+  </div>
+  <button id="rNow" hidden aria-label="Back to the record that is playing"><i class="d" aria-hidden="true"><i></i></i><span><span class="k">Now playing</span><b id="rNowT"></b></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <div class="rFoot">
+    <a href="#foot" data-to="foot">About analog</a>
+    <div class="rMe" id="rMe" hidden>
+      <span class="av" id="rAv" aria-hidden="true"></span>
+      <div class="who"><b id="rName"></b><span>Spotify connected</span></div>
+      <button class="rOut" id="logout">Log out</button>
+    </div>
+  </div>
 </nav>
+<button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
 <main id="home" hidden>
  <a class="skip" href="#crates">Skip to the crates</a>
  <section id="hero">
@@ -656,6 +863,7 @@ body.hasmini .fMeta{padding-right:360px}
       <p class="sub">Three crates, oldest to newest. Pull a record and it plays straight through, the way it was sequenced.</p>
       <div class="heroAct"><button class="heroGo" id="heroGo">Flip through the crates</button><div id="stat"></div></div>
       <div id="heroLoad" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Pulling sleeves"><div class="hlBar"><i></i></div><span class="hlTxt">Pulling sleeves… 0%</span></div>
+      <div id="tour" hidden><div class="tHd"><b></b><button id="tourX">Hide</button></div><ol><li data-k="flip">Flip through a crate</li><li data-k="open">Pick a record and put it on</li><li data-k="needle">Set the needle down</li></ol></div>
     </div>
     <div class="hright">
       <button class="btn small" id="themeBtn">Lights off</button>
@@ -1074,7 +1282,7 @@ const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'
 async function login(){
   const v=rnd(64);ls.set('ftb:verifier',v);
   const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch});
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch,...(ss.get('ftb:dialog')?{show_dialog:'true'}:{})});
 }
 async function tokenReq(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID(),...body})});
@@ -1130,46 +1338,72 @@ const CRATES=[
   {key:'new',no:'03',title:'Acclaimed Crate',blurb:'Recent albums critics loved'}
 ];
 let crates={},active=null,openedFrom=null,zooming=false,disc=null,shelfBuilt=false;
-/* ---------- navigation: the rail and the footer's crate list ---------- */
-const NAV=[{to:'hero',n:'00',t:'Start'},...CRATES.map(c=>({to:'crate-'+c.key,n:c.no,t:c.title,key:c.key}))];
+/* ---------- navigation: the rail (crate index cards), hide/show, the account, the footer's crate list ---------- */
+const OWNER={name:'Arnav',x:''}; /* x: your X handle without the @, shows "Message me on X" in onboarding */
+const NAV=CRATES.map(c=>({to:'crate-'+c.key,n:c.no,t:c.title,key:c.key}));
 function railBuild(){
   const ol=$('#rList'),fl=$('#fCrates');ol.innerHTML='';fl.innerHTML='';
   for(const it of NAV){
-    const li=document.createElement('li'),a=document.createElement('a');a.href='#'+it.to;a.dataset.to=it.to;
-    a.innerHTML='<span class="n"></span><span class="t"></span><span class="c"></span>';
-    a.querySelector('.n').textContent=it.n;a.querySelector('.t').textContent=it.t;a.title=it.t;
-    li.appendChild(a);ol.appendChild(li);
-    if(it.key){const fli=document.createElement('li'),fa=document.createElement('a');fa.href='#'+it.to;fa.dataset.to=it.to;fa.textContent=it.t;
-      const c=document.createElement('span');c.className='c';c.dataset.k=it.key;fli.append(fa,c);fl.appendChild(fli)}
+    const li=document.createElement('li'),a=document.createElement('a');a.href='#'+it.to;a.dataset.to=it.to;a.title=it.t;
+    a.innerHTML='<span class="cov" aria-hidden="true"><i></i><i></i><i></i></span><span class="tx"><span class="t"></span><span class="m">Not pulled yet</span></span>';
+    a.querySelector('.t').textContent=it.t;li.appendChild(a);ol.appendChild(li);
+    const fli=document.createElement('li'),fa=document.createElement('a');fa.href='#'+it.to;fa.dataset.to=it.to;fa.textContent=it.t;
+    const c=document.createElement('span');c.className='c';c.dataset.k=it.key;fli.append(fa,c);fl.appendChild(fli);
   }
 }
 function railCounts(){
-  for(const it of NAV){if(!it.key)continue;const C=crates[it.key],n=C?.loaded?C.albs.length:'';
-    const a=$(`#rList a[data-to="${it.to}"] .c`);if(a)a.textContent=n;
-    const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n?n+' records':''}
+  for(const it of NAV){const C=crates[it.key],a=$(`#rList a[data-to="${it.to}"]`);if(!a||!C?.loaded)continue;
+    const ys=C.albs.map(x=>+x.year).filter(Boolean),n=C.albs.length;
+    a.querySelector('.m').textContent=[n+' records',ys.length?Math.min(...ys)+'–'+Math.max(...ys):''].filter(Boolean).join(' · ');
+    const pick=[C.albs[C.sel],C.albs[C.sel+1]||C.albs[0],C.albs[C.sel-1]||C.albs[1]].filter(Boolean);
+    a.querySelectorAll('.cov i').forEach((el,i)=>{const al=pick[[1,2,0][i]]||pick[0];el.style.backgroundImage=al?.cover?`url("${al.cover}")`:''});
+    const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n+' records'}
 }
 function railGo(to){
   const el=document.getElementById(to);if(!el)return;
   const k=to.startsWith('crate-')?to.slice(6):null;if(k&&crates[k]){active=crates[k];if(!crates[k].loaded)loadCrate(crates[k])}
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   scrollTo({top:to==='hero'?0:el.getBoundingClientRect().top+scrollY-24,behavior:still?'auto':'smooth'});
-  if(k){(el.querySelector('.rec.on')||el).focus?.({preventScroll:true})}
+  if(k)(el.querySelector('.rec.on')||el).focus?.({preventScroll:true});
 }
 let railOn='';
 function railSpy(){
   if($('#home').hidden)return;
-  const mid=innerHeight*.4;let cur='hero';
+  const mid=innerHeight*.4;let cur='';
   for(const it of NAV){const el=document.getElementById(it.to);if(el&&el.getBoundingClientRect().top<=mid)cur=it.to}
   if(cur===railOn)return;railOn=cur;
-  let hit=null;document.querySelectorAll('#rList a').forEach(a=>{const on=a.dataset.to===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)hit=a});
-  const ind=$('.rInd');if(hit){ind.style.opacity=1;ind.style.transform=`translateY(${hit.offsetTop}px)`}else ind.style.opacity=0;
+  document.querySelectorAll('#rList a').forEach(a=>{const on=a.dataset.to===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
 }
 let railRaf=0;addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimationFrame(()=>{railRaf=0;railSpy()})},{passive:true});
 addEventListener('resize',()=>{railOn='';railSpy()});
 document.addEventListener('click',e=>{const a=e.target.closest('#rail [data-to],#foot [data-to]');if(!a)return;e.preventDefault();railGo(a.dataset.to)});
-function railNow(){const on=document.body.classList.contains('hasmini');$('#rNow').hidden=!on;if(on)$('#rNowT').textContent=album?.name||$('#miniT').textContent||''}
+function railNow(){const on=document.body.classList.contains('hasmini');$('#rNow').hidden=!on;
+  if(on){$('#rNowT').textContent=album?.name||$('#miniT').textContent||'';$('#rNow .d i').style.backgroundImage=album?.cover?`url("${album.cover}")`:''}}
 new MutationObserver(railNow).observe(document.body,{attributes:true,attributeFilter:['class']});
-railBuild();
+/* hide or show the rail: the button, the tab it leaves behind, or [ */
+function setRail(off,save=true){document.body.classList.toggle('railOff',off);if(save)ls.set('ftb:rail',off?'off':'on');
+  $('#railHide').setAttribute('aria-expanded',!off);$('#railShow').setAttribute('aria-expanded',!off);
+  setTimeout(()=>{Object.values(crates).forEach(C=>{if(C.loaded)layoutCrate(C)});dispatchEvent(new Event('resize'))},460)}
+$('#railHide').onclick=()=>{setRail(true);$('#railShow').focus({preventScroll:true})};
+$('#railShow').onclick=()=>{setRail(false);$('#railHide').focus({preventScroll:true})};
+addEventListener('keydown',e=>{if(e.key!=='['&&e.key!==']')return;if(e.target.closest?.('input,textarea,[contenteditable]')||$('#home').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  setRail(!document.body.classList.contains('railOff'))});
+setRail(ls.get('ftb:rail')==='off',false);
+/* your Spotify account at the foot of the rail */
+function paintMe(){const m=jget('ftb:me');$('#rMe').hidden=!m;if(!m)return;
+  $('#rName').textContent=m.name||'Spotify listener';const av=$('#rAv');
+  if(m.img){av.style.backgroundImage=`url("${m.img}")`;av.textContent=''}else{av.style.backgroundImage='';av.textContent=(m.name||'?').trim()[0].toUpperCase()}}
+async function loadMe(){const r=await api('/me');const m={name:r.display_name||r.id,img:r.images?.[0]?.url||''};ls.set('ftb:me',JSON.stringify(m));paintMe();return m}
+/* log out: forget the token here, drop the player, and land back on the first step of setup.
+   Spotify asks again on the next login, so the whole flow can be walked through */
+function logout(){
+  try{player?.disconnect()}catch{}
+  ['ftb:tok','ftb:verifier','ftb:me'].forEach(k=>ls.set(k,''));
+  ss.set('ftb:failed','');ss.set('ftb:dialog','1');
+  location.replace(REDIRECT+'?bye=1');
+}
+$('#logout').onclick=logout;
+railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const byYear=(a,b)=>(+a.year||9999)-(+b.year||9999);
 async function resolveSet(key,onProg){
@@ -1318,7 +1552,7 @@ function sleeveSnd(dir=1,v=1){try{
 function select(C,i){
   if(!drag.on&&(i<0||i>C.albs.length-1)&&C.albs.length){bump(C,i<0?-1:1);return}
   i=Math.max(0,Math.min(C.albs.length-1,i));if(i===C.sel||zooming)return;
-  sleeveSnd(Math.sign(i-C.sel),Math.min(1,.75+Math.abs(i-C.sel)*.1));
+  sleeveSnd(Math.sign(i-C.sel),Math.min(1,.75+Math.abs(i-C.sel)*.1));if(!drag.on||drag.moved)tour('flip');
   C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);
 }
 /* caption: old line drifts up and blurs away, new one rises in */
@@ -1761,7 +1995,7 @@ async function openAlbum(a,o={}){
   if(pb){pb.textContent='Pulling the record…';pb.disabled=true}
   try{
     try{await initPlayer()}catch(e){
-      toast(e.premium?'Spotify Premium is required for in-browser playback.':'Could not start the Spotify player. Use Chrome or Edge, then reconnect.',6000);
+      toast(e.premium?"Spotify only plays in a browser for Premium accounts, so this one can't play here.":"Spotify's player didn't start. Reload the page, and if it still won't, try Chrome or Edge.",7000);
       return;
     }
     player.activateElement?.();
@@ -1778,7 +2012,7 @@ async function openAlbum(a,o={}){
     recSpeed=0;lift=liftTarget=1;armPhi=armTarget=REST;armSlow=false;flipSX=1;
     $('#flipBtn').hidden=true;$('#finale').hidden=true;
     if(o.beforeShow)await o.beforeShow();
-    mounted=true;show('player');updateTrackUI();updateNeedleBtn();
+    mounted=true;show('player');updateTrackUI();updateNeedleBtn();tour('open');
     pendingStart={idx:0,sec:0};
     const saved=jget('ftb:pos:'+a.id);
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
@@ -1818,7 +2052,7 @@ function updateNeedleBtn(){
   b.textContent=pendingFlip?'Flip the record first':(liftTarget===0?'Lift the needle':'Set the needle down');
 }
 async function lowerNeedle(){
-  if(needleBusy||pendingFlip||!mounted)return;
+  if(needleBusy||pendingFlip||!mounted)return;tour('needle');
   needleBusy=true;armSlow=true;liftTarget=1;updateNeedleBtn();
   if(!motor){motor=true;startFx();fxRate(1,0)}
   armTarget=phiAt(sideProgress());
@@ -2181,24 +2415,111 @@ if(pipOK){$('#pipBtn').hidden=false;$('#pipBtn').onclick=togglePip;
   /* Chrome can open the mini deck by itself when you switch tabs while music plays */
   try{navigator.mediaSession.setActionHandler('enterpictureinpicture',()=>openPip())}catch{}}
 
-/* ---------- boot ---------- */
-function boot(){$('#redirect').textContent=REDIRECT;$('#cid').value=CID();show('gate')}
+/* ---------- onboarding: hello, guest list, connect ---------- */
+/* where people come from changes the first line: ?from=x or ?from=portfolio on the links you share,
+   or an X referrer (t.co, x.com, twitter.com) */
+function arrivedFrom(){
+  const q=new URLSearchParams(location.search).get('from');if(q){ss.set('ftb:from',q);return q}
+  const saved=ss.get('ftb:from');if(saved)return saved;
+  let r='';try{r=new URL(document.referrer).hostname}catch{}
+  const f=/(^|\.)(t\.co|x\.com|twitter\.com)$/.test(r)?'x':r&&r!==location.hostname?'web':'';
+  if(f)ss.set('ftb:from',f);return f;
+}
+const KICK={x:'Hey, you came from my post on X',portfolio:'Thanks for clicking through from my portfolio',web:'Someone sent you here. Good.',bye:"You're logged out. Here's the setup again"};
+function browserCheck(){
+  const ua=navigator.userAgent,li=$('#needBrowser'),txt=li.querySelector(':scope>div>span');
+  const safari=/Safari\//.test(ua)&&!/Chrome|Chromium|Edg|Firefox|OPR/.test(ua),eme=!!navigator.requestMediaKeySystemAccess;
+  const name=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':safari?'Safari':'this browser';
+  if(safari||!eme){li.className='bad';txt.textContent=`Spotify's player doesn't run in ${name}. Open this page in Chrome, Edge or Firefox.`;return false}
+  li.className='ok';txt.textContent=`You're on ${name}. That works.`;return true;
+}
+let gStepNow=1;
+function gStep(n,{focus=true}={}){
+  gStepNow=n;
+  document.querySelectorAll('.gStep').forEach(s=>s.hidden=+s.dataset.step!==n);
+  document.querySelectorAll('.gSteps li').forEach(li=>{const s=+li.dataset.s;li.classList.toggle('on',s===n);li.classList.toggle('done',s<n);s===n?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')});
+  if(focus){const h=$(`.gStep[data-step="${n}"] h1`);h.tabIndex=-1;h.focus({preventScroll:true})}
+  scrollTo(0,0);
+}
+function gNote(html){const n=$('#gNote');n.hidden=!html;n.innerHTML=html||''}
+function guestPick(v){
+  document.querySelectorAll('.gOpt').forEach(b=>b.setAttribute('aria-checked',b.dataset.list===v));
+  $('#gAsk').hidden=v!=='no';$('#g2next').disabled=v!=='yes';ls.set('ftb:guest',v);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>gStep(+b.dataset.go));
+document.querySelectorAll('.gOpt').forEach(b=>b.onclick=()=>guestPick(b.dataset.list));
+$('.gChoice').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();
+  const opts=[...document.querySelectorAll('.gOpt')],i=opts.indexOf(document.activeElement),j=(i+(/Right|Down/.test(e.key)?1:-1)+opts.length)%opts.length;opts[j].focus();guestPick(opts[j].dataset.list)});
+$('#gCopy').onclick=async()=>{
+  const msg=`Hey ${OWNER.name}, could you add me to analog? The email on my Spotify account is: `;
+  try{await navigator.clipboard.writeText(msg);toast('Copied. Paste it into a message to me and add your email.')}catch{toast(msg,9000)}
+};
+if(OWNER.x){const x=$('#gX');x.hidden=false;x.href='https://x.com/'+OWNER.x}
+$('#gLogin').onclick=()=>{$('#gLogin').disabled=true;$('#gLogin').lastChild.textContent='Opening Spotify…';ss.set('ftb:failed','');login()};
+function boot(reason){
+  $('#redirect').textContent=REDIRECT;$('#cid').value=ls.get('ftb:cid')||'';
+  const from=reason==='bye'?'bye':arrivedFrom();
+  $('#gKick').textContent=KICK[from]||'A small thing I built';
+  browserCheck();
+  const g=ls.get('ftb:guest');if(g)guestPick(g);
+  gNote('');
+  let step=1;
+  if(reason==='denied'){step=3;gNote("No problem, nothing was shared. analog needs your OK on Spotify's page to play anything. Try again whenever you're ready.")}
+  else if(reason==='failed'){step=3;gNote(`Spotify didn't finish the login. Try once more. If it keeps happening, tell me and I'll look into it.`)}
+  else if(reason==='guest'){step=2;guestPick('no');gNote(`Spotify says this account isn't on the guest list yet. Send me the email on your Spotify account and I'll add you. You won't need to set anything up again.`)}
+  else if(reason==='expired'){step=3;gNote('Your Spotify session ran out. Log in again and your crates and records will be where you left them.')}
+  show('gate');gStep(step,{focus:false});
+}
 $('#connect').onclick=()=>{
   const v=$('#cid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent="That doesn't look like a Client ID (32 characters).";return}
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent="That doesn't look like a Client ID. It's 32 letters and numbers, from your app's settings.";return}
   ls.set('ftb:cid',v);login();
 };
+
+/* ---------- first run: three things to do, ticked off as you do them ---------- */
+const TOUR=[['flip','Flip through a crate'],['open','Pick a record and put it on'],['needle','Set the needle down']];
+function tourGet(){return jget('ftb:tour',{})}
+function tourPaint(){
+  const t=tourGet(),el=$('#tour');if(!el)return;
+  if(!t.on||t.off){el.hidden=true;return}
+  el.hidden=false;const first=(jget('ftb:me')?.name||'').split(' ')[0];
+  el.querySelector('.tHd b').textContent=first?`You're in, ${first}. Here's the whole thing:`:"You're in. Here's the whole thing:";
+  let next=true;el.querySelectorAll('li').forEach(li=>{const k=li.dataset.k,d=!!t[k];li.classList.toggle('done',d);li.classList.toggle('now',!d&&next);if(!d)next=false});
+}
+function tour(k){
+  const t=tourGet();if(!t.on||t.off||t[k])return;t[k]=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint();
+  if(k==='open'&&!t.needle)setTimeout(()=>toast('Now set the needle down to start side A.'),900);
+  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("That's all there is. It'll play to the end of side A, then ask you to flip."),2200)}
+}
+$('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
+
+/* ---------- boot ---------- */
 (async()=>{
   if(location.hostname==='localhost'){location.replace(location.href.replace('localhost','127.0.0.1'));return}
-  const q=new URLSearchParams(location.search);
+  const q=new URLSearchParams(location.search);arrivedFrom();
+  const clean=()=>history.replaceState({},'',REDIRECT);
+  if(q.get('bye')){clean();return boot('bye')}
+  if(q.get('error')){clean();return boot('denied')}
+  let fresh=false;
   if(q.get('code')){
-    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:ls.get('ftb:verifier')||''})}
-    catch{ss.set('ftb:failed','1');toast('Spotify rejected the login. The redirect URI must be exactly '+location.origin+'/',7000)}
-    history.replaceState({},'',REDIRECT);
+    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:ls.get('ftb:verifier')||''});fresh=true}
+    catch{clean();ss.set('ftb:failed','1');return boot('failed')}
+    clean();
   }
-  const reconnect=()=>{if(CID()&&!ss.get('ftb:failed')){ss.set('ftb:failed','1');login()}else boot()};
-  if(!CID()||!tok())return reconnect();
-  try{await renderShelf();ss.set('ftb:failed','');initPlayer().catch(()=>{})}catch{ls.set('ftb:tok','');reconnect()}
+  /* first visit: never bounce a stranger straight to Spotify; explain first */
+  if(!tok())return boot();
+  try{await loadMe()}
+  catch(e){
+    if(e.status===403){ls.set('ftb:tok','');return boot('guest')}
+    /* a returning visitor whose session lapsed: one quiet retry through Spotify, then explain */
+    ls.set('ftb:tok','');
+    if(!ss.get('ftb:failed')){ss.set('ftb:failed','1');return login()}
+    return boot('expired');
+  }
+  if(fresh){ss.set('ftb:dialog','');ls.set('ftb:guest','yes');if(!tourGet().off)ls.set('ftb:tour',JSON.stringify({...tourGet(),on:1}))}
+  tourPaint();
+  try{await renderShelf();ss.set('ftb:failed','');initPlayer().catch(()=>{});if(fresh)toast(`Connected to Spotify. ${crates.mine?.albs.length||'The'} records are in my crate, oldest first.`,5000)}
+  catch{ls.set('ftb:tok','');boot('expired')}
 })();
 </script>
 <script type="module" src="deck3d.js"></script>
