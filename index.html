@@ -624,20 +624,6 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 .rList .tx{min-width:0;display:grid;gap:3px}
 .rList .t{font:500 14px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rList .m{font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rNow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;text-align:left;background:color-mix(in srgb,var(--brass) 10%,transparent)!important;
-  border:1px solid color-mix(in srgb,var(--brass) 30%,transparent)!important;transition:background-color .2s ease,transform .15s ease-out}
-#rNow[hidden]{display:none}
-#rNow:hover{background:color-mix(in srgb,var(--brass) 16%,transparent)!important}
-#rNow:active{transform:scale(.98)}
-#rNow .d{flex:none;position:relative;width:34px;height:34px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1px,#1b1916 1px 2px);box-shadow:0 2px 6px rgba(0,0,0,.4);animation:rspin 1.8s linear infinite}
-#rNow .d i{position:absolute;inset:11px;border-radius:50%;background:var(--brass) center/cover no-repeat}
-@keyframes rspin{to{transform:rotate(360deg)}}
-#rNow>span:nth-of-type(1){flex:1;min-width:0}
-#rNow .k{display:block;font:500 11px var(--sans);color:var(--muted)}
-#rNow b{display:block;font:500 13px var(--sans);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rNow .eq{display:flex;align-items:flex-end;gap:2px;height:12px;margin-right:4px}
-#rNow .eq i{width:2px;background:var(--brass);border-radius:1px;animation:req 1s ease-in-out infinite}
-#rNow .eq i:nth-child(2){animation-delay:-.4s}#rNow .eq i:nth-child(3){animation-delay:-.7s}
 @keyframes req{0%,100%{height:3px}50%{height:12px}}
 .rFoot{margin-top:auto;display:grid;gap:10px}
 .rFoot>a{padding:0 8px;font:500 12px var(--sans);color:var(--muted)!important;transition:color .2s ease}
@@ -730,17 +716,6 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 .gBack:hover{color:var(--fg)}
 .gTime{font:400 13px var(--sans);color:var(--muted)}
 .gLink{font:500 15px var(--sans);color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--brass)}
-.gChoice{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
-.gOpt{display:grid;gap:6px;text-align:left;padding:18px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--fg);cursor:pointer;
-  transition:border-color .2s ease,background-color .2s ease,transform .15s ease-out}
-.gOpt b{font:500 16px var(--sans)}
-.gOpt span{font:400 13px/1.45 var(--sans);color:var(--muted)}
-.gOpt:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
-.gOpt:active{transform:scale(.98)}
-.gOpt[aria-checked=true]{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 9%,transparent)}
-.gAsk{max-width:560px;display:grid;gap:14px;padding:18px;border-radius:14px;background:color-mix(in srgb,var(--fg) 4%,transparent);animation:gIn .3s cubic-bezier(.22,1,.36,1) both}
-.gAsk[hidden]{display:none}
-.gAsk p{margin:0;font:400 15px/1.55 var(--sans);color:color-mix(in srgb,var(--fg) 82%,transparent)}
 .gPerm{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:560px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .gPerm .gSub{margin:0 0 10px}
 .gPerm ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:400 15px var(--sans);color:var(--fg)}
@@ -749,15 +724,39 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 .gNote{max-width:560px;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--brass) 35%,transparent);background:color-mix(in srgb,var(--brass) 9%,transparent);font:400 15px/1.5 var(--sans);color:var(--fg)}
 .gNote[hidden]{display:none}
 .gNote b{font-weight:500}
-.gDev{margin-top:auto;max-width:560px;font:400 14px/1.5 var(--sans);color:var(--muted)}
-.gDev summary{cursor:pointer;width:max-content;transition:color .2s ease}
-.gDev summary:hover{color:var(--fg)}
-.gDev ol{padding-left:20px;margin:14px 0}
-.gDev li{margin:4px 0}
-.gDev input{width:100%;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 12px;font:400 14px var(--sans)}
-.gStep :focus-visible,.gDev :focus-visible,.gBrand:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.gStep :focus-visible,.gBrand:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.gStep,.gAsk{animation:none}}
 
+/* p47: step 2 is now "make your own app": four numbered moves, the guest list folded underneath */
+.gHow{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:h;max-width:600px;border-top:1px solid var(--line)}
+.gHow li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);counter-increment:h}
+.gHow li::before{content:counter(h);flex:none;width:24px;height:24px;border-radius:50%;border:1px solid color-mix(in srgb,var(--brass) 55%,transparent);color:var(--brass);display:grid;place-items:center;font:500 12px var(--sans);margin-top:1px}
+.gHow li>div{flex:1;min-width:0;display:grid;gap:6px}
+.gHow b{font:500 15px var(--sans);color:var(--fg)}
+.gHow span{font:400 14px/1.5 var(--sans);color:var(--muted)}
+.gHow span b{font-size:inherit;color:var(--fg)}
+.gHow .gLink{font-size:14px;width:max-content}
+.gHow .gLink::after{content:" ↗"}
+.gCopyRow{display:flex;align-items:center;gap:8px;max-width:100%}
+.gCopyRow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 14px var(--sans);color:var(--fg);padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--fg) 6%,transparent);border:1px solid var(--line)}
+.gMini{flex:none;font:500 13px var(--sans);color:var(--fg);background:none;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;transition:background-color .2s ease,transform .15s ease-out}
+.gMini:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}.gMini:active{transform:scale(.96)}
+#gate .gHow input{width:100%;margin:2px 0 0;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:400 15px var(--sans);letter-spacing:.02em;transition:border-color .2s ease}
+#gate .gHow input:focus{outline:none;border-color:var(--brass)}
+#err{font:400 13px var(--sans);color:#d98a68;min-height:0;margin:0}
+#err:empty{display:none}
+.gAlt{max-width:600px;font:400 14px/1.5 var(--sans);color:var(--muted)}
+.gAlt summary{cursor:pointer;width:max-content;list-style:none;transition:color .2s ease}
+.gAlt summary::-webkit-details-marker{display:none}
+.gAlt summary::before{content:"+";display:inline-block;width:16px;color:var(--brass);transition:transform .2s ease-out}
+.gAlt[open] summary::before{transform:rotate(45deg)}
+.gAlt summary:hover{color:var(--fg)}
+.gAltIn{display:grid;gap:14px;margin-top:14px;padding:16px;border-radius:12px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.gAltIn p{margin:0;color:color-mix(in srgb,var(--fg) 75%,transparent)}
+.gMine{justify-self:start;padding:4px 0!important;font-size:14px!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.gAlt :focus-visible,.gHow :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#gate .gSteps,#gate .gHow{padding-left:0}
+#gate .gSteps li,#gate .gNeeds li,#gate .gHow li{margin:0}
 /* p43: footer. A big quiet sign-off, three short columns, the wordmark set huge and cut by the page edge */
 #foot{margin:clamp(96px,16vh,180px) calc(-1 * clamp(16px,5vw,72px)) -80px;padding:clamp(56px,8vh,88px) clamp(16px,5vw,72px) 0;border-top:1px solid var(--line);overflow:hidden;position:relative}
 body.hasmini #foot{margin-bottom:-120px}
@@ -790,7 +789,7 @@ body.hasmini .fMeta{padding-right:360px}
   <div class="gWrap">
     <div class="gCol">
       <a class="gBrand" href="./" aria-label="analog"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
-      <ol class="gSteps" aria-label="Setup progress"><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Guest list</li><li data-s="3"><i></i>Connect</li></ol>
+      <ol class="gSteps" aria-label="Setup progress"><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Your app</li><li data-s="3"><i></i>Connect</li></ol>
       <div class="gNote" id="gNote" role="status" hidden></div>
 
       <!-- step 1: who I am and what you need -->
@@ -802,51 +801,48 @@ body.hasmini .fMeta{padding-right:360px}
         <ul class="gNeeds">
           <li id="needBrowser"><span class="gDot"></span><div><b>A desktop browser</b><span>Checking your browser…</span></div></li>
           <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Spotify only plays music inside a browser for Premium accounts.</span></div></li>
-          <li><span class="gDot"></span><div><b>A spot on the guest list</b><span>Spotify keeps new apps invite-only, so I add people myself. It takes me a minute.</span></div></li>
+          <li><span class="gDot"></span><div><b>A free Spotify app of your own</b><span>analog plays through it. I'll walk you through making one. It takes about two minutes.</span></div></li>
         </ul>
-        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button><span class="gTime">About a minute, once</span></div>
+        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button><span class="gTime">About two minutes, once</span></div>
       </section>
 
-      <!-- step 2: the guest list -->
+      <!-- step 2: their own Spotify app (main path), my guest list (the quiet alternative) -->
       <section class="gStep" data-step="2" aria-labelledby="g2h" hidden>
         <p class="gKick">Step 2 of 3</p>
-        <h1 id="g2h">Are you on the guest list?</h1>
-        <p class="gLead">Spotify only lets this app play for people I've added by email. You only need to do this once.</p>
-        <div class="gChoice" role="radiogroup" aria-label="Guest list">
-          <button class="gOpt" role="radio" aria-checked="false" data-list="yes"><b>Yes, I'm on it</b><span>I've already added the email on your Spotify account</span></button>
-          <button class="gOpt" role="radio" aria-checked="false" data-list="no"><b>Not yet</b><span>Send me your Spotify email and I'll add you</span></button>
-        </div>
-        <div class="gAsk" id="gAsk" hidden>
-          <p>Send me the email on your Spotify account. It's in Spotify under <b>Account</b>, then <b>Edit profile</b>. I'll reply when you're in, then come back to this page.</p>
-          <div class="gAct"><button class="gBtn" id="gCopy">Copy a message to send me</button><a class="gLink" id="gX" target="_blank" rel="noopener" hidden>Message me on X</a></div>
-        </div>
-        <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn" data-go="3" id="g2next" disabled>Continue</button></div>
+        <h1 id="g2h">Make your Spotify app</h1>
+        <p class="gLead">It's free, it's yours, and you won't have to wait on me. Keep this tab open while you do it.</p>
+        <ol class="gHow">
+          <li><div><b>Open the Spotify developer dashboard</b><span>Log in with the Spotify account you'll listen on, then choose <b>Create app</b>.</span>
+            <a class="gLink" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Open the dashboard</a></div></li>
+          <li><div><b>Add this redirect URI</b><span>Any app name and description work. The redirect URI has to match exactly.</span>
+            <div class="gCopyRow"><code id="redirect"></code><button class="gMini" id="gCopyUri">Copy</button></div></div></li>
+          <li><div><b>Tick Web API and Web Playback SDK, then save</b><span>They're under the question about which APIs you'll use.</span></div></li>
+          <li><div><b>Paste your Client ID</b><span>It's on your app's page under <b>Basic Information</b>, 32 letters and numbers.</span>
+            <input id="cid" placeholder="Your Client ID" autocomplete="off" spellcheck="false" aria-label="Your Spotify Client ID" aria-describedby="err"><div id="err" role="alert"></div></div></li>
+        </ol>
+        <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn" id="g2next">Continue</button></div>
+        <details class="gAlt" id="gAlt">
+          <summary>Rather not make an app? Ask me to add you</summary>
+          <div class="gAltIn">
+            <p>I can add you to my app's guest list instead. Spotify caps it at a handful of people, so it can take me a little while. Send me the email on your Spotify account (it's under <b>Account</b>, then <b>Edit profile</b>).</p>
+            <div class="gAct"><button class="gBtn gGhost" id="gCopy">Copy a message to send me</button><a class="gLink" id="gX" target="_blank" rel="noopener" hidden>Message me on X</a></div>
+            <button class="gBack gMine" id="gUseMine">I'm already on your guest list</button>
+          </div>
+        </details>
       </section>
 
       <!-- step 3: connect -->
       <section class="gStep" data-step="3" aria-labelledby="g3h" hidden>
         <p class="gKick">Step 3 of 3</p>
         <h1 id="g3h">Connect your Spotify</h1>
-        <p class="gLead">You'll hop over to Spotify to say yes, then land back here with the crates out.</p>
+        <p class="gLead" id="g3lead">You'll hop over to Spotify to say yes, then land back here with the crates out.</p>
         <div class="gPerm">
           <div><h2 class="gSub">analog can</h2><ul><li>Play albums in this tab</li><li>See what's playing on your account</li><li>See your name and email</li></ul></div>
           <div><h2 class="gSub">analog can't</h2><ul><li>Read or change your playlists</li><li>Touch your saved music</li><li>Post anything</li></ul></div>
         </div>
-        <div class="gAct gNav"><button class="gBack" data-go="2">Back</button><button class="gBtn gSpot" id="gLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7.2 12.4c3.1-.8 6.5-.5 9.2 1M7.9 15.4c2.4-.6 4.9-.4 7 .8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Log in with Spotify</button></div>
-        <p class="gFine">You can log out any time from the sidebar.</p>
+        <div class="gAct gNav"><button class="gBack" data-go="2">Back</button><button class="gBtn gSpot" id="gLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7.2 12.4c3.1-.8 6.5-.5 9.2 1M7.9 15.4c2.4-.6 4.9-.4 7 .8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Log in with Spotify</span></button></div>
+        <p class="gFine" id="g3fine">If Spotify says the redirect URI or client is invalid, go back a step and check both. You can log out any time from the sidebar.</p>
       </section>
-
-      <details class="gDev">
-        <summary>Running it with your own Spotify app?</summary>
-        <ol>
-          <li>Create an app at <code>developer.spotify.com/dashboard</code>.</li>
-          <li>Add this redirect URI: <code id="redirect"></code></li>
-          <li>Tick <b>Web Playback SDK</b>, save, then paste the Client ID below.</li>
-        </ol>
-        <input id="cid" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false" aria-label="Spotify Client ID">
-        <button id="connect" class="gBtn gGhost">Connect with this app</button>
-        <div id="err" role="alert"></div>
-      </details>
     </div>
   </div>
 </main>
@@ -860,7 +856,6 @@ body.hasmini .fMeta{padding-right:360px}
     <p class="rHead"><span>Crates</span><span class="rHint"><kbd>←</kbd><kbd>→</kbd> to flip</span></p>
     <ol class="rList" id="rList"></ol>
   </div>
-  <button id="rNow" hidden aria-label="Back to the record that is playing"><i class="d" aria-hidden="true"><i></i></i><span><span class="k">Now playing</span><b id="rNowT"></b></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
   <div class="rFoot">
     <a href="#foot" data-to="foot">About analog</a>
     <div class="rMe" id="rMe" hidden>
@@ -1397,9 +1392,6 @@ function railSpy(){
 let railRaf=0;addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimationFrame(()=>{railRaf=0;railSpy()})},{passive:true});
 addEventListener('resize',()=>{railOn='';railSpy()});
 document.addEventListener('click',e=>{const a=e.target.closest('#rail [data-to],#foot [data-to]');if(!a)return;e.preventDefault();railGo(a.dataset.to)});
-function railNow(){const on=document.body.classList.contains('hasmini');$('#rNow').hidden=!on;
-  if(on){$('#rNowT').textContent=album?.name||$('#miniT').textContent||'';$('#rNow .d i').style.backgroundImage=album?.cover?`url("${album.cover}")`:''}}
-new MutationObserver(railNow).observe(document.body,{attributes:true,attributeFilter:['class']});
 /* hide or show the rail: the button, the tab it leaves behind, or [ */
 function setRail(off,save=true){document.body.classList.toggle('railOff',off);if(save)ls.set('ftb:rail',off?'off':'on');
   $('#railHide').setAttribute('aria-expanded',!off);$('#railShow').setAttribute('aria-expanded',!off);
@@ -1721,7 +1713,6 @@ async function undock(){
   Z.hidden=true;zooming=false;document.body.classList.remove('zoomin');
 }
 $('#mini').onclick=undock;
-$('#rNow').onclick=()=>undock();
 $('#toTop').onclick=()=>railGo('hero');
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
 $('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)refreshCaptions()};
@@ -2444,7 +2435,7 @@ if(pipOK){$('#pipBtn').hidden=false;$('#pipBtn').onclick=togglePip;
   $('#scrollCueBtn').onclick=()=>sb.scrollBy({top:sb.clientHeight*.6,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   sync();}
 
-/* ---------- onboarding: hello, guest list, connect ---------- */
+/* ---------- onboarding: hello, your own Spotify app (or my guest list), connect ---------- */
 /* where people come from changes the first line: ?from=x or ?from=portfolio on the links you share,
    or an X referrer (t.co, x.com, twitter.com) */
 function arrivedFrom(){
@@ -2462,48 +2453,48 @@ function browserCheck(){
   if(safari||!eme){li.className='bad';txt.textContent=`Spotify's player doesn't run in ${name}. Open this page in Chrome, Edge or Firefox.`;return false}
   li.className='ok';txt.textContent=`You're on ${name}. That works.`;return true;
 }
-let gStepNow=1;
+/* own: their Client ID (the main path). guest: my app, once I've added them */
+const mode=()=>ls.get('ftb:cid')?'own':'guest';
 function gStep(n,{focus=true}={}){
-  gStepNow=n;
   document.querySelectorAll('.gStep').forEach(s=>s.hidden=+s.dataset.step!==n);
   document.querySelectorAll('.gSteps li').forEach(li=>{const s=+li.dataset.s;li.classList.toggle('on',s===n);li.classList.toggle('done',s<n);s===n?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')});
+  if(n===3){const own=mode()==='own';
+    $('#g3lead').textContent=own?'Log in with the same Spotify account you made the app with. You\'ll hop over to Spotify to say yes, then land back here with the crates out.':"You'll hop over to Spotify to say yes, then land back here with the crates out.";
+    $('#g3fine').textContent=own?'If Spotify says the redirect URI or client is invalid, go back a step and check both. You can log out any time from the sidebar.':'You can log out any time from the sidebar.'}
   if(focus){const h=$(`.gStep[data-step="${n}"] h1`);h.tabIndex=-1;h.focus({preventScroll:true})}
   scrollTo(0,0);
 }
 function gNote(html){const n=$('#gNote');n.hidden=!html;n.innerHTML=html||''}
-function guestPick(v){
-  document.querySelectorAll('.gOpt').forEach(b=>b.setAttribute('aria-checked',b.dataset.list===v));
-  $('#gAsk').hidden=v!=='no';$('#g2next').disabled=v!=='yes';ls.set('ftb:guest',v);
-}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>gStep(+b.dataset.go));
-document.querySelectorAll('.gOpt').forEach(b=>b.onclick=()=>guestPick(b.dataset.list));
-$('.gChoice').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();
-  const opts=[...document.querySelectorAll('.gOpt')],i=opts.indexOf(document.activeElement),j=(i+(/Right|Down/.test(e.key)?1:-1)+opts.length)%opts.length;opts[j].focus();guestPick(opts[j].dataset.list)});
+$('#gCopyUri').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('#gCopyUri').textContent='Copied';setTimeout(()=>$('#gCopyUri').textContent='Copy',1600)}catch{toast(REDIRECT,8000)}};
+$('#cid').addEventListener('input',()=>{$('#err').textContent=''});
+$('#cid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#g2next').click()});
+$('#g2next').onclick=()=>{
+  const v=$('#cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent=v?"That doesn't look like a Client ID yet. It's 32 letters and numbers, from your app's Basic Information.":'Paste your Client ID to carry on.';$('#cid').focus();return}
+  ls.set('ftb:cid',v);gNote('');gStep(3);
+};
+$('#gUseMine').onclick=()=>{ls.set('ftb:cid','');gNote('');gStep(3)};
 $('#gCopy').onclick=async()=>{
   const msg=`Hey ${OWNER.name}, could you add me to analog? The email on my Spotify account is: `;
   try{await navigator.clipboard.writeText(msg);toast('Copied. Paste it into a message to me and add your email.')}catch{toast(msg,9000)}
 };
 if(OWNER.x){const x=$('#gX');x.hidden=false;x.href='https://x.com/'+OWNER.x}
-$('#gLogin').onclick=()=>{$('#gLogin').disabled=true;$('#gLogin').lastChild.textContent='Opening Spotify…';ss.set('ftb:failed','');login()};
+$('#gLogin').onclick=()=>{$('#gLogin').disabled=true;$('#gLogin span').textContent='Opening Spotify…';ss.set('ftb:failed','');login()};
 function boot(reason){
   $('#redirect').textContent=REDIRECT;$('#cid').value=ls.get('ftb:cid')||'';
   const from=reason==='bye'?'bye':arrivedFrom();
   $('#gKick').textContent=KICK[from]||'A small thing I built';
-  browserCheck();
-  const g=ls.get('ftb:guest');if(g)guestPick(g);
-  gNote('');
-  let step=1;
+  browserCheck();gNote('');$('#gAlt').open=false;
+  const own=mode()==='own';let step=1;
   if(reason==='denied'){step=3;gNote("No problem, nothing was shared. analog needs your OK on Spotify's page to play anything. Try again whenever you're ready.")}
-  else if(reason==='failed'){step=3;gNote(`Spotify didn't finish the login. Try once more. If it keeps happening, tell me and I'll look into it.`)}
-  else if(reason==='guest'){step=2;guestPick('no');gNote(`Spotify says this account isn't on the guest list yet. Send me the email on your Spotify account and I'll add you. You won't need to set anything up again.`)}
+  else if(reason==='failed'){step=own?2:3;gNote(own?`Spotify didn't finish the login. Check that your app's redirect URI is exactly <b>${REDIRECT}</b> and the Client ID below is right, then try again.`:`Spotify didn't finish the login. Try once more. If it keeps happening, tell me and I'll look into it.`)}
+  else if(reason==='guest'){
+    if(own){step=3;gNote(`Spotify blocked this account. Log in with the account you made the app with, or add this one under <b>User Management</b> in your app's settings.`)}
+    else{step=2;$('#gAlt').open=true;gNote(`Spotify says this account isn't on my guest list yet. Send me the email on your Spotify account, or make your own app above. It only takes a couple of minutes.`)}}
   else if(reason==='expired'){step=3;gNote('Your Spotify session ran out. Log in again and your crates and records will be where you left them.')}
   show('gate');gStep(step,{focus:false});
 }
-$('#connect').onclick=()=>{
-  const v=$('#cid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent="That doesn't look like a Client ID. It's 32 letters and numbers, from your app's settings.";return}
-  ls.set('ftb:cid',v);login();
-};
 
 /* ---------- first run: three things to do, ticked off as you do them ---------- */
 const TOUR=[['flip','Flip through a crate'],['open','Pick a record and put it on'],['needle','Set the needle down']];
@@ -2555,13 +2546,15 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
 <script>
 /* p33: hero record. One fragment shader: grooves, the anisotropic "bowtie" sheen a lamp makes on vinyl,
    a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
+/* the covers on the label: my crate's sleeves, shuffled once per visit */
+window.__covers=window.__covers||fetch('assets/covers/covers.json').then(r=>r.ok?r.json():[]).then(l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l}).catch(()=>[]);
 /* mounted twice: the hero and the onboarding screen; each draws only while it is on screen */
 ['heroCv','gateCv'].forEach(id=>{
 const cv=document.getElementById(id);if(!cv)return;
 const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl){cv.remove();return}
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 BG;
+uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 BG;uniform sampler2D TA,TB;uniform float K,HAS;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
@@ -2605,6 +2598,13 @@ void main(){
       /* a printed mark that shows the turn */
       float mk=step(.18,r)*step(r,.26)*smoothstep(.12,.0,abs(mod(ra,6.2832)-1.2));
       lab=mix(lab,vec3(.93,.86,.72),mk*.85);
+      /* a sleeve from my crate printed on the label: it turns with the record and crossfades to the next */
+      if(HAS>.5){
+        vec2 lp=vec2(cos(ra),sin(ra))*(r/.33)*.5+.5;
+        vec3 cv=mix(texture2D(TA,lp).rgb,texture2D(TB,lp).rgb,K);
+        cv=mix(cv,vec3(dot(cv,vec3(.3,.59,.11))),.12)*.9;
+        lab=mix(cv,vec3(.93,.86,.72),smoothstep(.004,.0,abs(r-.322))*.35);
+      }
       lab*=.75+.4*max(0.,cos(a-L-.6));
       v=mix(v,lab,smoothstep(.332,.326,r));
       v*=smoothstep(.016,.022,r); /* spindle hole */
@@ -2621,12 +2621,30 @@ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.lin
 const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
 const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uM=gl.getUniformLocation(pr,'M'),uB=gl.getUniformLocation(pr,'BG');
+const uK=gl.getUniformLocation(pr,'K'),uH=gl.getUniformLocation(pr,'HAS');
+gl.uniform1i(gl.getUniformLocation(pr,'TA'),0);gl.uniform1i(gl.getUniformLocation(pr,'TB'),1);
+const mkTex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([140,36,20,255]));
+  [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));return t};
+let tA=mkTex(),tB=mkTex(),has=0,kf=0,fadeAt=0,shownAt=0,ci=-1,loading=false;
+const upTex=(t,img)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)};
+/* every 8 s the next sleeve from my crate fades onto the label */
+function coverTick(now){
+  if(fadeAt){kf=Math.min(1,(now-fadeAt)/1400);if(kf>=1){[tA,tB]=[tB,tA];kf=0;fadeAt=0;shownAt=now}}
+  if(loading||fadeAt||(has&&(now-shownAt<8000||still.matches)))return;
+  loading=true;window.__covers.then(list=>{if(!list.length){loading=false;return}
+    ci=(ci+1)%list.length;const img=new Image();img.decoding='async';
+    img.onload=()=>{loading=false;if(!has){upTex(tA,img);has=1;shownAt=performance.now()}else{upTex(tB,img);fadeAt=performance.now()}kick()};
+    img.onerror=()=>{loading=false};img.src='assets/covers/'+list[ci].file});
+}
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let W=0,H=0,vis=false,raf=0,t0=performance.now(),mx=0,my=0,tx=0,ty=0;
 function bg(){const c=getComputedStyle(document.body).getPropertyValue('--bg').trim();const m=c.match(/^#(..)(..)(..)$/);return m?m.slice(1).map(x=>parseInt(x,16)/255):[.043,.039,.035]}
 function size(){const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(cv.clientWidth*d),hh=Math.round(cv.clientHeight*d);if(w!==W||hh!==H){W=cv.width=w;H=cv.height=hh;gl.viewport(0,0,W,H)}}
 function draw(now){
   size();mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+  coverTick(now);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tA);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tB);
+  gl.uniform1f(uK,kf);gl.uniform1f(uH,has);
   gl.uniform2f(uR,W,H);gl.uniform1f(uT,still.matches?2.:(now-t0)/1000);gl.uniform2f(uM,mx,my);gl.uniform3fv(uB,bg());
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
