@@ -1198,8 +1198,8 @@ const ALBUMS=[
   'Hard Drive Vol. 1|Raftaar','Hard Drive Vol. 2|Raftaar','Heroes & Villains|Metro Boomin','Hotel Paranoia|Jazz Cartier','RUAB|Dhanji',
   'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar|Umair',
   'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM|Seedhe Maut','P-POP CULTURE|Karan Aujla',
-  'Pyaar N Stuff|Nanku','Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays|Whysokai',
-  'Always Moving|Paul Stephan','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','So Far Gone (Deluxe)|Drake','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
+  "Pyar N' Stuff|Nanku|0jUU3qeyrPNkzhhbGtBakE",'Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays|Whysokai',
+  'Always Moving|Paul Stephan|3nY8bu7NOnKmYYKa6ZCekw','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','So Far Gone|Drake|1LShhEEKRT5MNPcO7jtYHh','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
 ];
 /* ====================================================================== */
 
@@ -1363,8 +1363,10 @@ async function resolveAlbums(){
   const out=[];
   let n=0;heroLoad(0);
   for(const q of ALBUMS){
-    const [title,artist]=q.split('|');
+    const [title,artist,id]=q.split('|');
     try{
+      /* a third field pins the exact Spotify album; if that fetch fails, fall back to searching */
+      if(id){const a=await api('/albums/'+id).catch(()=>null);if(a){out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url});heroLoad(++n/ALBUMS.length);continue}}
       const base=title.replace(/s*(([^)]*))s*$/,''),ed=title===base?'':norm(title.slice(base.length));
       const q=tt=>api('/search?type=album&limit=10&q='+encodeURIComponent(artist?`album:${tt} artist:${artist}`:tt)).then(r=>(r?.albums?.items||[]).filter(Boolean));
       let items=await q(title);if(ed&&!items.some(x=>norm(x.name).startsWith(norm(title))))items=[...items,...await q(base)];
