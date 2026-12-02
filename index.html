@@ -556,6 +556,66 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 .crateSec .capStage{min-height:104px}
 .crateSec .playrow{margin-top:clamp(10px,1.6vh,16px)}
 .crateSec .shelfNote{margin-top:8px}
+
+/* p43: navigation. A fixed rail on the shelf: brand, the three crates with a brass marker that slides to the
+   section you are reading, the record that is playing, and a way down to the footer */
+:root{--rail:216px}
+#rail{display:none}
+body[data-view=home] #rail{display:flex}
+body[data-view=home] #home{margin-left:var(--rail)}
+#rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:25;flex-direction:column;gap:28px;padding:28px 16px 24px;
+  background:var(--bg);border-right:1px solid var(--line)}
+#rail a,#rail button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
+.rBrand{display:flex;align-items:center;gap:10px;padding:0 8px;font:italic 500 24px/1 var(--serif);color:var(--fg)!important;letter-spacing:-.01em}
+.rBrand img{width:22px;height:22px;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.rBrand:hover img{transform:rotate(200deg)}
+.rHead{font:500 12px var(--sans);color:var(--muted);padding:0 8px;margin:0 0 8px}
+.rNav{position:relative}
+.rList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rList a{display:flex;align-items:baseline;gap:10px;height:36px;align-items:center;padding:0 8px;border-radius:8px;color:var(--muted)!important;font:500 14px var(--sans);transition:color .2s ease,background-color .2s ease}
+.rList a:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.rList a.on{color:var(--fg)!important}
+.rList .n{font:500 11px var(--sans);font-variant-numeric:tabular-nums;width:18px;color:var(--muted);opacity:.7}
+.rList .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rList .c{font:500 11px var(--sans);font-variant-numeric:tabular-nums;color:var(--muted);opacity:.8}
+.rInd{position:absolute;left:-16px;top:0;width:2px;height:36px;background:var(--brass);border-radius:0 2px 2px 0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .2s;opacity:0}
+#rNow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:10px;text-align:left;border:1px solid var(--line)!important;transition:background-color .2s ease,transform .15s ease-out}
+#rNow[hidden]{display:none}
+#rNow:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+#rNow:active{transform:scale(.98)}
+#rNow .d{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--brass) 0 22%,#0b0a09 23% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:rspin 1.8s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+#rNow .k{display:block;font:500 11px var(--sans);color:var(--muted)}
+#rNow b{display:block;font:500 13px var(--sans);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}
+.rFoot{margin-top:auto;display:grid;gap:6px;padding:0 8px;font:500 12px var(--sans);color:var(--muted)}
+.rFoot a{color:var(--muted)!important;transition:color .2s ease}.rFoot a:hover{color:var(--fg)!important}
+.rFoot kbd{font:500 11px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-right:2px}
+#rail :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media(max-width:1100px){:root{--rail:64px}#rail{padding:24px 10px;align-items:center}.rBrand span,.rHead,.rList .t,.rList .c,#rNow>span,.rFoot{display:none}.rBrand{padding:0}.rList a{justify-content:center;padding:0;width:44px}.rList .n{width:auto;opacity:1}.rInd{left:-10px}#rNow{width:auto;padding:6px;border:0!important}}
+@media(prefers-reduced-motion:reduce){.rInd,.rBrand img{transition:none}#rNow .d{animation:none}}
+
+/* p43: footer. A big quiet sign-off, three short columns, the wordmark set huge and cut by the page edge */
+#foot{margin:clamp(96px,16vh,180px) calc(-1 * clamp(16px,5vw,72px)) -80px;padding:clamp(56px,8vh,88px) clamp(16px,5vw,72px) 0;border-top:1px solid var(--line);overflow:hidden;position:relative}
+body.hasmini #foot{margin-bottom:-120px}
+#foot .fIn{max-width:1240px;margin:0 auto}
+.fTop{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.fLine{margin:0;font:italic 500 clamp(36px,4.4vw,64px)/1.02 var(--serif);letter-spacing:-.015em;color:var(--fg);max-width:12em}
+.fLine em{color:var(--brass);font-style:inherit}
+.fUp{font:500 14px var(--sans);color:var(--fg);background:none;border:1px solid var(--line);border-radius:999px;padding:11px 18px;cursor:pointer;transition:background-color .2s ease,transform .15s ease-out}
+.fUp::after{content:"↑";display:inline-block;margin-left:8px;transition:transform .2s ease-out}
+.fUp:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}.fUp:hover::after{transform:translateY(-2px)}
+.fUp:active{transform:scale(.97)}
+.fCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(48px,7vh,80px);padding-top:32px;border-top:1px solid var(--line)}
+.fCols h3{font:500 12px var(--sans);color:var(--muted);margin:0 0 14px;letter-spacing:0}
+.fCols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:400 15px/1.4 var(--sans);color:var(--fg)}
+.fCols a{color:var(--fg);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s ease}
+.fCols a:hover{text-decoration-color:var(--brass)}
+.fCols .c{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:6px;font-size:13px}
+.fMark{font:italic 500 clamp(120px,24vw,380px)/.78 var(--serif);letter-spacing:-.04em;text-align:center;margin:clamp(40px,6vh,72px) 0 -.12em;white-space:nowrap;user-select:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--brass) 55%,transparent),transparent 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fMeta{position:relative;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0 22px;border-top:1px solid var(--line);font:400 12px var(--sans);color:var(--muted);background:var(--bg)}
+body.hasmini .fMeta{padding-right:360px}
+#foot :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 </style>
 </head>
 <body class="dark">
@@ -576,6 +636,15 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
   </div>
 </main>
 
+<nav id="rail" aria-label="Shelf">
+  <a class="rBrand" href="#hero" data-to="hero" aria-label="analog, back to the top"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
+  <div>
+    <p class="rHead">The shelf</p>
+    <div class="rNav"><i class="rInd" aria-hidden="true"></i><ol class="rList" id="rList"></ol></div>
+  </div>
+  <button id="rNow" hidden aria-label="Back to the record that is playing"><i class="d" aria-hidden="true"></i><span><span class="k">Now playing</span><b id="rNowT"></b></span></button>
+  <div class="rFoot"><span><kbd>←</kbd><kbd>→</kbd> flip the crate</span><a href="#foot" data-to="foot">About analog</a></div>
+</nav>
 <main id="home" hidden>
  <a class="skip" href="#crates">Skip to the crates</a>
  <section id="hero">
@@ -594,6 +663,21 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
   </header>
  </section>
   <div id="crates" tabindex="-1"></div>
+  <footer id="foot">
+   <div class="fIn">
+    <div class="fTop">
+      <p class="fLine">Put a record on. <em>Let it play out.</em></p>
+      <button class="fUp" id="toTop">Back to the top</button>
+    </div>
+    <div class="fCols">
+      <div><h3>Crates</h3><ul id="fCrates"></ul></div>
+      <div><h3>House rules</h3><ul><li>No skipping</li><li>No scrubbing</li><li>Flip at the end of a side</li><li>Let the run-out groove turn</li></ul></div>
+      <div><h3>Runs on</h3><ul><li>Spotify Premium</li><li>Spotify Web Playback SDK</li><li>three.js</li><li>A desktop browser</li></ul></div>
+    </div>
+   </div>
+   <div class="fMark" aria-hidden="true">analog</div>
+   <div class="fMeta"><span>© 2026 Arnav · Whole records, front to back</span><span>Album art and audio belong to their owners, streamed through Spotify</span></div>
+  </footer>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Space Grotesk,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
 <div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
@@ -863,7 +947,7 @@ const ALBUMS=[
   'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar',
   'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM','P-POP CULTURE|Karan Aujla',
   'Pyaar N Stuff','Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays',
-  'Always Moving','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill'
+  'Always Moving','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada'
 ];
 /* ====================================================================== */
 
@@ -916,7 +1000,7 @@ function swipeable(t){const li=t.li;let y0=0,t0=0,on=false;
   tl.addEventListener('mouseenter',()=>{toastHover=true;pauseToasts();layoutToasts()});
   tl.addEventListener('mouseleave',()=>{toastHover=false;resumeToasts();layoutToasts()});
   document.addEventListener('visibilitychange',()=>document.hidden?pauseToasts():resumeToasts());}
-function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w)}
+function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w);document.body.dataset.view=w;if(w==='home')requestAnimationFrame(()=>railSpy?.())}
 
 /* tiny tactile "thunk" so lowering the needle and flipping feel physical */
 let actx,thunkBuf=null;
@@ -1046,6 +1130,46 @@ const CRATES=[
   {key:'new',no:'03',title:'Acclaimed Crate',blurb:'Recent albums critics loved'}
 ];
 let crates={},active=null,openedFrom=null,zooming=false,disc=null,shelfBuilt=false;
+/* ---------- navigation: the rail and the footer's crate list ---------- */
+const NAV=[{to:'hero',n:'00',t:'Start'},...CRATES.map(c=>({to:'crate-'+c.key,n:c.no,t:c.title,key:c.key}))];
+function railBuild(){
+  const ol=$('#rList'),fl=$('#fCrates');ol.innerHTML='';fl.innerHTML='';
+  for(const it of NAV){
+    const li=document.createElement('li'),a=document.createElement('a');a.href='#'+it.to;a.dataset.to=it.to;
+    a.innerHTML='<span class="n"></span><span class="t"></span><span class="c"></span>';
+    a.querySelector('.n').textContent=it.n;a.querySelector('.t').textContent=it.t;a.title=it.t;
+    li.appendChild(a);ol.appendChild(li);
+    if(it.key){const fli=document.createElement('li'),fa=document.createElement('a');fa.href='#'+it.to;fa.dataset.to=it.to;fa.textContent=it.t;
+      const c=document.createElement('span');c.className='c';c.dataset.k=it.key;fli.append(fa,c);fl.appendChild(fli)}
+  }
+}
+function railCounts(){
+  for(const it of NAV){if(!it.key)continue;const C=crates[it.key],n=C?.loaded?C.albs.length:'';
+    const a=$(`#rList a[data-to="${it.to}"] .c`);if(a)a.textContent=n;
+    const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n?n+' records':''}
+}
+function railGo(to){
+  const el=document.getElementById(to);if(!el)return;
+  const k=to.startsWith('crate-')?to.slice(6):null;if(k&&crates[k]){active=crates[k];if(!crates[k].loaded)loadCrate(crates[k])}
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({top:to==='hero'?0:el.getBoundingClientRect().top+scrollY-24,behavior:still?'auto':'smooth'});
+  if(k){(el.querySelector('.rec.on')||el).focus?.({preventScroll:true})}
+}
+let railOn='';
+function railSpy(){
+  if($('#home').hidden)return;
+  const mid=innerHeight*.4;let cur='hero';
+  for(const it of NAV){const el=document.getElementById(it.to);if(el&&el.getBoundingClientRect().top<=mid)cur=it.to}
+  if(cur===railOn)return;railOn=cur;
+  let hit=null;document.querySelectorAll('#rList a').forEach(a=>{const on=a.dataset.to===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on)hit=a});
+  const ind=$('.rInd');if(hit){ind.style.opacity=1;ind.style.transform=`translateY(${hit.offsetTop}px)`}else ind.style.opacity=0;
+}
+let railRaf=0;addEventListener('scroll',()=>{if(!railRaf)railRaf=requestAnimationFrame(()=>{railRaf=0;railSpy()})},{passive:true});
+addEventListener('resize',()=>{railOn='';railSpy()});
+document.addEventListener('click',e=>{const a=e.target.closest('#rail [data-to],#foot [data-to]');if(!a)return;e.preventDefault();railGo(a.dataset.to)});
+function railNow(){const on=document.body.classList.contains('hasmini');$('#rNow').hidden=!on;if(on)$('#rNowT').textContent=album?.name||$('#miniT').textContent||''}
+new MutationObserver(railNow).observe(document.body,{attributes:true,attributeFilter:['class']});
+railBuild();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const byYear=(a,b)=>(+a.year||9999)-(+b.year||9999);
 async function resolveSet(key,onProg){
@@ -1069,7 +1193,7 @@ function buildShelf(){
   if(shelfBuilt)return;shelfBuilt=true;
   const host=$('#crates');host.innerHTML='';
   for(const c of CRATES){
-    const s=document.createElement('section');s.className='crateSec';s.dataset.set=c.key;
+    const s=document.createElement('section');s.className='crateSec';s.dataset.set=c.key;s.id='crate-'+c.key;
     s.innerHTML=`<div class="crateHead"><div class="ch"><span class="cno">${c.no}</span><h2></h2><span class="cmeta"></span></div><div class="chips"></div></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
@@ -1150,6 +1274,7 @@ function updateStat(){
   const M=crates.mine;if(!M)return;
   const n=M.all.filter(a=>!a.missing&&doneInfo(a.id)?.n).length,t=M.all.filter(a=>!a.missing).length;
   $('#stat').innerHTML=`<b>${n}</b> of ${t} in your crate played front to back`;
+  railCounts();
 }
 /* show The Shelf. opts.focus={crate,id}: land on that record; opts.quiet: no entrance animation */
 async function renderShelf(opts={}){
@@ -1342,6 +1467,8 @@ async function undock(){
   Z.hidden=true;zooming=false;document.body.classList.remove('zoomin');
 }
 $('#mini').onclick=undock;
+$('#rNow').onclick=()=>undock();
+$('#toTop').onclick=()=>railGo('hero');
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
 $('#miniX').onclick=e=>{e.stopPropagation();stopAll();if(!$('#home').hidden)refreshCaptions()};
 /* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve
