@@ -660,9 +660,17 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 #tour li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 
 /* p44: onboarding. One screen, three short steps, one action each; the record turns on the right */
-#gate{min-height:100%;display:block;padding:0;background:var(--bg)}
-.gWrap{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
-.gCol{display:flex;flex-direction:column;gap:28px;padding:clamp(28px,5vh,56px) clamp(24px,6vw,96px);max-width:720px}
+#gate{min-height:100%;display:block;place-items:normal;padding:0;background:var(--bg);position:relative;isolation:isolate}
+/* same scene as the hero: shader record on the right, the window photo rising out of the dark, the text side kept dark */
+#gateCv{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block}
+#gate::before{content:"";position:fixed;top:0;bottom:0;left:54%;aspect-ratio:646/1200;translate:-50% 0;z-index:-3;pointer-events:none;
+  background:url(assets/img/hero-window.webp) center/cover no-repeat,linear-gradient(var(--brass),var(--brass));background-blend-mode:luminosity,normal;
+  filter:saturate(.5) brightness(.68) contrast(1.05);
+  -webkit-mask-image:radial-gradient(closest-side,#000 42%,transparent);mask-image:radial-gradient(closest-side,#000 42%,transparent)}
+#gate::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 92%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 38%,transparent 62%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
+.gWrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;padding:0 clamp(16px,5vw,72px)}
+.gCol{display:flex;flex-direction:column;gap:28px;padding:clamp(28px,5vh,56px) 0;width:min(640px,52vw)}
 .gBrand{display:flex;align-items:center;gap:10px;font:italic 500 26px/1 var(--serif);color:var(--fg);text-decoration:none;width:max-content}
 .gBrand img{width:24px;height:24px}
 .gSteps{list-style:none;margin:0;padding:0;display:flex;gap:6px;font:500 12px var(--sans);color:var(--muted)}
@@ -725,19 +733,7 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 .gDev li{margin:4px 0}
 .gDev input{width:100%;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 12px;font:400 14px var(--sans)}
 .gStep :focus-visible,.gDev :focus-visible,.gBrand:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
-/* the art side: the window photo rising out of the dark, a record turning slowly in front of it */
-.gArt{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
-.gArt::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:url(assets/img/hero-window.webp) center/cover no-repeat,linear-gradient(var(--brass),var(--brass));background-blend-mode:luminosity,normal;filter:saturate(.5) brightness(.6) contrast(1.05);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
-.gDisc{position:absolute;left:8%;top:50%;width:min(64vh,46vw);aspect-ratio:1;translate:0 -50%;border-radius:50%;
-  background:radial-gradient(circle,transparent 0 15%,rgba(0,0,0,.35) 15.5%,transparent 16%),repeating-radial-gradient(circle,#0d0c0b 0 1.5px,#171512 1.5px 3px);
-  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05)}
-.gDisc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,240,215,.13) 14%,transparent 20% 60%,rgba(255,240,215,.1) 64%,transparent 70%)}
-/* the sheen holds still, the label turns at 33⅓ */
-.gDisc i{position:absolute;inset:34%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);animation:rspin 1.8s linear infinite;
-  background:radial-gradient(circle,#e9e3d6 0 3%,transparent 3.5%),radial-gradient(circle at 50% 22%,rgba(255,236,200,.55) 0 3%,transparent 3.5%),linear-gradient(transparent 61%,rgba(0,0,0,.22) 61% 64%,transparent 64%),#8d2a1f}@media(max-width:1000px){.gWrap{grid-template-columns:1fr}.gArt{display:none}}
-@media(prefers-reduced-motion:reduce){.gStep,.gAsk{animation:none}.gDisc i{animation:none}}
+@media(prefers-reduced-motion:reduce){.gStep,.gAsk{animation:none}}
 
 /* p43: footer. A big quiet sign-off, three short columns, the wordmark set huge and cut by the page edge */
 #foot{margin:clamp(96px,16vh,180px) calc(-1 * clamp(16px,5vw,72px)) -80px;padding:clamp(56px,8vh,88px) clamp(16px,5vw,72px) 0;border-top:1px solid var(--line);overflow:hidden;position:relative}
@@ -767,6 +763,7 @@ body.hasmini .fMeta{padding-right:360px}
 <div id="desktopOnly" role="note"><div><p class="dw">analog</p><h1>Desktop only, for now</h1><p>Open analog on a laptop or desktop to play records front to back.</p></div></div>
 
 <main id="gate" hidden>
+  <canvas id="gateCv" aria-hidden="true"></canvas>
   <div class="gWrap">
     <div class="gCol">
       <a class="gBrand" href="./" aria-label="analog"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
@@ -828,7 +825,6 @@ body.hasmini .fMeta{padding-right:360px}
         <div id="err" role="alert"></div>
       </details>
     </div>
-    <div class="gArt" aria-hidden="true"><div class="gDisc"><i></i></div></div>
   </div>
 </main>
 
@@ -2526,8 +2522,9 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
 <script>
 /* p33: hero record. One fragment shader: grooves, the anisotropic "bowtie" sheen a lamp makes on vinyl,
    a label turning at 33⅓, dust. Draws only while the hero is on screen and the tab is visible. */
-(()=>{
-const cv=document.getElementById('heroCv');if(!cv)return;
+/* mounted twice: the hero and the onboarding screen; each draws only while it is on screen */
+['heroCv','gateCv'].forEach(id=>{
+const cv=document.getElementById(id);if(!cv)return;
 const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl){cv.remove();return}
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;
@@ -2606,8 +2603,8 @@ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)kick()}).observe(cv)
 document.addEventListener('visibilitychange',kick);
 new ResizeObserver(()=>{if(vis){size();draw(performance.now())}}).observe(cv);
 addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=-(e.clientY/innerHeight*2-1)},{passive:true});
-document.getElementById('heroGo').onclick=()=>{const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:still.matches?'auto':'smooth'})};
-})();
+});
+document.getElementById('heroGo').onclick=()=>{const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 </script>
 </body>
 </html>
