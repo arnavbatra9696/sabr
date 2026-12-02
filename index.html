@@ -1199,7 +1199,7 @@ const ALBUMS=[
   'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar|Umair',
   'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM|Seedhe Maut','P-POP CULTURE|Karan Aujla',
   "Pyar N' Stuff|Nanku|0jUU3qeyrPNkzhhbGtBakE",'Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays|Whysokai',
-  'Always Moving|Paul Stephan|3nY8bu7NOnKmYYKa6ZCekw','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','2014 Forest Hills Drive|J. Cole','4 Your Eyez Only|J. Cole','So Far Gone|Drake|1LShhEEKRT5MNPcO7jtYHh','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
+  'Always Moving|Paul Stephan|3nY8bu7NOnKmYYKa6ZCekw','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','Take Care (Deluxe)|Drake|6X1x82kppWZmDzlXXK3y3q','2014 Forest Hills Drive|J. Cole','4 Your Eyez Only|J. Cole','So Far Gone|Drake|1LShhEEKRT5MNPcO7jtYHh','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
 ];
 /* ====================================================================== */
 
@@ -1371,6 +1371,7 @@ async function resolveAlbums(){
       const q=tt=>api('/search?type=album&limit=10&q='+encodeURIComponent(artist?`album:${tt} artist:${artist}`:tt)).then(r=>(r?.albums?.items||[]).filter(Boolean));
       let items=await q(title);if(ed&&!items.some(x=>norm(x.name).startsWith(norm(title))))items=[...items,...await q(base)];
       const t=norm(title),b=norm(base);
+      items=byArtist(items,artist);
       const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||(ed&&items.find(x=>norm(x.name).startsWith(b)&&norm(x.name).includes(ed)))||items.find(x=>norm(x.name)===b)||items.find(x=>x.album_type==='album')||items[0];
       out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
     }catch{out.push({missing:artist?`${title} (${artist})`:title})}
@@ -1471,23 +1472,25 @@ function logout(){
 $('#logout').onclick=logout;
 railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+/* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
+const byArtist=(items,artist)=>{const a=norm(artist);if(!a)return items;const f=items.filter(x=>(x.artists||[]).some(y=>{const m=norm(y.name);return m&&(m.includes(a)||a.includes(m))}));return f.length?f:items};
 const byYear=(a,b)=>(+a.year||9999)-(+b.year||9999);
 async function resolveSet(key,onProg){
   if(!disc)disc=await fetch('discover.json',{cache:'no-cache'}).then(r=>r.json());
-  const items=disc[key]||[],cache=jget('ftb:disc',{}),ck=x=>x.artist+'|'+x.title;
-  const todo=items.filter(x=>!cache[ck(x)]);let n=0;const tot=todo.length;
+  const items=disc[key]||[],cache=jget('ftb:disc2',{}),ck=x=>x.artist+'|'+x.title;
+  const todo=items.filter(x=>!x.id&&!cache[ck(x)]);let n=0;const tot=todo.length;
   if(tot)onProg?.(0,tot);
   const work=async()=>{while(todo.length){const x=todo.shift();
     try{
       const r=await api('/search?type=album&limit=8&q='+encodeURIComponent(`album:${x.title} artist:${x.artist}`));
-      const it=(r?.albums?.items||[]).filter(Boolean),t=norm(x.title);
+      const it=byArtist((r?.albums?.items||[]).filter(Boolean),x.artist),t=norm(x.title);
       const a=it.find(y=>norm(y.name)===t)||it.find(y=>norm(y.name).startsWith(t))||it.find(y=>y.album_type==='album')||it[0];
       cache[ck(x)]=a?{id:a.id,cover:a.images?.[0]?.url}:{missing:1};
     }catch(e){if(e.status===429)await sleep(1500)}
     onProg?.(++n,tot)}};
   await Promise.all([work(),work(),work()]);
-  ls.set('ftb:disc',JSON.stringify(cache));
-  return items.map(x=>{const c=cache[ck(x)];return c?.id?{id:c.id,cover:c.cover,name:x.title,artist:x.artist,year:x.year,note:x.note,tags:x.tags}:{missing:`${x.title} (${x.artist})`,tags:x.tags}});
+  ls.set('ftb:disc2',JSON.stringify(cache));
+  return items.map(x=>{const c=x.id?x:cache[ck(x)]; /* x.id: pinned in discover.json to a checked album and sleeve */return c?.id?{id:c.id,cover:c.cover,name:x.title,artist:x.artist,year:x.year,note:x.note,tags:x.tags}:{missing:`${x.title} (${x.artist})`,tags:x.tags}});
 }
 function buildShelf(){
   if(shelfBuilt)return;shelfBuilt=true;
