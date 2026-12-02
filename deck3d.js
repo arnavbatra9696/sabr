@@ -123,14 +123,14 @@ function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
-const prof=[[0,.02],[3.44,.02],[3.5,.06],[3.5,.08],[3.385,.28],[3.37,.30],[3.36,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
+const prof=[[0,.02],[3.53,.02],[3.59,.06],[3.59,.08],[3.385,.285],[3.37,.30],[3.36,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
-const rim=mesh(new THREE.CylinderGeometry(3.388,3.503,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
-/* the angled chamfer on the platter's top edge: one flat polished cone, about 45 degrees, from the mat out over
-   the strobe band; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
-const chamferGeo=new THREE.LatheGeometry([[3.335,.33],[3.53,.15]].map(([r,y])=>new THREE.Vector2(r,y)),256);
+const rim=mesh(new THREE.CylinderGeometry(3.388,3.588,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
+/* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
+   the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
+const chamferGeo=new THREE.LatheGeometry([[3.335,.335],[3.393,.277]].map(([r,y])=>new THREE.Vector2(r,y)),256);
 const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalness:1,roughness:.3,anisotropy:.5,envMapIntensity:1.7}));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,160),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
