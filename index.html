@@ -1570,7 +1570,7 @@ function paintCrate(C,opts={}){
     if(a.missing){miss.push(a.missing);continue}
     const d=doneInfo(a.id),i=C.albs.length;
     const c=document.createElement('button');c.className='rec';c.setAttribute('aria-label',`${a.name} by ${a.artist}`);
-    c.innerHTML='<div class="vinyl"></div><img class="sleeve" alt="" draggable="false"><div class="gloss"></div><span class="seal" hidden></span>';
+    c.innerHTML='<div class="vinyl"></div><img class="sleeve" alt="" draggable="false" decoding="async"><div class="gloss"></div><span class="seal" hidden></span>';
     c.querySelector('.sleeve').src=a.cover||'';
     if(d?.n){const sl=c.querySelector('.seal');sl.hidden=false;sl.textContent=d.n>1?'×'+d.n:'✓';sl.title='Played front to back'}
     c.onclick=()=>{if(drag.moved)return;active=C;i===C.sel?openFromShelf(C):select(C,i)};
@@ -2658,7 +2658,11 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
 </script>
 <script>/* p48: three.js and the 3D deck load after login, not on the onboarding gate */
 (()=>{let go=0;const want=()=>{const v=document.body.dataset.view;return v==='home'||v==='player'};
-const load=()=>{if(go)return;go=1;const s=document.createElement('script');s.type='module';s.src='deck3d.js';document.body.appendChild(s);
+const hint=(rel,href,co)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(co)l.crossOrigin='';document.head.appendChild(l)};
+const load=()=>{if(go)return;go=1;
+  /* p55: open the connections the home view is about to need, and fetch three.js alongside the deck that imports it */
+  hint('preconnect','https://i.scdn.co');hint('preconnect','https://api.spotify.com',1);hint('modulepreload','https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+  const s=document.createElement('script');s.type='module';s.src='deck3d.js';document.body.appendChild(s);
   if(!document.getElementById('spSdk')){window.onSpotifyWebPlaybackSDKReady=window.onSpotifyWebPlaybackSDKReady||(()=>{});const k=document.createElement('script');k.id='spSdk';k.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(k)}};
 const soon=()=>document.body.dataset.view==='player'?load():(window.requestIdleCallback||setTimeout)(load,{timeout:1200});
 if(want())soon();else new MutationObserver((m,o)=>{if(want()){o.disconnect();soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});})();
