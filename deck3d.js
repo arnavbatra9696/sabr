@@ -122,21 +122,23 @@ function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2
 
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
-const platter=new THREE.Group();platter.position.copy(PC);deck.add(platter);
+const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
 const prof=[[0,.02],[3.44,.02],[3.5,.06],[3.5,.08],[3.385,.28],[3.37,.30],[3.36,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 const rim=mesh(new THREE.CylinderGeometry(3.388,3.503,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
-const lip=mesh(new THREE.LatheGeometry([[3.33,.296],[3.355,.302],[3.38,.3],[3.4,.292],[3.415,.279],[3.424,.262]].map(([r,y])=>new THREE.Vector2(r,y)),256),
-  new THREE.MeshPhysicalMaterial({color:0xdedbd4,metalness:1,roughness:.2,envMapIntensity:.9}));platter.add(lip);
+/* the angled chamfer on the platter's top edge: one flat polished cone, about 45 degrees, from the mat out over
+   the strobe band; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
+const chamferGeo=new THREE.LatheGeometry([[3.335,.33],[3.53,.15]].map(([r,y])=>new THREE.Vector2(r,y)),256);
+const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalness:1,roughness:.3,anisotropy:.5,envMapIntensity:1.7}));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,160),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
-const platShadow=mesh(new THREE.RingGeometry(3.3,3.62,96),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));platShadow.rotation.x=-Math.PI/2;platShadow.position.set(PC.x,.004,PC.z);deck.add(platShadow);
+const platShadow=mesh(new THREE.RingGeometry(3.3,3.62,96),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.position.set(PC.x,.004,PC.z);deck.add(platShadow);
 
 /* ---------- the record: grooves, track gaps, label, circular anisotropic sheen ---------- */
-const recGroup=new THREE.Group();recGroup.position.copy(PC);recGroup.position.y=.333;deck.add(recGroup);
+const recGroup=new THREE.Group();recGroup.position.copy(PC);recGroup.position.y=.333;recGroup.scale.set(PS,1,PS);deck.add(recGroup);
 const recSpin=new THREE.Group();recGroup.add(recSpin);
 const RS=1024;
 const faceA=canvasTex(RS*2,RS*2,()=>{}),faceB=canvasTex(RS*2,RS*2,()=>{});
@@ -390,7 +392,7 @@ window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
-aoPool(PC,3.95,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
+aoPool(PC,3.95*PS,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
 aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
@@ -409,7 +411,7 @@ const origFlip=window.flipRecord;window.flipRecord=(fromSide,toSide)=>!view3d?or
 const origSetup=window.setupRecord;window.setupRecord=function(){origSetup.apply(this,arguments);loadCover();drawFaces()};
 /* the zoom transitions land on the projected record */
 const origDeckRect=window.deckRect;window.deckRect=()=>{if(!view3d)return origDeckRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=PC.clone();c.y=.345;
-  for(let i=0;i<32;i++){const a=i/32*Math.PI*2,p=toScreen(new THREE.Vector3(c.x+3.31*Math.cos(a),c.y,c.z+3.31*Math.sin(a)));x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+  for(let i=0;i<32;i++){const a=i/32*Math.PI*2,p=toScreen(new THREE.Vector3(c.x+3.31*PS*Math.cos(a),c.y,c.z+3.31*PS*Math.sin(a)));x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
   return{cx:(x0+x1)/2,cy:(y0+y1)/2,r:(x1-x0)/2,ry:(y1-y0)/2}};
 
 /* ---------- frame ---------- */
