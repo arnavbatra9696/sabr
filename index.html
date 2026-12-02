@@ -1357,8 +1357,9 @@ function heroLoad(f){
   el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled · 100%';
   if(pc>=100)hlT=setTimeout(()=>{el.classList.add('done');hlT=setTimeout(()=>{el.hidden=true},420)},700);
 }
+const FIRST_OUT={'Night Song':'1996-02-27','The Miseducation of Lauryn Hill':'1998-08-25','First Love':'1999-03-10','Madvillainy':'2004-03-23','So Far Gone':'2009-02-13','Take Care (Deluxe)':'2011-11-15','Nothing Was the Same (Deluxe)':'2013-09-24','2014 Forest Hills Drive':'2014-12-09','4 Your Eyez Only':'2016-12-09'};
 async function resolveAlbums(){
-  const key='ftb:shelf:'+ALBUMS.join('|');
+  const key='ftb:shelf:v2:'+ALBUMS.join('|');
   const c=jget(key);if(c)return c;
   const out=[];
   let n=0;heroLoad(0);
@@ -1366,17 +1367,19 @@ async function resolveAlbums(){
     const [title,artist,id]=q.split('|');
     try{
       /* a third field pins the exact Spotify album; if that fetch fails, fall back to searching */
-      if(id){const a=await api('/albums/'+id).catch(()=>null);if(a){out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url});heroLoad(++n/ALBUMS.length);continue}}
+      if(id){const a=await api('/albums/'+id).catch(()=>null);if(a){out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images[0]?.url});heroLoad(++n/ALBUMS.length);continue}}
       const base=title.replace(/s*(([^)]*))s*$/,''),ed=title===base?'':norm(title.slice(base.length));
       const q=tt=>api('/search?type=album&limit=10&q='+encodeURIComponent(artist?`album:${tt} artist:${artist}`:tt)).then(r=>(r?.albums?.items||[]).filter(Boolean));
       let items=await q(title);if(ed&&!items.some(x=>norm(x.name).startsWith(norm(title))))items=[...items,...await q(base)];
       const t=norm(title),b=norm(base);
       items=byArtist(items,artist);
       const a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||(ed&&items.find(x=>norm(x.name).startsWith(b)&&norm(x.name).includes(ed)))||items.find(x=>norm(x.name)===b)||items.find(x=>x.album_type==='album')||items[0];
-      out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
+      out.push(a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images[0]?.url}:{missing:artist?`${title} (${artist})`:title});
     }catch{out.push({missing:artist?`${title} (${artist})`:title})}
     heroLoad(++n/ALBUMS.length);
   }
+  /* first release dates, for records where Spotify may list a reissue or a later streaming date */
+  out.forEach((o,i)=>{const d=FIRST_OUT[ALBUMS[i].split('|')[0]];if(d&&!o.missing){o.date=d;o.year=d.slice(0,4)}});
   ls.set(key,JSON.stringify(out));return out;
 }
 const doneInfo=id=>jget('ftb:done:'+id);
@@ -1390,7 +1393,7 @@ async function resolvePicks(){
       let items=artist?await find(`album:${title} artist:${artist}`):[];
       if(!items.length)items=await find(artist?title+' '+artist:title);
       const t=norm(title),a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||items.find(x=>x.album_type==='album')||items[0];
-      return a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),cover:a.images[0]?.url}:miss;
+      return a?{id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images[0]?.url}:miss;
     }catch{return miss}}));
   ls.set('ftb:shelf:yours',JSON.stringify(out));ls.set('ftb:picksSig',sig);return out;
 }
@@ -1474,7 +1477,7 @@ railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 /* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
 const byArtist=(items,artist)=>{const a=norm(artist);if(!a)return items;const f=items.filter(x=>(x.artists||[]).some(y=>{const m=norm(y.name);return m&&(m.includes(a)||a.includes(m))}));return f.length?f:items};
-const byYear=(a,b)=>(+a.year||9999)-(+b.year||9999);
+const byYear=(a,b)=>String(a.date||a.year||'9999').localeCompare(String(b.date||b.year||'9999')); /* oldest first, to the day when known */
 async function resolveSet(key,onProg){
   if(!disc)disc=await fetch('discover.json',{cache:'no-cache'}).then(r=>r.json());
   const items=disc[key]||[],cache=jget('ftb:disc2',{}),ck=x=>x.artist+'|'+x.title;
