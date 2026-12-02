@@ -850,11 +850,11 @@ code,.cno,.readout,#stat{font-variant-numeric:tabular-nums}
 const ALBUMS=[
   'Mamafication|Naam Sujal','Bayaan|Seedhe Maut','Nayaab|Seedhe Maut','Mad Dawgs 101','The Off-Season|J. Cole',
   'Night Song|Nusrat Fateh Ali Khan','Why Lawd?|NxWorries','Dissimulation (Deluxe)','All Over The Place (Deluxe)','Things Change|S-X',
-  'Hard Drive Vol. 1','Hard Drive Vol. 2','Heroes & Villains|Metro Boomin','Hotel Paranoia|Killer Mike','RUAB|Dhanji',
+  'Hard Drive Vol. 1','Hard Drive Vol. 2','Heroes & Villains|Metro Boomin','Hotel Paranoia|Jazz Cartier','RUAB|Dhanji',
   'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar',
   'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM','P-POP CULTURE|Karan Aujla',
   'Pyaar N Stuff','Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays',
-  'Always Moving','Let God Sort Em Out|Clipse'
+  'Always Moving','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala'
 ];
 /* ====================================================================== */
 
@@ -1023,9 +1023,9 @@ async function resolveAlbums(){
 const doneInfo=id=>jget('ftb:done:'+id);
 /* ---------- The Shelf: three crates on one page, each flips through in release order ---------- */
 const CRATES=[
-  {key:'mine',no:'01',title:'Your crate',blurb:''},
-  {key:'classic',no:'02',title:'Classics',blurb:'Records critics keep coming back to'},
-  {key:'new',no:'03',title:'New & acclaimed',blurb:'Recent albums critics loved'}
+  {key:'mine',no:'01',title:"Arnav's Crate",blurb:''},
+  {key:'classic',no:'02',title:'Classics Crate',blurb:'Records critics keep coming back to'},
+  {key:'new',no:'03',title:'Acclaimed Crate',blurb:'Recent albums critics loved'}
 ];
 let crates={},active=null,openedFrom=null,zooming=false,disc=null,shelfBuilt=false;
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
