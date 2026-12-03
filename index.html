@@ -905,6 +905,15 @@ body.hasmini #foot{margin-bottom:-120px}
   color:color-mix(in srgb,var(--brass) 34%,transparent)}
 .fMeta{position:relative;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0 22px;border-top:1px solid var(--line);font:400 12px var(--sans);color:var(--muted);background:var(--bg)}
 body.hasmini .fMeta{padding-right:360px}
+/* p65: the same name mark as vhsynth, a round link to arnavbatra.in with a small arrow badge */
+.fBy{display:inline-flex;align-items:center;gap:14px}
+.fMe{position:relative;flex:none;display:block;width:44px;height:44px;padding:3px;border-radius:50%;background:rgba(10,10,16,.55);border:1px solid var(--line);transition:transform .2s ease-out}
+.fMe img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000}
+.fMe::before{content:"↗";position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:var(--fg);color:var(--bg);font:700 12px/19px var(--sans);text-align:center}
+.fMe::after{content:"arnavbatra.in ↗";position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);padding:7px 14px;border-radius:999px;white-space:nowrap;font:400 13px var(--sans);color:var(--fg);background:rgba(10,10,16,.92);border:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.fMe:hover{transform:scale(1.07)}
+.fMe:hover::after,.fMe:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.fMe,.fMe::after{transition:none}.fMe:hover{transform:none}}
 #foot :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 </style>
 </head>
@@ -1033,7 +1042,7 @@ body.hasmini .fMeta{padding-right:360px}
    <div class="fIn">
     <div class="fTop">
       <p class="fLine">Put a record on. <em>Let it play out.</em></p>
-      <button class="fUp" id="toTop">Back to the top</button>
+      <div class="fBy"><a class="fMe" href="https://arnavbatra.in" target="_blank" rel="noopener author" aria-label="Arnav Batra: visit arnavbatra.in (opens in a new tab)"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/img/me.webp"><img src="assets/img/me-anim.webp" alt="" width="38" height="38" loading="lazy" decoding="async"></picture></a><button class="fUp" id="toTop">Back to the top</button></div>
     </div>
     <div class="fCols">
       <div><h3>Crates</h3><ul id="fCrates"></ul></div>
