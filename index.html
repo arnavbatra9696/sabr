@@ -282,7 +282,38 @@ body.focus.idle{cursor:none}
 .stamp b{display:block;font:600 30px var(--serif);letter-spacing:0;margin:2px 0}
 @keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(2.2)}to{opacity:.92;transform:rotate(-9deg) scale(1)}}
 #stars{display:flex;justify-content:center;gap:6px;margin:16px 0;font-size:30px}
-#stars span{cursor:pointer;color:rgba(29,26,21,.22);transition:.15s}#stars span.on{color:#b9852a}
+#stars button{all:unset;cursor:pointer;color:rgba(29,26,21,.22);transition:color .15s;padding:0 2px;border-radius:4px;line-height:1}
+#stars button.on,#stars:hover button{color:#b9852a}
+#stars button:hover~button{color:rgba(29,26,21,.22)}
+#stars button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#stars button.pop{animation:starPop .32s ease-out}
+@keyframes starPop{50%{transform:scale(1.3)}}
+/* p64: the stamp takes the ink of what you earned, presses in, and its ink spreads once */
+.stamp{position:relative;border-color:var(--sink,#a34a24)!important;color:var(--sink,#a34a24)!important}
+.stamp::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:inkRing .7s 1s ease-out both;pointer-events:none}
+@keyframes inkRing{from{opacity:.45;transform:scale(1)}to{opacity:0;transform:scale(1.4)}}
+.stampLine{margin:8px 0 0;display:grid;gap:2px;animation:fade .5s 1.05s both}
+.stampLine b{font:italic 400 20px/1.2 var(--serif);color:var(--sink,#a34a24)}
+.stampLine span{font:400 13px/1.4 var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums}
+.fcard #nextUp{flex-basis:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none!important;opacity:.92}.stamp::after{display:none}.stampLine{animation:none}#stars button.pop{animation:none}}
+.lastTime{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:-16px 0 24px;font:400 14px/1.4 var(--sans);color:var(--ink2)}
+.lastTime[hidden]{display:none}
+.lastTime b{color:#b9852a;font-weight:400;letter-spacing:.08em}
+.lastTime q{font:italic 16px/1.4 var(--serif);color:var(--ink)}
+.capL .mine{font:italic 15px/1.35 var(--serif);color:var(--fg);opacity:.85;margin-top:6px;max-width:40ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cProg{display:inline-flex;align-items:center;gap:8px;font:400 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.cProg[hidden]{display:none}
+.cProg i{position:relative;width:64px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
+.cProg i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--brass);border-radius:3px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.cProg.full span{color:var(--brass)}
+.rStamps{display:grid;gap:8px;padding:0 8px}
+.rStamps[hidden]{display:none}
+.rStamps .rHead{padding:0;margin:0}
+.sRow{display:flex;flex-wrap:wrap;gap:6px}
+.sChip{display:inline-flex;align-items:center;gap:6px;font:400 12px var(--sans);color:var(--muted);padding:3px 9px 3px 3px;border-radius:999px;background:color-mix(in srgb,var(--fg) 5%,transparent);font-variant-numeric:tabular-nums}
+.sChip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:500 10px/1 var(--sans);font-style:normal;color:#f3ece0;background:var(--sink)}
+@media(max-width:1100px){.rStamps{display:none!important}}
 .fcard textarea{width:100%;height:76px;background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(29,26,21,.2);border-radius:4px;padding:10px;font:italic 16px var(--serif);resize:none}
 .fcard .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .fcard .btn{border-color:rgba(29,26,21,.4)}.fcard .btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -965,6 +996,7 @@ body.hasmini .fMeta{padding-right:360px}
     <ol class="rList" id="rList"></ol>
   </div>
   <div class="rFoot">
+    <div class="rStamps" id="rStamps" hidden><p class="rHead"><span>Your stamps</span></p><div class="sRow"></div></div>
     <a href="#foot" data-to="foot">About analog</a>
     <div class="rAcct" id="rAcct" hidden>
       <span class="av" id="rAv2" aria-hidden="true"></span>
@@ -1242,6 +1274,7 @@ body.hasmini .fMeta{padding-right:360px}
       <div class="kick" id="kicker"></div>
       <h1 id="album"></h1>
       <div class="artist" id="artist"></div>
+      <p class="lastTime" id="lastTime" hidden></p>
       <ul id="tracklist"></ul>
       <div class="foot"><span id="albumLeft"></span></div>
       <div class="scrollCue" id="scrollCue"><button id="scrollCueBtn" aria-label="Scroll down the tracklist"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11M5 10.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -1255,13 +1288,14 @@ body.hasmini .fMeta{padding-right:360px}
   </div>
 </main>
 
-<section id="finale" hidden>
+<section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
   <div class="fcard">
-    <div class="kick">Side B &middot; run-out groove</div>
+    <div class="kick" id="finKick">Side B &middot; run-out groove</div>
     <h2 id="finaleTitle">Played front to back</h2>
     <div class="sub" id="finaleSub"></div>
-    <div class="stamp"><div>Front<b id="stampN">&#10003;</b>to back</div></div>
-    <div id="stars"></div>
+    <div class="stamp" id="stamp"><div>Front<b id="stampN">&#10003;</b>to back</div></div>
+    <p class="stampLine" id="stampLine"><b id="stampT"></b><span id="stampD"></span></p>
+    <div id="stars" role="radiogroup" aria-label="Your rating"></div>
     <textarea id="note" placeholder="One line for the sleeve: how did it land?"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to the shelf</button></div>
   </div>
@@ -1536,8 +1570,8 @@ function railBuild(){
 }
 function railCounts(){
   for(const it of NAV){const C=crates[it.key],a=$(`#rList a[data-to="${it.to}"]`);if(!a||!C?.loaded)continue;
-    const ys=C.albs.map(x=>+x.year).filter(Boolean),n=C.albs.length;
-    a.querySelector('.m').textContent=[n+' records',ys.length?Math.min(...ys)+'–'+Math.max(...ys):''].filter(Boolean).join(' · ');
+    const ys=C.albs.map(x=>+x.year).filter(Boolean),n=C.albs.length,k=C.all.filter(x=>!x.missing&&doneInfo(x.id)?.n).length;
+    a.querySelector('.m').textContent=[n+' records',k?k+' played':ys.length?Math.min(...ys)+'–'+Math.max(...ys):''].filter(Boolean).join(' · ');
     const pick=[C.albs[C.sel],C.albs[C.sel+1]||C.albs[0],C.albs[C.sel-1]||C.albs[1]].filter(Boolean);
     a.querySelectorAll('.cov i').forEach((el,i)=>{const al=pick[[1,2,0][i]]||pick[0];el.style.backgroundImage=al?.cover?`url("${al.cover}")`:''});
     const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n+' records'}
@@ -1614,7 +1648,7 @@ function buildShelf(){
   const host=$('#crates');host.innerHTML='';
   for(const c of CRATES){
     const s=document.createElement('section');s.className='crateSec';s.dataset.set=c.key;s.id='crate-'+c.key;
-    s.innerHTML=`<div class="crateHead"><div class="ch"><span class="cno">${c.no}</span><h2></h2><span class="cmeta"></span></div><div class="chips"></div></div>
+    s.innerHTML=`<div class="crateHead"><div class="ch"><span class="cno">${c.no}</span><h2></h2><span class="cmeta"></span><span class="cProg" hidden><i></i><span></span></span></div><div class="chips"></div></div>
 <div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
@@ -1701,10 +1735,10 @@ function paintCrate(C,opts={}){
   updateStat();
 }
 function updateStat(){
-  const M=crates.yours||crates.mine;if(!M)return;
-  const n=M.all.filter(a=>!a.missing&&doneInfo(a.id)?.n).length,t=M.all.filter(a=>!a.missing).length;
-  $('#stat').hidden=!t;$('#stat').innerHTML=t?`<b>${n}</b> of ${t} in your crate played front to back`:'';
-  railCounts();
+  const n=doneIds().length;
+  $('#stat').hidden=!n;$('#stat').innerHTML=n?`<b>${n}</b> ${n===1?'record':'records'} played front to back`:'';
+  Object.values(crates).forEach(C=>{if(C.loaded)crateProg(C)});
+  railCounts();railStamps();
 }
 /* show The Shelf. opts.focus={crate,id}: land on that record; opts.quiet: no entrance animation */
 async function renderShelf(opts={}){
@@ -1758,15 +1792,16 @@ function caption(C,instant){
   const prev=C.sec.querySelector('.prev'),next=C.sec.querySelector('.next');
   prev.disabled=C.sel<=0;next.disabled=C.sel>=C.albs.length-1;
   if(!a)return;
-  const d=doneInfo(a.id),prog=ls.get('ftb:prog:'+a.id);
+  const d=doneInfo(a.id),prog=ls.get('ftb:prog:'+a.id),rv=jget('ftb:rev:'+a.id,{});
   const L=document.createElement('div');L.className='capL'+(instant?'':' in');
-  L.innerHTML='<div class="no"></div><div class="ct"></div><div class="ca"></div>'+(a.note?'<div class="why"></div>':'')+'<div class="cs"></div>';
-  if(a.note)L.querySelector('.why').textContent=a.note;
+  L.innerHTML='<div class="no"></div><div class="ct"></div><div class="ca"></div>'+(rv.note?'<div class="mine"></div>':a.note?'<div class="why"></div>':'')+'<div class="cs"></div>';
+  if(rv.note){const m=L.querySelector('.mine');m.textContent='“'+rv.note+'”';m.title='Your note'}
+  else if(a.note)L.querySelector('.why').textContent=a.note;
   L.querySelector('.no').textContent=[a.year,`${C.sel+1} of ${C.albs.length}`].filter(Boolean).join(' · ');
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
-  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`:'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
+  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' · '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
   host.appendChild(L);
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
   C.sec.querySelector('.play').textContent=playingNow?'Back to the deck':upNext?.a.id===a.id?'Up next':prog?'Pick it back up':'Put it on';
@@ -2341,13 +2376,14 @@ async function openAlbum(a,o={}){
     if(o.beforeShow)await o.beforeShow();
     mounted=true;if(upNext?.a.id===a.id)upNext=null;show('player');updateTrackUI();updateNeedleBtn();tour('open');
     pendingStart={idx:0,sec:0};
-    const saved=jget('ftb:pos:'+a.id);
+    const saved=jget('ftb:pos:'+a.id);paintLast(a);
+    if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
       const tt=tracks[saved.track];
       $('#resumeText').textContent=`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`;
       $('#resume').hidden=false;
       $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
-      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
+      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
   }catch(e){toast("Spotify won't play this one. Try another record.");console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
@@ -2393,6 +2429,7 @@ async function lowerNeedle(){
 }
 function raiseNeedle(){
   if(needleBusy||pendingFlip)return;
+  if(mounted&&album&&!finished)ls.set('ftb:lift:'+album.id,'1');
   liftTarget=1;armSlow=false;selfUntil=Date.now()+2500;try{player.pause()}catch{};thunk(.25);save();updateNeedleBtn();
 }
 /* START·STOP: the motor. Stopping brakes the platter; the music winds down with it. */
@@ -2514,32 +2551,110 @@ setInterval(()=>{
 },200);
 
 /* ---------- finishing the record ---------- */
+/* p64: the card arrives while the run-out still turns. The stamp you get depends on how you listened,
+   rarest first; your stars and note come back on the shelf and on the sleeve next time */
+const STAMPS={
+  first:{t:'First spin',g:'✓',ink:'#a34a24'},
+  repeat:{t:'Back for more',g:'×',ink:'#7a5230'},
+  late:{t:'After hours',g:'☾',ink:'#2f4a7a'},
+  nolift:{t:'No lifts',g:'↓',ink:'#3d6b45'},
+  cleared:{t:'Crate cleared',g:'★',ink:'#8a6a1c'},
+  mile:{t:'Milestone',g:'#',ink:'#7a2430'}
+};
+let finTok=0,finNext=null;
+const ord=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
+function doneIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:done:')&&jget(k,{}).n>0).map(k=>k.slice(9))}catch{return[]}}
+function crateOf(id){return openedFrom&&openedFrom.all?.some(x=>x.id===id)?openedFrom:Object.values(crates).find(c=>c.all?.some(x=>x.id===id))}
+function pickStamp(d,T,C){
+  const h=new Date().getHours(),lifted=ls.get('ftb:lift:'+album.id)==='1',live=C?C.all.filter(x=>!x.missing):[];
+  if([10,25,50,100,250,500].includes(T))return{k:'mile',g:String(T),t:ord(T)+' record',d:`Your ${ord(T)} record front to back`};
+  if(d.n===1&&live.length>1&&live.every(x=>doneInfo(x.id)?.n))return{k:'cleared',g:live.length+'/'+live.length,d:`Every record in ${C.title}, front to back`};
+  if(h<5)return{k:'late',g:'☾',d:`Finished after midnight · your ${ord(T)} record`};
+  if(!lifted&&total>=2100)return{k:'nolift',g:'↓',d:`${Math.round(total/60)} minutes and the needle never lifted`};
+  if(d.n>1)return{k:'repeat',g:'×'+d.n,d:`Your ${ord(d.n)} time through this one`};
+  return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
+}
 async function finish(){
   if(finished)return;finished=true;
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
   const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();ls.set('ftb:done:'+album.id,JSON.stringify(d));
-  startRunout();await sleep(5400);stopRunout();
-  if(!mounted)return;
-  thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
-  await sleep(900);motor=false;motorSfx(false);await sleep(700);
+  let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
+  const C=crateOf(album.id),S=pickStamp(d,T,C);ls.set('ftb:lift:'+album.id,'');
+  const sx=jget('ftb:stamps',{});sx[S.k]=(sx[S.k]||0)+1;ls.set('ftb:stamps',JSON.stringify(sx));
+  const tok=++finTok;
+  startRunout();await sleep(2500);
+  if(!mounted||tok!==finTok)return;
+  showFinale(d,S,C);
+  /* the groove keeps turning behind the card, then the arm goes home */
+  await sleep(2900);if(!mounted||tok!==finTok||!finished)return;
+  stopRunout();thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
+  await sleep(900);if(tok!==finTok||!finished)return;
+  motor=false;motorSfx(false);
+}
+function showFinale(d,S,C){
+  $('#finKick').textContent=sideName(side)+' · run-out groove';
   $('#finaleSub').textContent=`${album.name} · ${tracks.length} tracks · ${fmt(total)}`;
-  $('#stampN').textContent=d.n>1?'×'+d.n:'✓';
+  const k=STAMPS[S.k];$('#finale .fcard').style.setProperty('--sink',k.ink);
+  $('#stampN').textContent=S.g;$('#stampT').textContent=S.t||k.t;$('#stampD').textContent=S.d;
   const rev=jget('ftb:rev:'+album.id,{});
   setStars(rev.stars||0);$('#note').value=rev.note||'';
-  const nx=upNext&&upNext.a.id!==album.id?upNext:null;$('#nextUp').hidden=!nx;$('#nextUp').textContent=nx?'Put on '+nx.a.name:'';$('#closeFinale').classList.toggle('solid',!nx);
+  finNext=null;const nx=upNext&&upNext.a.id!==album.id?upNext:null;
+  if(!nx&&C){const L=C.all.filter(x=>!x.missing),i=L.findIndex(x=>x.id===album.id);
+    for(let j=1;j<L.length;j++){const a=L[(i+j)%L.length];if(!doneInfo(a.id)?.n){finNext={C,a};break}}}
+  const N=nx||finNext,b=$('#nextUp');b.hidden=!N;
+  b.textContent=nx?'Put on '+nx.a.name:finNext?`Next in ${C.title}: ${finNext.a.name}`:'';b.title=b.textContent;
+  $('#closeFinale').classList.toggle('solid',!N);
   $('#finale').hidden=false;updateNeedleBtn();
+  (N?b:$('#closeFinale')).focus({preventScroll:true});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>{if(!$('#finale').hidden)thunk(.4)},1000);
 }
-function setStars(n){
+function finEnd(){finTok++;finNext=null;if(runout)stopRunout();if(motor){motor=false;motorSfx(false)}}
+function setStars(n,focus){
   const s=$('#stars');s.innerHTML='';
-  for(let i=1;i<=5;i++){const e=document.createElement('span');e.textContent='★';e.className=i<=n?'on':'';e.onclick=()=>{setStars(i);saveRev()};s.appendChild(e)}
-  s.dataset.n=n;
+  for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.className=i<=n?'on':'';
+    b.setAttribute('role','radio');b.setAttribute('aria-checked',String(i===n));b.setAttribute('aria-label',i+(i>1?' stars':' star'));
+    b.tabIndex=(n?i===n:i===1)?0:-1;
+    b.onclick=()=>{setStars(i,true);saveRev();$('#stars').children[i-1].classList.add('pop')};s.appendChild(b)}
+  s.dataset.n=n;if(focus)s.children[Math.max(1,n)-1].focus();
 }
+$('#stars').addEventListener('keydown',e=>{
+  const n=+$('#stars').dataset.n||0,m={ArrowRight:Math.min(5,n+1),ArrowUp:Math.min(5,n+1),ArrowLeft:Math.max(1,n-1),ArrowDown:Math.max(1,n-1),Home:1,End:5}[e.key];
+  if(m==null)return;e.preventDefault();setStars(m,true);saveRev();
+});
+$('#finale').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();$('#closeFinale').click();return}
+  if(e.key!=='Tab')return;
+  const f=[...$('#finale').querySelectorAll('button,textarea')].filter(x=>!x.hidden&&x.tabIndex>=0);
+  const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+});
 function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({stars:+$('#stars').dataset.n,note:$('#note').value}))}
+function paintLast(a){
+  const r=jget('ftb:rev:'+a.id,{}),el=$('#lastTime');el.innerHTML='';
+  if(!r.stars&&!r.note){el.hidden=true;return}
+  el.hidden=false;const l=document.createElement('span');l.textContent='Last time';el.append(l);
+  if(r.stars){const b=document.createElement('b');b.textContent='★'.repeat(r.stars);b.setAttribute('aria-label',r.stars+' of 5 stars');el.append(b)}
+  if(r.note){const q=document.createElement('q');q.textContent=r.note;el.append(q)}
+}
+function crateProg(C){
+  const el=C.sec?.querySelector('.cProg');if(!el)return;
+  const L=C.all.filter(x=>!x.missing),k=L.filter(x=>doneInfo(x.id)?.n).length;
+  el.hidden=!k;if(!k)return;el.classList.toggle('full',k===L.length);
+  el.querySelector('i').style.setProperty('--p',(k/L.length*100)+'%');
+  el.querySelector('span').textContent=k===L.length?`All ${L.length} played front to back`:`${k} of ${L.length} played front to back`;
+}
+function railStamps(){
+  const box=$('#rStamps');if(!box)return;const sx=jget('ftb:stamps',{}),ks=Object.keys(STAMPS).filter(k=>sx[k]);
+  box.hidden=!ks.length;const row=box.querySelector('.sRow');row.innerHTML='';
+  for(const k of ks){const c=document.createElement('span');c.className='sChip';c.style.setProperty('--sink',STAMPS[k].ink);
+    const i=document.createElement('i');i.textContent=STAMPS[k].g;i.setAttribute('aria-hidden','true');
+    c.append(i,STAMPS[k].t+(sx[k]>1?' ×'+sx[k]:''));row.append(c)}
+}
 $('#note').addEventListener('input',saveRev);
 $('#nextUp').onclick=async()=>{
-  if(!upNext||zooming)return;const {C,a}=upNext;
-  saveRev();$('#finale').hidden=true;stopAll();
+  const nx=finNext||upNext;if(!nx||zooming)return;const {C,a}=nx;
+  finEnd();saveRev();$('#finale').hidden=true;stopAll();
   await renderShelf({quiet:true});
   const find=()=>C.albs.findIndex(x=>x.id===a.id);
   if(find()<0){C.genre='all';C.sec.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b.dataset.g==='all'));paintCrate(C)}
@@ -2548,10 +2663,10 @@ $('#nextUp').onclick=async()=>{
   C.sec.scrollIntoView({block:'center',behavior:'instant'});
   await sleep(450);openFromShelf(C);
 };
-$('#closeFinale').onclick=()=>{saveRev();$('#finale').hidden=true;leave()};
+$('#closeFinale').onclick=()=>{finEnd();saveRev();$('#finale').hidden=true;leave()};
 $('#again').onclick=()=>{
   if(docked){hideMini();docked=false;show('player')}
-  saveRev();$('#finale').hidden=true;finished=false;side=0;cur=0;setupRecord();lastRead='';
+  finEnd();saveRev();$('#finale').hidden=true;finished=false;side=0;cur=0;ls.set('ftb:lift:'+album.id,'');setupRecord();lastRead='';
   st={pos:0,paused:true,ts:Date.now()};pendingStart={idx:0,sec:0};updateTrackUI();armTarget=REST;sleep(500).then(lowerNeedle);
 };
 
