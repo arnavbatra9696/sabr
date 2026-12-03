@@ -428,7 +428,7 @@ const differs=(a,b,eps)=>{if(a.length!==b.length)return true;for(let i=0;i<a.len
 const flipBtn=document.querySelector('#flipBtn');
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now; /* rdt: real time, so the flip keeps its length on a slow machine */
   window.D3&&D3.stats.frames++;
   if(document.hidden||!view3d||playerEl.hidden){dirty=true;return}
   if(album&&album.cover!==coverSrc)loadCover();
@@ -446,7 +446,7 @@ function frame(now){
   strobeLight.intensity=lens.material.emissiveIntensity*.55;
   leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
-  if(flipT>=0){flipT=Math.min(1,flipT+dt/1.9);const t=flipT;
+  if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
     const up=t<.26?(1-Math.cos(t/.26*Math.PI))/2:t<.7?1:t<.92?(1+Math.cos((t-.7)/.22*Math.PI))/2:0;
     const turn=t<.26?0:t<.7?(1-Math.cos((t-.26)/.44*Math.PI))/2:1;
     recGroup.position.y=.333+up*1.7+(t>.92&&t<.97?.03*Math.sin((t-.92)/.05*Math.PI):0);

@@ -2097,7 +2097,7 @@ async function flipRecord(fromSide,toSide){
   F.querySelector('.a').style.transform=`rotate(${r}deg)`;
   F.querySelector('.b').style.transform=`rotateY(180deg) rotate(${r}deg)`;
   F.hidden=false;$('#recFlip').style.opacity=0;
-  const T=1900;
+  const T=Math.round((window.FLIP_S||1.9)*1000);
   const lift='translateZ(170px) rotateX(-12deg)';
   const a=fd.animate([
     {transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)'},
@@ -2375,8 +2375,8 @@ function updateTrackUI(){
 /* ---------- the needle: the only transport control ---------- */
 function updateNeedleBtn(){
   const b=$('#needleBtn');
-  b.disabled=pendingFlip||!mounted;
-  b.textContent=pendingFlip?'Flip the record first':(liftTarget===0?'Lift the needle':'Set the needle down');
+  b.disabled=(pendingFlip&&(!flipReady||flipBusy))||!mounted;
+  b.textContent=pendingFlip?(flipReady&&!flipBusy?'Flip to side '+'AB'[tracks[cur]?.side||1]:'Flip the record first'):(liftTarget===0?'Lift the needle':'Set the needle down');
 }
 async function lowerNeedle(){
   if(needleBusy||pendingFlip||!mounted)return;tour('needle');
@@ -2425,7 +2425,7 @@ async function startStop(){
   }finally{ssBusy=false;updateNeedleBtn()}
 }
 const toggleNeedle=()=>liftTarget===0?raiseNeedle():lowerNeedle();
-$('#needleBtn').onclick=toggleNeedle;
+$('#needleBtn').onclick=()=>pendingFlip?doFlip():toggleNeedle();
 $('#armHit').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
 
 async function startAt(idx,sec){
@@ -2456,7 +2456,8 @@ function onState(s){
   updateNeedleBtn();
   if(idx<0){if(cur===last&&e>=tracks[cur].dur-6){try{player.pause()}catch{};finish()}else if(!wasPaused)enforce(e);return}
   if(idx!==cur){
-    if(idx===cur+1&&e>=tracks[cur].dur-6){
+    if(idx===cur+1&&e>=tracks[cur].dur-13){
+      if(e<tracks[cur].dur-5&&!ls.get('ftb:xfade')){ls.set('ftb:xfade','1');toast("Spotify's Crossfade is on, so it cuts the end of every track. Turn it off in Spotify's settings, under Playback.",8000)}
       const crossing=tracks[idx].side!==tracks[cur].side;
       cur=idx;
       if(crossing){beginFlip()}
@@ -2467,28 +2468,50 @@ function onState(s){
 }
 
 /* ---------- flipping the record between sides ---------- */
+/* p62: a side ends -> the run-out turns, and after 1.5 s the flip is ready in the main button, on the record and on Space.
+   The arm lifts as you flip, so you never wait on it. With reduced motion the sides swap without the toss */
+let flipReady=false,flipBusy=false,flipT1=0,flipT2=0;
+window.FLIP_S=1.4; /* seconds the record spends in the air, 2D and 3D */
 function beginFlip(){
-  pendingFlip=true;try{player.pause()}catch{};save();updateNeedleBtn();
-  // ride the run-out groove for three turns, then the arm lifts and returns
+  pendingFlip=true;flipReady=false;clearTimeout(flipT1);clearTimeout(flipT2);
+  st={pos:0,paused:true,ts:Date.now()}; /* side B waits at 0:00, and Spotify's own pause can't read as a skip */
+  try{player.pause()}catch{};save();updateNeedleBtn();
   startRunout();
-  setTimeout(()=>{
-    stopRunout();if(!pendingFlip||!mounted)return;
-    thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
-    setTimeout(()=>{if(pendingFlip&&mounted)$('#flipBtn').hidden=false},1400);
-  },5400);
+  flipT1=setTimeout(()=>{
+    if(!pendingFlip||!mounted)return;
+    flipReady=true;$('#flipBtn').hidden=false;updateNeedleBtn();
+    toast(sideName(side)+' is done. Flip the record.',3200);
+    const ae=document.activeElement;
+    if(!$('#player').hidden&&!docked&&(!ae||ae===document.body||$('#player').contains(ae)))$('#needleBtn').focus({preventScroll:true});
+  },1500);
+  /* left alone, the needle rides the run-out a few turns, then the arm goes home */
+  flipT2=setTimeout(()=>{if(!pendingFlip||!mounted||flipBusy)return;stopRunout();thunk(.25);liftTarget=1;armSlow=true;armTarget=REST},5400);
 }
-$('#flipBtn').onclick=async()=>{
-  if(!pendingFlip)return;
-  $('#flipBtn').hidden=true;if(motor){motor=false;motorSfx(false);await sleep(700)}
+async function doFlip(){
+  if(!pendingFlip||!flipReady||flipBusy||!mounted)return;
+  flipBusy=true;clearTimeout(flipT2);$('#flipBtn').hidden=true;updateNeedleBtn();
+  if(runout){stopRunout();thunk(.25)}
+  liftTarget=1;armSlow=true;armTarget=REST;
+  if(motor){motor=false;motorSfx(false)}
+  await sleep(450); /* the needle clears the groove */
   const from=side,to=tracks[cur].side;
-  await flipRecord(from,to);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)thunk(.5);
+  else await flipRecord(from,to);
   side=to;setupRecord();lastRead='';
-  st={pos:0,paused:true,ts:Date.now()};pendingFlip=false;pendingStart={idx:cur,sec:0};
+  st={pos:0,paused:true,ts:Date.now()};pendingFlip=false;flipReady=false;flipBusy=false;pendingStart={idx:cur,sec:0};
   updateTrackUI();
   $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
   toast(`${sideName(side)}. Set the needle down.`,2600);
-};
+  if(!$('#player').hidden&&!docked)$('#needleBtn').focus({preventScroll:true});
+}
+$('#flipBtn').onclick=doFlip;
+/* end of a side: pause on the last track's final moment, before Spotify starts the next side */
+setInterval(()=>{
+  if(!mounted||pendingFlip||finished||st.paused||liftTarget!==0||needleBusy||sides.length<2)return;
+  const sd=sides[side],t=tracks[cur];
+  if(t&&cur===sd.to&&side<sides.length-1&&est()>=t.dur-.25){cur++;beginFlip();updateTrackUI()}
+},200);
 
 /* ---------- finishing the record ---------- */
 async function finish(){
@@ -2536,7 +2559,7 @@ $('#again').onclick=()=>{
 function save(){
   if(!mounted||finished||!album)return;
   const t=tracks[cur];if(!t)return;
-  ls.set('ftb:pos:'+album.id,JSON.stringify({track:cur,pos:est()}));
+  ls.set('ftb:pos:'+album.id,JSON.stringify({track:cur,pos:pendingFlip?0:est()}));
   ls.set('ftb:prog:'+album.id,`${sideName(t.side)} · track ${cur-sides[t.side].from+1}`);
 }
 setInterval(()=>{if(!st.paused)save()},3000);
@@ -2668,7 +2691,7 @@ let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeou
 ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
 addEventListener('keydown',e=>{
   if(e.target.matches('textarea,input')||!mounted||docked||e.metaKey||e.ctrlKey||!$('#finale').hidden)return;
-  if(e.key===' '){e.preventDefault();toggleNeedle()}
+  if(e.key===' '){e.preventDefault();pendingFlip?doFlip():toggleNeedle()}
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
   else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
@@ -2733,7 +2756,7 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
   w.document.body.innerHTML='<div class="wrap"><div class="disc"><div class="lab"></div><div class="hole"></div></div><div class="txt"><div class="al"></div><div class="tr"></div><div class="meta"></div></div><div class="row"><button class="pri nd"></button><button class="ss"></button></div></div>';
   const D=w.document,disc=D.querySelector('.disc'),lab=D.querySelector('.lab'),nd=D.querySelector('.nd'),ss=D.querySelector('.ss');
   lab.style.backgroundImage=album?.cover?`url("${album.cover}")`:'none';
-  nd.onclick=()=>{if(pendingFlip)$('#flipBtn').click();else toggleNeedle()};
+  nd.onclick=()=>{if(pendingFlip)doFlip();else toggleNeedle()};
   ss.onclick=()=>startStop();
   D.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();nd.click()}else if(e.key==='s'||e.key==='S')startStop()});
   let ang=recAngle,spd=recSpeed,last=performance.now(),lastTxt='';
