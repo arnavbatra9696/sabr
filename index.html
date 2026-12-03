@@ -297,6 +297,44 @@ body.focus.idle{cursor:none}
 #swLift{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;border-style:dashed}
 #swLift i{position:absolute;inset:0;background:rgba(163,74,36,.3);transform-origin:left;transform:scaleX(var(--p,0))}
 #swLift span{position:relative}
+/* p60: adding records to your crate */
+.crateHead{position:relative}
+.cAdd{align-self:center;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--fg);font:500 13px var(--sans);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .12s ease-out}
+.cAdd span{font-size:17px;line-height:1;margin-top:-1px}
+.cAdd:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);border-color:color-mix(in srgb,var(--fg) 30%,transparent)}
+.cAdd:active,.cRm:active{transform:scale(.97)}
+.crateSec.isEmpty .crate,.crateSec.isEmpty .deckinfo,.crateSec.isEmpty .playrow,.crateSec.isEmpty .cAdd{display:none}
+.cEmpty{display:grid;justify-items:center;gap:16px;padding:clamp(40px,8vh,80px) 16px;margin:8px 0 0;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.cEmpty[hidden]{display:none}
+.cEmpty p{margin:0;font:italic 500 clamp(20px,1.8vw,26px)/1.3 var(--serif);color:var(--muted);text-wrap:balance}
+.playrow{gap:14px;align-items:center}
+.cRm{background:none;border:0;padding:6px 4px;font:500 12px var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:color .15s,text-decoration-color .15s,transform .12s ease-out}
+.cRm:hover{color:var(--fg);text-decoration-color:currentColor}
+.cRm.undo{color:var(--accent)}
+#addRec{margin:auto;border:0;padding:0;background:none;color:var(--ink);width:min(520px,calc(100vw - 32px));overflow:visible}
+#addRec::backdrop{background:rgba(10,8,6,.66)}
+#addRec .fcard{width:100%;text-align:left;padding:28px 28px 22px}
+#addRec .kick{text-align:left}
+#addRec h2{font-size:30px;margin:6px 0 14px}
+#arQ{width:100%;height:46px;padding:0 14px;border:1px solid rgba(29,26,21,.25);border-radius:10px;background:#fffdf8;color:var(--ink);font:400 16px var(--sans);outline:none;transition:border-color .15s,box-shadow .15s}
+#arQ:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(29,26,21,.08)}
+.arNote{min-height:20px;margin:10px 2px 4px;font:400 13px var(--sans);color:var(--ink2)}
+.arList{list-style:none;margin:0 -8px;padding:0;max-height:min(46vh,400px);overflow:auto;overscroll-behavior:contain}
+.arList button{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:8px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:background-color .12s ease}
+.arList button:hover,.arList button:focus-visible{background:rgba(29,26,21,.07);outline:none}
+.arList button:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.arList img{width:52px;height:52px;border-radius:3px;object-fit:cover;background:rgba(29,26,21,.1);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.arList .t{display:grid;gap:2px;min-width:0}
+.arList .t b{font:500 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arList .t span{font:400 12px var(--sans);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arList .go{font:500 12px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid rgba(29,26,21,.3);white-space:nowrap}
+.arList button:hover .go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.arList button[aria-disabled=true]{cursor:default}
+.arList button[aria-disabled=true] .go{border-color:transparent;background:none!important;color:var(--ink2)!important}
+.arFine{margin:12px 2px 0;font:400 12px var(--sans);color:var(--ink2)}
+.arFine:empty{display:none}
+#addRec .row{justify-content:flex-end;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.cAdd,.cRm,.arList button,#arQ{transition:none}}
 #toaster{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:356px;max-width:calc(100vw - 32px);margin:0;padding:0;list-style:none;transition:height .4s ease}
 #toaster:empty{pointer-events:none}
 .tst{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:14px 16px;border-radius:10px;
@@ -641,7 +679,20 @@ body.railOff #rail{transform:translateX(calc(-100% - 24px));opacity:0;pointer-ev
 /* p59: your account is just your picture, bottom left. Hover, focus or click it for your name and Log out */
 .rMe{position:fixed;left:20px;bottom:20px;z-index:28;display:none;color:var(--fg)}
 body[data-view=home] .rMe:not([hidden]){display:block}
-body[data-view=home]:has(#rMe:not([hidden])) #rail{padding-bottom:66px}
+/* p60: with the sidebar open (wide screens) the account rides in as the sidebar's last row and the picture steps aside */
+.rMe{transition:opacity .25s ease-out,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s}
+body:not(.railOff) .rMe{opacity:0;transform:translateX(-12px) scale(.85);visibility:hidden;pointer-events:none;transition:opacity .18s ease-out,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s}
+.rAcct{display:flex;align-items:center;gap:10px;margin:0 -12px -12px;padding:12px 14px;border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.rAcct[hidden]{display:none}
+.rAcct .av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 13px var(--sans);color:#0b0a09}
+.rAcct .who{flex:1;min-width:0;display:grid;gap:1px}
+.rAcct .who b{font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rAcct .who span{font:400 11px var(--sans);color:var(--muted)}
+.rOut2{font:500 12px var(--sans)!important;color:var(--muted)!important;padding:6px 8px!important;border-radius:8px;transition:color .2s ease,background-color .2s ease}
+.rOut2:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--fg) 7%,transparent)!important}
+/* the narrow sidebar is icons only: keep the floating picture there instead */
+@media(max-width:1100px){.rAcct{display:none!important}body:not(.railOff) .rMe{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+  body[data-view=home]:has(#rMe:not([hidden])) #rail{padding-bottom:66px}}
 .meBtn{display:block;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s ease-out}
 .meBtn:hover{transform:scale(1.05)}
 .meBtn:active{transform:scale(.96)}
@@ -910,6 +961,11 @@ body.hasmini .fMeta{padding-right:360px}
   </div>
   <div class="rFoot">
     <a href="#foot" data-to="foot">About analog</a>
+    <div class="rAcct" id="rAcct" hidden>
+      <span class="av" id="rAv2" aria-hidden="true"></span>
+      <div class="who"><b id="rName2"></b><span>Spotify connected</span></div>
+      <button type="button" class="rOut2" id="logout2">Log out</button>
+    </div>
   </div>
 </nav>
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
@@ -1216,6 +1272,18 @@ body.hasmini .fMeta{padding-right:360px}
   </div>
 </dialog>
 
+<dialog id="addRec" aria-labelledby="arH">
+  <div class="fcard">
+    <div class="kick" id="arKick"></div>
+    <h2 id="arH">Add a record</h2>
+    <form id="arForm" role="search" autocomplete="off"><input id="arQ" type="search" placeholder="Album or artist" aria-label="Search Spotify for an album" spellcheck="false"></form>
+    <p class="arNote" id="arNote" aria-live="polite"></p>
+    <ul class="arList" id="arList"></ul>
+    <p class="arFine" id="arFine"></p>
+    <div class="row"><button type="button" class="btn" id="arDone">Done</button></div>
+  </div>
+</dialog>
+
 <ol id="toaster" aria-live="polite" aria-label="Notifications"></ol>
 
 
@@ -1419,12 +1487,14 @@ async function resolveAlbums(){
 }
 const doneInfo=id=>jget('ftb:done:'+id);
 /* their picks, looked up once per set of picks. Stored under ftb:shelf: so the hero label can use the sleeves too */
+const toAlb=a=>({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images?.[0]?.url,type:a.album_type});
 async function resolvePicks(){
   const P=jget('ftb:picks',[]),sig=P.join('||');
   if(ls.get('ftb:picksSig')===sig){const c=jget('ftb:shelf:yours');if(c)return c}
   const find=async q=>(await api('/search?type=album&limit=8&q='+encodeURIComponent(q)))?.albums?.items?.filter(Boolean)||[];
   const out=await Promise.all(P.map(async q=>{const [title,artist]=q.split('|'),miss={missing:artist?`${title} (${artist})`:title};
     try{
+      const pin=q.split('|')[2];if(pin){const a=await api('/albums/'+pin).catch(()=>null);if(a)return toAlb(a)}
       let items=artist?await find(`album:${title} artist:${artist}`):[];
       if(!items.length)items=await find(artist?title+' '+artist:title);
       const t=norm(title),a=items.find(x=>norm(x.name)===t)||items.find(x=>norm(x.name).startsWith(t))||items.find(x=>x.album_type==='album')||items[0];
@@ -1439,7 +1509,7 @@ const OWNER_IDS=['312inyigbqu2ktktv67bbiu7yrki']; /* your Spotify username(s), f
 const OWNER_OFF=false; /* true pauses the owner exception, so the owner sees the visitor flow */
 const isOwner=()=>!OWNER_OFF&&(ls.get('ftb:owner')==='1'||OWNER_IDS.includes(jget('ftb:me')?.id));
 const CRATES=[
-  ...(!isOwner()&&jget('ftb:picks',[]).length?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
+  ...(!isOwner()?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
   {key:'mine',no:'01',title:"Arnav's Crate",blurb:''},
   {key:'classic',no:'02',title:'Classics Crate',blurb:'Records critics keep coming back to'},
   {key:'new',no:'03',title:'Acclaimed Crate',blurb:'Recent albums critics loved'}
@@ -1496,9 +1566,10 @@ addEventListener('keydown',e=>{if(e.key!=='['&&e.key!==']')return;if(e.target.cl
   setRail(!document.body.classList.contains('railOff'))});
 setRail(ls.get('ftb:rail2')!=='on',false); /* p58: collapsed by default */
 /* your Spotify account at the foot of the rail */
-function paintMe(){const m=jget('ftb:me');$('#rMe').hidden=!m;if(!m)return;
-  $('#rName').textContent=m.name||'Spotify listener';$('#meBtn').setAttribute('aria-label','Your account: '+(m.name||'Spotify listener'));const av=$('#rAv');
-  if(m.img){av.style.backgroundImage=`url("${m.img}")`;av.textContent=''}else{av.style.backgroundImage='';av.textContent=(m.name||'?').trim()[0].toUpperCase()}}
+function paintMe(){const m=jget('ftb:me');$('#rMe').hidden=!m;$('#rAcct').hidden=!m;if(!m)return;
+  $('#rName').textContent=m.name||'Spotify listener';$('#rName2').textContent=m.name||'Spotify listener';$('#meBtn').setAttribute('aria-label','Your account: '+(m.name||'Spotify listener'));const av=$('#rAv');
+  if(m.img){av.style.backgroundImage=`url("${m.img}")`;av.textContent=''}else{av.style.backgroundImage='';av.textContent=(m.name||'?').trim()[0].toUpperCase()}
+  {const a2=$('#rAv2');a2.style.backgroundImage=av.style.backgroundImage;a2.textContent=av.textContent}}
 async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display_name||r.id,img:r.images?.[0]?.url||''};if(OWNER_IDS.includes(r.id))ls.set('ftb:owner','1');ls.set('ftb:me',JSON.stringify(m));paintMe();return m}
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
    Spotify asks again on the next login, so the whole flow can be walked through */
@@ -1508,7 +1579,7 @@ function logout(){
   ss.set('ftb:failed','');ss.set('ftb:dialog','1');
   location.replace(REDIRECT+'?bye=1');
 }
-$('#logout').onclick=logout;
+$('#logout').onclick=logout;$('#logout2').onclick=logout;
 $('#meBtn').onclick=e=>e.currentTarget.focus(); /* some browsers don't focus a clicked button */
 $('#rMe').addEventListener('keydown',e=>{if(e.key==='Escape')document.activeElement.blur();e.stopPropagation()});
 railBuild();paintMe();
@@ -1539,6 +1610,7 @@ function buildShelf(){
   for(const c of CRATES){
     const s=document.createElement('section');s.className='crateSec';s.dataset.set=c.key;s.id='crate-'+c.key;
     s.innerHTML=`<div class="crateHead"><div class="ch"><span class="cno">${c.no}</span><h2></h2><span class="cmeta"></span></div><div class="chips"></div></div>
+<div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
 <div class="playrow"><button class="btn solid play">Put it on</button></div><div class="shelfNote"></div>`;
@@ -1549,6 +1621,11 @@ function buildShelf(){
     s.querySelector('.prev').onclick=()=>select(C,C.sel-1);
     s.querySelector('.next').onclick=()=>select(C,C.sel+1);
     s.querySelector('.play').onclick=()=>openFromShelf(C);
+    if(editable(C)){
+      const ad=document.createElement('button');ad.type='button';ad.className='cAdd';ad.innerHTML='<span aria-hidden="true">+</span> Add a record';
+      ad.onclick=()=>openAdd(C);s.querySelector('.crateHead').appendChild(ad);s.querySelector('.cAddBig').onclick=()=>openAdd(C);
+      const rm=document.createElement('button');rm.type='button';rm.className='cRm';rm.hidden=true;s.querySelector('.playrow').appendChild(rm);
+    }
     s.querySelector('.chips').addEventListener('click',async e=>{
       const b=e.target.closest('button');if(!b||b.dataset.g===C.genre||zooming)return;
       C.genre=b.dataset.g;const cr=s.querySelector('.crate');cr.classList.add('swap');await sleep(220);
@@ -1576,7 +1653,7 @@ async function loadCrate(C){
       let list;
       if(C.key==='mine'){
         if(!shelf.length){try{shelf=await resolveAlbums()}finally{if($('#heroLoad').hidden===false)heroLoad(1)}}
-        list=shelf;
+        list=shelf.concat(jget('ftb:mineAdd',[]).filter(x=>!shelf.some(y=>y.id===x.id)));
       }else if(C.key==='yours'){
         ld.hidden=false;ld.textContent='Finding your records…';list=await resolvePicks();
       }else{
@@ -1607,10 +1684,12 @@ function paintCrate(C,opts={}){
     c.onclick=()=>{if(drag.moved)return;active=C;i===C.sel?openFromShelf(C):select(C,i)};
     C.st3.appendChild(c);C.els.push(c);C.albs.push(a);
   }
+  const empty=!C.albs.length;s.classList.toggle('isEmpty',empty);s.querySelector('.cEmpty').hidden=!empty;
+  if(empty){s.querySelector('.cmeta').textContent='Empty for now';s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';railCounts();return}
   let want=opts.sel??+(ls.get(selKeyOf(C))||0);
   if(opts.id){const k=C.albs.findIndex(x=>x.id===opts.id);if(k>=0)want=k}
   C.sel=Math.max(0,Math.min(C.albs.length-1,want|0));
-  layoutCrate(C);caption(C,true);
+  layoutCrate(C);caption(C,true);rmPaint(C);
   const ys=C.albs.map(a=>+a.year).filter(Boolean);
   s.querySelector('.cmeta').textContent=[C.blurb,`${C.albs.length} records`,ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:''].filter(Boolean).join(' · ');
   s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
@@ -1665,7 +1744,7 @@ function select(C,i){
   if(!drag.on&&(i<0||i>C.albs.length-1)&&C.albs.length){bump(C,i<0?-1:1);return}
   i=Math.max(0,Math.min(C.albs.length-1,i));if(i===C.sel||zooming)return;
   sleeveSnd(Math.sign(i-C.sel),Math.min(1,.75+Math.abs(i-C.sel)*.1));if(!drag.on||drag.moved)tour('flip');
-  C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);
+  C.sel=i;ls.set(selKeyOf(C),i);layoutCrate(C);caption(C);rmPaint(C);
 }
 /* caption: old line drifts up and blurs away, new one rises in */
 function caption(C,instant){
@@ -1817,6 +1896,94 @@ $('#mini').onclick=undock;
 $('#toTop').onclick=()=>railGo('hero');
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
 $('#miniX').onclick=e=>{e.stopPropagation();if(midRecord())return askSwitch({});stopAll();if(!$('#home').hidden)refreshCaptions()};
+
+/* ---------- p60: adding records. Visitors add to Your Crate (stored as picks, pinned to the exact album);
+   the owner adds to Arnav's Crate, which only this browser sees until the record is added to the site's list ---------- */
+function editable(C){return C&&(C.key==='yours'||(C.key==='mine'&&isOwner()))}
+let arC=null,arT=0,arSeq=0;
+const inCrate=(C,id)=>C.all.some(x=>x.id===id);
+function openAdd(C){
+  arC=C;const own=C.key==='mine';
+  $('#arKick').textContent=C.title;$('#arQ').value='';$('#arList').innerHTML='';
+  $('#arNote').textContent='Search Spotify, then pick the exact release.';
+  $('#arFine').textContent=own?"Records you add here show in this browser only. Visitors see Arnav's Crate as it is on the site.":'';
+  $('#addRec').showModal();$('#arQ').focus();
+}
+function arSearch(){
+  clearTimeout(arT);const q=$('#arQ').value.trim(),seq=++arSeq;
+  if(q.length<2){$('#arList').innerHTML='';$('#arNote').textContent='Search Spotify, then pick the exact release.';return}
+  arT=setTimeout(async()=>{
+    $('#arNote').textContent='Searching Spotify…';
+    try{
+      const r=await api('/search?type=album&limit=10&q='+encodeURIComponent(q));if(seq!==arSeq)return;
+      const it=(r?.albums?.items||[]).filter(Boolean);arPaint(it);
+      $('#arNote').textContent=it.length?'':'Nothing on Spotify by that name. Try adding the artist, or check the spelling.';
+    }catch{if(seq===arSeq)$('#arNote').textContent="Couldn't reach Spotify. Check your connection and type again."}
+  },280);
+}
+function arPaint(items){
+  const ul=$('#arList');ul.innerHTML='';
+  for(const a of items){
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+    const kind=a.album_type==='single'?(a.total_tracks>3?'EP':'Single'):a.album_type==='compilation'?'Compilation':'';
+    b.innerHTML='<img alt="" loading="lazy" decoding="async"><span class="t"><b></b><span></span></span><span class="go"></span>';
+    b.querySelector('img').src=(a.images?.[2]||a.images?.[1]||a.images?.[0])?.url||'';
+    b.querySelector('b').textContent=a.name;
+    b.querySelector('.t span').textContent=[a.artists.map(x=>x.name).join(', '),(a.release_date||'').slice(0,4),kind].filter(Boolean).join(' · ');
+    const mark=()=>{const has=inCrate(arC,a.id);b.setAttribute('aria-disabled',has);b.querySelector('.go').textContent=has?'In the crate ✓':'Add';
+      b.setAttribute('aria-label',(has?'Already in the crate: ':'Add ')+a.name+' by '+a.artists.map(x=>x.name).join(', '))};
+    mark();b.onclick=()=>{if(inCrate(arC,a.id))return;addAlbum(arC,toAlb(a));mark()};
+    li.appendChild(b);ul.appendChild(li);
+  }
+}
+function addAlbum(C,al){
+  if(C.key==='yours'){
+    const P=picks();P.push(al.name+'|'+al.artist+'|'+al.id);ls.set('ftb:picks',JSON.stringify(P));
+    const sh=jget('ftb:shelf:yours',[]);sh.push(al);ls.set('ftb:shelf:yours',JSON.stringify(sh));ls.set('ftb:picksSig',P.join('||'));
+    C.all.push(al);
+  }else{
+    const m=jget('ftb:mineAdd',[]);m.push(al);ls.set('ftb:mineAdd',JSON.stringify(m));
+    C.all.push(al);C.all.sort(byYear);
+  }
+  C.genre='all';C.loaded=true;paintCrate(C,{id:al.id});
+  toast(al.name+' is in '+(C.key==='yours'?'your crate.':"Arnav's Crate, in this browser."),2600);
+}
+/* removable: anything in Your Crate; in Arnav's Crate only what the owner added in this browser */
+const removable=(C,a)=>a&&(C.key==='yours'||(C.key==='mine'&&jget('ftb:mineAdd',[]).some(x=>x.id===a.id)));
+let rmUndo=null;
+function rmPaint(C){
+  const b=C.sec.querySelector('.cRm');if(!b)return;
+  if(rmUndo&&rmUndo.C===C)return;
+  const a=C.albs[C.sel];b.hidden=!removable(C,a);b.classList.remove('undo');b.textContent='Remove from crate';
+  b.onclick=()=>removeAlbum(C,C.albs[C.sel]);
+}
+function removeAlbum(C,a){
+  if(!removable(C,a)||(mounted&&album?.id===a.id&&!finished))return toast("That one's on the deck. Take it off first.",2600);
+  const i=C.all.findIndex(x=>x.id===a.id);if(i<0)return;
+  const snap={picks:ls.get('ftb:picks'),shelf:ls.get('ftb:shelf:yours'),sig:ls.get('ftb:picksSig'),add:ls.get('ftb:mineAdd'),all:C.all.slice(),sel:C.sel};
+  if(C.key==='yours'){
+    const P=picks(),sh=jget('ftb:shelf:yours',[]),k=sh.findIndex(x=>x.id===a.id);
+    if(k>=0&&P.length===sh.length){P.splice(k,1);sh.splice(k,1)}else{sh.splice(Math.max(0,k),1);const n=P.findIndex(q=>q.split('|')[2]===a.id||norm(q.split('|')[0])===norm(a.name));if(n>=0)P.splice(n,1)}
+    ls.set('ftb:picks',JSON.stringify(P));ls.set('ftb:shelf:yours',JSON.stringify(sh));ls.set('ftb:picksSig',P.join('||'));
+  }else ls.set('ftb:mineAdd',JSON.stringify(jget('ftb:mineAdd',[]).filter(x=>x.id!==a.id)));
+  C.all.splice(i,1);paintCrate(C,{sel:Math.max(0,C.sel-(C.sel>=C.albs.length-1?1:0))});
+  /* a few seconds to take it back */
+  const b=C.sec.querySelector('.cRm');clearTimeout(rmUndo?.t);
+  if(!C.albs.length){toast(a.name+' is out of your crate.',3000);rmUndo=null;return}
+  b.hidden=false;b.classList.add('undo');b.textContent='Undo';
+  rmUndo={C,t:setTimeout(()=>{rmUndo=null;rmPaint(C)},6000)};
+  b.onclick=()=>{clearTimeout(rmUndo?.t);rmUndo=null;
+    [['ftb:picks',snap.picks],['ftb:shelf:yours',snap.shelf],['ftb:picksSig',snap.sig],['ftb:mineAdd',snap.add]].forEach(([k,v])=>ls.set(k,v??''));
+    C.all=snap.all;paintCrate(C,{id:a.id})};
+}
+$('#arQ').addEventListener('input',arSearch);
+$('#arForm').addEventListener('submit',e=>{e.preventDefault();const f=$('#arList button:not([aria-disabled=true])');if(f)f.focus();else arSearch()});
+$('#arList').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
+  const bs=[...$('#arList').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowUp'&&i<=0)return $('#arQ').focus();(bs[i+(e.key==='ArrowDown'?1:-1)]||bs[i])?.focus()});
+$('#addRec').addEventListener('keydown',e=>e.stopPropagation()); /* the shelf's own keys stay quiet */
+$('#arDone').onclick=()=>$('#addRec').close();
+$('#addRec').addEventListener('close',()=>{clearTimeout(arT);arSeq++;const C=arC;if(C&&C.albs.length)C.sec.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 
 /* ---------- p56: switching mid-record. Queue it (default), keep listening, or hold to lift the needle.
    Free on the first track, at a side break, in the run-out and whenever the music is paused ---------- */
