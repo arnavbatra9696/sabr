@@ -521,6 +521,9 @@ body.view3d .deck3d .floor{opacity:.55}
 /* ---------- film: grain, dust and vignette rendered by a tiny shader ---------- */
 #film{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:48;mix-blend-mode:soft-light;opacity:.85}
 body.dark #film{opacity:.7}
+/* on the player, the grain and film sit on the background only: the turntable paints above them, clean */
+body[data-view=player]::before,body[data-view=player] #film{z-index:2}
+body[data-view=player] #player>.stage{z-index:3}
 body.film::before{display:none}
 
 @media(max-width:900px){
@@ -2155,11 +2158,12 @@ async function leave(){
   if(zooming)return;ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
-  document.body.classList.remove('focus','idle');$('#resume').hidden=true;
+  document.body.classList.remove('idle');$('#resume').hidden=true;
   if(keep){save();docked=true}else stopAll();
+  const unfocus=()=>document.body.classList.remove('focus');
   const C=a&&(openedFrom&&openedFrom.all.some(x=>x.id===a.id)?openedFrom:Object.values(crates).find(c=>c.all.some(x=>x.id===a.id)));
   const focus=C?{crate:C,id:a.id}:null;
-  if(!canZoom||!C){await renderShelf({focus});if(keep)showMini(a);return}
+  if(!canZoom||!C){unfocus();await renderShelf({focus});if(keep)showMini(a);return}
   zooming=true;
   const {Z,disc,D,bd,svg,cov}=zoomDisc(a),from=deckRect(),rot=recAngle%360;
   await Promise.all([
@@ -2167,7 +2171,7 @@ async function leave(){
     anim(bd,[{opacity:0},{opacity:1}],600),
     anim(svg,[{opacity:0},{opacity:1}],400,{delay:450})
   ]);
-  await renderShelf({focus,quiet:true});
+  unfocus();await renderShelf({focus,quiet:true});
   if(C.albs[C.sel]?.id===a.id)ls.set(selKeyOf(C),C.sel);
   C.sec.scrollIntoView({block:'center',behavior:'instant'});
   if(keep){
