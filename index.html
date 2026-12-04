@@ -267,6 +267,7 @@ body.focus .sleeveback{display:none}
 body.focus .deckwrap{width:min(100%,calc((100vh - 140px) * 1000 / 780))}
 body.focus #ambient{opacity:.3}
 body.focus.idle .needlebar{opacity:0}
+body.focus.idle #pBar .needlebar{opacity:1} /* p85: in the player the needle folds to its icon instead */
 body.focus.idle{cursor:none}
 /* p68: in Focus, the time, the weather where you are, and a line for you */
 #fInfo{position:fixed;left:clamp(24px,3vw,44px);top:clamp(20px,3.4vh,36px);z-index:6;display:grid;gap:14px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
@@ -309,7 +310,19 @@ body.focus .deckwrap{width:min(100%,calc((100vh - 2 * (var(--fy) + 112px)) * 100
 #pTop{position:fixed;left:var(--fx);right:var(--fx);top:var(--fy);z-index:7;display:flex;justify-content:space-between;align-items:center;pointer-events:none;transition:opacity .6s ease}
 #pTop>*{pointer-events:auto}
 #pBar .pbC{transition:opacity .6s ease}
-body.focus.idle:not(.setOpen):not(.tlOpen) #pTop,body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC{opacity:0;pointer-events:none}
+/* p85: each control is icon + label; when idle the label folds away and the button becomes a round icon */
+#eject,#needleBtn,.pSetBtn{display:inline-flex;align-items:center;gap:0;transition:padding .45s cubic-bezier(.22,1,.36,1),background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease-out,opacity .2s ease}
+.ci{flex:none;width:17px;height:17px}
+.cl{display:inline-block;overflow:hidden;white-space:nowrap;max-width:260px;margin-left:9px;transition:max-width .45s cubic-bezier(.22,1,.36,1),margin-left .45s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+#needleBtn::after{max-width:60px;margin-left:12px;overflow:hidden;transition:max-width .45s cubic-bezier(.22,1,.36,1),margin-left .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+#needleBtn{gap:0!important}
+#eject{padding:10px 16px}
+body.focus.idle:not(.setOpen):not(.tlOpen) .cl{max-width:0;margin-left:0;opacity:0}
+body.focus.idle:not(.setOpen):not(.tlOpen) #needleBtn::after{max-width:0;margin-left:0;padding-left:0;padding-right:0;opacity:0}
+body.focus.idle:not(.setOpen):not(.tlOpen) #eject,body.focus.idle:not(.setOpen):not(.tlOpen) .pSetBtn{padding:10px}
+body.focus.idle:not(.setOpen):not(.tlOpen) #needleBtn{padding:12px}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pTop>*,body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{opacity:.6}
+@media(prefers-reduced-motion:reduce){.cl,#needleBtn::after,#eject,#needleBtn,.pSetBtn{transition:opacity .2s ease}}
 #pBar{align-items:end}
 #pBar .pbC{align-self:end}
 #pBar .fHi{margin:0;display:grid;gap:4px}
@@ -319,8 +332,8 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pTop,body.focus.idle:not(.setOpen):n
 #pTop #setPanel{animation-name:setInTop}
 @keyframes setInTop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 #pSet{position:relative}
-.pSetBtn{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:9px 15px;font:500 13px var(--sans);cursor:pointer;transition:background-color .2s ease}
-.pSetBtn svg{width:16px;height:16px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.pSetBtn{display:inline-flex;align-items:center;gap:0;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:9px 15px;font:500 13px var(--sans);cursor:pointer;transition:background-color .2s ease}
+.pSetBtn svg{width:17px;height:17px;flex:none;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .pSetBtn:hover,.pSetBtn[aria-expanded=true]{background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .pSetBtn[aria-expanded=true] svg{transform:rotate(45deg)}
 .pSetBtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -356,7 +369,12 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pTop,body.focus.idle:not(.setOpen):n
   background:color-mix(in srgb,var(--bg) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 18%,transparent);opacity:.75}
 #needleBtn:disabled::after{display:none}
 #pBar .needlebar{gap:22px}
-#pBar .readout{padding-left:22px;border-left:1px solid var(--line);font:italic 400 19px/1.2 var(--serif)!important;color:var(--fg);max-width:min(300px,24vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pBar .readout{padding-left:22px;border-left:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:baseline;max-width:min(280px,20vw);text-align:left}
+#pBar .readout .rN{grid-row:1;font:500 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+#pBar .readout .rN:empty{display:none}
+#pBar .readout .rT{font:italic 400 19px/1.15 var(--serif);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pBar .readout .rA{grid-column:2;font:400 13px/1.3 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pBar .readout .rN:empty~.rA{grid-column:1/-1}
 /* settings: the toggles, then the keys, then the house rule as a quiet note */
 #setPanel{width:256px}
 #setPanel .spSep{height:1px;margin:6px 10px;background:var(--line)}
@@ -567,7 +585,17 @@ body.dark #film{opacity:.55}
 /* on the player, the grain and film sit on the background only: the turntable paints above them, clean */
 body[data-view=player]::before,body[data-view=player] #film{z-index:2}
 body[data-view=player] #player>.stage{z-index:3}
-body[data-view=player].tlOpen #player>.stage{z-index:9} /* the full-height tracklist sits above the bottom bar */
+body[data-view=player] #player>.stage{transition:z-index 0s linear .45s} /* stays on top until the drawer has slid out */
+body[data-view=player].tlOpen #player>.stage{z-index:9;transition:none} /* the full-height tracklist sits above the bars */
+body.focus .sleeveback{animation:none!important} /* the old page-entrance rise fought the slide */
+#tlScrim{position:fixed;inset:0;z-index:8;background:rgba(5,4,3,.5);opacity:0;pointer-events:none;transition:opacity .4s ease}
+body.focus.tlOpen #tlScrim{opacity:1;pointer-events:auto}
+.tlX{position:absolute;top:calc(var(--fy) - 6px);right:calc(var(--fx) - 8px);display:inline-flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border:0;border-radius:999px;background:none;color:var(--ink2);font:500 12px var(--sans);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .12s ease-out}
+.tlX:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.tlX:active{transform:scale(.96)}
+.tlX:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tlX kbd{font:600 10px/1 var(--sans);padding:3px 5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+body:not(.focus) .tlX{display:none}
 body.film::before{display:none}
 
 @media(max-width:900px){
@@ -1065,6 +1093,20 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
   #splash .spRec{animation:spFade .3s ease-out forwards;transform:none}
   #splash.go .spName span{animation:spFade .3s ease-out forwards;transform:none}
   #splash .sp,#splash.out .sp{transform:none;transition:none}}
+#pTop #eject,#pTop .pSetBtn,#pBar #needleBtn{transition:padding .45s cubic-bezier(.22,1,.36,1),background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease-out,opacity .25s ease}
+@media(prefers-reduced-motion:reduce){#pTop #eject,#pTop .pSetBtn,#pBar #needleBtn{transition:opacity .2s ease}}
+#pBar .fHi b,#pBar #fProg b{font:italic 400 26px/1.1 var(--serif)}
+#pBar .fHi span{font:400 14px/1.4 var(--sans);max-width:36ch}
+#pBar #fProg{position:relative;top:auto;right:auto;left:auto;bottom:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:0;row-gap:4px;align-items:baseline;width:min(300px,24vw)}
+#pBar #fProg b{grid-column:1/-1;justify-self:end;max-width:100%}
+#pBar #fpA{grid-column:1;justify-self:end;font:400 14px/1.4 var(--sans);color:var(--muted);min-width:0}
+#pBar #fpA:empty{display:none}
+#pBar .fpTimes{grid-column:2;display:flex;gap:0;font:400 14px/1.4 var(--sans);color:var(--muted);white-space:nowrap}
+#pBar #fpA:not(:empty)~.fpTimes::before{content:"·";margin:0 7px}
+#pBar #fpAll::before{content:"/";margin:0 5px;opacity:.6}
+#pBar .fpBar{grid-column:1/-1;grid-row:3;margin-top:8px;height:2px}
+#pBar .fpTl{position:absolute;right:0;bottom:calc(100% + 10px);margin:0;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#pBar #fProg:hover .fpTl,#pBar #fProg:focus-visible .fpTl{opacity:1;transform:none}
 </style>
 </head>
 <body class="dark">
@@ -1238,7 +1280,7 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
   <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
   <div id="fProg" role="button" tabindex="0" aria-controls="sleeveback" aria-expanded="false" aria-label="Show the tracklist"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div><span class="fpTl">Tracklist <kbd>T</kbd></span></div>
   <header>
-    <button class="btn" id="eject">&larr; Back to the shelf</button>
+    <button class="btn" id="eject" aria-label="Back to the shelf"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cl">Back to the shelf</span></button>
     <span class="tag">No skipping &middot; No scrubbing</span>
     <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="3D view (V)" aria-pressed="true">3D</button><button class="btn" id="fxBtn" title="Surface noise (C)" aria-pressed="true">Crackle</button><button class="btn" id="autoFlipBtn" title="Flip each side for me" aria-pressed="false">Auto-flip</button><button class="btn" id="focusBtn" title="Focus mode (F)" aria-pressed="false">Focus</button><button class="btn" id="pipBtn" title="Mini deck in its own window (P)" hidden>Mini deck</button></div>
   </header>
@@ -1450,13 +1492,13 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
         <button id="flipBtn" hidden>Side complete &middot; Flip the record</button>
       </div>
       <div class="needlebar">
-        <button id="needleBtn">Set the needle down</button>
+        <button id="needleBtn"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.3 6.7 6 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.2 13.2l2.6 2.6-1.8 1.4-2.2-2.2z" fill="currentColor"/></svg><span class="cl nbT">Set the needle down</span></button>
         <button class="btn small" id="testFlip" title="Skip to the end of this side" hidden>Test flip</button>
         <div class="readout" id="readout"></div>
       </div>
     </div>
 
-    <aside class="sleeveback" id="sleeveback" tabindex="-1" aria-label="Tracklist">
+    <aside class="sleeveback" id="sleeveback" tabindex="-1" aria-label="Tracklist"><button type="button" class="tlX" id="tlX">Close <kbd>Esc</kbd></button>
       <div class="kick" id="kicker"></div>
       <h1 id="album"></h1>
       <div class="artist" id="artist"></div>
@@ -2533,8 +2575,12 @@ function paintText(){
     const sideLeft=pendingFlip?0:Math.max(0,s.dur-(t.start-s.start+Math.min(est(),t.dur)));
     const albLeft=Math.max(0,total-(t.start+Math.min(est(),t.dur)));
     /* p83: the bar names the song that is playing; side and time stay in the top band */
-    const song=pendingFlip?sideName(side)+' is done. Time to flip.':(tracks[Math.min(cur,s.to)]?.title||'');
-    if(song!==lastRead){lastRead=song;const ro=$('#readout');swapText(ro,song);ro.title=song}
+    const ti=Math.min(cur,s.to),tk=tracks[ti],song=pendingFlip?sideName(side)+' is done':(tk?.title||''),
+      who=pendingFlip?'Time to flip':(()=>{const a=tk?.artists||[];return a.length?a[0]+(a.length>1?' · feat. '+a.slice(1).join(', '):''):(album?.artist||'')})(),
+      num=pendingFlip?'':String(ti+1).padStart(2,'0'),key=num+'|'+song+'|'+who;
+    if(key!==lastRead){const had=!!lastRead;lastRead=key;const ro=$('#readout');
+      ro.innerHTML='<span class="rN"></span><span class="rT"></span><span class="rA"></span>';ro.querySelector('.rN').textContent=num;ro.querySelector('.rT').textContent=song;ro.querySelector('.rA').textContent=who;ro.title=song+(who?' — '+who:'');
+      if(had&&!matchMedia('(prefers-reduced-motion: reduce)').matches)ro.animate([{opacity:0,filter:'blur(3px)',transform:'translateY(4px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}
     const tp=Math.max(0,Math.min(1,est()/t.dur)),li=document.querySelector('#tracklist li.cur');
     if(li&&(li!==lastLi||Math.abs(tp-lastTp)>.002)){lastLi=li;lastTp=tp;li.style.setProperty('--p',tp.toFixed(4))}
     const lt=mins(albLeft)+' left in the album';if(lt!==lastLeft){lastLeft=lt;$('#albumLeft').textContent=lt}
@@ -2556,7 +2602,7 @@ async function openAlbum(a,o={}){
     let items=full.tracks.items,next=full.tracks.next;
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
-    tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s}});
+    tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
     total=t0;album=a;cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
     st={pos:0,paused:true,ts:Date.now()};
@@ -2604,7 +2650,7 @@ function updateTrackUI(){
 function updateNeedleBtn(){
   const b=$('#needleBtn');
   b.disabled=(pendingFlip&&(!flipReady||flipBusy))||!mounted;
-  b.textContent=pendingFlip?(flipReady&&!flipBusy?'Flip to side '+'AB'[tracks[cur]?.side||1]:'Flip the record first'):(liftTarget===0?'Lift the needle':'Set the needle down');
+  (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Flip to side '+'AB'[tracks[cur]?.side||1]:'Flip the record first'):(liftTarget===0?'Lift the needle':'Set the needle down');
 }
 async function lowerNeedle(){
   if(needleBusy||pendingFlip||!mounted)return;tour('needle');
@@ -3085,7 +3131,7 @@ async function loadWx(){
 setAutoFlip(autoFlip);
 /* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
 (()=>{const bar=document.createElement('div');bar.id='pBar';
-  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button></div></div>';
+  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="cl">Settings</span></button></div></div>';
   $('#player').appendChild(bar);bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
   const top=document.createElement('div');top.id='pTop';$('#player').appendChild(top);top.appendChild($('#eject'));top.appendChild(bar.querySelector('#pSet'));
   bar.querySelector('.pbL').appendChild(document.querySelector('#fInfo .fHi'));bar.querySelector('.pbR').appendChild($('#fProg'));
@@ -3096,10 +3142,14 @@ setAutoFlip(autoFlip);
     +'<div class="spSep"></div><p class="spRule"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span>Sides play straight through. No skipping, no scrubbing.</span></p>');
 })();
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
-function tlOpen(v){document.body.classList.toggle('tlOpen',v);$('#fProg').setAttribute('aria-expanded',v);$('#fProg').setAttribute('aria-label',v?'Hide the tracklist':'Show the tracklist');
+function tlOpen(v){const was=document.body.classList.contains('tlOpen');if(v===was)return;document.body.classList.toggle('tlOpen',v);
+  if(v){const sb=$('#sleeveback'),li=sb.querySelector('#tracklist li.cur');if(li)sb.scrollTop=Math.max(0,li.offsetTop-sb.clientHeight*.4);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)[...sb.querySelectorAll('#album,#artist,#tracklist li')].slice(0,18).forEach((el,i)=>el.animate([{opacity:0,transform:'translateX(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:90+i*22,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}$('#fProg').setAttribute('aria-expanded',v);$('#fProg').setAttribute('aria-label',v?'Hide the tracklist':'Show the tracklist');
   if(v)$('#sleeveback').focus({preventScroll:true});else if($('#sleeveback').contains(document.activeElement))$('#fProg').focus({preventScroll:true})}
 $('#setBtn').onclick=e=>{e.stopPropagation();setPanel($('#setPanel').hidden)};
 $('#setPanel').addEventListener('click',e=>{const b=e.target.closest('.btn[aria-pressed]');if(b)hwSnd('detent',.3,.8)});
+{const sc=document.createElement('div');sc.id='tlScrim';$('#player').appendChild(sc)}
+$('#tlX').onclick=e=>{e.stopPropagation();tlOpen(false)};
 $('#fProg').onclick=e=>{e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))};
 $('#fProg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))}};
 document.addEventListener('click',e=>{
