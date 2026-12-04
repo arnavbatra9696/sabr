@@ -1161,6 +1161,23 @@ body.focus #player #ambient.on.rest{opacity:.2}
 @keyframes orbC{to{transform:translate(6%,-9%) scale(1.06)}}
 @keyframes orbD{to{transform:translate(-6%,-5%) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){#ambient .ob{animation:none}}
+/* p95: second glow variant. The same four cover colours, pushed out to the edges of the screen; the centre stays dark */
+body.focus #player #ambient.edge{left:0;top:0;width:100vw;height:100vh;margin:0;
+  -webkit-mask:radial-gradient(ellipse 72% 70% at 50% 50%,transparent 46%,#000 100%);mask:radial-gradient(ellipse 72% 70% at 50% 50%,transparent 46%,#000 100%)}
+body.focus #player #ambient.edge.on{opacity:.3}
+body.focus #player #ambient.edge.on.rest{opacity:.18}
+#ambient.edge .ob{filter:blur(90px)}
+#ambient.edge .o1{width:46vw;height:46vw;left:-16vw;top:-18vw}
+#ambient.edge .o2{width:44vw;height:44vw;right:-16vw;left:auto;top:-16vw}
+#ambient.edge .o3{width:46vw;height:46vw;left:auto;right:-14vw;bottom:-20vw;top:auto}
+#ambient.edge .o4{width:42vw;height:42vw;left:-14vw;top:auto;bottom:-18vw}
+#player #ambient.off{display:none!important}
+#setPanel .spSeg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;font:500 13px var(--sans);color:var(--fg)}
+#setPanel .spSeg .sg{display:flex;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+#setPanel .spSeg button{all:unset;box-sizing:border-box;padding:4px 9px;border-radius:6px;font:500 12px var(--sans);color:var(--muted);cursor:pointer;transition:background-color .16s ease,color .16s ease}
+#setPanel .spSeg button:hover{color:var(--fg)}
+#setPanel .spSeg button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}
+#setPanel .spSeg button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 </style>
 </head>
 <body class="dark">
@@ -3656,10 +3673,19 @@ const orb=(()=>{
     }
     env+=(target-env)*(1-Math.exp(-dt*(target>env?32:9)));   /* time-based: same feel at any frame rate */
     if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
-    ow.style.transform='scale('+(1+env*.04).toFixed(4)+')';
+    if(mode==='edge'){ow.style.transform='';ow.style.opacity=(.72+env*.28).toFixed(3)}   /* edges breathe in brightness, not size */
+    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*.04).toFixed(4)+')'}
   }
   raf=requestAnimationFrame(frame);
-  return{setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
+  /* which glow: the orb behind the deck, the edges of the screen, or none */
+  let mode=['orb','edge','off'].includes(ls.get('ftb:glow'))?ls.get('ftb:glow'):'orb';
+  function setMode(m){mode=m;ls.set('ftb:glow',m);el.classList.toggle('edge',m==='edge');el.classList.toggle('off',m==='off');
+    document.querySelectorAll('#glowSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+  const sp=$('#setPanel');if(sp){const row=document.createElement('div');row.className='spSeg';
+    row.innerHTML='<span id="glowLbl">Glow</span><div class="sg" id="glowSeg" role="group" aria-labelledby="glowLbl">'+[['orb','Orb'],['edge','Edges'],['off','Off']].map(([m,t])=>'<button type="button" data-m="'+m+'">'+t+'</button>').join('')+'</div>';
+    const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
+  setMode(mode);
+  return{setMode,get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
 })();
 </script>
 </body>
