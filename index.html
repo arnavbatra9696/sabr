@@ -277,6 +277,15 @@ body.focus #fInfo{opacity:1;transform:none}
 .fClock b{font:500 44px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
 .fClock span{font:400 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 .fClock span[hidden]{display:none}
+#fProg{position:fixed;right:clamp(24px,3vw,44px);top:clamp(20px,3.4vh,36px);z-index:6;width:min(340px,30vw);display:grid;gap:4px;text-align:right;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+body.focus #fProg{opacity:1;transform:none}
+#fProg b{font:italic 400 22px/1.15 var(--serif);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fProg>span{font:400 13px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpBar{position:relative;height:3px;margin-top:10px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.fpBar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--fg);transition:width .5s linear}
+.fpBar u{position:absolute;top:-3px;width:1px;height:9px;background:color-mix(in srgb,var(--fg) 40%,transparent)}
+.fpTimes{display:flex;justify-content:space-between;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#fProg,.fpBar i{transition:none}}
 @media(prefers-reduced-motion:reduce){#fInfo{transition:none}}
 .needlebar{transition:opacity .6s}
 
@@ -1070,6 +1079,7 @@ body.hasmini .fMeta{padding-right:360px}
 <main id="player" hidden>
   <div id="ambient"></div>
   <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
+  <div id="fProg" aria-hidden="true"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div></div>
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
@@ -2090,8 +2100,9 @@ $('#swNext').onclick=()=>{const r=swReq;if(!r)return;closeSwitch();upNext={C:r.C
 }
 /* back to the shelf: the disc lifts off the deck, fills the room, then drops into its sleeve
    (or, if the record is still playing, into the mini player) */
+function openMark(o){const v=jget('ftb:open');if(v&&mounted&&album&&v.id===album.id)ls.set('ftb:open',JSON.stringify({...v,...o}))}
 async function leave(){
-  if(zooming)return;
+  if(zooming)return;ls.set('ftb:open','');
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
   document.body.classList.remove('focus','idle');$('#resume').hidden=true;
@@ -2396,7 +2407,8 @@ async function openAlbum(a,o={}){
     recSpeed=0;lift=liftTarget=1;armPhi=armTarget=REST;armSlow=false;flipSX=1;
     $('#flipBtn').hidden=true;$('#finale').hidden=true;
     if(o.beforeShow)await o.beforeShow();
-    mounted=true;if(upNext?.a.id===a.id)upNext=null;show('player');updateTrackUI();updateNeedleBtn();tour('open');
+    mounted=true;if(upNext?.a.id===a.id)upNext=null;show('player');
+    {const C=openedFrom?.all?.some(x=>x.id===a.id)?openedFrom:crateOf(a.id);ls.set('ftb:open',JSON.stringify({id:a.id,c:C?.key||'',f:document.body.classList.contains('focus')?1:0}))}updateTrackUI();updateNeedleBtn();tour('open');
     pendingStart={idx:0,sec:0};
     const saved=jget('ftb:pos:'+a.id);paintLast(a);
     if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
@@ -2846,39 +2858,65 @@ knob.addEventListener('pointerup',()=>{knobDrag=false;fd.t=Math.min(1,Math.max(0
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
 
 /* ---------- focus, keys ---------- */
-function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v){wake();fInfoTick();loadWx()}bumpIdle()}
+function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v){wake();fInfoTick();fProgTick();loadWx()}openMark({f:v?1:0});bumpIdle()}
 /* ---------- p68: Focus info. Weather comes from Open-Meteo for where the browser says you are; only the reading is kept ---------- */
 const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 let wx=jget('ftb:wx'),wxBusy=false;
-function wxLine(){
-  if(!wx)return album?`${album.name}, ${sideName(side).toLowerCase()}. Let it play out.`:'Let it play out.';
-  const c=wx.code;
-  if(c>=95)return'Thunder outside. Turn it up a little.';
-  if((c>=51&&c<=67)||(c>=80&&c<=82))return'Rain outside. Good weather for a whole record.';
-  if((c>=71&&c<=77)||c===85||c===86)return'Snow outside. Stay in and let it play.';
-  if(c===45||c===48)return'Fog outside. Nowhere to be.';
-  if(c<=1)return wx.day?'Clear out there. Let it play out anyway.':'Clear night. Let it play out.';
-  return album?`${album.name}, ${sideName(side).toLowerCase()}. Let it play out.`:'Let it play out.';
+function wxMood(){
+  if(!wx)return'';const c=wx.code;
+  if(c>=95)return'Thunder outside.';
+  if((c>=51&&c<=67)||(c>=80&&c<=82))return'Rain outside.';
+  if((c>=71&&c<=77)||c===85||c===86)return'Snow outside.';
+  if(c===45||c===48)return'Fog outside.';
+  if(c<=1&&!wx.day)return'Clear night.';
+  return'';
 }
+function recLine(){
+  if(!album||!tracks.length||!sides.length)return'Let it play out.';
+  const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
+  if(finished)return`That was ${album.name}, front to back.`;
+  if(pendingFlip)return`${sn} is done. Time to flip.`;
+  const left=sd.to-cur,last=side===sides.length-1;
+  if(cur===sd.from&&est()<25)return two?`${sn} of ${album.name}, from the top.`:`${album.name}, from the top.`;
+  if(!left)return last?'Last song. Stay for the run-out groove.':`Last song on ${sl}. The flip is next.`;
+  return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
+}
+function wxLine(){return[wxMood(),recLine()].filter(Boolean).join(' ')}
 function fInfoTick(){
   const t=new Date(),h=t.getHours(),pad=n=>String(n).padStart(2,'0');
   $('#fTime').textContent=pad(h)+':'+pad(t.getMinutes());
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
   $('#fHi').textContent=nm?part+', '+nm:part;$('#fLine').textContent=wxLine();
-  const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=Math.round(wx.temp)+'°C · '+(WX[wx.code]||'');
+  const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(' · ');
 }
-setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},15000);
-function loadWx(){
-  if(wxBusy||(wx&&Date.now()-wx.at<30*60e3)||!navigator.geolocation)return;
+setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},5000);
+let fpKey='';
+function fProgTick(){
+  if(!album||!tracks.length)return;
+  const k=album.id+'|'+sides.length;
+  if(k!==fpKey){fpKey=k;$('#fpT').textContent=album.name;$('#fpA').textContent=album.artist||'';$('#fpAll').textContent=fmt(total);
+    const bar=$('#fProg .fpBar');bar.querySelectorAll('u').forEach(u=>u.remove());
+    sides.slice(1).forEach(sd=>{const u=document.createElement('u');u.style.left=(tracks[sd.from].start/total*100).toFixed(2)+'%';bar.appendChild(u)})}
+  const t=tracks[Math.min(cur,tracks.length-1)],at=finished?total:Math.min(total,(t?.start||0)+(pendingFlip?0:Math.min(t?.dur||0,est())));
+  $('#fpFill').style.width=(at/total*100).toFixed(2)+'%';$('#fpNow').textContent=fmt(at);
+}
+setInterval(()=>{if(document.body.classList.contains('focus'))fProgTick()},500);
+async function loadWx(){
+  if(wxBusy||(wx&&Date.now()-wx.at<30*60e3))return;
   wxBusy=true;
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    try{
-      const la=pos.coords.latitude.toFixed(2),lo=pos.coords.longitude.toFixed(2);
-      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day`).then(r=>r.json());
-      if(r?.current){wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:r.current.is_day===1,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
-    }catch{}wxBusy=false;
-  },()=>{wxBusy=false},{maximumAge:36e5,timeout:10000});
+  try{
+    let at=jget('ftb:place');
+    if(!at||Date.now()-at.at>12*36e5){
+      const g=await fetch('https://get.geojs.io/v1/ip/geo.json').then(r=>r.json());
+      if(g?.latitude){at={la:(+g.latitude).toFixed(1),lo:(+g.longitude).toFixed(1),city:g.city||'',at:Date.now()};ls.set('ftb:place',JSON.stringify(at))}
+    }
+    if(at){
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.la}&longitude=${at.lo}&current=temperature_2m,weather_code,is_day`).then(r=>r.json());
+      if(r?.current){wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:r.current.is_day===1,city:at.city,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
+    }
+  }catch{}
+  wxBusy=false;
 }
 setAutoFlip(autoFlip);
 $('#autoFlipBtn').onclick=()=>{setAutoFlip(!autoFlip);
@@ -3134,7 +3172,14 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
   }
   if(fresh){ss.set('ftb:dialog','');ls.set('ftb:guest','yes');if(!tourGet().off)ls.set('ftb:tour',JSON.stringify({...tourGet(),on:1}))}
   tourPaint();
-  try{await renderShelf();ss.set('ftb:failed','');initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected to Spotify. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} at the top, in a crate of your own.`:`Connected to Spotify. ${crates.mine?.albs.length||'The'} records are in my crate, oldest first.`,5000)}
+  try{await renderShelf();ss.set('ftb:failed','');
+    /* p69: refreshed on the player? put the same record back on */
+    const o=!fresh&&jget('ftb:open');let back=false;
+    if(o?.id){const C=crates[o.c]||Object.values(crates).find(c=>c.all?.some(x=>x.id===o.id));
+      if(C&&!C.loaded)await loadCrate(C).catch(()=>{});
+      const a=C?.all?.find(x=>x.id===o.id&&!x.missing);
+      if(a){back=true;openedFrom=C;active=C;await openAlbum(a,{quiet:true});if(mounted&&o.f)setFocus(true)}else ls.set('ftb:open','')}
+    if(!back)initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected to Spotify. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} at the top, in a crate of your own.`:`Connected to Spotify. ${crates.mine?.albs.length||'The'} records are in my crate, oldest first.`,5000)}
   catch{ls.set('ftb:tok','');boot('expired')}
 })();
 </script>
