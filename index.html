@@ -1178,6 +1178,20 @@ body.focus #player #ambient.edge.on.rest{opacity:.18}
 #setPanel .spSeg button:hover{color:var(--fg)}
 #setPanel .spSeg button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}
 #setPanel .spSeg button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+/* p96: orb blobs share one centre so the glow sits square behind the deck; edges toned down */
+body.focus #player #ambient:not(.edge) .ob{left:50%;top:50%;right:auto;bottom:auto;translate:-50% -50%}
+body.focus #player #ambient:not(.edge) .o1{width:60%;height:60%;translate:-58% -50%}
+body.focus #player #ambient:not(.edge) .o2{width:56%;height:56%;translate:-42% -50%}
+body.focus #player #ambient:not(.edge) .o3{width:50%;height:50%;translate:-50% -40%}
+body.focus #player #ambient:not(.edge) .o4{width:42%;height:42%;translate:-50% -56%}
+@keyframes orbA{to{transform:translate(4%,3%) scale(1.06)}}
+@keyframes orbB{to{transform:translate(-4%,3%) scale(.95)}}
+@keyframes orbC{to{transform:translate(3%,-4%) scale(1.05)}}
+@keyframes orbD{to{transform:translate(-3%,-3%) scale(1.08)}}
+body.focus #player #ambient.edge.on{opacity:.17}
+body.focus #player #ambient.edge.on.rest{opacity:.1}
+#ambient.edge .o1,#ambient.edge .o2,#ambient.edge .o3,#ambient.edge .o4{width:36vw;height:36vw}
+#ambient.edge .o1{left:-14vw;top:-16vw}#ambient.edge .o2{right:-14vw;top:-16vw}#ambient.edge .o3{right:-14vw;bottom:-16vw}#ambient.edge .o4{left:-14vw;bottom:-16vw}
 </style>
 </head>
 <body class="dark">
@@ -3673,7 +3687,7 @@ const orb=(()=>{
     }
     env+=(target-env)*(1-Math.exp(-dt*(target>env?32:9)));   /* time-based: same feel at any frame rate */
     if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
-    if(mode==='edge'){ow.style.transform='';ow.style.opacity=(.72+env*.28).toFixed(3)}   /* edges breathe in brightness, not size */
+    if(mode==='edge'){ow.style.transform='';ow.style.opacity=(.82+env*.18).toFixed(3)}   /* edges breathe in brightness, not size */
     else{ow.style.opacity='';ow.style.transform='scale('+(1+env*.04).toFixed(4)+')'}
   }
   raf=requestAnimationFrame(frame);
