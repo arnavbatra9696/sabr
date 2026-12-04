@@ -1144,6 +1144,23 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{width:44px;padd
 /* p93: no box around the album block; keyboard focus underlines the title, like hover */
 #pBar #fProg:focus-visible{outline:none}
 #pBar #fProg:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* p94: the orb. Four soft blobs in the cover's own colours sit behind the deck, drift slowly, and swell a few percent on each
+   beat (Spotify's beat data when the app may read it, otherwise a slow breath while the record plays). Kept faint on purpose */
+#player #ambient{display:block!important;position:fixed;inset:auto;left:50%;top:50%;--os:min(80vmin,780px);width:var(--os);height:var(--os);margin:calc(var(--os) / -2) 0 0 calc(var(--os) / -2);
+  z-index:1;pointer-events:none;background:none;filter:none;opacity:0;transition:opacity 1.6s ease}
+body.focus #player #ambient.on{opacity:.34}
+body.focus #player #ambient.on.rest{opacity:.2}
+#ambient .ow{position:absolute;inset:0;will-change:transform}
+#ambient .ob{position:absolute;border-radius:50%;filter:blur(72px);mix-blend-mode:screen;background:var(--c);transition:background-color 1.4s ease}
+#ambient .o1{--c:var(--oc1,#c4702a);width:62%;height:62%;left:4%;top:10%;animation:orbA 26s ease-in-out infinite alternate}
+#ambient .o2{--c:var(--oc2,#8c2414);width:56%;height:56%;right:2%;top:22%;animation:orbB 31s ease-in-out infinite alternate}
+#ambient .o3{--c:var(--oc3,#c9a35b);width:48%;height:48%;left:24%;bottom:4%;animation:orbC 23s ease-in-out infinite alternate}
+#ambient .o4{--c:var(--oc4,#3a2a1a);width:40%;height:40%;left:30%;top:28%;animation:orbD 37s ease-in-out infinite alternate}
+@keyframes orbA{to{transform:translate(9%,6%) scale(1.08)}}
+@keyframes orbB{to{transform:translate(-8%,7%) scale(.94)}}
+@keyframes orbC{to{transform:translate(6%,-9%) scale(1.06)}}
+@keyframes orbD{to{transform:translate(-6%,-5%) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#ambient .ob{animation:none}}
 </style>
 </head>
 <body class="dark">
@@ -1313,7 +1330,7 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{width:44px;padd
 <div id="mini" hidden role="button" tabindex="0" aria-label="Back to the player"><div class="mdisc"><div class="mrot"><div class="mlab"></div></div><button class="mx" id="miniX" aria-label="Stop playing">&times;</button></div><div class="mtxt"><b id="miniT"></b><span id="miniS"></span></div></div>
 
 <main id="player" hidden>
-  <div id="ambient"></div>
+  <div id="ambient" aria-hidden="true"><div class="ow"><i class="ob o1"></i><i class="ob o2"></i><i class="ob o3"></i><i class="ob o4"></i></div></div>
   <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
   <div id="fProg" role="button" tabindex="0" aria-controls="sleeveback" aria-expanded="false" aria-label="Show the tracklist"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div><span class="fpTl">Tracklist <kbd>T</kbd></span></div>
   <header>
@@ -3605,6 +3622,45 @@ new ResizeObserver(()=>{if(vis){size();draw(performance.now())}}).observe(cv);
 addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=-(e.clientY/innerHeight*2-1)},{passive:true});
 });
 document.getElementById('heroGo').onclick=()=>{if(scrollLocked())return toast('Hang on, still pulling sleeves.',1800);const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+
+/* ---------- p94: the orb behind the deck ---------- */
+const orb=(()=>{
+  const el=$('#ambient'),ow=el.querySelector('.ow'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+  let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,env=0,lastBeat=-1,raf=0;
+  /* four colours from the cover: hue buckets weighted by saturation x brightness, lifted so they glow on black */
+  function palette(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
+      const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,36,36);
+      const d=x.getImageData(0,0,36,36).data,B=Array.from({length:12},()=>({w:0,r:0,g:0,b:0}));
+      for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+        let h=0;if(mx!==mn){h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360}
+        const w=.08+sat*mx,k=B[Math.floor(h/30)%12];k.w+=w;k.r+=d[i]*w;k.g+=d[i+1]*w;k.b+=d[i+2]*w}
+      const top=B.filter(k=>k.w>0).sort((a,b)=>b.w-a.w).slice(0,4).map(k=>{let r=k.r/k.w,g=k.g/k.w,b=k.b/k.w;const m=Math.max(r,g,b)||1,f=Math.min(2.2,190/m);return[r*f,g*f,b*f].map(v=>Math.round(Math.min(255,v)))});
+      while(top.length&&top.length<4)top.push(top[top.length-1]);res(top.length?top:null)}catch{res(null)}};im.onerror=()=>res(null);im.src=url})}
+  async function setCover(url){src=url;const pal=url?await palette(url):null;if(src!==url)return;
+    if(pal)pal.forEach((c,i)=>el.style.setProperty('--oc'+(i+1),'rgb('+c.join(',')+')'));else[1,2,3,4].forEach(i=>el.style.removeProperty('--oc'+i));el.classList.add('on')}
+  async function setTrack(id){tid=id;beats=loud=null;bi=0;lastBeat=-1;if(!id||noAna)return;
+    try{const a=await api('/audio-analysis/'+id);if(tid!==id)return;
+      beats=(a?.beats||[]).map(b=>[b.start,b.confidence]);loud=(a?.segments||[]).map(s=>[s.start,s.loudness_max])}
+    catch(e){if(e?.status===403||e?.status===404||e?.status===429){noAna=true;try{ss.set('ftb:noAna','1')}catch{}}}}
+  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastF)/1000);lastF=now;
+    if(document.hidden||$('#player').hidden||!document.body.classList.contains('focus'))return;
+    if((album?.cover||'')!==src)setCover(album?.cover||'');
+    const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
+    const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
+    let target=0;const t=playing?est():0;
+    if(playing&&!rm.matches){
+      if(beats&&beats.length){while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
+        const [b0,cf]=beats[bi]||[0,0];let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
+        target=Math.exp(-(t-b0)*7)*(.45+.55*cf)*lv}
+      else target=.5+.5*Math.sin(performance.now()/1000*Math.PI*2/7);   /* no beat data: a slow breath, not a fake beat */
+    }
+    env+=(target-env)*(1-Math.exp(-dt*(target>env?32:9)));   /* time-based: same feel at any frame rate */
+    if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
+    ow.style.transform='scale('+(1+env*.04).toFixed(4)+')';
+  }
+  raf=requestAnimationFrame(frame);
+  return{setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
+})();
 </script>
 </body>
 </html>
