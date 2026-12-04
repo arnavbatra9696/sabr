@@ -1964,9 +1964,11 @@ function arSearch(){
   arT=setTimeout(async()=>{
     $('#arNote').textContent='Searching Spotify…';
     try{
-      const r=await api('/search?type=album&limit=10&q='+encodeURIComponent(q));if(seq!==arSeq)return;
-      const it=(r?.albums?.items||[]).filter(Boolean);arPaint(it);
-      $('#arNote').textContent=it.length?'':'Nothing on Spotify by that name. Try adding the artist, or check the spelling.';
+      /* Spotify caps search at 10 per request, so a second page fills in what the filter drops */
+      const u='/search?type=album&limit=10&q='+encodeURIComponent(q),[r,r2]=await Promise.all([api(u),api(u+'&offset=10').catch(()=>null)]);if(seq!==arSeq)return;
+      /* p67: whole records only. Singles and EPs under 4 tracks are left out */
+      const all=[...(r?.albums?.items||[]),...(r2?.albums?.items||[])].filter(Boolean),it=all.filter((a,i)=>(a.total_tracks||0)>=4&&all.findIndex(x=>x.id===a.id)===i).slice(0,10);arPaint(it);
+      $('#arNote').textContent=it.length?'':all.length?'Only singles and short EPs came up. analog plays records with 4 tracks or more.':'Nothing on Spotify by that name. Try adding the artist, or check the spelling.';
     }catch{if(seq===arSeq)$('#arNote').textContent="Couldn't reach Spotify. Check your connection and type again."}
   },280);
 }
@@ -1974,7 +1976,7 @@ function arPaint(items){
   const ul=$('#arList');ul.innerHTML='';
   for(const a of items){
     const li=document.createElement('li'),b=document.createElement('button');b.type='button';
-    const kind=a.album_type==='single'?(a.total_tracks>3?'EP':'Single'):a.album_type==='compilation'?'Compilation':'';
+    const kind=a.album_type==='single'?'EP':a.album_type==='compilation'?'Compilation':'';
     b.innerHTML='<img alt="" loading="lazy" decoding="async"><span class="t"><b></b><span></span></span><span class="go"></span>';
     b.querySelector('img').src=(a.images?.[2]||a.images?.[1]||a.images?.[0])?.url||'';
     b.querySelector('b').textContent=a.name;
