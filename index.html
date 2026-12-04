@@ -320,8 +320,24 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar{opacity:0;pointer-events:none}
 #setPanel .btn[hidden]{display:none}
 #setPanel .btn:hover,#setPanel .btn:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 #setPanel .btn:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
-#setPanel .btn[aria-pressed]::after{content:"Off";margin-left:auto;font-size:12px;color:var(--muted)}
-#setPanel .btn[aria-pressed=true]::after{content:"On";color:var(--brass)}
+/* p78: On/Off rows are switches. Track (::before) and knob (::after) are drawn on the row itself, so the whole row is the
+   hit target. The knob glides with a strong ease-out, stretches toward its travel while pressed, and the track tints brass */
+#setPanel .btn[aria-pressed]{position:relative;padding-right:62px}
+#setPanel .btn[aria-pressed]::before{content:"";position:absolute;right:12px;top:50%;width:36px;height:20px;margin-top:-10px;border-radius:999px;
+  background:color-mix(in srgb,var(--fg) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 9%,transparent),inset 0 1px 2px rgba(0,0,0,.35);
+  transition:background-color .2s ease,box-shadow .2s ease}
+#setPanel .btn[aria-pressed]::after{content:"";position:absolute;right:30px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:999px;
+  background:#efe9dc;box-shadow:0 1px 2px rgba(0,0,0,.45),0 2px 6px -1px rgba(0,0,0,.35);transform-origin:left center;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .2s ease}
+#setPanel .btn[aria-pressed=true]::before{background:var(--brass);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 1px 2px rgba(0,0,0,.25)}
+#setPanel .btn[aria-pressed=true]::after{transform:translateX(16px);transform-origin:right center;background:#fbf8f1}
+#setPanel .btn[aria-pressed]:hover::before{background:color-mix(in srgb,var(--fg) 19%,transparent)}
+#setPanel .btn[aria-pressed=true]:hover::before{background:color-mix(in srgb,var(--brass) 88%,var(--fg))}
+#setPanel .btn[aria-pressed]:active::after{transform:scaleX(1.22)}
+#setPanel .btn[aria-pressed=true]:active::after{transform:translateX(16px) scaleX(1.22)}
+#setPanel .btn.solid,#setPanel #viewBtn.solid{background:none;color:var(--fg)}
+#setPanel .btn.solid:hover,#setPanel #viewBtn.solid:hover,#setPanel .btn.solid:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+@media(prefers-reduced-motion:reduce){#setPanel .btn[aria-pressed]::after{transition:background-color .2s ease}}
 #setPanel .btn:not([aria-pressed])::after{content:"↗";margin-left:auto;color:var(--muted)}
 #setPanel .spRule{margin:6px 12px 8px;font:400 12px var(--sans);color:var(--muted)}
 /* the tracklist slides in from the right */
@@ -613,11 +629,12 @@ body.film::before{display:none}
 .crateSec .play:hover{text-decoration-color:var(--fg)}
 .crateSec .play::after{content:" →"}
 /* p19: motion. Shorter, ease-out timing for things you do often; press feedback on every control */
-.rec{transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s ease-out,filter .4s ease-out}
-.vinyl{transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.rec{transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease-out,filter .35s ease-out}
+.vinyl{transition:transform .42s cubic-bezier(.22,1,.36,1)}
 .rec.on .vinyl{transition-delay:.22s}
 .capL{transition:opacity .25s ease-out,transform .4s cubic-bezier(.22,1,.36,1)}
-.rec .sleeve{transition:translate .2s ease-out}
+.rec .sleeve{transition:translate .2s ease-out,opacity .35s ease-out}
+.rec .sleeve:not(.ld){opacity:0}
 @media (hover:hover) and (pointer:fine){.rec:not(.on):hover .sleeve{translate:0 -6px}}
 .btn{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease-out}
 .btn:active{transform:scale(.97)}
@@ -1801,7 +1818,7 @@ function paintCrate(C,opts={}){
     const d=doneInfo(a.id),i=C.albs.length;
     const c=document.createElement('button');c.className='rec';c.setAttribute('aria-label',`${a.name} by ${a.artist}`);
     c.innerHTML='<div class="vinyl"></div><img class="sleeve" alt="" draggable="false" decoding="async"><div class="gloss"></div><span class="seal" hidden></span>';
-    c.querySelector('.sleeve').src=a.cover||'';
+    {const im=c.querySelector('.sleeve'),ld=()=>im.classList.add('ld');im.onload=im.onerror=ld;im.src=a.cover||'';if(!a.cover||(im.complete&&im.naturalWidth))ld()}
     if(d?.n){const sl=c.querySelector('.seal');sl.hidden=false;sl.textContent=d.n>1?'×'+d.n:'✓';sl.title='Played front to back'}
     c.onclick=()=>{if(drag.moved)return;active=C;i===C.sel?openFromShelf(C):select(C,i)};
     C.st3.appendChild(c);C.els.push(c);C.albs.push(a);
@@ -2936,12 +2953,17 @@ function recLine(){
   return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
 }
 function wxLine(){return[wxMood(),recLine()].filter(Boolean).join(' ')}
+/* changes text with a short blur-masked fade-up; first fill and reduced motion just set it */
+function swapText(el,t){if(el.textContent===t)return;const had=el.textContent;el.textContent=t;
+  if(!had||!document.body.classList.contains('focus'))return;
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.animate(rm?[{opacity:0},{opacity:1}]:[{opacity:0,filter:'blur(3px)',transform:'translateY(4px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:rm?200:360,easing:'cubic-bezier(.22,1,.36,1)'})}
 function fInfoTick(){
   const t=new Date(),h=t.getHours(),pad=n=>String(n).padStart(2,'0');
   $('#fTime').textContent=pad(h)+':'+pad(t.getMinutes());
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
-  $('#fHi').textContent=nm?part+', '+nm:part;$('#fLine').textContent=wxLine();
+  swapText($('#fHi'),nm?part+', '+nm:part);swapText($('#fLine'),wxLine());
   const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(' · ');
 }
 setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},5000);
@@ -2985,6 +3007,7 @@ function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-ex
 function tlOpen(v){document.body.classList.toggle('tlOpen',v);$('#fProg').setAttribute('aria-expanded',v);$('#fProg').setAttribute('aria-label',v?'Hide the tracklist':'Show the tracklist');
   if(v)$('#sleeveback').focus({preventScroll:true});else if($('#sleeveback').contains(document.activeElement))$('#fProg').focus({preventScroll:true})}
 $('#setBtn').onclick=e=>{e.stopPropagation();setPanel($('#setPanel').hidden)};
+$('#setPanel').addEventListener('click',e=>{const b=e.target.closest('.btn[aria-pressed]');if(b)hwSnd('detent',.3,.8)});
 $('#fProg').onclick=e=>{e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))};
 $('#fProg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))}};
 document.addEventListener('click',e=>{

@@ -154,9 +154,16 @@ const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpi
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
 const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,16,512),new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.5,clearcoat:.15,clearcoatRoughness:.45,envMapIntensity:.7}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
-let cover=null,coverSrc='';
-function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSrc=src;cover=null;if(!src)return drawFaces();
-  const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{cover=im;drawFaces()};im.onerror=()=>drawFaces();im.src=src}
+let cover=null,coverSrc='',coverA=1,coverFade=0;
+/* the cover fades onto the label (450ms, strong ease-out) instead of popping in when the image arrives */
+function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSrc=src;cover=null;cancelAnimationFrame(coverFade);if(!src)return drawFaces();
+  const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
+  im.onload=()=>{if(coverSrc!==src)return;cover=im;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){coverA=1;return drawFaces()}
+    coverA=0;drawFaces();const t0=performance.now(),D=450;
+    const step=now=>{const t=Math.min(1,(now-t0)/D);coverA=1-Math.pow(1-t,3);relabel();if(t<1)coverFade=requestAnimationFrame(step)};
+    coverFade=requestAnimationFrame(step)};
+  im.onerror=()=>drawFaces();im.src=src}
 function drawFace(tex,sideIdx){
   const c=tex.userData.canvas,x=c.getContext('2d'),R=RS,k=R/331;
   x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);
@@ -171,20 +178,26 @@ function drawFace(tex,sideIdx){
   if(sd&&tracks?.length)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;
     x.strokeStyle='#030303';x.lineWidth=9;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
     x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1.4;x.beginPath();x.arc(0,0,r+6,0,7);x.stroke()}
-  // label
+  // label: cover, ring, rim text, spindle hole
+  drawLabel(x,k,sideIdx);
+  x.restore();tex.needsUpdate=true;dirty=true;
+}
+function drawLabel(x,k,sideIdx){
   const lr=104*k;x.save();x.beginPath();x.arc(0,0,lr,0,7);x.clip();
   x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#c4702a';x.fillRect(-lr,-lr,lr*2,lr*2);
-  if(cover){x.globalAlpha=.96;x.drawImage(cover,-lr,-lr,lr*2,lr*2);x.globalAlpha=1}
+  if(cover&&coverA>0){x.globalAlpha=.96*coverA;x.drawImage(cover,-lr,-lr,lr*2,lr*2);x.globalAlpha=1}
   x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(0,0,lr,0,Math.PI*2);x.moveTo(70*k,0);x.arc(0,0,70*k,0,Math.PI*2,true);x.fill();
-  x.restore();
   x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.arc(0,0,lr,0,7);x.stroke();
   const txt=((sides?.length>1)?'SIDE '+'AB'[sideIdx]:'LONG PLAYER')+'  ·  33⅓ RPM  ·  '+(album?.name||'').toUpperCase();
   x.fillStyle='#f4ebd7';x.font=`500 ${Math.round(11*k)}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
   const rr=86*k,chars=[...txt],sp=Math.min(.085,5.6/chars.length);chars.forEach((ch,i)=>{const a=-Math.PI/2+(i-(chars.length-1)/2)*sp;x.save();x.rotate(a+Math.PI/2);x.fillText(ch,0,-rr);x.restore()});
   x.fillStyle='#d9d3c6';x.beginPath();x.arc(0,0,5*k,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(0,0,3.4*k,0,7);x.fill();
-  x.restore();tex.needsUpdate=true;dirty=true;
+  x.restore();
 }
-function drawFaces(other){const sd=side||0;drawFace(faceA,sd);drawFace(faceB,other??(sd?0:1))}
+let faceSides=[0,1];
+/* repaint just the label on both faces (used while the cover fades in) */
+function relabel(){[[faceA,faceSides[0]],[faceB,faceSides[1]]].forEach(([tex,sd])=>{const x=tex.userData.canvas.getContext('2d');x.save();x.translate(RS,RS);drawLabel(x,RS/331,sd);x.restore();tex.needsUpdate=true});dirty=true}
+function drawFaces(other){const sd=side||0;faceSides=[sd,other??(sd?0:1)];drawFace(faceA,faceSides[0]);drawFace(faceB,faceSides[1])}
 drawFaces();
 
 /* ---------- tonearm: base, gimbal, S-tube, counterweight, headshell, cartridge, stylus ---------- */
