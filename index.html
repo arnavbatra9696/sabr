@@ -741,8 +741,8 @@ body.film::before{display:none}
   display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;
   background:linear-gradient(to top,var(--paper) 30%,color-mix(in srgb,var(--paper) 70%,transparent) 55%,transparent);
   transition:opacity .3s ease-out,translate .3s ease-out}
-.scrollCue::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+/* p97: no backdrop blur here, it smeared the tracklist text. The paper gradient alone does the fade */
+.scrollCue::before{display:none}
 .scrollCue.off{opacity:0;translate:0 8px}
 .scrollCue button{pointer-events:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
   background:color-mix(in srgb,var(--paper) 80%,#fff);border:1px solid rgba(29,26,21,.14);box-shadow:0 4px 12px -4px rgba(60,42,14,.35);
@@ -3678,9 +3678,11 @@ const orb=(()=>{
     if((album?.cover||'')!==src)setCover(album?.cover||'');
     const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
     const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
+    if(liveOn)liveTick(performance.now());
     let target=0;const t=playing?est():0;
     if(playing&&!rm.matches){
-      if(beats&&beats.length){while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
+      if(liveOn&&det.ready(performance.now())){target=det.target(performance.now())}
+      else if(beats&&beats.length){while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
         const [b0,cf]=beats[bi]||[0,0];let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
         target=Math.exp(-(t-b0)*7)*(.45+.55*cf)*lv}
       else target=.5+.5*Math.sin(performance.now()/1000*Math.PI*2/7);   /* no beat data: a slow breath, not a fake beat */
@@ -3693,13 +3695,47 @@ const orb=(()=>{
   raf=requestAnimationFrame(frame);
   /* which glow: the orb behind the deck, the edges of the screen, or none */
   let mode=['orb','edge','off'].includes(ls.get('ftb:glow'))?ls.get('ftb:glow'):'orb';
+  /* p98: beat sync. The page can't read Spotify's audio, so the user shares this tab's audio once. A bass-band
+     onset detector finds the kicks and their tempo; with no audio or no steady tempo the glow falls back to the breath. */
+  function beatDet(){
+    let mean=0,prev=0,seen=false,last=-1e9;const ons=[];
+    return{
+      feed(e,now){if(!seen){mean=e;seen=true}mean+=(e-mean)*.04;const flux=e-prev;prev=e;
+        if(e>mean*1.5+.012&&flux>.004&&now-last>260){last=now;ons.push(now);if(ons.length>16)ons.shift()}},
+      period(now){const g=[];for(let i=1;i<ons.length;i++){const d=(ons[i]-ons[i-1])/1000;if(d>=.33&&d<=1)g.push(d)}
+        if(g.length<3||now-ons[ons.length-1]>4000)return 0;g.sort((a,b)=>a-b);return g[g.length>>1]},
+      ready(now){return this.period(now)>0},
+      target(now){const P=this.period(now);if(!P)return 0;const since=((now-ons[ons.length-1])/1000)%P;return Math.exp(-since*7)*.9},
+      get onsets(){return ons.length}
+    };
+  }
+  let liveOn=false,ctx=null,stream=null,an=null,buf=null,det=beatDet();
+  async function startLive(){
+    if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('unsupported');
+    stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    stream.getVideoTracks().forEach(t=>t.stop());
+    const at=stream.getAudioTracks();
+    if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;throw new Error('noaudio')}
+    at[0].addEventListener('ended',stopLive);
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;buf=new Uint8Array(an.frequencyBinCount);
+    ctx.createMediaStreamSource(new MediaStream(at)).connect(an);   /* analyse only: no connection to the speakers, so no echo */
+    det=beatDet();liveOn=true;
+  }
+  function stopLive(){liveOn=false;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch{}try{ctx&&ctx.close()}catch{}
+    stream=ctx=an=null;det=beatDet();const b=$('#beatBtn');if(b)b.setAttribute('aria-pressed','false')}
+  function liveTick(now){if(!an)return;an.getByteFrequencyData(buf);let s=0;for(let i=1;i<=6;i++)s+=buf[i];det.feed(s/(6*255),now)}
   function setMode(m){mode=m;ls.set('ftb:glow',m);el.classList.toggle('edge',m==='edge');el.classList.toggle('off',m==='off');
     document.querySelectorAll('#glowSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
   const sp=$('#setPanel');if(sp){const row=document.createElement('div');row.className='spSeg';
     row.innerHTML='<span id="glowLbl">Glow</span><div class="sg" id="glowSeg" role="group" aria-labelledby="glowLbl">'+[['orb','Orb'],['edge','Edges'],['off','Off']].map(([m,t])=>'<button type="button" data-m="'+m+'">'+t+'</button>').join('')+'</div>';
-    const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
+    const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);
+    const bb=document.createElement('button');bb.type='button';bb.className='btn';bb.id='beatBtn';bb.setAttribute('aria-pressed','false');
+    bb.title='Pick this tab and tick "Share tab audio"';bb.textContent='Beat sync';sp.insertBefore(bb,sep);
+    bb.addEventListener('click',async e=>{e.stopPropagation();if(liveOn){stopLive();return}
+      bb.disabled=true;try{await startLive();bb.setAttribute('aria-pressed','true')}catch(err){stopLive();if(err&&err.name!=='NotAllowedError')console.warn('beat sync',err)}finally{bb.disabled=false}});row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
   setMode(mode);
-  return{setMode,get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
+  return{setMode,beatDet,get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
 })();
 </script>
 </body>
