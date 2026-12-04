@@ -339,7 +339,22 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar{opacity:0;pointer-events:none}
 #setPanel .btn.solid:hover,#setPanel #viewBtn.solid:hover,#setPanel .btn.solid:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 @media(prefers-reduced-motion:reduce){#setPanel .btn[aria-pressed]::after{transition:background-color .2s ease}}
 #setPanel .btn:not([aria-pressed])::after{content:"↗";margin-left:auto;color:var(--muted)}
-#setPanel .spRule{margin:6px 12px 8px;font:400 12px var(--sans);color:var(--muted)}
+/* p82: the Space keycap sits inside the needle button; a hairline splits the button from where you are in the side */
+#needleBtn{display:inline-flex;align-items:center;gap:12px}
+#needleBtn::after{content:"Space";font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:5px;
+  background:color-mix(in srgb,var(--bg) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 18%,transparent);opacity:.75}
+#needleBtn:disabled::after{display:none}
+#pBar .needlebar{gap:22px}
+#pBar .readout{padding-left:22px;border-left:1px solid var(--line);font-size:13px!important;line-height:1.55!important}
+/* settings: the toggles, then the keys, then the house rule as a quiet note */
+#setPanel{width:256px}
+#setPanel .spSep{height:1px;margin:6px 10px;background:var(--line)}
+#setPanel .spH{margin:8px 12px 6px;font:500 11px var(--sans);letter-spacing:.02em;color:var(--muted)}
+#setPanel .spKeys{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0 12px 8px;font:400 12px/1.2 var(--sans);color:color-mix(in srgb,var(--fg) 78%,transparent)}
+#setPanel .spKeys kbd{justify-self:end;font:600 11px/1 var(--sans);padding:4px 7px;border-radius:5px;color:var(--fg);
+  background:color-mix(in srgb,var(--fg) 8%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--fg) 14%,transparent)}
+#setPanel .spRule{display:flex;gap:8px;align-items:flex-start;margin:4px 12px 8px;font:400 12px/1.45 var(--sans);color:var(--muted)}
+#setPanel .spRule svg{flex:none;width:14px;height:14px;margin-top:1px;color:var(--brass)}
 /* the tracklist slides in from the right */
 body.focus .sleeveback{display:block!important;opacity:1!important;position:fixed;top:0;right:0;bottom:0;width:min(460px,36vw);max-height:none;overflow:auto;z-index:8;
   border-radius:0;padding:calc(var(--fy) + 4px) var(--fx) var(--fy) clamp(28px,3vw,44px);
@@ -1425,7 +1440,6 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
       </div>
       <div class="needlebar">
         <button id="needleBtn">Set the needle down</button>
-        <span class="hint"><kbd>Space</kbd> lifts the needle &middot; <kbd>S</kbd> starts and stops</span>
         <button class="btn small" id="testFlip" title="Skip to the end of this side" hidden>Test flip</button>
         <div class="readout" id="readout"></div>
       </div>
@@ -3059,10 +3073,13 @@ async function loadWx(){
 setAutoFlip(autoFlip);
 /* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
 (()=>{const bar=document.createElement('div');bar.id='pBar';
-  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden><p class="spRule">No skipping · No scrubbing</p></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button></div></div>';
+  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button></div></div>';
   $('#player').appendChild(bar);bar.querySelector('.pbL').appendChild($('#eject'));bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
   const sp=$('#setPanel');['#viewBtn','#fxBtn','#autoFlipBtn','#pipBtn'].forEach(q=>{const b=$(q);if(b)sp.appendChild(b)});
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
+  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['3D or top view','V'],['Back to the shelf','Esc']];
+  sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
+    +'<div class="spSep"></div><p class="spRule"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span>Sides play straight through. No skipping, no scrubbing.</span></p>');
 })();
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
 function tlOpen(v){document.body.classList.toggle('tlOpen',v);$('#fProg').setAttribute('aria-expanded',v);$('#fProg').setAttribute('aria-label',v?'Hide the tracklist':'Show the tracklist');
