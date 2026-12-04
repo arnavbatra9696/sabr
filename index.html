@@ -43,9 +43,9 @@ body.dark{--bg:#0b0a09;--bg2:#13110e;--fg:#efe8da;--muted:#8e867a;--line:rgba(25
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.09;mix-blend-mode:multiply;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-body.dark::before{opacity:.07;mix-blend-mode:overlay;
+body.dark::before{opacity:.045;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
@@ -519,8 +519,8 @@ body.view3d .deck3d .floor{opacity:.55}
 #player header .btn.solid[aria-pressed]::before{background:var(--accent)}
 
 /* ---------- film: grain, dust and vignette rendered by a tiny shader ---------- */
-#film{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:48;mix-blend-mode:soft-light;opacity:.85}
-body.dark #film{opacity:.7}
+#film{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:48;mix-blend-mode:soft-light;opacity:.7}
+body.dark #film{opacity:.55}
 /* on the player, the grain and film sit on the background only: the turntable paints above them, clean */
 body[data-view=player]::before,body[data-view=player] #film{z-index:2}
 body[data-view=player] #player>.stage{z-index:3}
@@ -2254,12 +2254,12 @@ void main(){
   if(h(cell+.37)>.9965){vec2 q=vec2(h(cell+1.3),h(cell+2.7));float s=.05+.14*h(cell+4.1);
     vec2 e=(f-q)*vec2(1.,1.+2.*h(cell+5.5));dust=1.-smoothstep(s*.45,s,length(e));}
   float t2=floor(uT*1.3),scr=0.;
-  if(fract(sin(t2*12.9898)*43758.5453)>.72){float sx=fract(sin(t2*78.233)*43758.5453);
+  if(fract(sin(t2*12.9898)*43758.5453)>.93){float sx=fract(sin(t2*78.233)*43758.5453);
     scr=(1.-smoothstep(0.,.0012,abs(uv.x-sx-.002*sin(uv.y*9.+t2))))*step(.3,fract(sin(floor(uv.y*14.)+t2)*9.1));}
   float flick=.02*(fract(sin(uS*3.7)*91.3)-.5);
-  float lum=.5+g*.13-v*.24+flick;
+  float lum=.5+g*.09-v*.24+flick;
   float s=uD>.5?1.:-1.;
-  lum+=s*(dust*.42+scr*.2);
+  lum+=s*(dust*.3+scr*.06);
   vec2 lc=uv-vec2(.92+.04*sin(uT*.07),.88);
   float leak=exp(-dot(lc,lc)*5.)*.07;
   gl_FragColor=vec4(vec3(lum)+vec3(leak,leak*.45,-leak*.3),1.);
