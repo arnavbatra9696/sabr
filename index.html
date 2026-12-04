@@ -268,6 +268,16 @@ body.focus .deckwrap{width:min(100%,calc((100vh - 140px) * 1000 / 780))}
 body.focus #ambient{opacity:.3}
 body.focus.idle .needlebar{opacity:0}
 body.focus.idle{cursor:none}
+/* p68: in Focus, the time, the weather where you are, and a line for you */
+#fInfo{position:fixed;left:clamp(24px,3vw,44px);top:clamp(20px,3.4vh,36px);z-index:6;display:grid;gap:14px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+body.focus #fInfo{opacity:1;transform:none}
+#fInfo p{margin:0;display:grid;gap:4px}
+.fHi b{font:italic 400 26px/1.1 var(--serif);color:var(--fg)}
+.fHi span{font:400 14px/1.4 var(--sans);color:var(--muted);max-width:34ch}
+.fClock b{font:500 44px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.fClock span{font:400 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.fClock span[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#fInfo{transition:none}}
 .needlebar{transition:opacity .6s}
 
 /* finale */
@@ -1059,10 +1069,11 @@ body.hasmini .fMeta{padding-right:360px}
 
 <main id="player" hidden>
   <div id="ambient"></div>
+  <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
-    <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="3D view (V)" aria-pressed="true">3D</button><button class="btn" id="fxBtn" title="Surface noise (C)" aria-pressed="true">Crackle</button><button class="btn" id="focusBtn" title="Focus mode (F)" aria-pressed="false">Focus</button><button class="btn" id="pipBtn" title="Mini deck in its own window (P)" hidden>Mini deck</button></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="3D view (V)" aria-pressed="true">3D</button><button class="btn" id="fxBtn" title="Surface noise (C)" aria-pressed="true">Crackle</button><button class="btn" id="autoFlipBtn" title="Flip each side for me" aria-pressed="false">Auto-flip</button><button class="btn" id="focusBtn" title="Focus mode (F)" aria-pressed="false">Focus</button><button class="btn" id="pipBtn" title="Mini deck in its own window (P)" hidden>Mini deck</button></div>
   </header>
   <section class="stage">
     <div class="deckcol">
@@ -2144,7 +2155,7 @@ async function flipRecord(fromSide,toSide){
   F.querySelector('.b').style.transform=`rotateY(180deg) rotate(${r}deg)`;
   F.hidden=false;$('#recFlip').style.opacity=0;
   const T=Math.round((window.FLIP_S||1.9)*1000);
-  const lift='translateZ(170px) rotateX(-12deg)';
+  const lift=`translateZ(${Math.round(F.offsetWidth/2+24)}px) rotateX(-12deg)`; /* more than the radius, so the turning edge never cuts into the deck */
   const a=fd.animate([
     {transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)'},
     {transform:`${lift} rotateY(0deg) rotateZ(-8deg)`,offset:.26,easing:'cubic-bezier(.5,0,.3,1)'},
@@ -2519,6 +2530,26 @@ function onState(s){
 /* p62: a side ends -> the run-out turns, and after 1.5 s the flip is ready in the main button, on the record and on Space.
    The arm lifts as you flip, so you never wait on it. With reduced motion the sides swap without the toss */
 let flipReady=false,flipBusy=false,flipT1=0,flipT2=0;
+/* p68: Auto-flip turns the record and sets the needle down for you. Off, a side's end chimes, and if the tab is hidden
+   the title blinks and (with permission) a notification says so */
+let autoFlip=ls.get('ftb:autoflip')==='on',flipNag=0,tbT=0,tb0='';
+function setAutoFlip(v){autoFlip=v;ls.set('ftb:autoflip',v?'on':'off');const b=$('#autoFlipBtn');if(b){b.classList.toggle('solid',v);b.setAttribute('aria-pressed',v)}}
+function chime(v=1){try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime;
+  [[659.25,0],[987.77,.18]].forEach(([f,dl])=>{const g=actx.createGain(),o=actx.createOscillator(),o2=actx.createOscillator(),g2=actx.createGain();
+    o.type=o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;g2.gain.value=.22;
+    g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(.15*v,t+dl+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dl+1.5);
+    o.connect(g);o2.connect(g2).connect(g);g.connect(actx.destination);[o,o2].forEach(x=>{x.start(t+dl);x.stop(t+dl+1.6)})});
+}catch{}}
+function titleBlink(on){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}if(!on)return;tb0=document.title;let k=0;
+  tbT=setInterval(()=>{if(!pendingFlip||!document.hidden){titleBlink(false);return}document.title=k++%2?tb0:'● Flip the record'},1200)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)titleBlink(false)});
+function flipAlert(){
+  chime();clearTimeout(flipNag);flipNag=setTimeout(()=>{if(pendingFlip&&flipReady&&!flipBusy)chime(.6)},30000);
+  if(!document.hidden)return;
+  titleBlink(true);
+  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(sideName(side)+' is done',{body:'Flip '+(album?.name||'the record')+' to keep it going.',icon:'assets/img/favicon.svg',tag:'ftb-flip'});n.onclick=()=>{window.focus();n.close()}}}catch{}
+}
 window.FLIP_S=1.4; /* seconds the record spends in the air, 2D and 3D */
 function beginFlip(){
   pendingFlip=true;flipReady=false;clearTimeout(flipT1);clearTimeout(flipT2);
@@ -2528,7 +2559,12 @@ function beginFlip(){
   flipT1=setTimeout(()=>{
     if(!pendingFlip||!mounted)return;
     flipReady=true;$('#flipBtn').hidden=false;updateNeedleBtn();
-    toast(sideName(side)+' is done. Flip the record.',3200);
+    if(autoFlip){
+      toast(sideName(side)+' is done. Flipping it for you.',2600);
+      setTimeout(async()=>{if(!pendingFlip||!flipReady||flipBusy||!autoFlip)return;await doFlip();if(autoFlip&&mounted&&!pendingFlip&&!finished&&liftTarget===1)lowerNeedle()},900);
+      return;
+    }
+    toast(sideName(side)+' is done. Flip the record.',3200);flipAlert();
     const ae=document.activeElement;
     if(!$('#player').hidden&&!docked&&(!ae||ae===document.body||$('#player').contains(ae)))$('#needleBtn').focus({preventScroll:true});
   },1500);
@@ -2537,20 +2573,20 @@ function beginFlip(){
 }
 async function doFlip(){
   if(!pendingFlip||!flipReady||flipBusy||!mounted)return;
-  flipBusy=true;clearTimeout(flipT2);$('#flipBtn').hidden=true;updateNeedleBtn();
+  flipBusy=true;clearTimeout(flipT2);clearTimeout(flipNag);titleBlink(false);$('#flipBtn').hidden=true;updateNeedleBtn();
   if(runout){stopRunout();thunk(.25)}
   liftTarget=1;armSlow=true;armTarget=REST;
   if(motor){motor=false;motorSfx(false)}
   await sleep(450); /* the needle clears the groove */
   const from=side,to=tracks[cur].side;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)thunk(.5);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)thunk(.5); /* a hidden tab doesn't draw, so it just turns over */
   else await flipRecord(from,to);
   side=to;setupRecord();lastRead='';
   st={pos:0,paused:true,ts:Date.now()};pendingFlip=false;flipReady=false;flipBusy=false;pendingStart={idx:cur,sec:0};
   updateTrackUI();
   $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
-  toast(`${sideName(side)}. Set the needle down.`,2600);
+  toast(autoFlip?`${sideName(side)}.`:`${sideName(side)}. Set the needle down.`,2600);
   if(!$('#player').hidden&&!docked)$('#needleBtn').focus({preventScroll:true});
 }
 $('#flipBtn').onclick=doFlip;
@@ -2810,7 +2846,44 @@ knob.addEventListener('pointerup',()=>{knobDrag=false;fd.t=Math.min(1,Math.max(0
 knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.deltaY)*.05)},{passive:false});
 
 /* ---------- focus, keys ---------- */
-function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v)wake();bumpIdle()}
+function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v){wake();fInfoTick();loadWx()}bumpIdle()}
+/* ---------- p68: Focus info. Weather comes from Open-Meteo for where the browser says you are; only the reading is kept ---------- */
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+let wx=jget('ftb:wx'),wxBusy=false;
+function wxLine(){
+  if(!wx)return album?`${album.name}, ${sideName(side).toLowerCase()}. Let it play out.`:'Let it play out.';
+  const c=wx.code;
+  if(c>=95)return'Thunder outside. Turn it up a little.';
+  if((c>=51&&c<=67)||(c>=80&&c<=82))return'Rain outside. Good weather for a whole record.';
+  if((c>=71&&c<=77)||c===85||c===86)return'Snow outside. Stay in and let it play.';
+  if(c===45||c===48)return'Fog outside. Nowhere to be.';
+  if(c<=1)return wx.day?'Clear out there. Let it play out anyway.':'Clear night. Let it play out.';
+  return album?`${album.name}, ${sideName(side).toLowerCase()}. Let it play out.`:'Let it play out.';
+}
+function fInfoTick(){
+  const t=new Date(),h=t.getHours(),pad=n=>String(n).padStart(2,'0');
+  $('#fTime').textContent=pad(h)+':'+pad(t.getMinutes());
+  $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
+  $('#fHi').textContent=nm?part+', '+nm:part;$('#fLine').textContent=wxLine();
+  const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=Math.round(wx.temp)+'°C · '+(WX[wx.code]||'');
+}
+setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},15000);
+function loadWx(){
+  if(wxBusy||(wx&&Date.now()-wx.at<30*60e3)||!navigator.geolocation)return;
+  wxBusy=true;
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const la=pos.coords.latitude.toFixed(2),lo=pos.coords.longitude.toFixed(2);
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day`).then(r=>r.json());
+      if(r?.current){wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:r.current.is_day===1,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
+    }catch{}wxBusy=false;
+  },()=>{wxBusy=false},{maximumAge:36e5,timeout:10000});
+}
+setAutoFlip(autoFlip);
+$('#autoFlipBtn').onclick=()=>{setAutoFlip(!autoFlip);
+  toast(autoFlip?'Auto-flip on. Each side turns over and plays on its own.':"Auto-flip off. You'll hear a chime when a side ends.",3600);
+  if(!autoFlip)try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch{}};
 $('#focusBtn').onclick=()=>vt(()=>setFocus(!document.body.classList.contains('focus')));
 async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
 let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(document.body.classList.contains('focus')&&!st.paused)document.body.classList.add('idle')},3500)}

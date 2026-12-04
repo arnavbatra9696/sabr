@@ -407,7 +407,7 @@ use3d(view3d);
 const origSetView=window.setView;window.setView=v=>{origSetView(v);use3d(v)};
 
 /* ---------- the flip, done properly in 3D ---------- */
-let flipT=-1,flipRes=null,flipDir=1;
+let flipT=-1,flipRes=null,flipDir=1,fk=0;const fkLook=new THREE.Vector3();
 const origFlip=window.flipRecord;window.flipRecord=(fromSide,toSide)=>!view3d?origFlip(fromSide,toSide):new Promise(res=>{drawFace(faceB,toSide);flipT=0;flipRes=res;flipDir=Math.random()<.5?1:-1;snd('grab',PC,.5)});
 const origSetup=window.setupRecord;window.setupRecord=function(){origSetup.apply(this,arguments);loadCover();drawFaces()};
 /* the zoom transitions land on the projected record */
@@ -435,7 +435,7 @@ function frame(now){
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
     camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);camCur.fov=camFrom.fov+(camFrom.to.fov-camFrom.fov)*e}
-  cam.position.copy(camCur.pos);cam.fov=camCur.fov;cam.updateProjectionMatrix();cam.lookAt(camCur.look);
+  cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*(Math.max(camCur.fov,43)-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
   const sp=recSpeed/200;recGroup.position.y=flipT<0?.333+.004*sp*Math.sin(recAngle*deg*2):recGroup.position.y;
@@ -449,10 +449,11 @@ function frame(now){
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
     const up=t<.26?(1-Math.cos(t/.26*Math.PI))/2:t<.7?1:t<.92?(1+Math.cos((t-.7)/.22*Math.PI))/2:0;
     const turn=t<.26?0:t<.7?(1-Math.cos((t-.26)/.44*Math.PI))/2:1;
-    recGroup.position.y=.333+up*1.7+(t>.92&&t<.97?.03*Math.sin((t-.92)/.05*Math.PI):0);
+    /* the record turns about its middle, so its edge swings its full radius down: keep the middle higher than that */
+    fk=up;recGroup.position.y=.333+Math.max(up*1.7,3.36*PS*Math.sin(turn*Math.PI)+.18)+(t>.92&&t<.97?.03*Math.sin((t-.92)/.05*Math.PI):0);
     recGroup.rotation.x=flipDir*turn*Math.PI;recGroup.rotation.z=up*.06*flipDir;
     if(t>=.92&&!recGroup.userData.landed){recGroup.userData.landed=true;snd('bottom',PC,1);haptic(18,.7)}
-    if(t>=1){flipT=-1;recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;const r=flipRes;flipRes=null;r?.()}
+    if(t>=1){fk=0;flipT=-1;recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;const r=flipRes;flipRes=null;r?.()}
   }
   // tonearm
   const wob=(1-lift)*sp*.16*Math.sin(recAngle*deg);
