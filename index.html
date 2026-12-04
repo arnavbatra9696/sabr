@@ -286,6 +286,17 @@ body.focus #fProg{opacity:1;transform:none}
 .fpBar u{position:absolute;top:-3px;width:1px;height:9px;background:color-mix(in srgb,var(--fg) 40%,transparent)}
 .fpTimes{display:flex;justify-content:space-between;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#fProg,.fpBar i{transition:none}}
+/* p70: Focus laid out as a room, not a corner: a top band (greeting, clock, album) held in from the edges, the deck below it, the needle bar lifted off the bottom */
+body{--fx:clamp(48px,6.5vw,112px);--fy:clamp(36px,6vh,68px)}
+body.focus #player header{position:absolute;left:0;right:0;top:0}
+#fInfo{left:var(--fx);right:var(--fx);top:var(--fy);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:24px}
+#fInfo .fClock{text-align:center;justify-items:center}
+#fProg{right:var(--fx);top:var(--fy);width:min(300px,24vw)}
+body.focus .stage{padding:calc(var(--fy) + 128px) var(--fx) var(--fy);gap:0}
+body.focus .deckcol{gap:clamp(20px,3vh,32px)}
+body.focus .deckwrap{width:min(100%,calc((100vh - 2 * var(--fy) - 128px - 64px) * 1000 / 780))}
+.stage{padding-bottom:clamp(32px,5vh,52px)}
+.deckwrap{width:min(100%,calc((100vh - 214px) * 1000 / 780))}
 @media(prefers-reduced-motion:reduce){#fInfo{transition:none}}
 .needlebar{transition:opacity .6s}
 
