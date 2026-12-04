@@ -1141,6 +1141,9 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{padding-inline:
 #pBar .readout{width:auto;max-width:var(--nw);flex:none;box-sizing:border-box;transition:width .45s cubic-bezier(.22,1,.36,1)}
 body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{width:44px;padding-inline:0}
 @media(prefers-reduced-motion:reduce){#pBar .pbC #needleBtn{transition:opacity .2s ease}}
+/* p93: no box around the album block; keyboard focus underlines the title, like hover */
+#pBar #fProg:focus-visible{outline:none}
+#pBar #fProg:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 </style>
 </head>
 <body class="dark">
