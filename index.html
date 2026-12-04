@@ -1132,6 +1132,15 @@ body.focus .sleeveback{--dp:clamp(36px,3.4vw,56px);padding:calc(var(--fy) + 4px)
 body.focus.idle:not(.setOpen):not(.tlOpen) #pTop #eject,body.focus.idle:not(.setOpen):not(.tlOpen) #pTop .pSetBtn,body.focus.idle:not(.setOpen):not(.tlOpen) #pBar #needleBtn{padding-inline:12.5px}
 #pBar #needleBtn .ci{width:16px;height:16px}
 body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{padding-inline:14px}
+/* p90: the centre group balances in both states. The needle button and the song share one width (--nw), so awake the two sit
+   mirror-image around the hairline; idle, the button's width glides to a 44px circle and the whole group re-centres as it goes */
+#pBar{--nw:min(284px,19.5vw)}
+#pBar .needlebar{display:flex;justify-content:center;align-items:center;gap:0}
+#pBar .pbC #needleBtn{width:var(--nw);justify-content:center;overflow:hidden;white-space:nowrap;margin-right:24px;padding-inline:14px;
+  transition:width .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1),margin .45s cubic-bezier(.22,1,.36,1),background-color .15s ease,color .15s ease,transform .12s ease-out,opacity .25s ease}
+#pBar .readout{width:auto;max-width:var(--nw);flex:none;box-sizing:border-box;transition:width .45s cubic-bezier(.22,1,.36,1)}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{width:44px;padding-inline:0}
+@media(prefers-reduced-motion:reduce){#pBar .pbC #needleBtn{transition:opacity .2s ease}}
 </style>
 </head>
 <body class="dark">
@@ -2603,8 +2612,10 @@ function paintText(){
     const ti=Math.min(cur,s.to),tk=tracks[ti],song=pendingFlip?sideName(side)+' is done':(tk?.title||''),
       who=pendingFlip?'Time to flip':(()=>{const a=tk?.artists||[];return a.length?a[0]+(a.length>1?' · feat. '+a.slice(1).join(', '):''):(album?.artist||'')})(),
       num=pendingFlip?'':String(ti+1).padStart(2,'0'),key=num+'|'+song+'|'+who;
-    if(key!==lastRead){const had=!!lastRead;lastRead=key;const ro=$('#readout');
+    if(key!==lastRead){const had=!!lastRead;lastRead=key;const ro=$('#readout'),w0=ro.getBoundingClientRect().width;
       ro.innerHTML='<span class="rN"></span><span class="rT"></span><span class="rA"></span>';ro.querySelector('.rN').textContent=num;ro.querySelector('.rT').textContent=song;ro.querySelector('.rA').textContent=who;ro.title=song+(who?' — '+who:'');
+      if(had&&ro.closest('#pBar')){ro.style.width='';const w1=ro.getBoundingClientRect().width;
+        if(Math.abs(w1-w0)>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ro.style.width=w0+'px';ro.offsetWidth;ro.style.width=w1+'px';clearTimeout(ro._wT);ro._wT=setTimeout(()=>{ro.style.width=''},520)}}
       if(had&&!matchMedia('(prefers-reduced-motion: reduce)').matches)ro.animate([{opacity:0,filter:'blur(3px)',transform:'translateY(4px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}
     const tp=Math.max(0,Math.min(1,est()/t.dur)),li=document.querySelector('#tracklist li.cur');
     if(li&&(li!==lastLi||Math.abs(tp-lastTp)>.002)){lastLi=li;lastTp=tp;li.style.setProperty('--p',tp.toFixed(4))}
