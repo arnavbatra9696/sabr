@@ -1117,6 +1117,21 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
 #pBar #needleBtn .ci{color:var(--brass)}
 #pBar .readout{justify-self:start;padding-left:24px}
 body.focus.idle:not(.setOpen):not(.tlOpen) #pBar #needleBtn{padding:11px}
+/* p88: breathing room. Groups in the bottom row keep at least ~56px between them; the side blocks are narrower;
+   the drawer pads both sides evenly; top controls share one height */
+#pBar{column-gap:clamp(48px,4.5vw,88px)}
+#pBar #fProg{width:min(250px,17.5vw)}
+#pBar .readout{max-width:min(250px,17.5vw)}
+#pBar .fHi span{max-width:30ch}
+@media (max-width:1360px){#pBar #needleBtn::after{display:none}}
+#pTop #eject,#pTop .pSetBtn{height:44px;box-sizing:border-box;padding-block:0;font-size:14px}
+body.focus .sleeveback{--dp:clamp(36px,3.4vw,56px);padding:calc(var(--fy) + 4px) var(--dp) var(--fy) var(--dp)}
+.tlX{right:calc(var(--dp,40px) - 10px)}
+/* p89: every control is 44px tall; folded, each is a 44px circle with the icon centred */
+#pTop #eject,#pTop .pSetBtn,#pBar #needleBtn{height:44px;box-sizing:border-box;padding-block:0}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pTop #eject,body.focus.idle:not(.setOpen):not(.tlOpen) #pTop .pSetBtn,body.focus.idle:not(.setOpen):not(.tlOpen) #pBar #needleBtn{padding-inline:12.5px}
+#pBar #needleBtn .ci{width:16px;height:16px}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{padding-inline:14px}
 </style>
 </head>
 <body class="dark">
@@ -2657,8 +2672,10 @@ function updateTrackUI(){
 }
 
 /* ---------- the needle: the only transport control ---------- */
+const NB_IC={"play":"<path d=\"M7 4.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L7.9 4.3a.6.6 0 0 0-.9.5z\" fill=\"currentColor\"/>","pause":"<rect x=\"5.5\" y=\"4.5\" width=\"3.2\" height=\"11\" rx=\"1\" fill=\"currentColor\"/><rect x=\"11.3\" y=\"4.5\" width=\"3.2\" height=\"11\" rx=\"1\" fill=\"currentColor\"/>","flip":"<path d=\"M4 8.5a6 6 0 0 1 10.6-3.3M16 11.5a6 6 0 0 1-10.6 3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M15.4 2.6v3.2h-3.2M4.6 17.4v-3.2h3.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"};
 function updateNeedleBtn(){
   const b=$('#needleBtn');
+  {const k=pendingFlip?'flip':liftTarget===0?'pause':'play',ic=b.querySelector('.ci');if(ic&&ic.dataset.k!==k){ic.dataset.k=k;ic.innerHTML=NB_IC[k]}}
   b.disabled=(pendingFlip&&(!flipReady||flipBusy))||!mounted;
   (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Flip to side '+'AB'[tracks[cur]?.side||1]:'Flip the record first'):(liftTarget===0?'Lift the needle':'Set the needle down');
 }
