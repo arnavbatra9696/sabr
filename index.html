@@ -306,7 +306,18 @@ body.focus .deckwrap{width:min(100%,calc((100vh - 2 * (var(--fy) + 112px)) * 100
 #pBar{position:fixed;left:var(--fx);right:var(--fx);bottom:var(--fy);z-index:7;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;transition:opacity .6s ease}
 #pBar .pbL{justify-self:start}#pBar .pbR{justify-self:end}
 #pBar .needlebar{flex-wrap:nowrap}
-body.focus.idle:not(.setOpen):not(.tlOpen) #pBar{opacity:0;pointer-events:none}
+#pTop{position:fixed;left:var(--fx);right:var(--fx);top:var(--fy);z-index:7;display:flex;justify-content:space-between;align-items:center;pointer-events:none;transition:opacity .6s ease}
+#pTop>*{pointer-events:auto}
+#pBar .pbC{transition:opacity .6s ease}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pTop,body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC{opacity:0;pointer-events:none}
+#pBar{align-items:end}
+#pBar .pbC{align-self:end}
+#pBar .fHi{margin:0;display:grid;gap:4px}
+#fInfo .fClock{grid-column:2}
+#pBar #fProg{position:static;transform:none;opacity:1;width:min(300px,24vw);justify-self:end}
+#pTop #setPanel{top:calc(100% + 10px);bottom:auto;transform-origin:100% 0}
+#pTop #setPanel{animation-name:setInTop}
+@keyframes setInTop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 #pSet{position:relative}
 .pSetBtn{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:9px 15px;font:500 13px var(--sans);cursor:pointer;transition:background-color .2s ease}
 .pSetBtn svg{width:16px;height:16px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
@@ -3075,7 +3086,9 @@ setAutoFlip(autoFlip);
 /* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
 (()=>{const bar=document.createElement('div');bar.id='pBar';
   bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button></div></div>';
-  $('#player').appendChild(bar);bar.querySelector('.pbL').appendChild($('#eject'));bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
+  $('#player').appendChild(bar);bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
+  const top=document.createElement('div');top.id='pTop';$('#player').appendChild(top);top.appendChild($('#eject'));top.appendChild(bar.querySelector('#pSet'));
+  bar.querySelector('.pbL').appendChild(document.querySelector('#fInfo .fHi'));bar.querySelector('.pbR').appendChild($('#fProg'));
   const sp=$('#setPanel');['#viewBtn','#fxBtn','#autoFlipBtn','#pipBtn'].forEach(q=>{const b=$(q);if(b)sp.appendChild(b)});
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
   const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['3D or top view','V'],['Back to the shelf','Esc']];
