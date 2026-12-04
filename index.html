@@ -297,6 +297,45 @@ body.focus .deckcol{gap:clamp(20px,3vh,32px)}
 body.focus .deckwrap{width:min(100%,calc((100vh - 2 * var(--fy) - 128px - 64px) * 1000 / 780))}
 .stage{padding-bottom:clamp(32px,5vh,52px)}
 .deckwrap{width:min(100%,calc((100vh - 214px) * 1000 / 780))}
+/* p71: one player. The Focus layout is the player: a top band, the deck centred on the screen, and a bottom bar
+   (back, the needle, settings) that floats over the space below it, so the screen stays balanced when it fades */
+body.focus .stage{padding:calc(var(--fy) + 112px) var(--fx);gap:0}
+body.focus .deckcol{gap:0}
+body.focus.view3d .deckwrap,body.focus .deckwrap{margin:0}
+body.focus .deckwrap{width:min(100%,calc((100vh - 2 * (var(--fy) + 112px)) * 1000 / 780))}
+#pBar{position:fixed;left:var(--fx);right:var(--fx);bottom:var(--fy);z-index:7;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;transition:opacity .6s ease}
+#pBar .pbL{justify-self:start}#pBar .pbR{justify-self:end}
+#pBar .needlebar{flex-wrap:nowrap}
+body.focus.idle:not(.setOpen):not(.tlOpen) #pBar{opacity:0;pointer-events:none}
+#pSet{position:relative}
+.pSetBtn{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:9px 15px;font:500 13px var(--sans);cursor:pointer;transition:background-color .2s ease}
+.pSetBtn svg{width:16px;height:16px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.pSetBtn:hover,.pSetBtn[aria-expanded=true]{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.pSetBtn[aria-expanded=true] svg{transform:rotate(45deg)}
+.pSetBtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#setPanel{position:absolute;right:0;bottom:calc(100% + 10px);width:232px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,var(--fg));border:1px solid var(--line);box-shadow:0 22px 44px -14px rgba(0,0,0,.75);display:grid;gap:2px;transform-origin:100% 100%;animation:setIn .2s cubic-bezier(.22,1,.36,1)}
+#setPanel[hidden]{display:none}
+@keyframes setIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
+#setPanel .btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:9px;font:500 13px var(--sans);color:var(--fg);cursor:pointer}
+#setPanel .btn[hidden]{display:none}
+#setPanel .btn:hover,#setPanel .btn:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+#setPanel .btn:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+#setPanel .btn[aria-pressed]::after{content:"Off";margin-left:auto;font-size:12px;color:var(--muted)}
+#setPanel .btn[aria-pressed=true]::after{content:"On";color:var(--brass)}
+#setPanel .btn:not([aria-pressed])::after{content:"↗";margin-left:auto;color:var(--muted)}
+#setPanel .spRule{margin:6px 12px 8px;font:400 12px var(--sans);color:var(--muted)}
+/* the tracklist slides in from the right */
+body.focus .sleeveback{display:block!important;opacity:1!important;position:fixed;top:var(--fy);right:var(--fx);bottom:var(--fy);width:min(420px,34vw);max-height:none;overflow:auto;z-index:8;
+  transform:translateX(calc(100% + var(--fx) + 60px));visibility:hidden;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s;box-shadow:-30px 0 70px -24px rgba(0,0,0,.85)}
+body.focus.tlOpen .sleeveback{transform:none;visibility:visible;pointer-events:auto;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+body.focus #fProg{pointer-events:auto;cursor:pointer;border-radius:10px;outline-offset:8px}
+#fProg:focus-visible{outline:2px solid var(--fg)}
+#fProg:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+body.tlOpen #fProg{opacity:0!important;pointer-events:none}
+.fpTl{justify-self:end;margin-top:6px;font:400 12px var(--sans);color:var(--muted)}
+.fpTl kbd{font:600 11px var(--sans);background:var(--field,rgba(255,255,255,.06));border-radius:4px;padding:1px 5px;margin-left:4px}
+.fpBar u.t{top:0;width:2px;height:3px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){#pBar,.pSetBtn svg,body.focus .sleeveback{transition:none}#setPanel{animation:none}}
 @media(prefers-reduced-motion:reduce){#fInfo{transition:none}}
 .needlebar{transition:opacity .6s}
 
@@ -1090,7 +1129,7 @@ body.hasmini .fMeta{padding-right:360px}
 <main id="player" hidden>
   <div id="ambient"></div>
   <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
-  <div id="fProg" aria-hidden="true"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div></div>
+  <div id="fProg" role="button" tabindex="0" aria-controls="sleeveback" aria-expanded="false" aria-label="Show the tracklist"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div><span class="fpTl">Tracklist <kbd>T</kbd></span></div>
   <header>
     <button class="btn" id="eject">&larr; Back to the shelf</button>
     <span class="tag">No skipping &middot; No scrubbing</span>
@@ -1311,7 +1350,7 @@ body.hasmini .fMeta{padding-right:360px}
       </div>
     </div>
 
-    <aside class="sleeveback">
+    <aside class="sleeveback" id="sleeveback" tabindex="-1" aria-label="Tracklist">
       <div class="kick" id="kicker"></div>
       <h1 id="album"></h1>
       <div class="artist" id="artist"></div>
@@ -1431,7 +1470,7 @@ function swipeable(t){const li=t.li;let y0=0,t0=0,on=false;
   tl.addEventListener('mouseenter',()=>{toastHover=true;pauseToasts();layoutToasts()});
   tl.addEventListener('mouseleave',()=>{toastHover=false;resumeToasts();layoutToasts()});
   document.addEventListener('visibilitychange',()=>document.hidden?pauseToasts():resumeToasts());}
-function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w);document.body.dataset.view=w;if(w==='home')requestAnimationFrame(()=>railSpy?.())}
+function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w);document.body.dataset.view=w;if(w==='player'&&!document.body.classList.contains('focus'))setFocus(true);if(w==='home')requestAnimationFrame(()=>railSpy?.())}
 
 /* tiny tactile "thunk" so lowering the needle and flipping feel physical */
 let actx,thunkBuf=null;
@@ -2113,7 +2152,7 @@ $('#swNext').onclick=()=>{const r=swReq;if(!r)return;closeSwitch();upNext={C:r.C
    (or, if the record is still playing, into the mini player) */
 function openMark(o){const v=jget('ftb:open');if(v&&mounted&&album&&v.id===album.id)ls.set('ftb:open',JSON.stringify({...v,...o}))}
 async function leave(){
-  if(zooming)return;ls.set('ftb:open','');
+  if(zooming)return;ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
   document.body.classList.remove('focus','idle');$('#resume').hidden=true;
@@ -2888,7 +2927,7 @@ function recLine(){
   if(finished)return`That was ${album.name}, front to back.`;
   if(pendingFlip)return`${sn} is done. Time to flip.`;
   const left=sd.to-cur,last=side===sides.length-1;
-  if(cur===sd.from&&est()<25)return two?`${sn} of ${album.name}, from the top.`:`${album.name}, from the top.`;
+  if(cur===sd.from&&est()<25)return !two?`${album.name}, from the top.`:side===0?`${sn} of ${album.name}, from the top.`:`${sn} of ${album.name}. The second half starts here.`;
   if(!left)return last?'Last song. Stay for the run-out groove.':`Last song on ${sl}. The flip is next.`;
   return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
 }
@@ -2908,7 +2947,8 @@ function fProgTick(){
   const k=album.id+'|'+sides.length;
   if(k!==fpKey){fpKey=k;$('#fpT').textContent=album.name;$('#fpA').textContent=album.artist||'';$('#fpAll').textContent=fmt(total);
     const bar=$('#fProg .fpBar');bar.querySelectorAll('u').forEach(u=>u.remove());
-    sides.slice(1).forEach(sd=>{const u=document.createElement('u');u.style.left=(tracks[sd.from].start/total*100).toFixed(2)+'%';bar.appendChild(u)})}
+    const sideAt=new Set(sides.slice(1).map(sd=>sd.from));
+    tracks.forEach((t,i)=>{if(!i)return;const u=document.createElement('u');if(!sideAt.has(i))u.className='t';u.style.left=(t.start/total*100).toFixed(2)+'%';bar.appendChild(u)})}
   const t=tracks[Math.min(cur,tracks.length-1)],at=finished?total:Math.min(total,(t?.start||0)+(pendingFlip?0:Math.min(t?.dur||0,est())));
   $('#fpFill').style.width=(at/total*100).toFixed(2)+'%';$('#fpNow').textContent=fmt(at);
 }
@@ -2930,6 +2970,23 @@ async function loadWx(){
   wxBusy=false;
 }
 setAutoFlip(autoFlip);
+/* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
+(()=>{const bar=document.createElement('div');bar.id='pBar';
+  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden><p class="spRule">No skipping · No scrubbing</p></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button></div></div>';
+  $('#player').appendChild(bar);bar.querySelector('.pbL').appendChild($('#eject'));bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
+  const sp=$('#setPanel');['#viewBtn','#fxBtn','#autoFlipBtn','#pipBtn'].forEach(q=>{const b=$(q);if(b)sp.appendChild(b)});
+  $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
+})();
+function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
+function tlOpen(v){document.body.classList.toggle('tlOpen',v);$('#fProg').setAttribute('aria-expanded',v);$('#fProg').setAttribute('aria-label',v?'Hide the tracklist':'Show the tracklist');
+  if(v)$('#sleeveback').focus({preventScroll:true});else if($('#sleeveback').contains(document.activeElement))$('#fProg').focus({preventScroll:true})}
+$('#setBtn').onclick=e=>{e.stopPropagation();setPanel($('#setPanel').hidden)};
+$('#fProg').onclick=e=>{e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))};
+$('#fProg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tlOpen(!document.body.classList.contains('tlOpen'))}};
+document.addEventListener('click',e=>{
+  if(!$('#setPanel').hidden&&!e.target.closest('#pSet'))setPanel(false);
+  if(document.body.classList.contains('tlOpen')&&!e.target.closest('#sleeveback,#fProg'))tlOpen(false);
+});
 $('#autoFlipBtn').onclick=()=>{setAutoFlip(!autoFlip);
   toast(autoFlip?'Auto-flip on. Each side turns over and plays on its own.':"Auto-flip off. You'll hear a chime when a side ends.",3600);
   if(!autoFlip)try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch{}};
@@ -2942,12 +2999,13 @@ addEventListener('keydown',e=>{
   if(e.key===' '){e.preventDefault();pendingFlip?doFlip():toggleNeedle()}
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
-  else if(e.key==='f'||e.key==='F')$('#focusBtn').click();
+  else if(e.key==='t'||e.key==='T')tlOpen(!document.body.classList.contains('tlOpen'));
   else if(e.key==='s'||e.key==='S')startStop();
   else if(e.key==='c'||e.key==='C')setFx(!fxOn);
   else if(e.key==='v'||e.key==='V')$('#viewBtn').click();
   else if(e.key==='p'||e.key==='P')togglePip();
-  else if(e.key==='Escape'&&document.body.classList.contains('focus'))setFocus(false);
+  else if(e.key==='Escape'&&document.body.classList.contains('tlOpen'))tlOpen(false);
+  else if(e.key==='Escape'&&!$('#setPanel').hidden){setPanel(false);$('#setBtn').focus()}
   else if(e.key==='Escape'&&!$('#player').hidden&&!zooming&&!document.querySelector('dialog[open]')){e.preventDefault();$('#eject').click()} /* p66: Escape puts the record back */
 });
 
