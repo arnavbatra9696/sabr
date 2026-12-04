@@ -413,7 +413,7 @@ aoPool(PC,3.95*PS,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(
 aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
-const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
+const views={top:{pos:new THREE.Vector3(0,19.43,1.75),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
              persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.2,env:.85,key:1.7,fill:.35}}};
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
