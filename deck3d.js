@@ -15,7 +15,7 @@ if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(
 function init(){
 /* ---------- renderer, scene, camera ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.setPixelRatio(Math.min(2,Math.max(devicePixelRatio,1)*1.5)); // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.2; /* AgX: softer highlight roll-off, deeper blacks than ACES */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
@@ -124,15 +124,15 @@ function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
 const prof=[[0,.02],[3.52,.02],[3.575,.06],[3.575,.08],[3.372,.283],[3.36,.30],[3.35,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
-const platBody=mesh(new THREE.LatheGeometry(prof,160),M.alu);platter.add(platBody);
+const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 const rim=mesh(new THREE.CylinderGeometry(3.388,3.588,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
-const chamferGeo=new THREE.LatheGeometry([[3.335,.335],[3.393,.277]].map(([r,y])=>new THREE.Vector2(r,y)),256);
-const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalness:1,roughness:.3,anisotropy:.5,envMapIntensity:1.7}));platter.add(lip);
-const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,160),M.rubber);mat.position.y=.31;platter.add(mat);
+const chamferGeo=new THREE.LatheGeometry([[3.335,.335],[3.393,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
+const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalness:1,roughness:.36,anisotropy:.5,envMapIntensity:1.6}));platter.add(lip);
+const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
 const platShadow=mesh(new THREE.RingGeometry(3.3,3.62,96),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.position.set(PC.x,.004,PC.z);deck.add(platShadow);
@@ -150,7 +150,10 @@ const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(l
   d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
 const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.52,metalness:0,clearcoat:.06,clearcoatRoughness:.5,specularIntensity:.6,normalMap:grooveN,normalScale:new THREE.Vector2(.16,.16),anisotropy:.35,anisotropyMap:aniso,envMapIntensity:.3});
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
-const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,192),recMats);recSpin.add(record);
+const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpin.add(record);
+/* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
+const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,16,512),new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.5,clearcoat:.15,clearcoatRoughness:.45,envMapIntensity:.7}));
+recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
 let cover=null,coverSrc='';
 function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSrc=src;cover=null;if(!src)return drawFaces();
   const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{cover=im;drawFaces()};im.onerror=()=>drawFaces();im.src=src}
