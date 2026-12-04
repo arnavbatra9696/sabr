@@ -2223,7 +2223,7 @@ function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.class
   $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);
   if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
 setView(view3d);
-$('#viewBtn').onclick=()=>vt(()=>setView(!view3d));
+$('#viewBtn').onclick=()=>document.body.classList.contains('webgl')?setView(!view3d):vt(()=>setView(!view3d));
 
 
 /* ---------- the flip: lift the record off the platter, turn it over, set it down ---------- */

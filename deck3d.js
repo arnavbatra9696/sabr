@@ -404,7 +404,7 @@ cv.addEventListener('wheel',e=>{const c=pick(e);if(c!=='as'&&c!=='cw'&&c!=='slid
 let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
-Object.defineProperty(window,'D3quietVol',{get:()=>!!view3d,configurable:true});
+Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
 window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
@@ -417,17 +417,18 @@ const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.
              persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5}};
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,to:v};camT=1}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,to:v};camT=0}}
-applyView('persp',true);
+applyView(view3d?'persp':'top',true);
 const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'':'none';if(!v){try{paintAS();paintCW()}catch{}}else{for(const k of ['as','cw']){const d=S[k];d.a=d.t=d.val()/d.step;d.v=0}S.sl.p=vol;S.sl.v=0}};
-use3d(view3d);
-const origSetView=window.setView;window.setView=v=>{origSetView(v);use3d(v)};
+use3d(true);
+/* both views render the model; switching glides the camera between the three-quarter rig and straight down */
+const origSetView=window.setView;window.setView=v=>{const was=view3d;origSetView(v);if(was!==v)applyView(v?'persp':'top');dirty=true};
 
 /* ---------- the flip, done properly in 3D ---------- */
 let flipT=-1,flipRes=null,flipDir=1,fk=0;const fkLook=new THREE.Vector3();
-const origFlip=window.flipRecord;window.flipRecord=(fromSide,toSide)=>!view3d?origFlip(fromSide,toSide):new Promise(res=>{drawFace(faceB,toSide);flipT=0;flipRes=res;flipDir=Math.random()<.5?1:-1;snd('grab',PC,.5)});
+const origFlip=window.flipRecord;window.flipRecord=(fromSide,toSide)=>new Promise(res=>{drawFace(faceB,toSide);flipT=0;flipRes=res;flipDir=Math.random()<.5?1:-1;snd('grab',PC,.5)});
 const origSetup=window.setupRecord;window.setupRecord=function(){origSetup.apply(this,arguments);loadCover();drawFaces()};
 /* the zoom transitions land on the projected record */
-const origDeckRect=window.deckRect;window.deckRect=()=>{if(!view3d)return origDeckRect();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=PC.clone();c.y=.345;
+const origDeckRect=window.deckRect;window.deckRect=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=PC.clone();c.y=.345;
   for(let i=0;i<32;i++){const a=i/32*Math.PI*2,p=toScreen(new THREE.Vector3(c.x+3.31*PS*Math.cos(a),c.y,c.z+3.31*PS*Math.sin(a)));x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
   return{cx:(x0+x1)/2,cy:(y0+y1)/2,r:(x1-x0)/2,ry:(y1-y0)/2}};
 
@@ -446,7 +447,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now; /* rdt: real time, so the flip keeps its length on a slow machine */
   window.D3&&D3.stats.frames++;
-  if(document.hidden||!view3d||playerEl.hidden){dirty=true;return}
+  if(document.hidden||playerEl.hidden){dirty=true;return}
   if(album&&album.cover!==coverSrc)loadCover();
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
