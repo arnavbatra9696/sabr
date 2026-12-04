@@ -413,10 +413,12 @@ aoPool(PC,3.95*PS,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(
 aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
-const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28},
-             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5}};
+const views={top:{pos:new THREE.Vector3(0,19.5,.35),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
+             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.2,env:.85,key:1.7,fill:.35}}};
+const lite={...views.persp.lite};
+function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
-function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,to:v};camT=1}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,to:v};camT=0}}
+function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,lite:{...v.lite},to:v};camT=1;setLite(v.lite,v.lite,1)}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,lite:{...lite},to:v};camT=0}}
 applyView(view3d?'persp':'top',true);
 const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'':'none';if(!v){try{paintAS();paintCW()}catch{}}else{for(const k of ['as','cw']){const d=S[k];d.a=d.t=d.val()/d.step;d.v=0}S.sl.p=vol;S.sl.v=0}};
 use3d(true);
@@ -451,7 +453,7 @@ function frame(now){
   if(album&&album.cover!==coverSrc)loadCover();
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
-    camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);camCur.fov=camFrom.fov+(camFrom.to.fov-camFrom.fov)*e}
+    camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);camCur.fov=camFrom.fov+(camFrom.to.fov-camFrom.fov)*e;setLite(camFrom.lite,camFrom.to.lite,e)}
   cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*(Math.max(camCur.fov,43)-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
