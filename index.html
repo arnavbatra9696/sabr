@@ -555,14 +555,14 @@ body.dark .crate .board span{color:rgba(255,240,215,.28);mix-blend-mode:normal}
   transform:rotateX(calc(var(--tilt,0deg) + var(--px,0deg))) rotateY(var(--py,0deg));transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 body.view3d .deck3d{--tilt:34deg}
 body.view3d .deckwrap{margin-top:-2%;margin-bottom:1%}
-.deck3d .edge{position:absolute;left:1.4%;right:1.4%;top:98.2%;height:30px;transform-origin:50% 0;transform:rotateX(-90deg);border-radius:0 0 12px 12px;
+.deck3d .edge{position:absolute;left:3.4%;right:3.4%;top:98.2%;height:30px;transform-origin:50% 0;transform:rotateX(-90deg);border-radius:0 0 12px 12px;
   background:linear-gradient(180deg,#3b3936 0,#1b1a18 18%,#0f0e0d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:space-between;padding:0 4%}
 .deck3d .edge::before{content:"";position:absolute;left:0;right:0;top:46%;height:2px;background:linear-gradient(90deg,transparent,rgba(214,206,190,.35) 20%,rgba(214,206,190,.35) 80%,transparent)}
 .deck3d .edge i{width:9%;height:60%;border-radius:4px;background:linear-gradient(#2c2b29,#090908)}
 .deck3d .floor{position:absolute;left:4%;right:4%;top:6%;bottom:-2%;transform:translateZ(-34px);border-radius:24px;background:rgba(0,0,0,.55);filter:blur(22px);opacity:0;transition:opacity .9s}
 body.view3d .deck3d .floor{opacity:.55}
 /* the record, lifted and turned over in 3D */
-.flip3d{position:absolute;left:6.9%;top:8.846%;width:66.2%;height:84.87%;transform-style:preserve-3d;pointer-events:none}
+.flip3d{position:absolute;left:8.9%;top:8.846%;width:66.2%;height:84.87%;transform-style:preserve-3d;pointer-events:none}
 .flip3d .fsh{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,.35) 70%,transparent);opacity:.0}
 .flip3d .fd{position:absolute;inset:0;transform-style:preserve-3d}
 .flip3d .face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
@@ -1428,7 +1428,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
     <div class="deckcol">
       <div class="deckwrap">
         <div class="deck3d"><div class="floor"></div>
-        <svg id="deck" viewBox="0 0 1000 780" role="img" aria-label="Turntable">
+        <svg id="deck" viewBox="-20 0 1000 780" role="img" aria-label="Turntable">
           <defs>
             <linearGradient id="gPlinth" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#2a2927"/><stop offset=".55" stop-color="#171615"/><stop offset="1" stop-color="#0c0c0b"/></linearGradient>
             <radialGradient id="gPlatter" cx=".5" cy=".5" r=".5"><stop offset=".9" stop-color="#8d8981"/><stop offset=".935" stop-color="#d9d6cf"/><stop offset=".97" stop-color="#a7a39b"/><stop offset="1" stop-color="#5d5a54"/></radialGradient>
@@ -1453,9 +1453,9 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
           </defs>
 
           <!-- plinth -->
-          <rect x="14" y="14" width="972" height="752" rx="18" fill="url(#gPlinth)" stroke="#45433f" stroke-width="2"/>
-          <rect x="18" y="16" width="964" height="3" rx="1.5" fill="rgba(255,255,255,.14)"/>
-          <rect x="24" y="24" width="952" height="732" rx="12" fill="none" stroke="rgba(255,255,255,.04)"/>
+          <rect x="14" y="14" width="932" height="752" rx="18" fill="url(#gPlinth)" stroke="#45433f" stroke-width="2"/>
+          <rect x="18" y="16" width="924" height="3" rx="1.5" fill="rgba(255,255,255,.14)"/>
+          <rect x="24" y="24" width="912" height="732" rx="12" fill="none" stroke="rgba(255,255,255,.04)"/>
           <!-- dust cover hinges -->
           <rect x="150" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
           <rect x="600" y="14" width="64" height="12" rx="3" fill="#0a0a09" stroke="#3a3936"/>
@@ -1525,7 +1525,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 </g>
 </g>
 </g>
-          <text x="880" y="748" text-anchor="end" font-family="Space Grotesk,Arial,sans-serif" font-size="10" letter-spacing="2" fill="#8d877c">AT-LP120XBT-USB</text>
+          <text x="840" y="748" text-anchor="end" font-family="Space Grotesk,Arial,sans-serif" font-size="10" letter-spacing=".5" fill="#8d877c">AT-LP120XBT-USB</text>
 
           <!-- start/stop: square key, front-left -->
           <g id="startBtn" class="hw">
@@ -1551,7 +1551,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
           </g>
 
           <!-- cue lever -->
-          <g id="cue" class="hw" transform="translate(868,690)">
+          <g id="cue" class="hw" transform="translate(828,690)">
             <rect x="-16" y="-22" width="32" height="46" rx="6" fill="url(#gBlack)" stroke="#4a4844"/>
             <g id="cueLever"><rect x="-3" y="-36" width="6" height="38" rx="3" fill="url(#gSteel)"/><circle cy="-36" r="5" fill="url(#gSteel)"/></g>
             <text y="42" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">LIFT</text>
@@ -1559,8 +1559,8 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 
           <!-- volume fader (pitch-fader style) -->
           <g id="fader" class="hw" style="cursor:grab">
-            <rect x="922" y="380" width="52" height="330" rx="7" fill="#060606" stroke="#2f2e2b"/>
-            <rect x="944.5" y="392" width="7" height="306" rx="3.5" fill="#000" stroke="#1c1b19"/>
+            <rect x="882" y="380" width="52" height="330" rx="7" fill="#060606" stroke="#2f2e2b"/>
+            <rect x="904.5" y="392" width="7" height="306" rx="3.5" fill="#000" stroke="#1c1b19"/>
             <g id="faderTicks"></g>
             <g id="faderCap">
               <rect x="-24" y="-18" width="48" height="36" rx="4" fill="#000" opacity=".6" transform="translate(2,6)"/>
@@ -1568,25 +1568,25 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
               <rect x="-19" y="-14" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-12.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-10" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-8.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="-6" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="-4.6" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="4" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="5.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="8" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="9.4" width="38" height="1" fill="rgba(255,255,255,.14)"/><rect x="-19" y="12" width="38" height="1.4" fill="rgba(0,0,0,.55)"/><rect x="-19" y="13.4" width="38" height="1" fill="rgba(255,255,255,.14)"/>
               <rect x="-23" y="-1.2" width="46" height="2.4" fill="#efece4"/>
             </g>
-            <text x="948" y="726" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
+            <text x="908" y="726" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="9" letter-spacing="2.4" fill="#8d877c">VOLUME</text>
           </g>
 
           <!-- tempo range key + lamps, above the slider -->
           <g id="tempoBtn" class="hw">
-            <rect x="919" y="321" width="34" height="22" rx="4" fill="#020202"/>
-            <g class="face"><rect x="920" y="318" width="32" height="20" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/></g>
+            <rect x="879" y="321" width="34" height="22" rx="4" fill="#020202"/>
+            <g class="face"><rect x="880" y="318" width="32" height="20" rx="3.5" fill="url(#gBtn)" stroke="#5f5b54"/></g>
           </g>
           <g font-family="Space Grotesk,Arial,sans-serif" font-size="7" fill="#8d877c">
-            <circle id="t8" cx="961" cy="322" r="2.4" fill="#3a1a12"/><text x="966" y="324.5">8</text>
-            <circle id="t16" cx="961" cy="335" r="2.4" fill="#3a1a12"/><text x="966" y="337.5">16</text>
-            <text x="936" y="356" text-anchor="middle" font-size="6.5" letter-spacing="1.4">TEMPO RANGE</text>
+            <circle id="t8" cx="921" cy="322" r="2.4" fill="#3a1a12"/><text x="926" y="324.5">8</text>
+            <circle id="t16" cx="921" cy="335" r="2.4" fill="#3a1a12"/><text x="926" y="337.5">16</text>
+            <text x="896" y="356" text-anchor="middle" font-size="6.5" letter-spacing="1.4">TEMPO RANGE</text>
           </g>
           <!-- arm rest -->
           <g id="armRest"></g>
           <!-- arm base: height-adjust collar -->
           <g transform="translate(768,195)"><circle r="60" fill="#070707" stroke="#34322f"/><g id="baseKnurl"></g><circle r="51" fill="#121110" stroke="#3d3b37"/></g>
           <!-- anti-skate dial -->
-          <g id="antiskate" class="hw" transform="translate(944,224)" style="cursor:grab">
+          <g id="antiskate" class="hw" transform="translate(904,224)" style="cursor:grab">
             <circle r="29" fill="#040404" stroke="#2f2d2a"/>
             <g id="asNums" font-family="Space Grotesk,Arial,sans-serif" font-size="7.5" fill="#9a9488" text-anchor="middle"></g>
             <g id="asKnob"><circle r="21" fill="#000" opacity=".5" transform="translate(1.5,3)"/><circle r="21" fill="url(#gKnob)" stroke="#2b2824"/><g id="asKnurl"></g>
@@ -2618,7 +2618,7 @@ const sideName=i=>sides.length>1?'Side '+'AB'[i]:'The record';
 /* ---------- turntable geometry ---------- */
 /* p124: real offset-arm geometry. Effective length and pivot distance solved for least tracking error across
    R_IN..R_OUT (max 1.4 deg; it was 52 deg near the label), headshell angled ARM_OFF toward the spindle like the real S-arm */
-const C={x:400,y:400},P={x:768,y:195},L=463,ARM_OFF=26,R_OUT=322,R_IN=130,FX=948,FY=690,FH=290;
+const C={x:400,y:400},P={x:768,y:195},L=463,ARM_OFF=26,R_OUT=322,R_IN=130,FX=908,FY=690,FH=290;
 /* the platter is shown at 95% so the rim has room from the controls and the badge; everything on it
    is drawn in its own space, and the arm math converts with PS */
 const PS=.95;
@@ -2646,7 +2646,7 @@ function buildStatic(){
   [-42,138].forEach(a=>{const w=15,p=(x)=>[(330*Math.cos((a+x)*Math.PI/180)).toFixed(1),(330*Math.sin((a+x)*Math.PI/180)).toFixed(1)];
     mkEl('path',{d:`M0,0 L${p(-w)} L${p(w)} Z`,fill:'url(#gSheen)'},sh)});
   const ft=$('#faderTicks');ft.innerHTML='';
-  for(let i=0;i<=10;i++){const y=FY-i*FH/10,big=i%5===0;mkEl('line',{x1:big?930:933,y1:y,x2:939,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft);mkEl('line',{x1:957,y1:y,x2:big?966:963,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft)}
+  for(let i=0;i<=10;i++){const y=FY-i*FH/10,big=i%5===0;mkEl('line',{x1:big?890:893,y1:y,x2:899,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft);mkEl('line',{x1:917,y1:y,x2:big?926:923,y2:y,stroke:'#6f6a60','stroke-width':big?1.6:1},ft)}
   buildHardware();
   // strobe dots on the platter rim
   const sb=$('#strobe');sb.innerHTML='';
