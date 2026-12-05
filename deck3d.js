@@ -91,7 +91,24 @@ function bevCyl(rt,rb,h,seg=64,b){b=b??Math.min(.025,h*.3,rt*.25);const P=[[0,-h
   P.push([0,h/2]);return new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(Math.max(0,r),y)),seg)}
 
 /* ---------- plinth ---------- */
-const plinth=mesh(new RoundedBoxGeometry(9.72,.9,7.52,6,.14),M.plinth);plinth.position.set(0,-.45,0);deck.add(plinth);
+/* p111: an extruded rounded rectangle with a long, soft bevel. The rounded box pinched at its corners and stretched the grain
+   across its edges; here the corners are true arcs, the bevel has many steps, and the grain keeps one density on every face */
+const plinthGeo=(()=>{const W2=9.72,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs,d=D2/2-bs,s=new THREE.Shape();
+  s.moveTo(-w+cr,-d);s.lineTo(w-cr,-d);s.absarc(w-cr,-d+cr,cr,-Math.PI/2,0);s.lineTo(w,d-cr);s.absarc(w-cr,d-cr,cr,0,Math.PI/2);
+  s.lineTo(-w+cr,d);s.absarc(-w+cr,d-cr,cr,Math.PI/2,Math.PI);s.lineTo(-w,-d+cr);s.absarc(-w+cr,-d+cr,cr,Math.PI,Math.PI*1.5);
+  const g=new THREE.ExtrudeGeometry(s,{depth:H-bt*2,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:14,curveSegments:40});
+  g.rotateX(-Math.PI/2);g.center();
+  /* smooth normals: average every face normal that meets at a point, keyed by position, so the bevel shades as one curve */
+  const P=g.attributes.position,N=g.attributes.normal,acc=new Map(),key=i=>Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4);
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let i=0;i<P.count;i+=3){a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1);c.fromBufferAttribute(P,i+2);n.subVectors(c,b).cross(a.clone().sub(b));
+    for(let j=0;j<3;j++){const k=key(i+j);const v=acc.get(k)||acc.set(k,new THREE.Vector3()).get(k);v.add(n)}}
+  for(let i=0;i<P.count;i++){const v=acc.get(key(i)).clone().normalize();N.setXYZ(i,v.x,v.y,v.z)}N.needsUpdate=true;return g})();
+/* the extrude's UVs are in world units, so the grain needs its own repeat: about 1.25 tiles per unit, as before */
+const plinthNoise=noise.clone();plinthNoise.repeat.set(1.25,1.25);plinthNoise.needsUpdate=true;
+const plinthPeel=peel.clone();plinthPeel.repeat.set(.62,.62);plinthPeel.needsUpdate=true;
+M.plinth.roughnessMap=plinthNoise;M.plinth.bumpMap=plinthNoise;M.plinth.clearcoatNormalMap=plinthPeel;
+const plinth=mesh(plinthGeo,M.plinth);plinth.position.set(0,-.45,0);deck.add(plinth);
 [[-4.3,-3.2],[4.3,-3.2],[-4.3,3.2],[4.3,3.2]].forEach(([x,z])=>{const f=mesh(bevCyl(.55,.62,.12,48),M.satin);f.position.set(x,-.96,z);deck.add(f)});
 [[150,14],[600,14]].forEach(([x,y])=>{const p=W(x+32,y+4);const hg=mesh(new RoundedBoxGeometry(.64,.12,.16,3,.03),M.satin);hg.position.set(p.x,.03,p.z-.02);deck.add(hg)});
 
@@ -185,9 +202,9 @@ function drawFace(tex,sideIdx){
   const sd=sides?.[sideIdx];
   const gapR=[];
   if(sd&&tracks?.length)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;gapR.push(r);
-    x.strokeStyle='#020202';x.lineWidth=4.4*k;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
-    x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=.9*k;x.beginPath();x.arc(0,0,r+2.9*k,0,7);x.stroke();
-    x.strokeStyle='rgba(255,255,255,.11)';x.lineWidth=.9*k;x.beginPath();x.arc(0,0,r-2.9*k,0,7);x.stroke()}
+    x.strokeStyle='rgba(3,3,3,.85)';x.lineWidth=3.2*k;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.085)';x.lineWidth=.6*k;x.beginPath();x.arc(0,0,r+2.2*k,0,7);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=.6*k;x.beginPath();x.arc(0,0,r-2.2*k,0,7);x.stroke()}
   /* a lived-in record: a few dust specks and faint hairline scratches, seeded per album so they stay put */
   {let q=[...(album?.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9+sideIdx)>>>0||7;const rn=()=>(q=(q*16807)%2147483647)/2147483647;
     for(let i=0;i<70;i++){const a=rn()*7,r=(R_IN+rn()*(R_OUT-R_IN))*k;x.fillStyle='rgba(235,228,214,'+(.12+rn()*.3).toFixed(2)+')';x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,.6+rn()*1.3,0,7);x.fill()}
@@ -197,7 +214,7 @@ function drawFace(tex,sideIdx){
     y.fillStyle='rgb(150,150,150)';y.fillRect(-s2,-s2,rc.width,rc.height);
     y.fillStyle='rgb(70,70,70)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
     y.beginPath();y.arc(0,0,(R_IN-2)*kk,0,7);y.arc(0,0,104*kk,0,7,true);y.fill();
-    y.strokeStyle='rgb(55,55,55)';y.lineWidth=5*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
+    y.strokeStyle='rgb(105,105,105)';y.lineWidth=3.6*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
     y.fillStyle='rgb(200,200,200)';y.beginPath();y.arc(0,0,104*kk,0,7);y.fill();y.setTransform(1,0,0,1,0,0);tex.userData.rough.needsUpdate=true}}
   // label: cover, ring, rim text, spindle hole
   drawLabel(x,k,sideIdx);
