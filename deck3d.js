@@ -185,7 +185,7 @@ const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughnessMap:t.userData.rou
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
 const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpin.add(record);
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
-const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,16,512),new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.5,clearcoat:.15,clearcoatRoughness:.45,envMapIntensity:.7}));
+const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,24,512),new THREE.MeshPhysicalMaterial({color:0x0d0d0e,roughness:.34,clearcoat:.5,clearcoatRoughness:.22,envMapIntensity:.9}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
 const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.028},r0:{value:1},r1:{value:1}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -225,9 +225,10 @@ function drawFace(tex,sideIdx){
   /* roughness: grooves satin, the land between tracks and the lead-in/out glossy */
   {const rc=tex.userData.rough?.userData.canvas;if(rc){const y=rc.getContext('2d'),s2=rc.width/2,kk=s2/331;y.setTransform(1,0,0,1,s2,s2);
     y.fillStyle='rgb(150,150,150)';y.fillRect(-s2,-s2,rc.width,rc.height);
-    y.fillStyle='rgb(70,70,70)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
-    y.beginPath();y.arc(0,0,(R_IN-2)*kk,0,7);y.arc(0,0,104*kk,0,7,true);y.fill();
-    y.strokeStyle='rgb(105,105,105)';y.lineWidth=3.6*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
+    y.fillStyle='rgb(122,122,122)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
+    {const g=y.createRadialGradient(0,0,104*kk,0,0,(R_IN+4)*kk);g.addColorStop(0,'rgb(122,122,122)');g.addColorStop(.85,'rgb(126,126,126)');g.addColorStop(1,'rgb(150,150,150)');
+     y.fillStyle=g;y.beginPath();y.arc(0,0,(R_IN+4)*kk,0,7);y.arc(0,0,104*kk,0,7,true);y.fill()}
+    y.strokeStyle='rgb(128,128,128)';y.lineWidth=3.6*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
     y.fillStyle='rgb(200,200,200)';y.beginPath();y.arc(0,0,104*kk,0,7);y.fill();y.setTransform(1,0,0,1,0,0);tex.userData.rough.needsUpdate=true}}
   // label: cover, ring, rim text, spindle hole
   drawLabel(x,k,sideIdx);
