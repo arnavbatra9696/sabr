@@ -2674,7 +2674,7 @@ function frame(now){
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(mounted&&(!$('#player').hidden||docked)){
     const target=motorOn()?200:0;
-    recSpeed+=(target-recSpeed)*(1-Math.exp(-dt/(target?0.3:0.24))); // direct drive: quick spin-up, electronic brake
+    recSpeed+=(target-recSpeed)*(1-Math.exp(-dt/(target?0.3:(braking?0.13:0.24)))); // direct drive: quick spin-up, electronic brake
     recAngle=(recAngle+recSpeed*dt)%360;
     if(!st.paused&&!pendingFlip&&liftTarget===0&&!armSlow)armTarget=phiAt(sideProgress());
     armPhi+=(armTarget-armPhi)*(1-Math.exp(-dt/(armSlow?0.38:0.1)));
@@ -2815,14 +2815,26 @@ function raiseNeedle(){
   liftTarget=1;armSlow=false;selfUntil=Date.now()+2500;try{player.pause()}catch{};thunk(.25);save();updateNeedleBtn();
 }
 /* START·STOP: the motor. Stopping brakes the platter; the music winds down with it. */
-async function rampSpot(from,to,ms){const n=Math.max(1,Math.round(ms/40));for(let i=1;i<=n;i++){try{player.setVolume(Math.max(.0001,from+(to-from)*i/n))}catch{}await sleep(ms/n)}}
-function fxRate(to,ms){try{if(!fxSrc)return;const t=actx.currentTime,p=fxSrc.playbackRate;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);ms?p.linearRampToValueAtTime(to,t+ms/1000):p.setValueAtTime(to,t)}catch{}}
+async function rampSpot(from,to,ms,curve=1){const n=Math.max(1,Math.round(ms/40));for(let i=1;i<=n;i++){const k=Math.pow(i/n,curve);try{player.setVolume(Math.max(.0001,from+(to-from)*k))}catch{}await sleep(ms/n)}}
+function fxRate(to,ms,exp){try{if(!fxSrc)return;const t=actx.currentTime,p=fxSrc.playbackRate;p.cancelScheduledValues(t);p.setValueAtTime(Math.max(.01,p.value),t);ms?(exp?p.exponentialRampToValueAtTime(Math.max(.01,to),t+ms/1000):p.linearRampToValueAtTime(to,t+ms/1000)):p.setValueAtTime(to,t)}catch{}}
+/* p117: the brake you hear. A tape-stop sweep (noise through a resonant band that falls from 2.4 kHz to 90 Hz) and a low thud as the platter bites */
+function brakeSfx(){try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,len=Math.round(actx.sampleRate*.8);
+  const b=actx.createBuffer(1,len,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const n=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();n.buffer=b;bp.type='bandpass';bp.Q.value=7;
+  bp.frequency.setValueAtTime(2400,t);bp.frequency.exponentialRampToValueAtTime(90,t+.55);
+  n.playbackRate.setValueAtTime(1,t);n.playbackRate.exponentialRampToValueAtTime(.2,t+.55);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.18);g.gain.exponentialRampToValueAtTime(.0001,t+.62);
+  n.connect(bp).connect(g).connect(actx.destination);n.start(t);n.stop(t+.7);
+  const o=actx.createOscillator(),og=actx.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(32,t+.2);
+  og.gain.setValueAtTime(.0001,t);og.gain.linearRampToValueAtTime(.12,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(og).connect(actx.destination);o.start(t);o.stop(t+.3);
+}catch{}}
 function motorSfx(up){try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   const t=actx.currentTime,o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();
   o.type='sawtooth';f.type='lowpass';f.frequency.value=260;
-  o.frequency.setValueAtTime(up?30:120,t);o.frequency.exponentialRampToValueAtTime(up?110:24,t+(up?.35:.6));
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+(up?.4:.65));
+  o.frequency.setValueAtTime(up?30:150,t);o.frequency.exponentialRampToValueAtTime(up?110:18,t+(up?.35:.5));
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(up?.05:.09,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+(up?.4:.55));
   o.connect(f).connect(g).connect(actx.destination);o.start(t);o.stop(t+.7);
 }catch{}}
 async function startStop(){
@@ -2832,7 +2844,7 @@ async function startStop(){
     if(motor){
       const playing=liftTarget===0&&!st.paused;
       motor=false;motorSfx(false);
-      if(playing){braking=true;fxRate(.05,700);await rampSpot(vol,0,650);try{await player.pause()}catch{};braking=false;await sleep(80);try{player.setVolume(vol)}catch{};save()}
+      if(playing){braking=true;brakeSfx();fxRate(.03,520,true);await rampSpot(vol,0,460,2.6);try{await player.pause()}catch{};braking=false;await sleep(80);try{player.setVolume(vol)}catch{};save()}
     }else{
       motor=true;motorSfx(true);
       if(liftTarget===0&&!pendingFlip){
