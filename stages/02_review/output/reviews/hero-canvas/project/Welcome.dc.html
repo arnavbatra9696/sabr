@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog welcome screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#1d1a15}a:hover{color:#000}
+.photo{background:url(/_blob/647c503fc82723e5400ab3e528d1dbaf) 50% 48%/cover no-repeat}
+</style>
+</helmet>
+<section style="width: 1440px; height: 900px; overflow: hidden; background: #0b0a09; font-family: 'Space Grotesk', sans-serif; display: grid; grid-template-columns: 1fr 620px">
+<div class="photo" style="position: relative">
+<div style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11,10,9,.9), rgba(11,10,9,0) 52%)"></div>
+<div style="position: absolute; left: 56px; bottom: 52px; font-family: 'EB Garamond', serif; font-style: italic; font-size: 96px; line-height: .9; letter-spacing: -.03em; color: #efe8da">Whole records,<br>front to back</div>
+</div>
+<div style="background: #eee8dc; color: #1d1a15; padding: 48px 72px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #5f574a"><span style="font-size: 22px; font-weight: 600; color: #1d1a15">analog</span><span>Hello · 1 of 4</span></div>
+<div style="display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 62px; line-height: 1; letter-spacing: -.02em">Put a whole record on</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #4d463b">analog turns your Spotify into a turntable. Pick a record, drop the needle, and it plays in the order the artist chose.</p>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; font-size: 15px; line-height: 1.5">
+<li style="border-top: 1px solid #cfc6b4; padding: 16px 0"><b>A laptop or desktop</b><br><span style="color: #5f574a">Chrome, Edge or Firefox.</span></li>
+<li style="border-top: 1px solid #cfc6b4; padding: 16px 0"><b>Spotify Premium</b><br><span style="color: #5f574a">Spotify only plays in browsers for Premium accounts.</span></li>
+<li style="border-top: 1px solid #cfc6b4; border-bottom: 1px solid #cfc6b4; padding: 16px 0"><b>A free Spotify developer app</b><br><span style="color: #5f574a">About two minutes, once. I'll walk you through it.</span></li>
+</ul>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; color: #5f574a">Built by Arnav</span>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #f6ebdd; background: #8b2414; border: 0; border-radius: 999px; height: 56px; padding: 0 34px">Start setup →</button>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

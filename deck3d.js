@@ -140,34 +140,37 @@ const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
 logo.onload=()=>decal.userData.draw();document.fonts?.ready.then(()=>decal.userData.draw());decal.userData.draw();
 const decalPlane=mesh(new THREE.PlaneGeometry(10,7.74),new THREE.MeshStandardMaterial({map:decal,transparent:true,roughness:.7,depthWrite:false}));
 decalPlane.rotation.x=-Math.PI/2;decalPlane.position.set(0,.002,.0);decalPlane.renderOrder=1;deck.add(decalPlane);
+/* p122: shadow catcher just above the plinth top. The plinth is near-black, so the key light's own shadow barely changes it;
+   this layer darkens only where something blocks the key, giving the controls a real, directional cast shadow */
+const shCatch=new THREE.Mesh(new THREE.PlaneGeometry(9.9,7.64),new THREE.ShadowMaterial({opacity:.5,depthWrite:false}));shCatch.rotation.x=-Math.PI/2;shCatch.position.y=.0026;shCatch.receiveShadow=true;shCatch.renderOrder=2;deck.add(shCatch);
 
 /* baked occlusion: where a part meets the plinth the light is blocked from every side, so the surface darkens
    in a soft pool around its foot. Real-time AO would cost a second pass every frame; these never change. */
 const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);
-  g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.55,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+  g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(.45,'rgba(0,0,0,.42)');g.addColorStop(.72,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const aoMat=new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,color:0});
 function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),op===1?aoMat:aoMat.clone());if(op!==1)m.material.opacity=op;m.rotation.x=-Math.PI/2;m.position.set(p.x,.003,p.z);m.renderOrder=2;deck.add(m);return m}
 
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
-const prof=[[0,.02],[3.52,.02],[3.575,.06],[3.575,.08],[3.372,.283],[3.36,.30],[3.35,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
+const prof=[[0,.02],[3.427,.02],[3.455,.06],[3.455,.08],[3.3535,.283],[3.3475,.30],[3.3425,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 {const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
-const rim=mesh(new THREE.CylinderGeometry(3.388,3.588,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.75}));rim.position.y=.18;platter.add(rim);
+const rim=mesh(new THREE.CylinderGeometry(3.3615,3.4615,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.95}));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
-const chamferGeo=new THREE.LatheGeometry([[3.335,.335],[3.393,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
+const chamferGeo=new THREE.LatheGeometry([[3.325,.335],[3.364,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
 const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
 /* p113: the platter's shadow on the plinth fades out softly, darkest right at its foot, offset a touch away from the key light */
 const platShTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256),f=r=>r/4.1;
-  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.28),'rgba(0,0,0,0)');g.addColorStop(f(3.36),'rgba(0,0,0,.62)');g.addColorStop(f(3.5),'rgba(0,0,0,.3)');g.addColorStop(f(3.75),'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.36),'rgba(0,0,0,0)');g.addColorStop(f(3.44),'rgba(0,0,0,.66)');g.addColorStop(f(3.56),'rgba(0,0,0,.3)');g.addColorStop(f(3.8),'rgba(0,0,0,.07)');g.addColorStop(1,'rgba(0,0,0,0)');
   x.fillStyle=g;x.fillRect(0,0,512,512);return new THREE.CanvasTexture(c)})();
 const platShadow=mesh(new THREE.PlaneGeometry(8.2,8.2),new THREE.MeshBasicMaterial({map:platShTex,transparent:true,depthWrite:false,color:0}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.renderOrder=2;platShadow.position.set(PC.x+.05,.004,PC.z-.04);deck.add(platShadow);
 
@@ -350,9 +353,12 @@ tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
 lamp.add(mesh(bevCyl(.17,.19,.08,32),M.satin).translateY(.04));
-const lens=mesh(new THREE.SphereGeometry(.1,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4020,emissiveIntensity:0,roughness:.2}));lens.position.y=.08;lamp.add(lens);
+const lensGlow=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGradient(w*.5,h*.46,0,w/2,h/2,w/2);g.addColorStop(0,'#ffe2c8');g.addColorStop(.18,'#ff7a48');g.addColorStop(.5,'#d81e08');g.addColorStop(.85,'#5a0602');g.addColorStop(1,'#2a0201');x.fillStyle=g;x.fillRect(0,0,w,h)});
+const lens=mesh(new THREE.SphereGeometry(.1,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x2a0604,emissive:0xffffff,emissiveMap:lensGlow,emissiveIntensity:0,roughness:.06,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.2}));lens.scale.y=.55;lens.position.y=.08;lamp.add(lens);
+{const bz=mesh(new THREE.TorusGeometry(.105,.014,12,64),M.chrome);bz.rotation.x=Math.PI/2;bz.position.y=.082;lamp.add(bz)}
 /* the strobe light sits right over the lens, so its pool on the plinth is centred on the lamp */
-const strobeLight=new THREE.PointLight(0xff3c18,0,2.4,1.8);strobeLight.position.set(lampP.x,.3,lampP.z);deck.add(strobeLight);
+const strobeLight=new THREE.SpotLight(0xff2a10,0,2.4,.78,1,1.4);strobeLight.position.set(lampP.x,.16,lampP.z);deck.add(strobeLight);
+{const d=new THREE.Vector3(PC.x-lampP.x,0,PC.z-lampP.z);const L=d.length();d.normalize();strobeLight.target.position.set(lampP.x+d.x*(L-3.41*PS),.2,lampP.z+d.z*(L-3.41*PS));deck.add(strobeLight.target)}
 // anti-skate dial
 const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
@@ -470,8 +476,8 @@ window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
-aoPool(PC,3.95*PS,.75);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
-aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
+aoPool(PC,3.95*PS,.75);aoPool(PV,.95);aoPool(restP,.15,.8);aoPool(cueP,.34,.85);aoPool(adP,.44,.7);aoPool(spP,.38);aoPool(lampP,.25);aoPool(asP,.37);const slAo=aoPool(slCap.position,.3,.6);
+aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
@@ -527,8 +533,8 @@ function frame(now){
   // strobe: with the lamp on and the platter locked at 33⅓, the dots look frozen
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
-  lens.material.emissiveIntensity+=((on?1.3:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
-  strobeLight.intensity=lens.material.emissiveIntensity*.55;
+  lens.material.emissiveIntensity+=((on?1.15:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
+  strobeLight.intensity=lens.material.emissiveIntensity*.9;
   leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
@@ -555,7 +561,7 @@ function frame(now){
   stepDial(S.cw,dt,{p:PV});
   stepDial(S.speed,dt,{p:spP});spKnob.rotation.y=-(-40+S.speed.a*40)*deg;
   leds.t8.material.emissiveIntensity=tempoR===8?2:0;leds.t16.material.emissiveIntensity=tempoR===16?2:0;
-  stepSlider(S.sl,dt);const sz=slBot.z+(slTop.z-slBot.z)*S.sl.p;slCap.position.set(slTop.x,0,sz);
+  stepSlider(S.sl,dt);const sz=slBot.z+(slTop.z-slBot.z)*S.sl.p;slCap.position.set(slTop.x,0,sz);slAo.position.set(slTop.x,.003,sz);
   if(adapterPop>0){adapterPop=Math.max(0,adapterPop-dt*3.2);puck.position.y=.05+Math.sin(adapterPop*Math.PI)*.12;puckHub.position.y=puck.position.y+.01}
   // keep the flip prompt over the record
   if(flipBtn&&!flipBtn.hidden){const p=toScreen(new THREE.Vector3(PC.x,.5,PC.z)),r=wrap.getBoundingClientRect();flipBtn.style.left=(p.x-r.left)+'px';flipBtn.style.top=(p.y-r.top)+'px'}

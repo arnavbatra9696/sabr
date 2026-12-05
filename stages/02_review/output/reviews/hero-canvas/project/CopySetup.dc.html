@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog copy sheet, setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#8b2414}a:hover{color:#5c150a}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid #cfc6b4;font-size:14px;line-height:1.45;overflow-wrap:break-word}
+th{font-weight:600}
+td:first-child{width:150px;font-weight:600}
+td:nth-child(2){color:#5f574a}
+</style>
+</helmet>
+<section style="width: 960px; height: 2700px; box-sizing: border-box; padding: 56px; background: #eee8dc; color: #1d1a15; font-family: 'Space Grotesk', sans-serif">
+<h1 style="margin: 0 0 8px; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 52px">Splash and setup</h1>
+<p style="margin: 0 0 28px; font-size: 15px; color: #5f574a">[Name] and other brackets are filled in by the app.</p>
+<table>
+<thead><tr><th style="width: 150px">Where</th><th>Now</th><th>New</th></tr></thead>
+<tbody>
+<tr><td>Splash line</td><td>Whole records, front to back</td><td>Keep</td></tr>
+<tr><td>Small screen, title</td><td>Desktop only, for now</td><td>Bring a bigger screen</td></tr>
+<tr><td>Small screen, body</td><td>Open analog on a laptop or desktop to play records front to back.</td><td>analog needs a laptop or desktop. The records will wait.</td></tr>
+<tr><td>Step names</td><td>Start · Your three · Your app · Connect</td><td>Hello · Your three · Your app · Spotify</td></tr>
+<tr><td>Welcome, small line</td><td>A small thing I built</td><td>Built by Arnav</td></tr>
+<tr><td>Welcome, title</td><td>Albums, front to back</td><td>Put a whole record on</td></tr>
+<tr><td>Welcome, body</td><td>A turntable for your Spotify. Pull a record, set the needle down, and the whole album plays in order.</td><td>analog turns your Spotify into a turntable. Pick a record, drop the needle, and it plays in the order the artist chose.</td></tr>
+<tr><td>Need: browser</td><td>A desktop browser. You're on [browser]. That works.</td><td>A laptop or desktop. [Browser] works. You're set.</td></tr>
+<tr><td>Browser not supported</td><td>Spotify's player doesn't run in [browser]. Open this page in Chrome, Edge or Firefox.</td><td>Spotify can't play in [browser]. Open analog in Chrome, Edge or Firefox.</td></tr>
+<tr><td>Need: Premium</td><td>Browser playback is Premium only.</td><td>Spotify only plays in browsers for Premium accounts.</td></tr>
+<tr><td>Need: app</td><td>A free Spotify app. About two minutes. I'll walk you through it.</td><td>A free Spotify developer app. About two minutes, once. I'll walk you through it.</td></tr>
+<tr><td>Welcome button</td><td>Set it up</td><td>Start setup</td></tr>
+<tr><td>Your three, title</td><td>Three records you'd never skip</td><td>Name three records you'd play all the way through</td></tr>
+<tr><td>Your three, body</td><td>They'll be waiting in a crate of your own.</td><td>They go in your own crate, first in line.</td></tr>
+<tr><td>Field and hint</td><td>Album, artist · Like Blonde, Frank Ocean</td><td>Album and artist · Try Blonde, Frank Ocean</td></tr>
+<tr><td>Buttons</td><td>Skip for now · Continue · Put them in my crate</td><td>Keep</td></tr>
+<tr><td>App step, title</td><td>Make your Spotify app</td><td>Make your free Spotify app</td></tr>
+<tr><td>App step, body</td><td>It's free. Keep this tab open while you make it.</td><td>Four moves, about two minutes. Keep this tab open.</td></tr>
+<tr><td>Move 1</td><td>Open the Spotify developer dashboard. Use the account you'll listen on, then Create app.</td><td>Open Spotify's developer dashboard. Sign in with the account you listen on, then choose Create app.</td></tr>
+<tr><td>Move 2</td><td>Add this redirect URI. Any name works. This has to match exactly.</td><td>Paste in this redirect URI. Name the app anything. This line has to match exactly.</td></tr>
+<tr><td>Move 3</td><td>Tick Web API and Web Playback SDK, then save</td><td>Keep</td></tr>
+<tr><td>Move 4</td><td>Paste your Client ID. Under Basic Information. Not a password, and it stays in this browser.</td><td>Bring your Client ID back here. It's under Basic Information. It isn't a password, and it stays in this browser.</td></tr>
+<tr><td>Empty field error</td><td>Paste your Client ID to carry on.</td><td>Paste your Client ID to continue.</td></tr>
+<tr><td>Wrong ID error</td><td>That isn't a Client ID yet. It's 32 letters and numbers, under Basic Information.</td><td>That doesn't look like a Client ID. Copy the 32 letters and numbers under Basic Information.</td></tr>
+<tr><td>Other route</td><td>Rather not make an app? Ask me to add you</td><td>Skip the setup: ask me for a spot</td></tr>
+<tr><td>Other route, body</td><td>I can add you to my app's guest list instead. Spotify caps it at a handful of people, so it can take me a little while.</td><td>I can add you to my app instead. Spotify only allows a few people, so it may take me a while. Send me the email on your Spotify account (Account, then Edit profile).</td></tr>
+<tr><td>Other route, buttons</td><td>Copy a message to send me · I'm already on your guest list</td><td>Copy a message to me · I already have a spot</td></tr>
+<tr><td>Connect, title</td><td>Connect your Spotify</td><td>Last step: say yes on Spotify</td></tr>
+<tr><td>Connect, body</td><td>Say yes on Spotify and you'll land back here.</td><td>You'll land back here with the crates out.</td></tr>
+<tr><td>Permissions</td><td>analog can · analog can't</td><td>analog will · analog never will</td></tr>
+<tr><td>Connect error help</td><td>Redirect URI or client invalid? Go back and check both.</td><td>Spotify says something is invalid? Go back and check your Client ID and redirect URI.</td></tr>
+<tr><td>Connect button</td><td>Log in with Spotify · Opening Spotify…</td><td>Keep</td></tr>
+</tbody>
+</table>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

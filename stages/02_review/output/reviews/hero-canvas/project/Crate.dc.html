@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog crate screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#efe8da}a:hover{color:#fff}
+</style>
+</helmet>
+<section style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0b0a09; color: #efe8da; font-family: 'Space Grotesk', sans-serif">
+<nav aria-label="Crates" style="position: absolute; left: 56px; right: 56px; top: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<button style="font: 500 15px 'Space Grotesk', sans-serif; text-align: left; color: #c9c0b0; background: #1a1712; border: 0; border-radius: 0 0 12px 12px; height: 52px; padding: 0 22px">01 · Your crate</button>
+<button aria-current="page" style="font: 600 15px 'Space Grotesk', sans-serif; text-align: left; color: #1d1a15; background: #eee8dc; border: 0; border-radius: 0 0 12px 12px; height: 68px; padding: 0 22px">02 · Arnav's crate</button>
+<button style="font: 500 15px 'Space Grotesk', sans-serif; text-align: left; color: #c9c0b0; background: #1a1712; border: 0; border-radius: 0 0 12px 12px; height: 52px; padding: 0 22px">03 · The classics</button>
+<button style="font: 500 15px 'Space Grotesk', sans-serif; text-align: left; color: #c9c0b0; background: #1a1712; border: 0; border-radius: 0 0 12px 12px; height: 52px; padding: 0 22px">04 · New and loved</button>
+</nav>
+<div style="position: absolute; left: 56px; right: 56px; top: 108px; display: flex; justify-content: space-between; align-items: flex-end">
+<div><h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 72px; line-height: 1">Arnav's crate</h1><p style="margin: 8px 0 0; font-size: 16px; color: #a89f90">The ones I keep going back to, oldest first</p></div>
+<button style="font: 500 15px 'Space Grotesk', sans-serif; color: #efe8da; background: transparent; border: 1px solid #4a4338; border-radius: 999px; height: 44px; padding: 0 22px">+ Add a record</button>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 170px; top: 322px; width: 330px; height: 330px; background: #2a251d; border-radius: 4px; transform: rotate(-4deg)"></div>
+<div aria-hidden="true" style="position: absolute; left: 940px; top: 322px; width: 330px; height: 330px; background: #2a251d; border-radius: 4px; transform: rotate(4deg)"></div>
+<div aria-hidden="true" style="position: absolute; left: 650px; top: 290px; width: 380px; height: 380px; border-radius: 50%; background: repeating-radial-gradient(circle, #100d0b 0 2px, #262019 3px, #100d0b 4px)"></div>
+<div style="position: absolute; left: 490px; top: 270px; width: 420px; height: 420px; box-sizing: border-box; background: #d9cfba; color: #1d1a15; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 30px 60px #000">
+<div style="font-family: 'EB Garamond', serif; font-style: italic; font-size: 52px; line-height: 1">Demo Album</div>
+<div style="font-size: 16px; margin-top: 6px">Test Artist</div>
+</div>
+<div style="position: absolute; left: 848px; top: 238px; width: 104px; height: 104px; border-radius: 50%; background: #8b2414; color: #f6ebdd; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.25; transform: rotate(10deg)">Not played<br>yet</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 48px; display: flex; flex-direction: column; align-items: center; gap: 22px">
+<div style="font-size: 15px; color: #a89f90">5 tracks · flip through with ← →</div>
+<div style="display: flex; gap: 16px">
+<button aria-label="Previous record" style="font: 500 20px 'Space Grotesk', sans-serif; color: #efe8da; background: transparent; border: 1px solid #4a4338; border-radius: 50%; width: 56px; height: 56px">←</button>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #f6ebdd; background: #8b2414; border: 0; border-radius: 999px; height: 56px; width: 220px">Put it on</button>
+<button aria-label="Next record" style="font: 500 20px 'Space Grotesk', sans-serif; color: #efe8da; background: transparent; border: 1px solid #4a4338; border-radius: 50%; width: 56px; height: 56px">→</button>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

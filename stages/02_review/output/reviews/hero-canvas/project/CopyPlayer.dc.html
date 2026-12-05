@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog copy sheet, player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#8b2414}a:hover{color:#5c150a}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid #cfc6b4;font-size:14px;line-height:1.45;overflow-wrap:break-word}
+th{font-weight:600}
+td:first-child{width:150px;font-weight:600}
+td:nth-child(2){color:#5f574a}
+</style>
+</helmet>
+<section style="width: 960px; height: 2700px; box-sizing: border-box; padding: 56px; background: #eee8dc; color: #1d1a15; font-family: 'Space Grotesk', sans-serif">
+<h1 style="margin: 0 0 8px; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 52px">Player and finish</h1>
+<p style="margin: 0 0 28px; font-size: 15px; color: #5f574a">The live captions about songs left on a side already sound right. Keep them.</p>
+<table>
+<thead><tr><th style="width: 150px">Where</th><th>Now</th><th>New</th></tr></thead>
+<tbody>
+<tr><td>Leave player</td><td>Back to the shelf</td><td>Back to the crates</td></tr>
+<tr><td>Top tag</td><td>No skipping · No scrubbing</td><td>No skips, no scrubbing. Sit back.</td></tr>
+<tr><td>Needle button</td><td>Set the needle down · Lift the needle</td><td>Keep</td></tr>
+<tr><td>Flip pending</td><td>Flip the record first · Flip to side B</td><td>Flip it to carry on · Flip to side B</td></tr>
+<tr><td>Side finished</td><td>Side complete · Flip the record</td><td>Side A is done. Flip it</td></tr>
+<tr><td>Loading a record</td><td>Pulling the record…</td><td>Keep</td></tr>
+<tr><td>Resume question</td><td>Pick up at Side B, track [n]? · Pick up · Start over</td><td>You stopped at side B, track [n]. · Resume · Start from side A</td></tr>
+<tr><td>Swap records, label</td><td>Needle's down</td><td>Keep</td></tr>
+<tr><td>Swap records, title</td><td>This one is still playing</td><td>Swap records?</td></tr>
+<tr><td>Swap records, body</td><td>You're on track [n] of [total] of [name]. [Next] can go on after it.</td><td>[Name] is on track [n] of [total]. [Next] can go on after it.</td></tr>
+<tr><td>Stop playing</td><td>Stop this record? · You're on track [n] of [total] of [name]. Your place is saved.</td><td>Keep</td></tr>
+<tr><td>Swap buttons</td><td>Play it next · Keep listening · Hold to lift the needle</td><td>Keep</td></tr>
+<tr><td>Tried to skip</td><td>No skipping. Back where you were.</td><td>No skips here. Taking you back.</td></tr>
+<tr><td>Speed buttons</td><td>Albums spin at 33⅓. Staying put.</td><td>Records here only spin at 33⅓.</td></tr>
+<tr><td>Auto-flip on</td><td>Auto-flip on. Each side turns over and plays on its own.</td><td>Auto-flip is on. Sides turn over by themselves.</td></tr>
+<tr><td>Auto-flip off</td><td>Auto-flip off. You'll hear a chime when a side ends.</td><td>Auto-flip is off. A chime tells you when to flip.</td></tr>
+<tr><td>Crossfade warning</td><td>Spotify's Crossfade is on, so it cuts the end of every track. Turn it off in Spotify's settings, under Playback.</td><td>Spotify's Crossfade is cutting off song endings. Turn it off in Spotify: Settings, then Playback.</td></tr>
+<tr><td>Not Premium</td><td>Spotify only plays in a browser for Premium accounts, so this one can't play here.</td><td>This account can't play here. Spotify needs Premium to play in a browser.</td></tr>
+<tr><td>Player failed</td><td>Spotify's player didn't start. Reload the page, and if it still won't, try Chrome or Edge.</td><td>Spotify's player didn't start. Reload the page. Still stuck? Try Chrome or Edge.</td></tr>
+<tr><td>Record refused</td><td>Spotify won't play this one. Try another record.</td><td>Keep</td></tr>
+<tr><td>Not ready</td><td>Spotify isn't ready yet. Try again in a moment.</td><td>Keep</td></tr>
+<tr><td>Playback failed</td><td>Playback didn't start. Check that Spotify Premium is active, then try again.</td><td>Keep</td></tr>
+<tr><td>Finish, title</td><td>Played front to back</td><td>That's the whole record</td></tr>
+<tr><td>Finish, details</td><td>[Name] · [n] tracks · [time]</td><td>Keep</td></tr>
+<tr><td>Stamp names</td><td>First spin · Back for more · After hours · No lifts · Crate cleared · [n]th record</td><td>Keep</td></tr>
+<tr><td>Note field</td><td>One line for the sleeve: how did it land?</td><td>Write one line on the sleeve. How was it?</td></tr>
+<tr><td>Finish buttons</td><td>Put on [name] · Play it again · Back to the shelf</td><td>Put on [name] · Play it again · Back to the crates</td></tr>
+</tbody>
+</table>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

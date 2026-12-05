@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog player screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#efe8da}a:hover{color:#fff}
+</style>
+</helmet>
+<section style="width: 1440px; height: 900px; overflow: hidden; background: #0b0a09; color: #efe8da; font-family: 'Space Grotesk', sans-serif; display: grid; grid-template-columns: 1fr 460px">
+<div style="position: relative; background: radial-gradient(560px 460px at 50% 48%, #2e2314, #0b0a09 100%)">
+<button style="position: absolute; left: 40px; top: 32px; font: 500 15px 'Space Grotesk', sans-serif; color: #efe8da; background: transparent; border: 1px solid #4a4338; border-radius: 999px; height: 44px; padding: 0 20px">← Back to the crates</button>
+<div aria-hidden="true" style="position: absolute; left: 190px; top: 112px; width: 600px; height: 600px; border-radius: 50%; background: repeating-radial-gradient(circle, #0f0d0a 0 2px, #231d16 3px, #0f0d0a 4px); box-shadow: 0 0 0 2px #7d643b, 0 40px 80px #000">
+<div style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 7%, rgba(232,196,128,.24) 12%, transparent 18% 57%, rgba(232,196,128,.18) 62%, transparent 68%)"></div>
+<div style="position: absolute; left: 195px; top: 195px; width: 210px; height: 210px; border-radius: 50%; background: #8b2414"></div>
+<div style="position: absolute; left: 0; right: 0; top: 230px; text-align: center; font-family: 'EB Garamond', serif; font-style: italic; font-size: 22px">Side A</div>
+<div style="position: absolute; left: 292px; top: 292px; width: 16px; height: 16px; border-radius: 50%; background: #eee8dc"></div>
+</div>
+<svg aria-hidden="true" width="980" height="900" viewBox="0 0 980 900" style="position: absolute; left: 0; top: 0"><circle cx="852" cy="168" r="40" fill="#1a1712" stroke="#c9a35b" stroke-width="2"/><path d="M852 168 L840 420 L722 548" fill="none" stroke="#d9cfba" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="690" y="536" width="50" height="30" rx="4" transform="rotate(40 715 551)" fill="#c9a35b"/></svg>
+<div style="position: absolute; left: 0; right: 0; bottom: 48px; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<div style="font-size: 16px; color: #c9c0b0">Three more songs on side A</div>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #f6ebdd; background: #8b2414; border: 0; border-radius: 999px; height: 56px; width: 240px">Lift the needle</button>
+</div>
+</div>
+<aside style="background: #eee8dc; color: #1d1a15; padding: 48px 44px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div><h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 56px; line-height: 1">Demo Album</h1><p style="margin: 8px 0 0; font-size: 16px; color: #5f574a">Test Artist · 5 tracks</p></div>
+<div style="font-size: 17px">
+<div style="font-size: 14px; font-weight: 600; padding-bottom: 10px">Side A</div>
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #cfc6b4; color: #5f574a"><span>1</span><span>Opening</span></div>
+<div style="display: flex; gap: 16px; padding: 14px 12px; margin: 0 -12px; background: #1d1a15; color: #eee8dc; border-radius: 6px"><span>2</span><b>Slow Burn</b><span style="margin-left: auto; color: #c9a35b">Playing</span></div>
+<div style="display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #cfc6b4"><span>3</span><span>Interlude</span></div>
+<div style="font-size: 14px; font-weight: 600; padding: 28px 0 10px">Side B</div>
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #cfc6b4"><span>4</span><span>Peak</span></div>
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #cfc6b4; border-bottom: 1px solid #cfc6b4"><span>5</span><span>Closer</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5f574a">No skips, no scrubbing. Sit back.</p>
+</aside>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

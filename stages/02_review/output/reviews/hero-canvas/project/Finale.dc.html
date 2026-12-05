@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog finished record screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#1d1a15}a:hover{color:#000}
+</style>
+</helmet>
+<section style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0b0a09; color: #1d1a15; font-family: 'Space Grotesk', sans-serif">
+<div aria-hidden="true" style="position: absolute; left: 120px; top: -150px; width: 1200px; height: 1200px; border-radius: 50%; background: repeating-radial-gradient(circle, #0d0b09 0 3px, #1b1712 4px, #0d0b09 6px)"></div>
+<div style="position: absolute; left: 380px; top: 70px; width: 680px; height: 760px; box-sizing: border-box; background: #eee8dc; border-radius: 6px; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 40px 90px #000">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 14px; color: #5f574a">Side B · run-out groove</div>
+<h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 68px; line-height: .98; letter-spacing: -.02em">That's the whole record</h1>
+<p style="margin: 0; font-size: 17px; color: #4d463b">Demo Album · 5 tracks, front to back</p>
+</div>
+<div style="display: flex; align-items: center; gap: 32px">
+<div style="width: 168px; height: 168px; flex: none; box-sizing: border-box; border-radius: 50%; border: 4px solid #8b2414; outline: 1px solid #8b2414; outline-offset: 5px; color: #8b2414; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 24px; font-weight: 600; line-height: 1.15; transform: rotate(-9deg)">First<br>spin</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.5">Your first record, front to back.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="line" style="font-size: 15px; font-weight: 600">Write one line on the sleeve. How was it?</label>
+<input id="line" type="text" style="font: 400 17px 'Space Grotesk', sans-serif; color: #1d1a15; background: transparent; border: 0; border-bottom: 2px solid #1d1a15; height: 48px; padding: 0">
+</div>
+<div style="display: flex; gap: 12px">
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #f6ebdd; background: #8b2414; border: 0; border-radius: 999px; height: 56px; padding: 0 30px">Back to the crates</button>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #1d1a15; background: transparent; border: 1px solid #8d8371; border-radius: 999px; height: 56px; padding: 0 28px">Play it again</button>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
