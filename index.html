@@ -742,7 +742,12 @@ body.film::before{display:none}
   background:linear-gradient(to top,var(--paper) 30%,color-mix(in srgb,var(--paper) 70%,transparent) 55%,transparent);
   transition:opacity .3s ease-out,translate .3s ease-out}
 /* p97: no backdrop blur here, it smeared the tracklist text. The paper gradient alone does the fade */
-.scrollCue::before{display:none}
+/* p109: the fade spans the whole frame. It takes the panel's real padding (sides and bottom differ in the player) and
+   the same paper texture, faded in with a mask, so no edge shows */
+.scrollCue{background:none}
+.scrollCue::before{content:"";position:absolute;inset:0;z-index:-1;display:block;background-color:var(--paper);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  -webkit-mask-image:linear-gradient(to top,#000 38%,transparent);mask-image:linear-gradient(to top,#000 38%,transparent)}
+body.focus .scrollCue{margin:-112px calc(-1 * var(--dp)) calc(-1 * var(--fy));bottom:calc(-1 * var(--fy))}
 .scrollCue.off{opacity:0;translate:0 8px}
 .scrollCue button{pointer-events:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
   background:color-mix(in srgb,var(--paper) 80%,#fff);border:1px solid rgba(29,26,21,.14);box-shadow:0 4px 12px -4px rgba(60,42,14,.35);
