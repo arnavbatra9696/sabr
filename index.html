@@ -2693,7 +2693,7 @@ async function openAlbum(a,o={}){
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
     tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
-    total=t0;album=a;cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
+    total=t0;album=a;try{noteSpin(a)}catch{};cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
     st={pos:0,paused:true,ts:Date.now()};
     $('#labelImg').setAttribute('href',a.cover||'');accentFrom(a.cover);if(a.cover)ls.set('ftb:lastCover',JSON.stringify(a.cover));
@@ -2930,7 +2930,7 @@ function pickStamp(d,T,C){
   return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
 }
 async function finish(){
-  if(finished)return;finished=true;
+  if(finished)return;finished=true;try{noteFull(album)}catch{}
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
   const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();ls.set('ftb:done:'+album.id,JSON.stringify(d));
@@ -3167,15 +3167,52 @@ function wxMood(){
   if(c<=1&&!wx.day)return'Clear night.';
   return'';
 }
+/* p101: personal greeting and caption. Built from what the page knows: name, hour, weekday, weather,
+   how long since the last visit, and this visitor's own history with the record. Picked once per hour per record, so it doesn't flicker */
+function spinsGet(){try{return JSON.parse(localStorage.getItem('ftb:spins')||'{}')||{}}catch{return{}}}
+function spinsSet(m){try{localStorage.setItem('ftb:spins',JSON.stringify(m))}catch{}}
+let spinPrev=null;
+function noteSpin(a){if(!a?.id)return;const m=spinsGet(),r=m[a.id]||{opens:0,full:0,last:0,prev:0},now=Date.now();
+  if(r.last&&now-r.last<30*60e3){spinPrev={opens:r.opens-1,last:r.prev,full:r.full};r.last=now}   /* a reload, not a new listen */
+  else{spinPrev={opens:r.opens,last:r.last,full:r.full};r.prev=r.last;r.opens++;r.last=now}
+  m[a.id]=r;spinsSet(m)}
+function noteFull(a){if(!a?.id)return;const m=spinsGet(),r=m[a.id]||{opens:1,full:0,last:Date.now(),prev:0};r.full++;m[a.id]=r;spinsSet(m)}
+let visitGap=(()=>{try{let g=sessionStorage.getItem('ftb:vgap');if(g==null){const p=+localStorage.getItem('ftb:lastVisit')||0;g=p?String((Date.now()-p)/864e5):'-1';sessionStorage.setItem('ftb:vgap',g)}
+  localStorage.setItem('ftb:lastVisit',Date.now());return +g}catch{return 0}})();
+function ago(ts){const d=Math.floor((Date.now()-ts)/864e5);return d<1?'earlier today':d<2?'yesterday':d<7?d+' days ago':d<14?'last week':d<60?Math.round(d/7)+' weeks ago':Math.round(d/30)+' months ago'}
+function ordN(n){const v=n%100;return n+(v>10&&v<14?'th':['th','st','nd','rd'][n%10]||'th')}
+function clip(t,n){return t.length>n?t.slice(0,n-1).trim()+'…':t}
+function hashS(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function wxKind(){if(!wx)return'';const c=wx.code;return c>=95?'storm':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':(c>=71&&c<=77)||c===85||c===86?'snow':c===45||c===48?'fog':''}
+function greeting(nm){
+  const t=new Date(),h=t.getHours(),d=t.getDay(),N=x=>nm?x+', '+nm:x,c=[];
+  const part=h<5?'night':h<12?'morning':h<17?'afternoon':h<22?'evening':'night',Part=part[0].toUpperCase()+part.slice(1);
+  if(visitGap<0)return N('Hi');                                   /* first visit: keep it simple */
+  if(visitGap>14)return N('Been a while');
+  if(visitGap>4)c.push(N('Welcome back'));
+  if(h<5)c.push(N('Up late'),N('Still up'),N('Late one'));
+  else if(h<8)c.push(N('Early start'),N('Morning'));
+  else if(h>=22)c.push(N('Late one'),N('Night session'));
+  else c.push(N('Good '+part),N(Part));
+  if(d===5&&h>=17)c.push(N('Friday night'));
+  if((d===6||d===0)&&h>=8&&h<12)c.push(N((d===6?'Saturday':'Sunday')+' morning'));
+  if(d===0&&h>=12&&h<18)c.push(N('Slow Sunday'));
+  const k=wxKind();if(k==='rain'&&h>=8)c.push(N('Rainy '+part));if(k==='snow')c.push(N('Snow day'));
+  if(spinPrev&&spinPrev.opens>0&&spinPrev.last&&Date.now()-spinPrev.last<3*864e5)c.push(N('Back for more'));
+  return c[hashS(t.toDateString()+h+(album?.id||''))%c.length]}
 function recLine(){
   if(!album||!tracks.length||!sides.length)return'Let it play out.';
   const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
-  if(finished)return`That was ${album.name}, front to back.`;
+  if(finished){const f=(spinsGet()[album.id]||{}).full||1;return`That was ${album.name}, front to back. `+(f>1?`Your ${ordN(f)} time all the way through.`:'Your first time all the way through.')}
   if(pendingFlip)return`${sn} is done. Time to flip.`;
   const left=sd.to-cur,last=side===sides.length-1;
-  if(cur===sd.from&&est()<25)return !two?`${album.name}, from the top.`:side===0?`${sn} of ${album.name}, from the top.`:`${sn} of ${album.name}. The second half starts here.`;
+  if(cur===sd.from&&est()<25){
+    if(side===0&&spinPrev&&spinPrev.opens>0&&spinPrev.last)return`Back to ${album.name}. Last spun ${ago(spinPrev.last)}.`;
+    return !two?`${album.name}${album.artist?' by '+album.artist:''}, from the top.`:side===0?`${sn} of ${album.name}, from the top.`:`${sn} of ${album.name}. The second half starts here.`}
   if(!left)return last?'Last song. Stay for the run-out groove.':`Last song on ${sl}. The flip is next.`;
-  return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
+  const nx=tracks[cur+1]?.title;if(!nx)return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
+  if(left===1)return`Up next, ${clip(nx,30)}. `+(last?'Then the run-out.':'Then the flip.');
+  return`Up next, ${clip(nx,30)}. ${left} more`+(two?' on '+sl:'')+'.';
 }
 function wxLine(){return[wxMood(),recLine()].filter(Boolean).join(' ')}
 /* changes text with a short blur-masked fade-up; first fill and reduced motion just set it */
@@ -3188,7 +3225,7 @@ function fInfoTick(){
   $('#fTime').textContent=pad(h)+':'+pad(t.getMinutes());
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
-  swapText($('#fHi'),nm?part+', '+nm:part);swapText($('#fLine'),wxLine());
+  swapText($('#fHi'),greeting(nm));swapText($('#fLine'),wxLine());
   const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(' · ');
 }
 setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},5000);
