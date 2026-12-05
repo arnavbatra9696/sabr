@@ -3252,6 +3252,11 @@ function greeting(nm){
   const k=wxKind();if(k==='rain'&&h>=8)c.push(N('Rainy '+part));if(k==='snow')c.push(N('Snow day'));
   if(spinPrev&&spinPrev.opens>0&&spinPrev.last&&Date.now()-spinPrev.last<3*864e5)c.push(N('Back for more'));
   return c[hashS(t.toDateString()+h+(album?.id||''))%c.length]}
+/* p116: "Me and My Bitch - 2005 Remaster" -> "Me and My Bitch". Strips remaster/version/edit tails and featured-artist brackets */
+function cleanTitle(t){const o=(t||'').trim();let x=o.replace(/\s+[-–—]\s+[^-–—]*\b(remaster(ed)?|remix|mono|stereo|version|edit|live|demo|mix|bonus track|anniversary)\b.*$/i,'')
+  .replace(/\s*[\(\[](feat\.?|ft\.?|with)\s[^\)\]]*[\)\]]/ig,'').replace(/\s*[\(\[][^\)\]]*\b(remaster(ed)?|version|edit|mono|stereo|deluxe)\b[^\)\]]*[\)\]]/ig,'').trim();return x||o}
+/* long titles break at a word, never mid-word */
+function shortTitle(t,n=34){if(t.length<=n)return t;const c=t.slice(0,n);return c.slice(0,Math.max(c.lastIndexOf(' '),n-8)).replace(/[\s,;:–-]+$/,'')+'…'}
 function recLine(){
   if(!album||!tracks.length||!sides.length)return'Let it play out.';
   const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
@@ -3262,9 +3267,13 @@ function recLine(){
     if(side===0&&spinPrev&&spinPrev.opens>0&&spinPrev.last)return`Back to ${album.name}. Last spun ${ago(spinPrev.last)}.`;
     return !two?`${album.name}${album.artist?' by '+album.artist:''}, from the top.`:side===0?`${sn} of ${album.name}, from the top.`:`${sn} of ${album.name}. The second half starts here.`}
   if(!left)return last?'Last song. Stay for the run-out groove.':`Last song on ${sl}. The flip is next.`;
-  const nx=tracks[cur+1]?.title;if(!nx||left<1)return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
-  if(left===1)return`Up next, ${clip(nx,30)}. `+(last?'Then the run-out.':'Then the flip.');
-  return`Up next, ${clip(nx,30)}. ${left} more`+(two?' on '+sl:'')+'.';
+  /* p116: mid-side. The track name is already in the readout, so the caption talks about the side: how much is left, in songs and minutes.
+     It names the next song only in the last half minute of this one, with the title cleaned of "- 2005 Remaster" and the like */
+  const t=tracks[cur],rem=Math.max(0,t.dur-est()),nx=tracks[cur+1]?shortTitle(cleanTitle(tracks[cur+1].title)):'',end=last?'the run-out':'the flip';
+  if(rem<30&&nx)return left===1?`${nx} is next, then ${end}.`:`${nx} is next.`;
+  if(left===1)return`One more after this, then ${end}.`;
+  const mins=Math.max(1,Math.round((sd.start+sd.dur-(t.start+Math.min(est(),t.dur)))/60)),W=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+  return`${W[left]||left} more songs, about ${mins} minute${mins===1?'':'s'} left on ${two?sl:'the record'}.`;
 }
 function wxLine(){return[wxMood(),recLine()].filter(Boolean).join(' ')}
 /* changes text with a short blur-masked fade-up; first fill and reduced motion just set it */
