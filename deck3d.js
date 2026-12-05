@@ -280,9 +280,11 @@ const gimbal=mesh(new THREE.TorusGeometry(.2,.04,16,48),M.chrome);gimbal.rotatio
 function bez(p0,p1,p2,p3,t){const u=1-t;return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3}
 const pts=[];
 for(let i=0;i<=12;i++){const x=-46+106*i/12;pts.push([x,0])}
-for(let i=1;i<=24;i++){const t=i/24;pts.push([bez(60,145,160,245,t),bez(0,0,-30,-30,t)])}
-for(let i=1;i<=24;i++){const t=i/24;pts.push([bez(245,330,345,404,t),bez(-30,-30,0,0,t)])}
-const tubeCurve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x/100,.06*(1-(x+46)/450),z/100)));
+/* p124: the S ends at the back of the angled headshell (ARM_OFF toward the spindle), same path as the 2D arm */
+const aO=(typeof ARM_OFF==="number"?ARM_OFF:26)*deg,aL=typeof L==='number'?L:463,tE=[aL-26*Math.cos(aO),-26*Math.sin(aO)],tC=[tE[0]-40*Math.cos(aO),tE[1]-40*Math.sin(aO)];
+for(let i=1;i<=24;i++){const t=i/24;pts.push([bez(60,150,170,255,t),bez(0,0,-30,-30,t)])}
+for(let i=1;i<=24;i++){const t=i/24;pts.push([bez(255,325,tC[0],tE[0],t),bez(-30,-30,tC[1],tE[1],t)])}
+const tubeCurve=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x/100,.06*(1-(x+46)/(tE[0]+46)),z/100)));
 const tube=mesh(new THREE.TubeGeometry(tubeCurve,240,.036,20),M.chrome);armPitch.add(tube);
 // counterweight with a printed scale collar that turns with the dial
 const cwGroup=new THREE.Group();cwGroup.position.set(-.92,.06,0);armPitch.add(cwGroup);
@@ -294,7 +296,8 @@ const cwIdx=mesh(new THREE.BoxGeometry(.04,.02,.02),M.red);cwIdx.position.set(.3
 const stub=mesh(new THREE.CylinderGeometry(.06,.06,.4,24),M.chrome);stub.rotation.z=Math.PI/2;stub.position.set(-.5,.06,0);armPitch.add(stub);
 tag(cwGroup,'cw');
 // headshell + cartridge + stylus
-const hs=new THREE.Group();hs.position.set(4.26,0,0);armPitch.add(hs);
+const hsP=new THREE.Group();hsP.position.set(aL/100,0,0);hsP.rotation.y=-aO;armPitch.add(hsP);
+const hs=new THREE.Group();hs.position.set(-.04,0,0);hsP.add(hs);
 hs.add(mesh(new RoundedBoxGeometry(.58,.045,.3,3,.02),M.black));
 const lift_=new THREE.CatmullRomCurve3([new THREE.Vector3(-.2,0,-.12),new THREE.Vector3(-.26,.03,-.24),new THREE.Vector3(-.3,.08,-.34)]);
 hs.add(mesh(new THREE.TubeGeometry(lift_,20,.014,8),M.chrome));
@@ -305,7 +308,8 @@ const tip=mesh(new THREE.ConeGeometry(.01,.03,8),new THREE.MeshPhysicalMaterial(
 tag(armPitch,'arm');tag(cwGroup,'cw');
 shadowy(armPitch);
 // arm rest with its clip
-const restP=new THREE.Vector3(PV.x+2.75*Math.cos(REST*deg),0,PV.z+2.75*Math.sin(REST*deg));
+/* p124: under the tube, which runs .30 to the outside of the arm line at this point of the S */
+const restP=new THREE.Vector3(PV.x+2.75*Math.cos(REST*deg)+.30*Math.sin(REST*deg),0,PV.z+2.75*Math.sin(REST*deg)-.30*Math.cos(REST*deg));
 const rest=new THREE.Group();rest.position.copy(restP);deck.add(rest);
 rest.add(mesh(new THREE.CylinderGeometry(.06,.08,.62,20),M.satin).translateY(.31));
 const cradle=mesh(new RoundedBoxGeometry(.26,.1,.14,2,.03),M.black);cradle.position.y=.64;cradle.rotation.y=-REST*deg;rest.add(cradle);
