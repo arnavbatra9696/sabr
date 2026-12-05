@@ -1195,6 +1195,34 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 #setPanel #beatBtn{flex-wrap:wrap;row-gap:2px}
 #setPanel #beatBtn .bsS{flex-basis:100%;font:400 11px/1.2 var(--sans);color:var(--muted)}
 #setPanel #beatBtn .bsS:empty{display:none}
+/* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
+#gate .gWrap{justify-content:center;padding:40px 16px}
+#gate .gCol{width:min(540px,100%);gap:22px;padding:26px 32px 32px;border-radius:20px;overflow:hidden;
+  background:color-mix(in srgb,var(--bg) 84%,transparent);border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(0,0,0,.85);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:grid;grid-template-columns:1fr auto;align-content:start}
+#gate .gCol>*{grid-column:1 / -1}
+#gate .gCol>.gBrand{grid-column:1;align-self:center}
+#gate .gCol>.gSteps{grid-column:2;align-self:center}
+#gate .gSteps{gap:4px;align-items:center}
+#gate .gSteps li{padding:0;gap:0;font-size:0}
+#gate .gSteps li[hidden]{display:none}
+#gate .gSteps i{width:22px;height:4px;border-radius:2px;transition:background-color .35s ease,width .35s cubic-bezier(.22,1,.36,1)}
+#gate .gSteps li.on i{width:34px}
+#gate .gSteps::before{content:attr(data-n);white-space:pre;margin-right:8px;font:500 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+#gate .gStep h1:focus{outline:none}
+/* p104: a quiet, symmetric backdrop for the centred card: the turning record (built for the old split layout) is hidden,
+   the window photo sits dim and centred under an even vignette */
+#gateCv{visibility:hidden}
+#gate::before{left:50%;filter:saturate(.35) brightness(.42) contrast(1.02)}
+#gate::after{background:radial-gradient(ellipse 70% 80% at 50% 50%,transparent 0%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg) 100%)}
+#gate .gSteps li.done i{background:color-mix(in srgb,var(--brass) 55%,transparent)}
+#gate .gStep{gap:18px;animation:none}
+#gate .gStep h1{font-size:clamp(32px,3.2vw,42px);max-width:none}
+#gate .gStep .gLead{margin:0;max-width:none}
+#gate .gCol:not([data-step="1"]) .gKick,#gate .gStep:not([data-step="1"]) .gKick{display:none}
+#gate .gAct{margin-top:4px}
+#gate .gNav{justify-content:space-between}
+#gate .gFine:empty{display:none}
 </style>
 </head>
 <body class="dark">
@@ -1231,32 +1259,32 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
   <div class="gWrap">
     <div class="gCol">
       <a class="gBrand" href="./" aria-label="analog"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
-      <ol class="gSteps" aria-label="Setup progress"><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Your three</li><li data-s="3"><i></i>Your app</li><li data-s="4"><i></i>Connect</li></ol>
+      <ol class="gSteps" aria-label="Setup progress" data-n=""><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Your three</li><li data-s="3"><i></i>Your app</li><li data-s="4"><i></i>Connect</li></ol>
       <div class="gNote" id="gNote" role="status" hidden></div>
 
       <!-- step 1: who I am and what you need -->
       <section class="gStep" data-step="1" aria-labelledby="g1h">
         <p class="gKick" id="gKick">A small thing I built</p>
-        <h1 id="g1h">Albums, played front to back</h1>
-        <p class="gLead">I built analog because I kept skipping tracks. It's a turntable for your Spotify account: pull a record from my crates, set the needle down, and it plays the whole album in order, the way it was sequenced.</p>
-        <h2 class="gSub">Before you start</h2>
+        <h1 id="g1h">Albums, front to back</h1>
+        <p class="gLead">A turntable for your Spotify. Pull a record, set the needle down, and the whole album plays in order.</p>
+        <h2 class="gSub">You'll need</h2>
         <ul class="gNeeds">
           <li id="needBrowser"><span class="gDot"></span><div><b>A desktop browser</b><span>Checking your browser…</span></div></li>
-          <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Spotify only plays music inside a browser for Premium accounts.</span></div></li>
-          <li><span class="gDot"></span><div><b>A free Spotify app of your own</b><span>analog plays through it. I'll walk you through making one. It takes about two minutes.</span></div></li>
+          <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Browser playback is Premium only.</span></div></li>
+          <li><span class="gDot"></span><div><b>A free Spotify app</b><span>About two minutes. I'll walk you through it.</span></div></li>
         </ul>
-        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button><span class="gTime">About two minutes, once</span></div>
+        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button></div>
       </section>
 
       <!-- step 2: three records of their own, picked before any Spotify setup -->
       <section class="gStep" data-step="2" aria-labelledby="gPh" hidden>
         <p class="gKick">Step 2 of 4</p>
         <h1 id="gPh">Three records you'd never skip</h1>
-        <p class="gLead">Name three albums you'd play start to finish. They'll be waiting in a crate of your own when you get in.</p>
+        <p class="gLead">They'll be waiting in a crate of your own.</p>
         <ol class="gPicks" id="gPicks" aria-label="Your three records"></ol>
         <div class="gPickRow"><input id="gPickIn" list="gPickList" placeholder="Album, artist" autocomplete="off" spellcheck="false" aria-label="Album and artist" aria-describedby="gPickHint"><button class="gMini" id="gPickAdd">Add</button></div>
         <datalist id="gPickList"></datalist>
-        <p class="gFine" id="gPickHint">Type an album and its artist, like <b>Blonde, Frank Ocean</b>. Anything on Spotify works.</p>
+        <p class="gFine" id="gPickHint">Like <b>Blonde, Frank Ocean</b></p>
         <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn gGhost" id="gPickGo">Skip for now</button></div>
       </section>
 
@@ -1264,14 +1292,14 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
       <section class="gStep" data-step="3" aria-labelledby="g2h" hidden>
         <p class="gKick">Step 3 of 4</p>
         <h1 id="g2h">Make your Spotify app</h1>
-        <p class="gLead">It's free, and you won't have to wait on me. Keep this tab open while you do it.</p>
+        <p class="gLead">Free, and yours. Keep this tab open.</p>
         <ol class="gHow">
-          <li><div><b>Open the Spotify developer dashboard</b><span>Log in with the Spotify account you'll listen on, then choose <b>Create app</b>.</span>
+          <li><div><b>Open the Spotify developer dashboard</b><span>Use the account you'll listen on, then <b>Create app</b>.</span>
             <a class="gLink" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Open the dashboard</a></div></li>
-          <li><div><b>Add this redirect URI</b><span>Any app name and description work. The redirect URI has to match exactly.</span>
+          <li><div><b>Add this redirect URI</b><span>Any name works. This has to match exactly.</span>
             <div class="gCopyRow"><code id="redirect"></code><button class="gMini" id="gCopyUri">Copy</button></div></div></li>
-          <li><div><b>Tick Web API and Web Playback SDK, then save</b><span>They're under the question about which APIs you'll use.</span></div></li>
-          <li><div><b>Paste your Client ID</b><span>It's on your app's page under <b>Basic Information</b>, 32 letters and numbers. It isn't a password: it only tells Spotify which app is asking, and it stays in this browser.</span>
+          <li><div><b>Tick Web API and Web Playback SDK, then save</b></div></li>
+          <li><div><b>Paste your Client ID</b><span>Under <b>Basic Information</b>. Not a password, and it stays in this browser.</span>
             <input id="cid" placeholder="Your Client ID" autocomplete="off" spellcheck="false" aria-label="Your Spotify Client ID" aria-describedby="err"><div id="err" role="alert"></div></div></li>
         </ol>
         <div class="gAct gNav"><button class="gBack" data-go="2">Back</button><button class="gBtn" id="g2next">Continue</button></div>
@@ -3415,14 +3443,21 @@ const mode=()=>ls.get('ftb:cid')?'own':'guest';
 let gCur=1;
 function gStep(n,{focus=true}={}){
   if(n===2&&isOwner())n=gCur>2?1:3; /* the owner skips "Your three" */
+  const card=document.querySelector('#gate .gCol'),h0=card.offsetHeight,dir=n>=gCur?1:-1,moved=n!==gCur;
   gCur=n;
   document.querySelectorAll('.gStep').forEach(s=>s.hidden=+s.dataset.step!==n);
+  document.querySelector('#gate .gCol').dataset.step=n;
+  {const ol=document.querySelector('.gSteps'),vis=[...ol.querySelectorAll('li:not([hidden])')],i=vis.findIndex(li=>+li.dataset.s===n);
+   ol.dataset.n=i<0?'':vis[i].textContent.trim()+'  '+(i+1)+'/'+vis.length}
+  if(moved&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!$('#gate').hidden){const h1=card.offsetHeight;
+    card.animate([{height:h0+'px'},{height:h1+'px'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
+    $(`.gStep[data-step="${n}"]`).animate([{opacity:0,transform:'translateX('+(dir*18)+'px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'})}
   document.querySelectorAll('.gSteps li').forEach(li=>{const s=+li.dataset.s;li.classList.toggle('on',s===n);li.classList.toggle('done',s<n);s===n?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')});
   if(n===2){pickCatalog();pickPaint()}
   if(n===4){const own=mode()==='own',np=jget('ftb:picks',[]).length,yours=np?` Your ${np===1?'record':np+' records'} will be at the top.`:'';
-    $('#g3lead').textContent=own?'Log in with the same Spotify account you made the app with. You\'ll hop over to Spotify to say yes, then land back here with the crates out.':"You'll hop over to Spotify to say yes, then land back here with the crates out.";
+    $('#g3lead').textContent=own?'Use the account you made the app with. Say yes on Spotify and you\'ll land back here.':"Say yes on Spotify and you'll land back here.";
     $('#g3lead').textContent+=yours;
-    $('#g3fine').textContent=own?'If Spotify says the redirect URI or client is invalid, go back a step and check both. You can log out any time from the sidebar.':'You can log out any time from the sidebar.'}
+    $('#g3fine').textContent=own?'Redirect URI or client invalid? Go back and check both.':''}
   if(focus){const h=$(`.gStep[data-step="${n}"] h1`);h.tabIndex=-1;h.focus({preventScroll:true})}
   scrollTo(0,0);
 }
