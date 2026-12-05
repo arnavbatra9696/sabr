@@ -179,7 +179,7 @@ const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j
   d.data[k]=(-dy/l*.5+.5)*255;d.data[k+1]=(dx/l*.5+.5)*255;d.data[k+2]=l>w*.16&&l<w*.49?255:30;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
 /* groove relief: a normal map of fine concentric ridges across the playing area (flat over the label) */
 const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
-  let nx=0,ny=0;if(l>w*.165&&l<w*.488){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
+  let nx=0,ny=0;if(l>w*.165&&l<w*.497){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
   d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
 const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughnessMap:t.userData.rough,roughness:1,metalness:0,clearcoat:.06,clearcoatRoughness:.5,specularIntensity:.6,normalMap:grooveN,normalScale:new THREE.Vector2(.16,.16),anisotropy:.35,anisotropyMap:aniso,envMapIntensity:.3});
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
@@ -208,8 +208,8 @@ function drawFace(tex,sideIdx){
   x.fillStyle='#0b0b0c';x.beginPath();x.arc(0,0,R,0,7);x.fill();
   // grooves: hundreds of fine rings with slightly varying sheen
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-  for(let r=(R_IN-6)*k;r<=(R_OUT+4)*k;r+=1.6){x.strokeStyle=`rgba(255,255,255,${(.02+rnd()*.035).toFixed(3)})`;x.lineWidth=.8;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
-  x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=5;x.beginPath();x.arc(0,0,(R_OUT+10)*k,0,7);x.stroke();
+  for(let r=(R_IN-6)*k;r<=329*k;r+=1.6){x.strokeStyle=`rgba(255,255,255,${(.02+rnd()*.035).toFixed(3)})`;x.lineWidth=.8;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
+  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;x.beginPath();x.arc(0,0,329.6*k,0,7);x.stroke();
   x.strokeStyle='rgba(255,255,255,.1)';x.lineWidth=7;x.beginPath();x.arc(0,0,(R_IN-10)*k,0,7);x.stroke();
   // silent gaps between tracks on this side
   const sd=sides?.[sideIdx];
@@ -225,7 +225,7 @@ function drawFace(tex,sideIdx){
   /* roughness: grooves satin, the land between tracks and the lead-in/out glossy */
   {const rc=tex.userData.rough?.userData.canvas;if(rc){const y=rc.getContext('2d'),s2=rc.width/2,kk=s2/331;y.setTransform(1,0,0,1,s2,s2);
     y.fillStyle='rgb(150,150,150)';y.fillRect(-s2,-s2,rc.width,rc.height);
-    y.fillStyle='rgb(122,122,122)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
+    y.fillStyle='rgb(150,150,150)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
     {const g=y.createRadialGradient(0,0,104*kk,0,0,(R_IN+4)*kk);g.addColorStop(0,'rgb(122,122,122)');g.addColorStop(.85,'rgb(126,126,126)');g.addColorStop(1,'rgb(150,150,150)');
      y.fillStyle=g;y.beginPath();y.arc(0,0,(R_IN+4)*kk,0,7);y.arc(0,0,104*kk,0,7,true);y.fill()}
     y.strokeStyle='rgb(128,128,128)';y.lineWidth=3.6*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
