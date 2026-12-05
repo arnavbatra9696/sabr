@@ -52,19 +52,20 @@ const pool=(()=>{const c=document.createElement('canvas');c.width=c.height=512;c
   m.rotation.x=-Math.PI/2;m.position.set(-.3,-.985,.2);m.renderOrder=-2;return m})();scene.add(pool);
 /* a wide, very soft drop shadow, thrown away from the key light (which sits front-left, high) */
 const drop=(()=>{const c=document.createElement('canvas');c.width=512;c.height=420;const x=c.getContext('2d');x.filter='blur(42px)';x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.roundRect(80,70,352,280,60);x.fill();
-  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(12.4,10.2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,color:0}));
+  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(11.9,10.2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,color:0}));
   m.rotation.x=-Math.PI/2;m.position.set(.55,-.98,-.45);m.renderOrder=-1;return m})();scene.add(drop);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.42}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.98;ground.receiveShadow=true;scene.add(ground);
 /* a baked contact shadow: the dark band right under the plinth that a shadow map is too soft to draw */
 const contact=(()=>{const c=document.createElement('canvas');c.width=512;c.height=400;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,40,420,320,30);x.fill();
-  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(12.2,9.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,color:0}));
+  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(11.7,9.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,color:0}));
   m.rotation.x=-Math.PI/2;m.position.y=-.975;return m})();scene.add(contact);
 
 /* svg units -> world: 100 svg units = 1 world unit, deck centred */
 const W=(x,y)=>new THREE.Vector3((x-500)/100,0,(y-390)/100);
 const deg=Math.PI/180;
-const deck=new THREE.Group();scene.add(deck);
+const deck=new THREE.Group();deck.position.x=.2;scene.add(deck);
+const RX=-40; /* p125: right control column offset, svg units */
 
 /* ---------- helpers ---------- */
 function canvasTex(w,h,draw,{srgb=true,repeat}={}){
@@ -102,7 +103,7 @@ function bevCyl(rt,rb,h,seg=64,b){b=b??Math.min(.025,h*.3,rt*.25);const P=[[0,-h
 /* ---------- plinth ---------- */
 /* p111: an extruded rounded rectangle with a long, soft bevel. The rounded box pinched at its corners and stretched the grain
    across its edges; here the corners are true arcs, the bevel has many steps, and the grain keeps one density on every face */
-const plinthGeo=(()=>{const W2=9.72,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs,d=D2/2-bs,s=new THREE.Shape();
+const plinthGeo=(()=>{const W2=9.32,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs,d=D2/2-bs,s=new THREE.Shape();
   s.moveTo(-w+cr,-d);s.lineTo(w-cr,-d);s.absarc(w-cr,-d+cr,cr,-Math.PI/2,0);s.lineTo(w,d-cr);s.absarc(w-cr,d-cr,cr,0,Math.PI/2);
   s.lineTo(-w+cr,d);s.absarc(-w+cr,d-cr,cr,Math.PI/2,Math.PI);s.lineTo(-w,-d+cr);s.absarc(-w+cr,-d+cr,cr,Math.PI,Math.PI*1.5);
   const g=new THREE.ExtrudeGeometry(s,{depth:H-bt*2,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:14,curveSegments:40});
@@ -117,8 +118,8 @@ const plinthGeo=(()=>{const W2=9.72,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs
 const plinthNoise=noise.clone();plinthNoise.repeat.set(1.25,1.25);plinthNoise.needsUpdate=true;
 const plinthPeel=peel.clone();plinthPeel.repeat.set(.62,.62);plinthPeel.needsUpdate=true;
 M.plinth.roughnessMap=plinthNoise;M.plinth.bumpMap=plinthNoise;M.plinth.clearcoatNormalMap=plinthPeel;
-const plinth=mesh(plinthGeo,M.plinth);plinth.position.set(0,-.45,0);deck.add(plinth);
-[[-4.3,-3.2],[4.3,-3.2],[-4.3,3.2],[4.3,3.2]].forEach(([x,z])=>{const f=mesh(bevCyl(.55,.62,.12,48),M.satin);f.position.set(x,-.96,z);deck.add(f)});
+const plinth=mesh(plinthGeo,M.plinth);plinth.position.set(-.2,-.45,0);deck.add(plinth);
+[[-4.3,-3.2],[3.9,-3.2],[-4.3,3.2],[3.9,3.2]].forEach(([x,z])=>{const f=mesh(bevCyl(.55,.62,.12,48),M.satin);f.position.set(x,-.96,z);deck.add(f)});
 [[150,14],[600,14]].forEach(([x,y])=>{const p=W(x+32,y+4);const hg=mesh(new RoundedBoxGeometry(.64,.12,.16,3,.03),M.satin);hg.position.set(p.x,.03,p.z-.02);deck.add(hg)});
 
 /* printed graphics on the plinth: logo, model, control legends */
@@ -126,14 +127,14 @@ const logo=new Image();logo.src='assets/at-logo.svg';
 const decal=canvasTex(2048,1585,()=>{});decal.userData.draw=()=>{
   const c=decal.userData.canvas,x=c.getContext('2d'),s=2048/1000;x.clearRect(0,0,c.width,c.height);
   x.save();x.scale(s,s);x.fillStyle='#bdb8ad';x.textBaseline='alphabetic';
-  x.font='500 10px "Space Grotesk",Arial,sans-serif';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880,748);
+  x.font='500 10px "Space Grotesk",Arial,sans-serif';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880+RX,748);
   x.textAlign='center';x.font='500 8px "Space Grotesk",Arial,sans-serif';
-  [['LIFT',868,732],['VOLUME',948,726],['ANTI-SKATE',944,270],['SPEED',64,664],['TEMPO RANGE',936,356]].forEach(([t,a,b])=>x.fillText(t,a,b));
-  for(let i=0;i<=10;i++){const y=690-i*29;x.fillRect(i%5?931:927,y-.5,i%5?7:11,1);x.fillRect(958,y-.5,i%5?7:11,1)}
-  x.font='500 8px "Space Grotesk",Arial,sans-serif';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912,690-v*29+3));
-  for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,944+33*Math.cos(a)-2.5,224+33*Math.sin(a)+3)}
+  [['LIFT',868+RX,732],['VOLUME',948+RX,726],['ANTI-SKATE',944+RX,270],['SPEED',64,664],['TEMPO RANGE',936+RX,356]].forEach(([t,a,b])=>x.fillText(t,a,b));
+  for(let i=0;i<=10;i++){const y=690-i*29;x.fillRect((i%5?931:927)+RX,y-.5,i%5?7:11,1);x.fillRect(958+RX,y-.5,i%5?7:11,1)}
+  x.font='500 8px "Space Grotesk",Arial,sans-serif';x.textAlign='left';[0,5,10].forEach(v=>x.fillText(v,912+RX,690-v*29+3));
+  for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,944+RX+33*Math.cos(a)-2.5,224+33*Math.sin(a)+3)}
   [['33',-40],['45',0],['78',40]].forEach(([t,d])=>{const a=(d-90)*deg;x.fillText(t,64+40*Math.cos(a)-5,620+40*Math.sin(a)+3)});
-  [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966,y+2.5));
+  [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966+RX,y+2.5));
   if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=456;t.height=84;const tx=t.getContext('2d');tx.drawImage(logo,0,0,456,84);tx.globalCompositeOperation='source-in';tx.fillStyle='#dcd9d2';tx.fillRect(0,0,456,84);x.globalAlpha=.9;x.drawImage(t,560,724-14,170,31)}
   x.restore();decal.needsUpdate=true;dirty=true;
 };
@@ -142,7 +143,7 @@ const decalPlane=mesh(new THREE.PlaneGeometry(10,7.74),new THREE.MeshStandardMat
 decalPlane.rotation.x=-Math.PI/2;decalPlane.position.set(0,.002,.0);decalPlane.renderOrder=1;deck.add(decalPlane);
 /* p122: shadow catcher just above the plinth top. The plinth is near-black, so the key light's own shadow barely changes it;
    this layer darkens only where something blocks the key, giving the controls a real, directional cast shadow */
-const shCatch=new THREE.Mesh(new THREE.PlaneGeometry(9.9,7.64),new THREE.ShadowMaterial({opacity:.5,depthWrite:false}));shCatch.rotation.x=-Math.PI/2;shCatch.position.y=.0026;shCatch.receiveShadow=true;shCatch.renderOrder=2;deck.add(shCatch);
+const shCatch=new THREE.Mesh(new THREE.PlaneGeometry(9.15,7.35),new THREE.ShadowMaterial({opacity:.5,depthWrite:false}));shCatch.rotation.x=-Math.PI/2;shCatch.position.set(-.2,.0026,0);shCatch.receiveShadow=true;shCatch.renderOrder=2;deck.add(shCatch);
 
 /* baked occlusion: where a part meets the plinth the light is blocked from every side, so the surface darkens
    in a soft pool around its foot. Real-time AO would cost a second pass every frame; these never change. */
@@ -316,7 +317,7 @@ const cradle=mesh(new RoundedBoxGeometry(.26,.1,.14,2,.03),M.black);cradle.posit
 const clip=new THREE.Group();clip.position.set(0,.68,0);clip.rotation.y=-REST*deg;rest.add(clip);
 const clipBar=mesh(new THREE.BoxGeometry(.04,.03,.2),M.chrome);clipBar.position.set(0,.06,.1);clip.add(clipBar);
 // cue lever (fluid-damped in the logic)
-const cueP=W(868,690);const cue=new THREE.Group();cue.position.copy(cueP);deck.add(cue);
+const cueP=W(868+RX,690);const cue=new THREE.Group();cue.position.copy(cueP);deck.add(cue);
 cue.add(mesh(new RoundedBoxGeometry(.32,.16,.46,3,.05),M.satin).translateY(.08));
 const cueArm=new THREE.Group();cueArm.position.y=.16;cue.add(cueArm);
 const cueStick=mesh(new THREE.CylinderGeometry(.03,.03,.36,16),M.chrome);cueStick.position.y=.18;cueArm.add(cueStick);
@@ -336,11 +337,11 @@ function key3(name,x,y,w,d,label,fs){
 }
 const keys={
   start:{...key3('start',64,710,.66,.62,'START/STOP',30),x:0,phase:'up'},
-  tempo:{...key3('tempo',936,328,.32,.2,'',30),x:0,phase:'up'},
+  tempo:{...key3('tempo',936+RX,328,.32,.2,'',30),x:0,phase:'up'},
 };
 const ledMat=()=>new THREE.MeshStandardMaterial({color:0x3a1a12,emissive:0xff4a20,emissiveIntensity:0,roughness:.3});
 const led=(x,y)=>mesh(new THREE.SphereGeometry(.026,16,10),ledMat(),W(x,y));
-const leds={s33:led(112,694),s45:led(112,710),s78:led(112,726),t8:led(961,322),t16:led(961,335)};
+const leds={s33:led(112,694),s45:led(112,710),s78:led(112,726),t8:led(961+RX,322),t16:led(961+RX,335)};
 Object.values(leds).forEach(l=>{l.position.y=.02;deck.add(l)});
 // 45 adapter in its recess
 const adP=W(70,70);const ad=new THREE.Group();ad.position.copy(adP);deck.add(ad);
@@ -371,7 +372,7 @@ const spill=(()=>{const t=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGrad
   const m=mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(lampP.x,.004,lampP.z);m.renderOrder=3;deck.add(m);return m})();
 lamp.getWorldPosition(lampW.value);
 // anti-skate dial
-const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
+const asP=W(944+RX,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
 const asKnob=new THREE.Group();asG.add(asKnob);
 function asTexOf(){return canvasTex(512,32,(x,w,h)=>{x.fillStyle='#2a2826';x.fillRect(0,0,w,h);x.fillStyle='#0c0c0c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)})}
@@ -380,7 +381,7 @@ asKnob.add(mesh(new THREE.CylinderGeometry(.21,.22,.13,96),[new THREE.MeshPhysic
 const asIdx=mesh(new THREE.BoxGeometry(.025,.01,.11),new THREE.MeshStandardMaterial({color:0xf3f0e8}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
 tag(asG,'as');shadowy(asG);
 // slider (volume) with ridged cap
-const slTop=W(948,FY-FH),slBot=W(948,FY);
+const slTop=W(948+RX,FY-FH),slBot=W(948+RX,FY);
 const slot=mesh(new RoundedBoxGeometry(.1,.04,(FY-(FY-FH))/100+.24,2,.02),M.well);slot.position.set(slTop.x,.0,(slTop.z+slBot.z)/2);deck.add(slot);
 const slCap=new THREE.Group();deck.add(slCap);
 slCap.add(mesh(new RoundedBoxGeometry(.46,.14,.34,3,.04),M.satin).translateY(.09));
