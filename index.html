@@ -1213,7 +1213,10 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 /* p104: a quiet, symmetric backdrop for the centred card: the turning record (built for the old split layout) is hidden,
    the window photo sits dim and centred under an even vignette */
 #gateCv{visibility:hidden}
-#gate::before{left:50%;filter:saturate(.35) brightness(.42) contrast(1.02)}
+/* p105: no photo. Faint record grooves centred behind the card, with a low warm glow; it reads as texture, not a picture */
+#gate::before{left:50%;top:50%;bottom:auto;width:min(140vmin,1400px);height:min(140vmin,1400px);aspect-ratio:auto;translate:-50% -50%;filter:none;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--brass) 9%,transparent) 0%,transparent 55%),repeating-radial-gradient(circle,transparent 0 5px,color-mix(in srgb,var(--fg) 3.2%,transparent) 5px 6px);background-blend-mode:normal;
+  -webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 100%);mask-image:radial-gradient(closest-side,#000 30%,transparent 100%)}
 #gate::after{background:radial-gradient(ellipse 70% 80% at 50% 50%,transparent 0%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg) 100%)}
 #gate .gSteps li.done i{background:color-mix(in srgb,var(--brass) 55%,transparent)}
 #gate .gStep{gap:18px;animation:none}
