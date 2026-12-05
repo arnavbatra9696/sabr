@@ -154,23 +154,29 @@ function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
-const prof=[[0,.02],[3.427,.02],[3.455,.06],[3.455,.08],[3.3535,.283],[3.3475,.30],[3.3425,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
+const prof=[[0,.02],[3.50,.02],[3.555,.06],[3.555,.08],[3.352,.283],[3.34,.30],[3.33,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 {const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
-const rim=mesh(new THREE.CylinderGeometry(3.3615,3.4615,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.95}));rim.position.y=.18;platter.add(rim);
+/* p123 strobe: the lamp's red light on the band, in world space (the band turns, the light doesn't). Metal shows light only as
+   reflection, so a real light source gave a hot spot; this tints the bright band where the lamp reaches, the dot holes stay dark */
+const strobeU={value:0},lampW={value:new THREE.Vector3(99,0,99)};
+function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/.45)*uStrobe*7.;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
+const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.75})));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
-const chamferGeo=new THREE.LatheGeometry([[3.325,.335],[3.364,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
-const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}));platter.add(lip);
-const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
+const chamferGeo=new THREE.LatheGeometry([[3.315,.335],[3.373,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
+const lip=mesh(chamferGeo,strobeLit(new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}),.6));platter.add(lip);
+const mat=mesh(new THREE.CylinderGeometry(3.32,3.32,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
 /* p113: the platter's shadow on the plinth fades out softly, darkest right at its foot, offset a touch away from the key light */
 const platShTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256),f=r=>r/4.1;
-  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.36),'rgba(0,0,0,0)');g.addColorStop(f(3.44),'rgba(0,0,0,.66)');g.addColorStop(f(3.56),'rgba(0,0,0,.3)');g.addColorStop(f(3.8),'rgba(0,0,0,.07)');g.addColorStop(1,'rgba(0,0,0,0)');
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.26),'rgba(0,0,0,0)');g.addColorStop(f(3.34),'rgba(0,0,0,.62)');g.addColorStop(f(3.48),'rgba(0,0,0,.3)');g.addColorStop(f(3.73),'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');
   x.fillStyle=g;x.fillRect(0,0,512,512);return new THREE.CanvasTexture(c)})();
 const platShadow=mesh(new THREE.PlaneGeometry(8.2,8.2),new THREE.MeshBasicMaterial({map:platShTex,transparent:true,depthWrite:false,color:0}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.renderOrder=2;platShadow.position.set(PC.x+.05,.004,PC.z-.04);deck.add(platShadow);
 
@@ -357,8 +363,9 @@ const lensGlow=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGradient(w*.5,h
 const lens=mesh(new THREE.SphereGeometry(.1,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x2a0604,emissive:0xffffff,emissiveMap:lensGlow,emissiveIntensity:0,roughness:.06,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.2}));lens.scale.y=.55;lens.position.y=.08;lamp.add(lens);
 {const bz=mesh(new THREE.TorusGeometry(.105,.014,12,64),M.chrome);bz.rotation.x=Math.PI/2;bz.position.y=.082;lamp.add(bz)}
 /* the strobe light sits right over the lens, so its pool on the plinth is centred on the lamp */
-const strobeLight=new THREE.SpotLight(0xff2a10,0,2.4,.78,1,1.4);strobeLight.position.set(lampP.x,.16,lampP.z);deck.add(strobeLight);
-{const d=new THREE.Vector3(PC.x-lampP.x,0,PC.z-lampP.z);const L=d.length();d.normalize();strobeLight.target.position.set(lampP.x+d.x*(L-3.41*PS),.2,lampP.z+d.z*(L-3.41*PS));deck.add(strobeLight.target)}
+const spill=(()=>{const t=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,40,12,.55)');g.addColorStop(.35,'rgba(255,30,8,.18)');g.addColorStop(1,'rgba(255,20,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+  const m=mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));m.rotation.x=-Math.PI/2;m.position.set(lampP.x,.004,lampP.z);m.renderOrder=3;deck.add(m);return m})();
+lamp.getWorldPosition(lampW.value);
 // anti-skate dial
 const asP=W(944,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
 asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
@@ -534,7 +541,7 @@ function frame(now){
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
   lens.material.emissiveIntensity+=((on?1.15:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
-  strobeLight.intensity=lens.material.emissiveIntensity*.9;
+  strobeU.value=lens.material.emissiveIntensity/1.15*.85;spill.material.opacity=strobeU.value*.5;lamp.getWorldPosition(lampW.value);
   leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
