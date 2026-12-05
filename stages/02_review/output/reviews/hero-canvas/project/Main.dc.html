@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog hero A, shop window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500;1,600&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#efe8da}a:hover{color:#fff}
+.photo{background:url(/_blob/647c503fc82723e5400ab3e528d1dbaf) 50% 52%/cover no-repeat}
+</style>
+</helmet>
+<section style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0b0a09; color: #efe8da; font-family: 'Space Grotesk', sans-serif">
+<div class="photo" style="position: absolute; inset: 0; filter: saturate(.9) contrast(1.05)"></div>
+<div style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11,10,9,.97) 0%, rgba(11,10,9,.86) 30%, rgba(11,10,9,.34) 58%, rgba(11,10,9,.18) 78%, rgba(11,10,9,.62) 100%)"></div>
+<nav style="position: absolute; left: 56px; right: 56px; top: 32px; display: flex; justify-content: space-between; align-items: center">
+<div style="font-size: 22px; font-weight: 600; letter-spacing: -.01em">analog</div>
+<button style="font: 500 15px 'Space Grotesk', sans-serif; color: #efe8da; background: rgba(11,10,9,.55); border: 1px solid rgba(239,232,218,.3); border-radius: 999px; height: 44px; padding: 0 22px">Crates</button>
+</nav>
+<div style="position: absolute; left: 56px; right: 56px; bottom: 56px; display: flex; flex-direction: column; gap: 36px">
+<h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 188px; line-height: .86; letter-spacing: -.035em">Whole records,<br>front to back</h1>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; border-top: 1px solid rgba(239,232,218,.28); padding-top: 28px">
+<p style="margin: 0; max-width: 460px; font-size: 20px; line-height: 1.5; color: #d9d1c1">Pull a record from a crate and it plays straight through, the way it was sequenced.</p>
+<div style="display: flex; align-items: center; gap: 28px">
+<div style="font-size: 14px; color: #bdb4a4"><b style="color: #efe8da">5</b> records played front to back</div>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #0b0a09; background: #efe8da; border: 0; border-radius: 999px; height: 56px; padding: 0 30px">Flip through the crates ↓</button>
+</div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

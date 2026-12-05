@@ -17,7 +17,7 @@ function init(){
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,Math.max(devicePixelRatio,1)*1.5)); // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.2; /* AgX: softer highlight roll-off, deeper blacks than ACES */
+renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 let dirty=true; // set when a texture or the canvas size changes
 const cv=renderer.domElement;cv.className='deckgl';wrap.prepend(cv);
@@ -86,7 +86,7 @@ const M={
   black:new THREE.MeshPhysicalMaterial({color:0x111111,roughness:.45,metalness:.2,clearcoat:.3,clearcoatRoughness:.4}),
   satin:new THREE.MeshPhysicalMaterial({color:0x1c1b1a,roughness:.55,metalness:.35}),
   rubber:new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.96,metalness:0}),
-  btn:new THREE.MeshPhysicalMaterial({color:0xc9c5bc,roughness:.42,metalness:.55,clearcoat:.4,clearcoatRoughness:.3}),
+  btn:new THREE.MeshPhysicalMaterial({color:0xc4c0b7,roughness:.5,metalness:.35,clearcoat:.35,clearcoatRoughness:.35,bumpMap:noise,bumpScale:.18}),
   well:new THREE.MeshStandardMaterial({color:0x050505,roughness:.9}),
   red:new THREE.MeshPhysicalMaterial({color:0x9c2f1f,roughness:.35,clearcoat:.6}),
 };
@@ -155,11 +155,13 @@ const prof=[[0,.02],[3.52,.02],[3.575,.06],[3.575,.08],[3.372,.283],[3.36,.30],[
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
 const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
-const rim=mesh(new THREE.CylinderGeometry(3.388,3.588,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.26,anisotropy:.8,bumpMap:dots,bumpScale:1.6}));rim.position.y=.18;platter.add(rim);
+{const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
+const rim=mesh(new THREE.CylinderGeometry(3.388,3.588,.2,256,1,true),new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.75}));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
 const chamferGeo=new THREE.LatheGeometry([[3.335,.335],[3.393,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
-const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalness:1,roughness:.36,anisotropy:.5,envMapIntensity:1.6}));platter.add(lip);
+const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
@@ -334,10 +336,15 @@ const puck=mesh(bevCyl(.25,.26,.1,64),M.alu);puck.position.y=.05;ad.add(puck);
 const puckHub=mesh(new THREE.CylinderGeometry(.07,.07,.12,24),M.black);puckHub.position.y=.06;ad.add(puckHub);
 tag(ad,'adapter');shadowy(ad);
 // speed selector knob behind start/stop
+/* p121: turned top faces for the knobs */
+const turned=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#8a8781';x.fillRect(0,0,w,h);for(let r=4;r<w/2;r+=1.5){x.strokeStyle='rgba('+(Math.random()<.5?'255,255,255':'0,0,0')+','+(.04+Math.random()*.07).toFixed(3)+')';x.lineWidth=1;x.beginPath();x.arc(w/2,h/2,r,0,7);x.stroke()}},{srgb:false});
+function knobTop(g,r,y,col){const m=new THREE.MeshPhysicalMaterial({color:col,metalness:.85,roughness:.38,roughnessMap:turned,bumpMap:turned,bumpScale:.4,anisotropy:.6,anisotropyRotation:0,clearcoat:.2,clearcoatRoughness:.3});
+  const top=mesh(new THREE.CircleGeometry(r*.9,64),m);top.rotation.x=-Math.PI/2;top.position.y=y+.001;g.add(top);
+  const ring=mesh(new THREE.TorusGeometry(r*.93,.012,12,96),new THREE.MeshPhysicalMaterial({color:0xd8d4cc,metalness:1,roughness:.22}));ring.rotation.x=Math.PI/2;ring.position.y=y-.004;g.add(ring);return top}
 const spP=W(64,620);const spG=new THREE.Group();spG.position.copy(spP);deck.add(spG);
 spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));
 const spKnob=new THREE.Group();spG.add(spKnob);
-spKnob.add(mesh(new THREE.CylinderGeometry(.22,.23,.15,64),[new THREE.MeshPhysicalMaterial({map:asTexOf(),metalness:.6,roughness:.45}),M.satin,M.satin]).translateY(.085));
+{const kt=asTexOf();spKnob.add(mesh(new THREE.CylinderGeometry(.22,.23,.15,96),[new THREE.MeshPhysicalMaterial({map:kt,bumpMap:kt,bumpScale:1.4,metalness:.55,roughness:.5}),M.satin,M.satin]).translateY(.085));knobTop(spKnob,.22,.161,0x2a2826)}
 const spIdx=mesh(new THREE.BoxGeometry(.025,.01,.1),new THREE.MeshStandardMaterial({color:0xf3f0e8}));spIdx.position.set(0,.166,-.14);spKnob.add(spIdx);
 tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
@@ -352,7 +359,7 @@ asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
 const asKnob=new THREE.Group();asG.add(asKnob);
 function asTexOf(){return canvasTex(512,32,(x,w,h)=>{x.fillStyle='#2a2826';x.fillRect(0,0,w,h);x.fillStyle='#0c0c0c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)})}
 const asTex=canvasTex(512,32,(x,w,h)=>{x.fillStyle='#bdb9b0';x.fillRect(0,0,w,h);x.fillStyle='#55524c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)});
-asKnob.add(mesh(new THREE.CylinderGeometry(.21,.22,.13,64),[new THREE.MeshPhysicalMaterial({map:asTex,metalness:.9,roughness:.35}),M.alu,M.alu]).translateY(.075));
+asKnob.add(mesh(new THREE.CylinderGeometry(.21,.22,.13,96),[new THREE.MeshPhysicalMaterial({map:asTex,bumpMap:asTex,bumpScale:1.2,metalness:.9,roughness:.38}),M.alu,M.alu]).translateY(.075));knobTop(asKnob,.21,.141,0xcfcbc3);
 const asIdx=mesh(new THREE.BoxGeometry(.025,.01,.11),new THREE.MeshStandardMaterial({color:0xf3f0e8}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
 tag(asG,'as');shadowy(asG);
 // slider (volume) with ridged cap
@@ -463,12 +470,12 @@ window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
-aoPool(PC,3.95*PS,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
+aoPool(PC,3.95*PS,.75);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(adP,.48,.7);aoPool(spP,.44);aoPool(lampP,.3);aoPool(asP,.44);
 aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
-const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
-             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.2,env:.85,key:1.7,fill:.35}}};
+const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
+             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}}};
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};

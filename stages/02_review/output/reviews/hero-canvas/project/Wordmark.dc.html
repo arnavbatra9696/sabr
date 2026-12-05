@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog hero B, pressed wordmark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#f3ebdb}a:hover{color:#fff}
+</style>
+</helmet>
+<section style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #8b2414; color: #f3ebdb; font-family: 'Space Grotesk', sans-serif">
+<nav style="position: absolute; left: 56px; right: 56px; top: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 15px">
+<button style="font: 500 15px 'Space Grotesk', sans-serif; color: #f3ebdb; background: transparent; border: 1px solid rgba(243,235,219,.45); border-radius: 999px; height: 44px; padding: 0 22px">Crates</button>
+<div><b>5</b> records played front to back</div>
+</nav>
+<div aria-hidden="true" style="position: absolute; left: 400px; top: 104px; width: 640px; height: 640px; border-radius: 50%; background: repeating-radial-gradient(circle, #100d0b 0 2px, #1d1915 3px, #100d0b 4px); box-shadow: 0 40px 80px rgba(30,4,0,.5)">
+<div style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,226,180,.22) 13%, transparent 19% 58%, rgba(255,226,180,.16) 63%, transparent 69%)"></div>
+<div style="position: absolute; left: 206px; top: 206px; width: 228px; height: 228px; border-radius: 50%; background: #e0a24a; box-shadow: 0 0 0 10px #0d0b09"></div>
+<div style="position: absolute; left: 311px; top: 247px; width: 18px; height: 18px; border-radius: 50%; background: #0d0b09; box-shadow: 0 0 0 4px #f3ebdb"></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 288px; text-align: center; font-size: 430px; font-weight: 700; line-height: 1; letter-spacing: -.065em; text-shadow: 0 12px 40px rgba(30,4,0,.45)">analog</div>
+<div style="position: absolute; left: 56px; right: 56px; bottom: 44px; display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 60px; line-height: 1; letter-spacing: -.02em">Whole records, front to back</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #f0d9c8">Pull a record from a crate and it plays straight through, the way it was sequenced.</p>
+</div>
+<button style="flex: none; font: 500 16px 'Space Grotesk', sans-serif; color: #5c150a; background: #f3ebdb; border: 0; border-radius: 999px; height: 56px; padding: 0 30px">Flip through the crates ↓</button>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

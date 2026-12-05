@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Analog hero C, liner notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#1d1a15}a:hover{color:#000}
+.photo{background:url(/_blob/647c503fc82723e5400ab3e528d1dbaf) 50% 50%/cover no-repeat}
+.window{background:url(/_blob/647c503fc82723e5400ab3e528d1dbaf) 50% 74%/cover no-repeat}
+</style>
+</helmet>
+<section style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #eee8dc; color: #1d1a15; font-family: 'Space Grotesk', sans-serif; box-sizing: border-box; padding: 32px 56px 48px; display: flex; flex-direction: column">
+<nav style="display: flex; justify-content: space-between; align-items: center">
+<div style="font-size: 22px; font-weight: 600; letter-spacing: -.01em">analog</div>
+<button style="font: 500 15px 'Space Grotesk', sans-serif; color: #1d1a15; background: transparent; border: 1px solid rgba(29,26,21,.3); border-radius: 999px; height: 44px; padding: 0 22px">Crates</button>
+</nav>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px">
+<h1 style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; font-family: 'EB Garamond', serif; font-style: italic; font-weight: 500; font-size: 160px; line-height: 1; letter-spacing: -.035em; white-space: nowrap">
+<span style="display: flex; align-items: center; gap: 40px">Whole records,<span class="photo" aria-hidden="true" style="display: block; width: 270px; height: 130px; border-radius: 999px"></span></span>
+<span style="display: flex; align-items: center; gap: 44px"><span aria-hidden="true" style="position: relative; display: block; width: 144px; height: 144px; border-radius: 50%; background: repeating-radial-gradient(circle, #14110e 0 2px, #28221c 3px, #14110e 4px)"><span style="position: absolute; left: 45px; top: 45px; width: 54px; height: 54px; border-radius: 50%; background: #8b2414"></span><span style="position: absolute; left: 67px; top: 67px; width: 10px; height: 10px; border-radius: 50%; background: #eee8dc"></span></span>front to back</span>
+</h1>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 30px">
+<p style="margin: 0; max-width: 500px; text-align: center; font-size: 20px; line-height: 1.5; color: #5f574a">Pull a record from a crate and it plays straight through, the way it was sequenced.</p>
+<button style="font: 500 16px 'Space Grotesk', sans-serif; color: #eee8dc; background: #1d1a15; border: 0; border-radius: 999px; height: 56px; padding: 0 30px">Flip through the crates ↓</button>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(29,26,21,.18); padding-top: 22px; font-size: 14px; color: #5f574a">
+<span>No skipping. No scrubbing.</span>
+<span><b style="color: #1d1a15">5</b> records played front to back</span>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
