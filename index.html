@@ -1226,6 +1226,14 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 #gate .gAct{margin-top:4px}
 #gate .gNav{justify-content:space-between}
 #gate .gFine:empty{display:none}
+/* p106: polish. 4px rhythm, the primary action always bottom right, ticked moves on step 3, a quiet valid state on the Client ID */
+#gate .gCol{gap:24px;padding:28px 32px 32px}
+#gate .gStep{gap:20px}
+#gate .gStep[data-step="1"] .gAct{justify-content:flex-end}
+#gate .gHow li::before{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+#gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
+#gate .gHow li.done>div>b{color:var(--muted)}
+#gate .gHow #cid.ok{border-color:color-mix(in srgb,#7fae6b 60%,var(--line))}
 </style>
 </head>
 <body class="dark">
@@ -1262,7 +1270,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
   <div class="gWrap">
     <div class="gCol">
       <a class="gBrand" href="./" aria-label="analog"><img src="assets/img/favicon.svg" alt=""><span>analog</span></a>
-      <ol class="gSteps" aria-label="Setup progress" data-n=""><li data-s="1"><i></i>Hello</li><li data-s="2"><i></i>Your three</li><li data-s="3"><i></i>Your app</li><li data-s="4"><i></i>Connect</li></ol>
+      <ol class="gSteps" aria-label="Setup progress" data-n=""><li data-s="1"><i></i>Start</li><li data-s="2"><i></i>Your three</li><li data-s="3"><i></i>Your app</li><li data-s="4"><i></i>Connect</li></ol>
       <div class="gNote" id="gNote" role="status" hidden></div>
 
       <!-- step 1: who I am and what you need -->
@@ -1295,7 +1303,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
       <section class="gStep" data-step="3" aria-labelledby="g2h" hidden>
         <p class="gKick">Step 3 of 4</p>
         <h1 id="g2h">Make your Spotify app</h1>
-        <p class="gLead">Free, and yours. Keep this tab open.</p>
+        <p class="gLead">It's free. Keep this tab open while you make it.</p>
         <ol class="gHow">
           <li><div><b>Open the Spotify developer dashboard</b><span>Use the account you'll listen on, then <b>Create app</b>.</span>
             <a class="gLink" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Open the dashboard</a></div></li>
@@ -3467,11 +3475,17 @@ function gStep(n,{focus=true}={}){
 function gNote(html){const n=$('#gNote');n.hidden=!html;n.innerHTML=html||''}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>gStep(+b.dataset.go));
 $('#gCopyUri').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('#gCopyUri').textContent='Copied';setTimeout(()=>$('#gCopyUri').textContent='Copy',1600)}catch{toast(REDIRECT,8000)}};
-$('#cid').addEventListener('input',()=>{$('#err').textContent=''});
+$('#cid').addEventListener('input',()=>{$('#err').textContent='';howPaint()});
+/* p106: progress inside step 3. Opening the dashboard ticks 1, copying the URI ticks 2, a valid Client ID ticks 3 and 4 */
+function howPaint(){const li=document.querySelectorAll('#gate .gHow>li'),ok=/^[0-9a-f]{32}$/i.test($('#cid').value.trim());
+  if(ok){li[2]?.classList.add('done');li[3]?.classList.add('done')}else li[3]?.classList.remove('done');$('#cid').classList.toggle('ok',ok)}
+document.querySelector('#gate .gHow a.gLink')?.addEventListener('click',()=>document.querySelectorAll('#gate .gHow>li')[0]?.classList.add('done'));
+$('#gCopyUri').addEventListener('click',()=>document.querySelectorAll('#gate .gHow>li')[1]?.classList.add('done'));
+setTimeout(()=>{if(/^[0-9a-f]{32}$/i.test(($('#cid').value||'').trim()))document.querySelectorAll('#gate .gHow>li').forEach(l=>l.classList.add('done'));howPaint()},0);
 $('#cid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#g2next').click()});
 $('#g2next').onclick=()=>{
   const v=$('#cid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent=v?"That doesn't look like a Client ID yet. It's 32 letters and numbers, from your app's Basic Information.":'Paste your Client ID to carry on.';$('#cid').focus();return}
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('#err').textContent=v?"That isn't a Client ID yet. It's 32 letters and numbers, under Basic Information.":'Paste your Client ID to carry on.';$('#cid').focus();return}
   ls.set('ftb:cid',v);gNote('');gStep(4);
 };
 $('#gUseMine').onclick=()=>{ls.set('ftb:cid','');gNote('');gStep(4)};
