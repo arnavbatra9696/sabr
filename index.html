@@ -3262,7 +3262,7 @@ function recLine(){
     if(side===0&&spinPrev&&spinPrev.opens>0&&spinPrev.last)return`Back to ${album.name}. Last spun ${ago(spinPrev.last)}.`;
     return !two?`${album.name}${album.artist?' by '+album.artist:''}, from the top.`:side===0?`${sn} of ${album.name}, from the top.`:`${sn} of ${album.name}. The second half starts here.`}
   if(!left)return last?'Last song. Stay for the run-out groove.':`Last song on ${sl}. The flip is next.`;
-  const nx=tracks[cur+1]?.title;if(!nx)return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
+  const nx=tracks[cur+1]?.title;if(!nx||left<1)return (left+1)+' songs to go'+(two?' on '+sl:'')+'.';
   if(left===1)return`Up next, ${clip(nx,30)}. `+(last?'Then the run-out.':'Then the flip.');
   return`Up next, ${clip(nx,30)}. ${left} more`+(two?' on '+sl:'')+'.';
 }

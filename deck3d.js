@@ -68,8 +68,10 @@ function canvasTex(w,h,draw,{srgb=true,repeat}={}){
 const noise=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);const co=new Float32Array(64*64).map(()=>Math.random());
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,c=co[((j>>3)%64)*64+((i>>3)%64)],v=112+Math.random()*26+c*14;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}
   x.putImageData(d,0,0);x.filter='blur(.6px)';x.drawImage(x.canvas,0,0)},{srgb:false,repeat:[12,9]});
+const peel=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#8080ff';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){const px=Math.random()*w,py=Math.random()*h,r=3+Math.random()*7,
+    g=x.createRadialGradient(px,py,0,px,py,r);const dx=Math.random()<.5?110:146,dy=Math.random()<.5?110:146;g.addColorStop(0,'rgba('+dx+','+dy+',255,.35)');g.addColorStop(1,'rgba(128,128,255,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}},{srgb:false,repeat:[6,4.5]});
 const M={
-  plinth:new THREE.MeshPhysicalMaterial({color:0x141312,roughness:.78,roughnessMap:noise,metalness:.05,clearcoat:.08,clearcoatRoughness:.6,bumpMap:noise,bumpScale:.35,sheen:.25,sheenRoughness:.8,sheenColor:0x3a3632}),
+  plinth:new THREE.MeshPhysicalMaterial({color:0x141312,roughness:.78,roughnessMap:noise,metalness:.05,clearcoat:.08,clearcoatRoughness:.6,bumpMap:noise,bumpScale:.62,clearcoatNormalMap:peel,clearcoatNormalScale:new THREE.Vector2(.35,.35),sheen:.25,sheenRoughness:.8,sheenColor:0x3a3632}),
   alu:new THREE.MeshPhysicalMaterial({color:0xcfccc5,metalness:1,roughness:.3,anisotropy:.7}), /* lathe-turned: the highlight stretches around the circle */
   chrome:new THREE.MeshPhysicalMaterial({color:0xe6e5e1,metalness:1,roughness:.22}),
   black:new THREE.MeshPhysicalMaterial({color:0x111111,roughness:.45,metalness:.2,clearcoat:.3,clearcoatRoughness:.4}),
@@ -142,18 +144,24 @@ const recGroup=new THREE.Group();recGroup.position.copy(PC);recGroup.position.y=
 const recSpin=new THREE.Group();recGroup.add(recSpin);
 const RS=1024;
 const faceA=canvasTex(RS*2,RS*2,()=>{}),faceB=canvasTex(RS*2,RS*2,()=>{});
+const roughA=canvasTex(1024,1024,()=>{},{srgb:false}),roughB=canvasTex(1024,1024,()=>{},{srgb:false});faceA.userData.rough=roughA;faceB.userData.rough=roughB;
 const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   d.data[k]=(-dy/l*.5+.5)*255;d.data[k+1]=(dx/l*.5+.5)*255;d.data[k+2]=l>w*.16&&l<w*.49?255:30;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
 /* groove relief: a normal map of fine concentric ridges across the playing area (flat over the label) */
 const grooveN=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   let nx=0,ny=0;if(l>w*.165&&l<w*.488){const sl=Math.sin(l*2.1)*.45;nx=dx/l*sl;ny=dy/l*sl}const nz=1/Math.hypot(nx,ny,1);
   d.data[k]=(nx*nz*.5+.5)*255;d.data[k+1]=(ny*nz*.5+.5)*255;d.data[k+2]=(nz*.5+.5)*255;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
-const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughness:.52,metalness:0,clearcoat:.06,clearcoatRoughness:.5,specularIntensity:.6,normalMap:grooveN,normalScale:new THREE.Vector2(.16,.16),anisotropy:.35,anisotropyMap:aniso,envMapIntensity:.3});
+const vinyl=t=>new THREE.MeshPhysicalMaterial({map:t,roughnessMap:t.userData.rough,roughness:1,metalness:0,clearcoat:.06,clearcoatRoughness:.5,specularIntensity:.6,normalMap:grooveN,normalScale:new THREE.Vector2(.16,.16),anisotropy:.35,anisotropyMap:aniso,envMapIntensity:.3});
 const recMats=[new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.4,clearcoat:.3,envMapIntensity:.8}),vinyl(faceA),vinyl(faceB)];
 const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpin.add(record);
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
 const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,16,512),new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.5,clearcoat:.15,clearcoatRoughness:.45,envMapIntensity:.7}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
+const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.05},r0:{value:1},r1:{value:1}},
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 c;uniform float a,r0,r1;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float m=smoothstep(r0-.003,r0+.002,r)*(1.-smoothstep(r1-.002,r1+.002,r));if(m<=0.)discard;gl_FragColor=vec4(c,a*m);'+'\n#include <colorspace_fragment>\n}'});
+const played=new THREE.Mesh(new THREE.PlaneGeometry(6.62,6.62),playedMat);played.rotation.x=-Math.PI/2;played.position.y=.0118;played.renderOrder=2;played.visible=false;recGroup.add(played);
+let playedAccent='';
 let cover=null,coverSrc='',coverA=1,coverFade=0;
 /* the cover fades onto the label (450ms, strong ease-out) instead of popping in when the image arrives */
 function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSrc=src;cover=null;cancelAnimationFrame(coverFade);if(!src)return drawFaces();
@@ -175,9 +183,22 @@ function drawFace(tex,sideIdx){
   x.strokeStyle='rgba(255,255,255,.1)';x.lineWidth=7;x.beginPath();x.arc(0,0,(R_IN-10)*k,0,7);x.stroke();
   // silent gaps between tracks on this side
   const sd=sides?.[sideIdx];
-  if(sd&&tracks?.length)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;
-    x.strokeStyle='#030303';x.lineWidth=9;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
-    x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1.4;x.beginPath();x.arc(0,0,r+6,0,7);x.stroke()}
+  const gapR=[];
+  if(sd&&tracks?.length)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;gapR.push(r);
+    x.strokeStyle='#020202';x.lineWidth=4.4*k;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=.9*k;x.beginPath();x.arc(0,0,r+2.9*k,0,7);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.11)';x.lineWidth=.9*k;x.beginPath();x.arc(0,0,r-2.9*k,0,7);x.stroke()}
+  /* a lived-in record: a few dust specks and faint hairline scratches, seeded per album so they stay put */
+  {let q=[...(album?.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9+sideIdx)>>>0||7;const rn=()=>(q=(q*16807)%2147483647)/2147483647;
+    for(let i=0;i<70;i++){const a=rn()*7,r=(R_IN+rn()*(R_OUT-R_IN))*k;x.fillStyle='rgba(235,228,214,'+(.12+rn()*.3).toFixed(2)+')';x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,.6+rn()*1.3,0,7);x.fill()}
+    x.lineWidth=.7;for(let i=0;i<9;i++){const a=rn()*7,r=(R_IN+20+rn()*(R_OUT-R_IN-30))*k,l=.2+rn()*.5;x.strokeStyle='rgba(255,255,255,'+(.05+rn()*.06).toFixed(3)+')';x.beginPath();x.arc(0,0,r,a,a+l);x.stroke()}}
+  /* roughness: grooves satin, the land between tracks and the lead-in/out glossy */
+  {const rc=tex.userData.rough?.userData.canvas;if(rc){const y=rc.getContext('2d'),s2=rc.width/2,kk=s2/331;y.setTransform(1,0,0,1,s2,s2);
+    y.fillStyle='rgb(150,150,150)';y.fillRect(-s2,-s2,rc.width,rc.height);
+    y.fillStyle='rgb(70,70,70)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
+    y.beginPath();y.arc(0,0,(R_IN-2)*kk,0,7);y.arc(0,0,104*kk,0,7,true);y.fill();
+    y.strokeStyle='rgb(55,55,55)';y.lineWidth=5*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
+    y.fillStyle='rgb(200,200,200)';y.beginPath();y.arc(0,0,104*kk,0,7);y.fill();y.setTransform(1,0,0,1,0,0);tex.userData.rough.needsUpdate=true}}
   // label: cover, ring, rim text, spindle hole
   drawLabel(x,k,sideIdx);
   x.restore();tex.needsUpdate=true;dirty=true;
@@ -187,6 +208,8 @@ function drawLabel(x,k,sideIdx){
   x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#c4702a';x.fillRect(-lr,-lr,lr*2,lr*2);
   if(cover&&coverA>0){x.globalAlpha=.96*coverA;x.drawImage(cover,-lr,-lr,lr*2,lr*2);x.globalAlpha=1}
   x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(0,0,lr,0,Math.PI*2);x.moveTo(70*k,0);x.arc(0,0,70*k,0,Math.PI*2,true);x.fill();
+  /* paper label: a fine fibre grain over the print */
+  {let q=11;const rn=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<1400;i++){const a=rn()*7,r=Math.sqrt(rn())*lr;x.fillStyle=rn()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.07)';x.fillRect(Math.cos(a)*r,Math.sin(a)*r,1+rn()*2.2,.8)}}
   x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.arc(0,0,lr,0,7);x.stroke();
   const txt=((sides?.length>1)?'SIDE '+'AB'[sideIdx]:'LONG PLAYER')+'  ·  33⅓ RPM  ·  '+(album?.name||'').toUpperCase();
   x.fillStyle='#f4ebd7';x.font=`500 ${Math.round(11*k)}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';
@@ -413,7 +436,7 @@ aoPool(PC,3.95*PS,.55);aoPool(PV,.95);aoPool(restP,.26);aoPool(cueP,.42);aoPool(
 aoPool(keys.start.g.position,.58,.8);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
-const views={top:{pos:new THREE.Vector3(0,19.43,1.75),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
+const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.98,env:.42,key:1.95,fill:.16}},
              persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.2,env:.85,key:1.7,fill:.35}}};
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
@@ -458,6 +481,11 @@ function frame(now){
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
   const sp=recSpeed/200;recGroup.position.y=flipT<0?.333+.004*sp*Math.sin(recAngle*deg*2):recGroup.position.y;
+  // played region, like the 2D view: accent wash from the edge in to the needle
+  {const ac=(getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#c4702a').trim();if(ac!==playedAccent){playedAccent=ac;try{playedMat.uniforms.c.value.setStyle(ac)}catch{}dirty=true}
+    let pr=0;try{pr=mounted&&sides?.length?(pendingFlip?1:sideProgress()):0}catch{}
+    const r0=rAt(Math.max(0,Math.min(1,pr)))/331,vis=pr>.0005&&flipT<0;
+    if(vis!==played.visible||Math.abs(r0-playedMat.uniforms.r0.value)>.0004){played.visible=vis;playedMat.uniforms.r0.value=r0;playedMat.uniforms.r1.value=(R_OUT+1)/331;dirty=true}}
   // strobe: with the lamp on and the platter locked at 33⅓, the dots look frozen
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
