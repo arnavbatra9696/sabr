@@ -1246,8 +1246,12 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
   </div>
 </div>
 <script>
-(()=>{const S=document.getElementById('splash');let seen=false;try{seen=sessionStorage.getItem('ftb:splash')==='1';sessionStorage.setItem('ftb:splash','1')}catch(e){}
-  if(seen){S.remove();return}
+/* p108: when the splash shows. Every time the landing page loads, refreshes included. It skips only the way back from
+   Spotify's login and a refresh with a record open in the player, where it would sit between you and the music.
+   It lifts once the page has loaded, after the name has had time to land */
+(()=>{const S=document.getElementById('splash');let skip=false;
+  try{const o=localStorage.getItem('ftb:open');skip=/[?&](code|error)=/.test(location.search)||!!(o&&o!=='""'&&o.length>2)}catch(e){}
+  if(skip){S.remove();return}
   const B=document.body;B.classList.add('splashing');
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
   S.querySelectorAll('.spName span').forEach((el,i)=>el.style.animationDelay=(rm?0:i*45+(i>2?10:0))+'ms');
@@ -1260,7 +1264,11 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
   let done=false;const out=()=>{if(done)return;done=true;S.classList.add('out');B.classList.remove('splashing');
     removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};
   S.addEventListener('click',out);addEventListener('keydown',out,true);
-  setTimeout(out,rm?900:1900);
+  /* at least long enough for the name to land, then as soon as the page is loaded, never longer than 2.8s */
+  const MIN=rm?500:1250,MAX=rm?1200:2800;let loaded=document.readyState==='complete';
+  if(!loaded)addEventListener('load',()=>{loaded=true;const w=MIN-(performance.now()-t0);setTimeout(out,Math.max(0,w))},{once:true});
+  else setTimeout(out,MIN);
+  setTimeout(out,MAX);
 })();
 </script>
 <div id="desktopOnly" role="note"><div><p class="dw">analog</p><h1>Desktop only, for now</h1><p>Open analog on a laptop or desktop to play records front to back.</p></div></div>
