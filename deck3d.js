@@ -42,10 +42,19 @@ const cam=new THREE.PerspectiveCamera(28,1,.1,100);
 
 
 const key=new THREE.DirectionalLight(0xfff3e2,1.7);key.position.set(-5,11,6);key.castShadow=true;
-key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});key.shadow.bias=-.0004;key.shadow.normalBias=.02;
+key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});key.shadow.bias=-.0004;key.shadow.normalBias=.02;
 scene.add(key);
 const fill=new THREE.DirectionalLight(0xdfe8ff,.35);fill.position.set(6,5,-4);scene.add(fill);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.32}));
+/* p113: a pool of light on the floor, like a product shot on a dark sweep. Without it the floor is as dark as the shadows and the deck looks pasted on */
+const pool=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256);
+  g.addColorStop(0,'rgba(60,53,44,.42)');g.addColorStop(.45,'rgba(44,39,33,.24)');g.addColorStop(.8,'rgba(28,25,22,.06)');g.addColorStop(1,'rgba(20,18,16,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(-.3,-.985,.2);m.renderOrder=-2;return m})();scene.add(pool);
+/* a wide, very soft drop shadow, thrown away from the key light (which sits front-left, high) */
+const drop=(()=>{const c=document.createElement('canvas');c.width=512;c.height=420;const x=c.getContext('2d');x.filter='blur(42px)';x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.roundRect(80,70,352,280,60);x.fill();
+  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(12.4,10.2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,color:0}));
+  m.rotation.x=-Math.PI/2;m.position.set(.55,-.98,-.45);m.renderOrder=-1;return m})();scene.add(drop);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.42}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.98;ground.receiveShadow=true;scene.add(ground);
 /* a baked contact shadow: the dark band right under the plinth that a shadow map is too soft to draw */
 const contact=(()=>{const c=document.createElement('canvas');c.width=512;c.height=400;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,40,420,320,30);x.fill();
@@ -154,7 +163,11 @@ const lip=mesh(chamferGeo,new THREE.MeshPhysicalMaterial({color:0xeae7e0,metalne
 const mat=mesh(new THREE.CylinderGeometry(3.34,3.34,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
-const platShadow=mesh(new THREE.RingGeometry(3.3,3.62,96),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.position.set(PC.x,.004,PC.z);deck.add(platShadow);
+/* p113: the platter's shadow on the plinth fades out softly, darkest right at its foot, offset a touch away from the key light */
+const platShTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256),f=r=>r/4.1;
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.28),'rgba(0,0,0,0)');g.addColorStop(f(3.36),'rgba(0,0,0,.62)');g.addColorStop(f(3.5),'rgba(0,0,0,.3)');g.addColorStop(f(3.75),'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,512,512);return new THREE.CanvasTexture(c)})();
+const platShadow=mesh(new THREE.PlaneGeometry(8.2,8.2),new THREE.MeshBasicMaterial({map:platShTex,transparent:true,depthWrite:false,color:0}));platShadow.rotation.x=-Math.PI/2;platShadow.scale.set(PS,PS,1);platShadow.renderOrder=2;platShadow.position.set(PC.x+.05,.004,PC.z-.04);deck.add(platShadow);
 
 /* ---------- the record: grooves, track gaps, label, circular anisotropic sheen ---------- */
 const recGroup=new THREE.Group();recGroup.position.copy(PC);recGroup.position.y=.333;recGroup.scale.set(PS,1,PS);deck.add(recGroup);
@@ -174,9 +187,9 @@ const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpi
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
 const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,16,512),new THREE.MeshPhysicalMaterial({color:0x0b0b0c,roughness:.5,clearcoat:.15,clearcoatRoughness:.45,envMapIntensity:.7}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
-const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.05},r0:{value:1},r1:{value:1}},
+const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.028},r0:{value:1},r1:{value:1}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 c;uniform float a,r0,r1;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float m=smoothstep(r0-.003,r0+.002,r)*(1.-smoothstep(r1-.002,r1+.002,r));if(m<=0.)discard;gl_FragColor=vec4(c,a*m);'+'\n#include <colorspace_fragment>\n}'});
+  fragmentShader:'uniform vec3 c;uniform float a,r0,r1;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float m=smoothstep(r0-.003,r0+.002,r)*(1.-smoothstep(r1-.002,r1+.002,r));float ln=1.-smoothstep(.0012,.0042,abs(r-r0));float al=a*m+ln*.42;if(al<=.001)discard;gl_FragColor=vec4(c,al);'+'\n#include <colorspace_fragment>\n}'});
 const played=new THREE.Mesh(new THREE.PlaneGeometry(6.62,6.62),playedMat);played.rotation.x=-Math.PI/2;played.position.y=.0118;played.renderOrder=2;played.visible=false;recGroup.add(played);
 let playedAccent='';
 let cover=null,coverSrc='',coverA=1,coverFade=0;
