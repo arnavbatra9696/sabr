@@ -1743,14 +1743,28 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 <script>
 /* ============ THE LIST (artist spelling as Spotify has it) ============ */
 /* your shelf, v1. Format: 'Album title|Artist'. Artist is optional but makes the match exact. */
+/* Arnav's Crate, as of 6 Dec 2026: title|artist|pinned Spotify album id */
 const ALBUMS=[
-  'Mamafication|Naam Sujal','Bayaan|Seedhe Maut','Nayaab|Seedhe Maut','Mad Dawgs 101|Karma','The Off-Season|J. Cole',
-  'Night Song|Nusrat Fateh Ali Khan','Why Lawd?|NxWorries','Dissimulation (Deluxe)|KSI','All Over The Place (Deluxe)|KSI','Things Change|S-X',
-  'Hard Drive Vol. 1|Raftaar','Hard Drive Vol. 2|Raftaar','Heroes & Villains|Metro Boomin','Hotel Paranoia|Jazz Cartier','RUAB|Dhanji',
-  'Hard Choices|Gurinder Gill','Lunch Break|Seedhe Maut','ASTROWORLD|Travis Scott','WE DON\'T TRUST YOU|Future','Rockstar Without A Guitar|Umair',
-  'GNX|Kendrick Lamar','Kshama|Seedhe Maut','Life Is Beautiful|Larry June','DL91 FM|Seedhe Maut','P-POP CULTURE|Karan Aujla',
-  "Pyar N' Stuff|Nanku|0jUU3qeyrPNkzhhbGtBakE",'Parvana|Chaar Diwaari','Rodeo|Travis Scott','Making Memories|Karan Aujla','Outsider Outplays|Whysokai',
-  'Always Moving|Paul Stephan|3nY8bu7NOnKmYYKa6ZCekw','Let God Sort Em Out|Clipse','Mayanagri|Yashraj','Keychain Laalu|Arpit Bala','The Miseducation of Lauryn Hill|Ms. Lauryn Hill','First Love|Hikaru Utada','Bipolar|Navaan Sandhu','Inferno|Jxggi','Love Deluxe|Sade',"Abracadabra|Run it's the Kid|3ScGwEpXDBPN7xcowjge5O",'Emotion|Carly Rae Jepsen','Awaaz|Darzi','Bismillah|Peter Cat Recording Co.','Alone at Prom|Tory Lanez','Madvillainy|Madvillain|19bQiwEKhXUBJWY6oV3KZk','SOS|SZA|07w0rG5TETcyihsEIZR3qG','Take Care (Deluxe)|Drake|6X1x82kppWZmDzlXXK3y3q','2014 Forest Hills Drive|J. Cole','4 Your Eyez Only|J. Cole','So Far Gone|Drake|1LShhEEKRT5MNPcO7jtYHh','ICEMAN|Drake','Nothing Was the Same (Deluxe)|Drake'
+  "MAMAFICATION|Naam Sujal|61p43immTbGdNHL3UBQM84","Bayaan|Seedhe Maut, Sez on the Beat|5qyN4bhan8tF5heKYofAjF","Nayaab|Seedhe Maut, Sez on the Beat|6MnnkXHBXsSShgPiQNHOH1",
+  "MAD DAWG 101|Karma|5iIRi4pgNo1MwQSSO1rM6H","The Off-Season|J. Cole|4JAvwK4APPArjIsOdGoJXX","Night Song|Nusrat Fateh Ali Khan, Michael Brook|1Wf0XzcNrA9lceFv0SBHPs",
+  "Why Lawd?|NxWorries, Anderson .Paak, Knxwledge|0LlzHi8Erl8zpTumqt88Qe","Dissimulation (Deluxe Edition)|KSI|2hDWsNmmn6Pza5usAzhitt","All Over The Place (Deluxe)|KSI|1abtkG6wRFf0S2dg2XmgTe",
+  "things change|S-X|31xWsN2DyrRJ5jC5ALvTSu","HARD DRIVE Vol. 1|Raftaar|1AHeeHqsxY6YxuMzHESiEv","HARD DRIVE Vol. 2|Raftaar|3bnBokwvwAquTvlExGG9Y9",
+  "HEROES & VILLAINS|Metro Boomin|7txGsnDSqVMoRl6RQ9XyZP","Hotel Paranoia|Jazz Cartier|1hQyz5rU1Fitd96WsbdEsY","RUAB|Dhanji|3kcLseJNFGfubBeDxpG66V",
+  "HARD CHOICES|Gurinder Gill|7lmwhTPL0t0PwEaY6gFu5M","Lunch Break|Seedhe Maut|6pfy67TobYnXA5vrNa2aCB","ASTROWORLD|Travis Scott|41GuZcammIkupMPKH2OJ6I",
+  "WE DON'T TRUST YOU|Future, Metro Boomin|4iqbFIdGOTzXeDtt9owjQn","ROCKSTAR WITHOUT A GUITAR|Umair|1DayIaoubhlZ9kiX2mB9So","GNX|Kendrick Lamar|0hvT3yIEysuuvkK73vgdcW",
+  "Kshama|Seedhe Maut|23LRKNGlqMMAZ9yaIHmf2s","Life Is Beautiful|Larry June, 2 Chainz, The Alchemist|7KldyyeQxbaR4oXtMprIJD","DL91 FM|Seedhe Maut, Hurricane, DL91 Era|2Jc0evKv7asNZMx32rQHrF",
+  "P-POP CULTURE|Karan Aujla, Ikky|56ojNOZ9rz0PnhSaHHTL7y","Pyar N' Stuff|Nanku|0jUU3qeyrPNkzhhbGtBakE","Parvana|Chaar Diwaari|5haaCvmWOSBI362b3NRdZk",
+  "Rodeo|Travis Scott|4PWBTB6NYSKQwfo79I3prg","Making Memories|Karan Aujla, Ikky|3BGU0BqGwBkYDHpfCWFm7I","Outsider Outplays|whysoKai|7iO2EIAN5BuWoq9TIPwQ3M",
+  "ALWAYS MOVING|BexBlu, Paul Stephan|3nY8bu7NOnKmYYKa6ZCekw","Let God Sort Em Out|Clipse, Pusha T, Malice|17ScNnJ0lSWajodZaRpHdQ","MAYANAGRI|Yashraj, Dropped Out|02ZVe2vzEs9VLJhf6evtZ9",
+  "Keychain Laalu|Arpit Bala|5jM78a6vX4iA10kgwzwjj9","The Miseducation of Lauryn Hill|Ms. Lauryn Hill|1BZoqf8Zje5nGdwZhOjAtD","First Love|Hikaru Utada|29U9LtzSF0ftWiLNNw1CP6",
+  "Love Deluxe|Sade|2PfGKHtqEX58bHtkQxJnWG","Abracadabra|Run it's the Kid|3ScGwEpXDBPN7xcowjge5O","Emotion|Carly Rae Jepsen|0tc6zo8FGuGegfZIicLEwV",
+  "Awaaz|Darzi|6Lq6xT85IwDR69HZYa4oce","Bismillah|Peter Cat Recording Co.|3bmnc6GjltS6zD8elSBjCq","Alone At Prom|Tory Lanez|5Gm2XKBgnlzd6qTi7LE1z2",
+  "Madvillainy|Madvillain, Madlib, MF DOOM|19bQiwEKhXUBJWY6oV3KZk","SOS|SZA|07w0rG5TETcyihsEIZR3qG","Take Care (Deluxe)|Drake|6X1x82kppWZmDzlXXK3y3q",
+  "2014 Forest Hills Drive|J. Cole|0UMMIkurRUmkruZ3KGBLtG","4 Your Eyez Only|J. Cole|3CCnGldVQ90c26aFATC1PW","So Far Gone|Drake|1LShhEEKRT5MNPcO7jtYHh",
+  "ICEMAN|Drake|0OAv7DCME2AV4q1KPO95HY","Nothing Was The Same (Deluxe)|Drake|2ZUFSbIkmFkGag000RWOpA","Dilfek|Rito Riba|255lUMVCDU6Y9FtI7GmHMf",
+  "Don't Try This At Home|KR$NA, Seedhe Maut|6gw6WWZBRNIwdhIX7xqKpW","VVVV VOL. 2|vichaar|1m2FkAT18SmqCJEzKnYzIW","::distortion::|Hurricane, DL91 Era|5pQMC40nsYBhrI9m8UlBAS",
+  "ten days|Fred again..|3DQueEd1Ft9PHWgovDzPKh","FEROZI: THE ARRIVAL|FEROZI, MC SQUARE, ZeroToOne|05o5qqqHrp24cY3x6kVl0l","Ready to Die (The Remaster)|The Notorious B.I.G.|2HTbQ0RHwukKVXAlTmCZP2",
+  "PentHouse Tapes, Vol. 1|Calm, DL91 Era|0UxThxnp2R4wDnrJFEWGzP"
 ];
 /* ====================================================================== */
 
@@ -1981,7 +1995,7 @@ const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'
 async function login(){
   const v=rnd(64);ls.set('ftb:verifier',v);
   const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES+(isOwner()?' playlist-modify-public playlist-read-private':''),code_challenge_method:'S256',code_challenge:ch,...(ss.get('ftb:dialog')?{show_dialog:'true'}:{})});
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch,...(ss.get('ftb:dialog')?{show_dialog:'true'}:{})});
 }
 async function tokenReq(body){
   const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID(),...body})});
@@ -2016,17 +2030,19 @@ function heroLoad(f){
   el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled · 100%';
   if(pc>=100)hlT=setTimeout(()=>{el.classList.add('done');hlT=setTimeout(()=>{el.hidden=true},420)},700);
 }
-const FIRST_OUT={'Night Song':'1996-02-27','The Miseducation of Lauryn Hill':'1998-08-25','First Love':'1999-03-10','Madvillainy':'2004-03-23','So Far Gone':'2009-02-13','Take Care (Deluxe)':'2011-11-15','Nothing Was the Same (Deluxe)':'2013-09-24','2014 Forest Hills Drive':'2014-12-09','4 Your Eyez Only':'2016-12-09'};
+const FIRST_OUT={'Night Song':'1996-02-27','The Miseducation of Lauryn Hill':'1998-08-25','First Love':'1999-03-10','Madvillainy':'2004-03-23','So Far Gone':'2009-02-13','Take Care (Deluxe)':'2011-11-15','Nothing Was The Same (Deluxe)':'2013-09-24','2014 Forest Hills Drive':'2014-12-09','4 Your Eyez Only':'2016-12-09'};
 async function resolveAlbums(){
   const key='ftb:shelf:v2:'+ALBUMS.join('|');
   const c=jget(key);if(c)return c;
   const out=[];
   let n=0;heroLoad(0);
+  const pre={},ids=ALBUMS.map(q=>q.split('|')[2]).filter(Boolean);
+  for(let i=0;i<ids.length;i+=8){await Promise.all(ids.slice(i,i+8).map(id=>api('/albums/'+id).then(a=>{pre[id]=a}).catch(()=>{})));heroLoad(Math.min(ids.length,i+8)/ALBUMS.length*.98)}
   for(const q of ALBUMS){
     const [title,artist,id]=q.split('|');
     try{
       /* a third field pins the exact Spotify album; if that fetch fails, fall back to searching */
-      if(id){const a=await api('/albums/'+id).catch(()=>null);if(a){out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images[0]?.url});heroLoad(++n/ALBUMS.length);continue}}
+      if(id){const a=pre[id]||await api('/albums/'+id).catch(()=>null);if(a){out.push({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images[0]?.url});heroLoad(++n/ALBUMS.length);continue}}
       const base=title.replace(/s*(([^)]*))s*$/,''),ed=title===base?'':norm(title.slice(base.length));
       const q=tt=>api('/search?type=album&limit=10&q='+encodeURIComponent(artist?`album:${tt} artist:${artist}`:tt)).then(r=>(r?.albums?.items||[]).filter(Boolean));
       let items=await q(title);if(ed&&!items.some(x=>norm(x.name).startsWith(norm(title))))items=[...items,...await q(base)];
@@ -2041,44 +2057,8 @@ async function resolveAlbums(){
   out.forEach((o,i)=>{const d=FIRST_OUT[ALBUMS[i].split('|')[0]];if(d&&!o.missing){o.date=d;o.year=d.slice(0,4)}});
   ls.set(key,JSON.stringify(out));return out;
 }
-/* ---------- p127: Arnav's Crate, shared through a public Spotify playlist on the owner's account ----------
-   The owner's adds and removals rewrite the playlist (one track per album, in crate order). Everyone else reads it
-   at most once a day and falls back to the built-in list if Spotify won't hand it over. No server involved. */
-const CRATE_PL='analog · Arnav\'s Crate',CRATE_TTL=864e5;
-const hasScope=s=>(tok()?.scope||'').split(' ').includes(s);
+/* the owner's crate in this browser: the built-in list, minus what they took out, plus what they added */
 function mineList(){const rm=new Set(jget('ftb:mineRm',[]));return shelf.filter(x=>x.missing||!rm.has(x.id)).concat(jget('ftb:mineAdd',[]).filter(x=>!rm.has(x.id)&&!shelf.some(y=>y.id===x.id)))}
-async function sharedCrate(){
-  if(isOwner())return null;
-  const c=jget('ftb:ownerCrate');if(c&&Date.now()-c.t<CRATE_TTL)return c.list;
-  try{
-    const r=await api('/users/'+encodeURIComponent(OWNER_IDS[0])+'/playlists?limit=50');
-    const pl=(r?.items||[]).find(p=>p&&p.name===CRATE_PL);if(!pl)throw 0;
-    const t=await api('/playlists/'+pl.id+'/tracks?limit=100&fields=items(track(album(id,name,artists(name),release_date,images,album_type)))');
-    const seen=new Set(),list=[];
-    for(const it of t?.items||[]){const a=it?.track?.album;if(!a?.id||seen.has(a.id))continue;seen.add(a.id);const o=toAlb(a);const d=FIRST_OUT[o.name];if(d){o.date=d;o.year=d.slice(0,4)}list.push(o)}
-    if(!list.length)throw 0;
-    ls.set('ftb:ownerCrate',JSON.stringify({t:Date.now(),list}));return list;
-  }catch{if(c)return c.list;/* try again in an hour, not on every load */ls.set('ftb:ownerCrate',JSON.stringify({t:Date.now()-CRATE_TTL+36e5,list:null}));return null}
-}
-let syncT=0;
-function queueCrateSync(){if(!isOwner())return;clearTimeout(syncT);syncT=setTimeout(syncCrate,1500)}
-async function syncCrate(){
-  if(!isOwner())return;
-  if(!hasScope('playlist-modify-public')){ls.set('ftb:syncPending','1');toast("Reconnect Spotify once so other people see your crate changes.",5200,{label:'Reconnect',on:()=>{ss.set('ftb:dialog','1');login()}});return}
-  try{
-    let id=ls.get('ftb:cratePl');
-    if(!id){const r=await api('/me/playlists?limit=50');id=(r?.items||[]).find(p=>p&&p.name===CRATE_PL)?.id;
-      if(!id)id=(await api('/me/playlists',{method:'POST',body:{name:CRATE_PL,public:true,description:'The records in Arnav\'s Crate on analog. One track stands for each album.'}})).id;
-      ls.set('ftb:cratePl',id)}
-    const ft=jget('ftb:firstTrack',{}),uris=[];
-    for(const a of mineList()){if(a.missing||!a.id)continue;
-      if(!ft[a.id]){const r=await api('/albums/'+a.id+'/tracks?limit=1').catch(()=>null);if(r?.items?.[0]?.uri)ft[a.id]=r.items[0].uri}
-      if(ft[a.id])uris.push(ft[a.id])}
-    ls.set('ftb:firstTrack',JSON.stringify(ft));
-    await api('/playlists/'+id+'/tracks',{method:'PUT',body:{uris:uris.slice(0,100)}});
-    ls.set('ftb:syncPending','');
-  }catch(e){ls.set('ftb:syncPending','1');if(e?.status===404)ls.set('ftb:cratePl','')}
-}
 const doneInfo=id=>jget('ftb:done:'+id);
 /* their picks, looked up once per set of picks. Stored under ftb:shelf: so the hero label can use the sleeves too */
 const toAlb=a=>({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images?.[0]?.url,type:a.album_type});
@@ -2247,7 +2227,7 @@ async function loadCrate(C){
       let list;
       if(C.key==='mine'){
         if(!shelf.length){try{shelf=await resolveAlbums()}finally{if($('#heroLoad').hidden===false)heroLoad(1)}}
-        list=isOwner()?mineList():(await sharedCrate())||shelf;
+        list=isOwner()?mineList():shelf;
       }else if(C.key==='yours'){
         ld.hidden=false;ld.textContent='Finding your records…';list=await resolvePicks();
       }else{
@@ -2540,12 +2520,12 @@ function addAlbum(C,al){
     C.all.push(al);
   }else{
     const m=jget('ftb:mineAdd',[]);m.push(al);ls.set('ftb:mineAdd',JSON.stringify(m));ls.set('ftb:mineRm',JSON.stringify(jget('ftb:mineRm',[]).filter(x=>x!==al.id)));
-    C.all.push(al);C.all.sort(byYear);queueCrateSync();
+    C.all.push(al);C.all.sort(byYear);
   }
   C.genre='all';C.loaded=true;paintCrate(C,{id:al.id});
-  toast(al.name+' is in '+(C.key==='yours'?'your crate.':"Arnav's Crate. Everyone sees it within a day."),2600);
+  toast(al.name+' is in '+(C.key==='yours'?'your crate.':"Arnav's Crate, in this browser."),2600);
 }
-/* removable: anything in Your Crate; in Arnav's Crate, anything, but only for the owner (it syncs to everyone) */
+/* removable: anything in Your Crate; in Arnav's Crate, anything, for the owner only (in this browser) */
 const removable=(C,a)=>a&&(C.key==='yours'||(C.key==='mine'&&isOwner()));
 let rmUndo=null;
 function rmPaint(C){
@@ -2562,7 +2542,7 @@ function removeAlbum(C,a){
     const P=picks(),sh=jget('ftb:shelf:yours',[]),k=sh.findIndex(x=>x.id===a.id);
     if(k>=0&&P.length===sh.length){P.splice(k,1);sh.splice(k,1)}else{sh.splice(Math.max(0,k),1);const n=P.findIndex(q=>q.split('|')[2]===a.id||norm(q.split('|')[0])===norm(a.name));if(n>=0)P.splice(n,1)}
     ls.set('ftb:picks',JSON.stringify(P));ls.set('ftb:shelf:yours',JSON.stringify(sh));ls.set('ftb:picksSig',P.join('||'));
-  }else{ls.set('ftb:mineAdd',JSON.stringify(jget('ftb:mineAdd',[]).filter(x=>x.id!==a.id)));const r=jget('ftb:mineRm',[]);if(!r.includes(a.id))r.push(a.id);ls.set('ftb:mineRm',JSON.stringify(r));queueCrateSync()}
+  }else{ls.set('ftb:mineAdd',JSON.stringify(jget('ftb:mineAdd',[]).filter(x=>x.id!==a.id)));const r=jget('ftb:mineRm',[]);if(!r.includes(a.id))r.push(a.id);ls.set('ftb:mineRm',JSON.stringify(r))}
   C.all.splice(i,1);paintCrate(C,{sel:Math.max(0,C.sel-(C.sel>=C.albs.length-1?1:0))});
   /* a few seconds to take it back */
   const b=C.sec.querySelector('.cRm');clearTimeout(rmUndo?.t);
@@ -2571,7 +2551,7 @@ function removeAlbum(C,a){
   rmUndo={C,t:setTimeout(()=>{rmUndo=null;rmPaint(C)},6000)};
   b.onclick=()=>{clearTimeout(rmUndo?.t);rmUndo=null;
     [['ftb:picks',snap.picks],['ftb:shelf:yours',snap.shelf],['ftb:picksSig',snap.sig],['ftb:mineAdd',snap.add],['ftb:mineRm',snap.rm]].forEach(([k,v])=>ls.set(k,v??''));
-    C.all=snap.all;paintCrate(C,{id:a.id});if(C.key==='mine')queueCrateSync()};
+    C.all=snap.all;paintCrate(C,{id:a.id})};
 }
 $('#arQ').addEventListener('input',arSearch);
 $('#arForm').addEventListener('submit',e=>{e.preventDefault();const f=$('#arList button:not([aria-disabled=true])');if(f)f.focus();else arSearch()});
@@ -3816,7 +3796,6 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
     if(!ss.get('ftb:failed')){ss.set('ftb:failed','1');return login()}
     return boot('expired');
   }
-  if(isOwner()&&(ls.get('ftb:syncPending')==='1'||!ls.get('ftb:cratePl'))&&(hasScope('playlist-modify-public')||!ss.get('ftb:syncAsked'))){ss.set('ftb:syncAsked','1');setTimeout(()=>{if(shelf.length)syncCrate()},4000)}
   if(fresh){ss.set('ftb:dialog','');ls.set('ftb:guest','yes');if(!tourGet().off)ls.set('ftb:tour',JSON.stringify({...tourGet(),on:1}))}
   tourPaint();
   try{await renderShelf();ss.set('ftb:failed','');
