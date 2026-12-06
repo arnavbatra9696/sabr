@@ -1446,11 +1446,16 @@ body:not([data-view=home]) #prof{display:none}
 #addRec h2{margin:6px 0 16px}
 .tpMeta{margin-bottom:18px}
 /* p142: word-synced lyrics. The word being sung takes the accent and glows; the glow hands on to the next word */
-#lyrList li.hasW.now{color:color-mix(in srgb,var(--fg) 58%,transparent)}
-#lyrList li .w{transition:color .32s ease,text-shadow .45s ease}
-#lyrList li.now .w.sung{color:var(--fg)}
-#lyrList li.now .w.on{color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent),0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
-@media(prefers-reduced-motion:reduce){#lyrList li .w{transition:none}}
+/* p144: karaoke wipe, after Apple Music Sing and KaraFun: the fill sweeps through each word with a soft edge, not word by word.
+   --hi is registered so the accent can cool to the plain colour smoothly once a word is sung */
+@property --hi{syntax:'<color>';inherits:false;initial-value:#efe8da}
+@property --glow{syntax:'<color>';inherits:false;initial-value:transparent}
+#lyrList li.hasW .w{display:inline-block}
+#lyrList li.hasW.now .w{--p:-12%;--hi:var(--fg);--glow:transparent;--lo:color-mix(in srgb,var(--fg) 34%,transparent);
+  background:linear-gradient(90deg,var(--hi) calc(var(--p) - 12%),var(--lo) calc(var(--p) + 12%));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 7px var(--glow));transition:--hi .5s ease,--glow .6s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+#lyrList li.hasW.now .w.on{--hi:var(--accent);--glow:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-1.5px);transition:--hi .12s ease,--glow .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){#lyrList li.hasW.now .w,#lyrList li.hasW.now .w.on{transition:none;transform:none}}
 </style>
 </head>
 <body class="dark">
@@ -3860,7 +3865,7 @@ function lyrPaint(d,t){
   if(!d){st0.textContent='Finding the words…';return}
   st0.textContent=d.kind==='instr'?'Instrumental':d.kind==='none'?'No lyrics for this one yet':d.kind==='plain'?'Not timed: scrolls with the song':'';
   for(const l of d.lines){const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}
-    else if(l.words){li.className='hasW';l.words.forEach(x=>{const sp=document.createElement('span');sp.className='w';sp.textContent=x.w;li.append(sp)})}
+    else if(l.words){li.className='hasW';l.words.forEach(x=>{const sp=document.createElement('span');sp.className='w';sp.textContent=x.w.trim();li.append(sp,' ')})}
     else li.textContent=l.text||' ';ol.append(li)}
 }
 async function lyrLoad(){
@@ -3881,11 +3886,16 @@ function lyrTick(){
     [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
     /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
     const li=ol.children[Math.max(0,i)];if(li){const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.5;ol.style.transform=`translateY(${-y}px)`}}
-  /* word-synced lines: the word being sung, every frame */
-  const W=d.kind==='synced'&&i>=0&&d.lines[i]?.words;if(!W)return;
-  let j=-1;for(let k=0;k<W.length;k++){if(W[k].t<=pos+.08)j=k;else break}
-  if(j===LYR.wj)return;LYR.wj=j;
-  [...(ol.children[i]?.children||[])].forEach((sp,k)=>{sp.classList.toggle('on',k===j);sp.classList.toggle('sung',k<j)});
+  /* p144: karaoke wipe. Each word fills left to right over the time it's sung, in the accent, glowing and lifted a hair;
+     once sung it cools to the plain colour, so the glow hands from word to word. --p runs -12% (unsung) to 112% (full) */
+  const W=d.kind==='synced'&&i>=0&&d.lines[i]?.words,spans=W&&ol.children[i]?.children;if(!W||!spans)return;
+  const at=pos+.06,lineEnd=(d.lines.slice(i+1).find(x=>x.t>d.lines[i].t)?.t??d.lines[i].t+6)-.08;
+  for(let k=0;k<W.length&&k<spans.length;k++){
+    const w=W[k],e=k+1<W.length?W[k+1].t:Math.min(lineEnd,w.t+.9),f=Math.max(0,Math.min(1,(at-w.t)/Math.max(.08,e-w.t)));
+    const p=Math.round(f*124-12),sp=spans[k];
+    if(sp._p!==p){sp._p=p;sp.style.setProperty('--p',p+'%')}
+    const on=f>0&&f<1;if(sp._on!==on){sp._on=on;sp.classList.toggle('on',on)}
+  }
 }
 function lyrOpen(v){
   LYR.on=v;{const bx=$('#lyrics');if(bx.parentNode!==document.body)document.body.appendChild(bx)} /* out of the player's transformed layers, so fixed means the window */
