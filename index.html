@@ -4433,7 +4433,14 @@ const orb=(()=>{
   async function startLive(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();   /* created inside the click, so it isn't left suspended */
     if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('unsupported');
-    stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    /* p147: ask for this tab only. preferCurrentTab turns Chrome's picker into a one-step "share this tab" prompt; selfBrowserSurface
+       lets this tab be offered at all (Chrome hides it by default); systemAudio and monitors are excluded, so another tab's sound
+       or the whole system can't leak into the beat. Processing is off: the detector wants the raw signal */
+    try{stream=await navigator.mediaDevices.getDisplayMedia({
+      video:{displaySurface:'browser',frameRate:1},
+      audio:{suppressLocalAudioPlayback:false,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+      preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'exclude',monitorTypeSurfaces:'exclude'})}
+    catch(e){if(e?.name!=='TypeError')throw e;stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})} /* a browser that rejects an option gets the plain ask */
     stream.getVideoTracks().forEach(t=>t.stop());
     const at=stream.getAudioTracks();
     if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;throw new Error('noaudio')}
@@ -4457,9 +4464,13 @@ const orb=(()=>{
     row.innerHTML='<span id="glowLbl">Glow</span><div class="sg" id="glowSeg" role="group" aria-labelledby="glowLbl">'+[['orb','Orb'],['edge','Edges'],['off','Off']].map(([m,t])=>'<button type="button" data-m="'+m+'">'+t+'</button>').join('')+'</div>';
     const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);
     const bb=document.createElement('button');bb.type='button';bb.className='btn';bb.id='beatBtn';bb.setAttribute('aria-pressed','false');
-    bb.title='Pick this tab and tick "Share tab audio"';bb.innerHTML='<span>Beat sync</span><span class="bsS" aria-live="polite"></span>';sp.insertBefore(bb,sep);
+    bb.title="Lets the glow hear this tab's music. Nothing is recorded";bb.innerHTML='<span>Beat sync</span><span class="bsS" aria-live="polite"></span>';sp.insertBefore(bb,sep);
     bb.addEventListener('click',async e=>{e.stopPropagation();if(liveOn){stopLive();return}
-      bb.disabled=true;try{await startLive();bb.setAttribute('aria-pressed','true')}catch(err){stopLive();if(err&&err.name!=='NotAllowedError')console.warn('beat sync',err)}finally{bb.disabled=false}});row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
+      bb.disabled=true;try{await startLive();bb.setAttribute('aria-pressed','true')}catch(err){stopLive();
+        /* p147: say what went wrong and how to fix it, in one line */
+        if(err?.message==='noaudio')toast('Beat sync needs the sound. Turn on "Also share tab audio" when Chrome asks.',6000,{label:'Try again',on:()=>bb.click()});
+        else if(err?.message==='unsupported')toast('Beat sync needs Chrome or Edge on a desktop.',5000);
+        else if(err&&err.name!=='NotAllowedError')console.warn('beat sync',err)}finally{bb.disabled=false}});row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
   setMode(mode);
   return{setMode,beatDet,get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
 })();
