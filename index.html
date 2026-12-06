@@ -4477,5 +4477,114 @@ const orb=(()=>{
   return{setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
 })();
 </script>
+<style>
+/* p151: the cursor. A dot that sits exactly on the pointer and a ring that trails it a touch, inverted against whatever is under it
+   (cream over the dark room, ink over the paper cards). The ring changes with what you're over: grows on things you can press,
+   tightens to a grip on things you drag, shows ↕ on dials, and names the move over the crate. Text fields keep the system I-beam */
+html.cc,html.cc *{cursor:none!important}
+html.cc :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=""],[contenteditable=true]){cursor:text!important}
+#cc{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:visible;
+  pointer-events:none;color:#fff;mix-blend-mode:difference;z-index:2147483000;opacity:0;transition:opacity .2s ease}
+#cc.on{opacity:1}
+#cc .ccD,#cc .ccR{position:absolute;left:0;top:0;border-radius:50%;will-change:translate,scale}
+#cc .ccD{width:6px;height:6px;margin:-3px 0 0 -3px;background:currentColor;transition:scale .18s ease,opacity .18s ease}
+#cc .ccR{width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border:1.5px solid currentColor;display:grid;place-items:center;
+  transition:scale .28s cubic-bezier(.22,1,.36,1),border-width .2s ease,background-color .2s ease,opacity .2s ease,border-radius .28s cubic-bezier(.22,1,.36,1)}
+#cc .ccR i{font:600 9px/1 var(--sans);font-style:normal;letter-spacing:.04em;white-space:nowrap;opacity:0;transition:opacity .15s ease;scale:.85}
+/* states */
+#cc[data-s=link] .ccR{scale:1.35;background:rgba(255,255,255,.14);border-width:1px}
+#cc[data-s=link] .ccD{scale:0}
+#cc[data-s=grab] .ccR{scale:.9;border-width:2px}
+#cc[data-s=grab] .ccD{scale:1.6}
+#cc[data-s=grabbing] .ccR{scale:.7;border-width:2.5px}
+#cc[data-s=grabbing] .ccD{scale:1.6}
+#cc[data-s=dial] .ccR{scale:1;border-radius:40%}
+#cc[data-s=dial] .ccD{scale:0}
+#cc:is([data-s=dial],[data-s=drag],[data-s=open]) .ccR i{opacity:1}
+#cc[data-s=drag] .ccR{scale:1.75;border-width:1px}
+#cc[data-s=drag] .ccD{scale:0}
+/* over album art, inverting the sleeve would wreck it: this one state is a plain cream disc with ink text, no blend */
+#cc[data-s=open]{mix-blend-mode:normal}
+#cc[data-s=open] .ccR{scale:1.75;background:#efe8da;border-color:#efe8da;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#cc[data-s=open] .ccR i{color:#0b0a09}
+#cc[data-s=open] .ccD{scale:0}
+#cc[data-s=no] .ccR{border-style:dashed;opacity:.45}
+#cc[data-s=no] .ccD{opacity:.45}
+#cc[data-s=text] .ccR,#cc[data-s=text] .ccD,#cc.idle .ccR,#cc.idle .ccD{opacity:0}
+#cc.down .ccR{scale:.8}
+#cc.down[data-s=link] .ccR{scale:1.1}
+#cc.down:is([data-s=drag],[data-s=open]) .ccR{scale:1.5}
+@media(prefers-reduced-motion:reduce){#cc .ccD,#cc .ccR,#cc .ccR i{transition:none}}
+</style>
+<script>
+/* p151: custom cursor. Fine pointers only (mouse, trackpad); touch and pens keep the system's */
+(()=>{
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  const cc=document.createElement('div');cc.id='cc';cc.setAttribute('aria-hidden','true');
+  const canPop=typeof cc.showPopover==='function';if(canPop)cc.setAttribute('popover','manual');
+  cc.innerHTML='<span class="ccR"><i></i></span><span class="ccD"></span>';document.body.appendChild(cc);
+  const R=cc.querySelector('.ccR'),D=cc.querySelector('.ccD'),L=R.querySelector('i');
+  /* the top layer: modal dialogs sit above any z-index, so the cursor re-enters the top layer after each one opens */
+  const lift=()=>{if(!canPop)return;try{if(cc.matches(':popover-open'))cc.hidePopover();cc.showPopover()}catch{}};
+  lift();
+  new MutationObserver(ms=>{if(ms.some(m=>m.target.tagName==='DIALOG'&&m.target.open))lift()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let x=-99,y=-99,rx=-99,ry=-99,seen=false,last=performance.now(),state='',label='';
+  /* a11y: high-contrast mode keeps the system pointer (a blended cursor can vanish there), and Settings has a switch back to the
+     system cursor for anyone who relies on a large or high-visibility one */
+  const hc=matchMedia('(forced-colors: active)');
+  const want=()=>!hc.matches&&localStorage.getItem('ftb:cursor')!=='system';
+  let enabled=want();
+  function applyOn(){enabled=want();document.documentElement.classList.toggle('cc',enabled&&seen);cc.classList.toggle('on',enabled&&seen);cc.style.display=enabled?'':'none';
+    const b=document.getElementById('cursorBtn');if(b){b.setAttribute('aria-pressed',String(enabled));b.classList.toggle('solid',enabled)}}
+  hc.addEventListener?.('change',applyOn);
+  {const sp=document.getElementById('setPanel'),after=document.getElementById('autoFlipBtn');
+    if(sp){const b=document.createElement('button');b.type='button';b.className='btn';b.id='cursorBtn';b.textContent='Custom cursor';b.title='Off uses your system pointer';
+      b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('ftb:cursor',want()?'system':'custom');applyOn()});
+      after?.after?after.after(b):sp.prepend(b)}}
+  const TEXT='input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=""],[contenteditable=true]';
+  const LINK='a[href],button,[role=button],[role=radio],[role=tab],summary,label,select,input[type=checkbox],input[type=radio],input[type=range],.rIcon,.tlHint,#fProg,#mini,.meBtn,.rAcct,.arList button';
+  function pick(t){
+    if(!t||t===document.documentElement)return['',''];
+    if(t.closest(TEXT))return['text',''];
+    if(t.closest('.tAct'))return['link',''];
+    if(t.closest('.tst'))return[t.closest('.tst')?.dataset.swiping==='true'?'grabbing':'grab',''];
+    /* the 3D deck and the hardware set their own cursor inline; it's still readable under the override */
+    const own=t.closest('[style*="cursor"]')?.style.cursor||(t.tagName==='CANVAS'?t.style.cursor:'');
+    if(own==='grabbing')return['grabbing',''];
+    if(own==='grab')return['grab',''];
+    if(own==='ns-resize')return['dial','↕'];
+    if(own==='pointer')return['link',''];
+    const rec=t.closest('.crate .rec');
+    if(rec||t.closest('.crate')){try{if(drag.on&&drag.moved)return['grabbing','']}catch{}return rec&&rec.classList.contains('on')?['open','Open']:['drag','← →']}
+    const b=t.closest(LINK);
+    if(b)return b.disabled||b.getAttribute('aria-disabled')==='true'?['no','']:['link',''];
+    return['',''];
+  }
+  function set(s,l){if(s!==state){state=s;cc.dataset.s=s}if(l!==label){label=l;L.textContent=l}}
+  addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;
+    if(!seen){seen=true;rx=x;ry=y;applyOn()}
+    if(!enabled)return;
+    const[s,l]=pick(e.target);set(s,l)},{passive:true});
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')cc.classList.add('down')},{passive:true});
+  addEventListener('pointerup',()=>{cc.classList.remove('down');const t=document.elementFromPoint(x,y);const[s,l]=pick(t);set(s,l)},{passive:true});
+  document.addEventListener('mouseleave',()=>cc.classList.remove('on'));
+  document.addEventListener('mouseenter',()=>{if(seen&&enabled)cc.classList.add('on')});
+  applyOn();
+  addEventListener('blur',()=>cc.classList.remove('on'));
+  function frame(now){requestAnimationFrame(frame);
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    /* the ring follows on a critically damped ease, framerate-independent; reduced motion snaps it */
+    const k=reduce.matches?1:1-Math.exp(-dt*28);rx+=(x-rx)*k;ry+=(y-ry)*k;
+    /* position on `translate`, not `transform`: the state sizes use `scale`, which would otherwise multiply the position too */
+    D.style.translate=`${x}px ${y}px`;R.style.translate=`${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+    cc.classList.toggle('idle',document.body.classList.contains('focus')&&document.body.classList.contains('idle'));
+    /* the 3D deck decides its own cursor a frame after the move, and things change under a still pointer: look again every ~80ms */
+    if(seen&&enabled&&now-lastPick>80){lastPick=now;const[s,l]=pick(document.elementFromPoint(x,y));set(s,l)}
+  }
+  let lastPick=0;
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
