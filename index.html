@@ -1286,7 +1286,10 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 
 /* p132: live lyrics. The deck steps left, the words take the right; one line lit at a time */
 body[data-view=player] #player>.stage{transition:z-index 0s linear .45s,transform .7s cubic-bezier(.22,1,.36,1)}
-body.focus.lyrOn #player>.stage{transform:translateX(-11vw)}
+/* the deck makes room for the lyrics. Moved with translate on the deck column only: a transform on .stage would turn it into the frame for the fixed tracklist panel and pull that panel off the right edge */
+body[data-view=player] .deckcol{transition:translate .7s cubic-bezier(.22,1,.36,1)}
+body.focus.lyrOn .deckcol{translate:-11vw 0}
+@media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol{transition:none}}
 #lyrics{position:fixed;z-index:12;right:11vw;top:35vh;bottom:31vh;width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
 .lyrKick{margin:0 0 14px;display:flex;align-items:baseline;gap:10px;font:400 12px var(--sans);color:var(--muted);opacity:.8}
