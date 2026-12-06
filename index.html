@@ -1288,10 +1288,11 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 body[data-view=player] #player>.stage{transition:z-index 0s linear .45s,transform .7s cubic-bezier(.22,1,.36,1)}
 /* the deck makes room for the lyrics. Moved with translate on the deck column only: a transform on .stage would turn it into the frame for the fixed tracklist panel and pull that panel off the right edge */
 body[data-view=player] .deckcol{transition:translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
-body.focus.lyrOn .deckcol{translate:0 -6vh;scale:.93}
-body.focus.lyrOn.view3d .deckcol{translate:0 -7vh}
+/* with lyrics on, the deck gets smaller rather than the gaps: clock, deck, lyrics and the bottom bar keep even space between them */
+body.focus.lyrOn .deckcol{translate:0 -8vh;scale:.82}
+body.focus.lyrOn.view3d .deckcol{translate:0 -7.5vh;scale:.88}
 @media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol{transition:none}}
-#lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(16vh,120px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
+#lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(18vh,140px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
 .lyrKick{margin:0 0 14px;display:flex;align-items:baseline;gap:10px;font:400 12px var(--sans);color:var(--muted);opacity:.8}
 .lyrKick b{font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
