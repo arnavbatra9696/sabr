@@ -493,7 +493,7 @@ aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
-             persp:{pos:new THREE.Vector3(0,12.8,12.6),look:new THREE.Vector3(0,-.6,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}}};
+             persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}}};
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
