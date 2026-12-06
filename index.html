@@ -1299,6 +1299,9 @@ body.focus #player #ambient:not(.edge){transition:opacity 1.6s ease,translate .7
 body.focus.view3d #player #ambient:not(.edge){translate:0 -2.5vh}
 body.focus.lyrOn #player #ambient:not(.edge){translate:0 -8vh;scale:.82}
 body.focus.lyrOn.view3d #player #ambient:not(.edge){translate:0 -10vh;scale:.88}
+/* p153: in the regular 3D view the deck reads wide and low, so the orb spreads into a flat ellipse under it (Iso and Top keep the round orb) */
+body.focus.view3d:not(.iso) #player #ambient:not(.edge){scale:1.18 .86}
+body.focus.lyrOn.view3d:not(.iso) #player #ambient:not(.edge){scale:1.04 .76}
 @media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol,body.focus #player #ambient:not(.edge){transition:none}}
 #lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(18vh,140px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
@@ -1480,7 +1483,7 @@ body:not([data-view=home]) #prof{display:none}
   /* the platter spins up: playback rate eases from a crawl to 33 1/3 over the first second */
   let spin=null;const disc=S.querySelector('.spDisc');
   if(!rm&&disc.animate){spin=disc.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1800,iterations:Infinity});spin.playbackRate=.04;
-    const up=now=>{const k=Math.min(1,(now-t0)/1100);spin.playbackRate=.04+.96*(1-Math.pow(1-k,2));if(k<1&&spin)requestAnimationFrame(up)};requestAnimationFrame(up)}
+    const up=now=>{if(!spin)return;const k=Math.min(1,(now-t0)/1100);spin.playbackRate=.04+.96*(1-Math.pow(1-k,2));if(k<1&&spin)requestAnimationFrame(up)};requestAnimationFrame(up)}
   const go=()=>S.classList.add('go');
   (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('italic 500 64px "EBG Italic"'),new Promise(r=>setTimeout(r,350))]):Promise.resolve()).then(go,go);
   let done=false;const out=()=>{if(done)return;done=true;S.classList.add('out');B.classList.remove('splashing');
@@ -2942,7 +2945,7 @@ setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
 let view3d=ls.get('ftb:view')!=='top';
 /* p152: in WebGL the button cycles 3D → Iso → Top; the label names the camera you're on */
 var camIso=ls.get('ftb:cam')==='iso';
-function paintViewBtn(){const b=$('#viewBtn'),iso=view3d&&camIso&&document.body.classList.contains('webgl');b.textContent=!view3d?'Top':iso?'Iso':'3D';
+function paintViewBtn(){const b=$('#viewBtn'),iso=view3d&&camIso&&document.body.classList.contains('webgl');document.body.classList.toggle('iso',iso);b.textContent=!view3d?'Top':iso?'Iso':'3D';
   b.title=document.body.classList.contains('webgl')?'Camera: 3D, Iso or Top (V)':'3D view (V)'}
 function setIso(v){camIso=v;ls.set('ftb:cam',v?'iso':'3d');paintViewBtn()}
 function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
