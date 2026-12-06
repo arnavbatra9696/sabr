@@ -38,7 +38,7 @@ function studioEnv(){
   return pm.fromScene(s,.015).texture;
 }
 scene.environment=studioEnv();scene.environmentIntensity=.85;
-const cam=new THREE.PerspectiveCamera(28,1,.1,100);
+const cam=new THREE.PerspectiveCamera(28,1,.1,240);
 
 
 const key=new THREE.DirectionalLight(0xfff3e2,1.7);key.position.set(-5,11,6);key.castShadow=true;
@@ -494,8 +494,8 @@ aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
              persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}},
-             /* p152 isometric: 45° round, 35.26° down (the true-iso angle), pulled far back on a long lens so it reads near-orthographic */
-             iso:{pos:new THREE.Vector3(-17.3,16.7,17.5),look:new THREE.Vector3(0,-.6,.2),fov:20,lite:{exp:1.04,env:.62,key:2.2,fill:.2}}};
+             /* p152 isometric: 45° round, 35.26° down (the true-iso angle); ~92 units back on a 7° lens, so parallel edges stay parallel */
+             iso:{pos:new THREE.Vector3(-52.8,52.2,53),look:new THREE.Vector3(0,-.6,.2),fov:7,lite:{exp:1.04,env:.62,key:2.2,fill:.2}}};
 const rig=()=>view3d?(window.camIso?'iso':'persp'):'top';
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
@@ -537,7 +537,9 @@ function frame(now){
   if(album&&album.cover!==coverSrc)loadCover();
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
-    camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);camCur.fov=camFrom.fov+(camFrom.to.fov-camFrom.fov)*e;setLite(camFrom.lite,camFrom.to.lite,e)}
+    camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);{/* p152: hold the framed size steady while distance and lens trade off (a dolly-zoom), so 3D↔Iso doesn't shrink mid-glide */
+      const hh=(p,l,f)=>Math.tan(f*Math.PI/360)*p.distanceTo(l),h=hh(camFrom.pos,camFrom.look,camFrom.fov)+(hh(camFrom.to.pos,camFrom.to.look,camFrom.to.fov)-hh(camFrom.pos,camFrom.look,camFrom.fov))*e;
+      camCur.fov=Math.atan(h/camCur.pos.distanceTo(camCur.look))*360/Math.PI}setLite(camFrom.lite,camFrom.to.lite,e)}
   cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*((camCur.fov<25?camCur.fov*1.37:Math.max(camCur.fov,43))-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
