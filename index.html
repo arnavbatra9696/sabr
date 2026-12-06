@@ -52,7 +52,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
 .mono{font-family:var(--mono)}
 .muted{color:var(--muted)}
 code{background:var(--field);border:1px solid var(--line);padding:1px 6px;border-radius:5px;user-select:all;font-family:var(--mono);font-size:.9em}
-.btn{background:none;border:1px solid var(--line);border-radius:999px;padding:.55em 1.2em;transition:.2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;background:none;border:1px solid var(--line);border-radius:999px;padding:.6em 1.2em;transition:.2s}
 .btn:hover{border-color:var(--fg)}
 .btn.solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .btn.small{font:500 11px var(--mono);padding:.6em 1.1em}
@@ -335,7 +335,6 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pTop>*,body.focus.idle:not(.setOpen)
 .pSetBtn{display:inline-flex;align-items:center;gap:0;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:9px 15px;font:500 13px var(--sans);cursor:pointer;transition:background-color .2s ease}
 .pSetBtn svg{width:17px;height:17px;flex:none;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .pSetBtn:hover,.pSetBtn[aria-expanded=true]{background:color-mix(in srgb,var(--fg) 8%,transparent)}
-.pSetBtn[aria-expanded=true] svg{transform:rotate(45deg)}
 .pSetBtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 #setPanel{position:absolute;right:0;bottom:calc(100% + 10px);width:232px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,var(--fg));border:1px solid var(--line);box-shadow:0 22px 44px -14px rgba(0,0,0,.75);display:grid;gap:2px;transform-origin:100% 100%;animation:setIn .2s cubic-bezier(.22,1,.36,1)}
 #setPanel[hidden]{display:none}
@@ -365,9 +364,7 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pTop>*,body.focus.idle:not(.setOpen)
 #setPanel .btn:not([aria-pressed])::after{content:"↗";margin-left:auto;color:var(--muted)}
 /* p82: the Space keycap sits inside the needle button; a hairline splits the button from where you are in the side */
 #needleBtn{display:inline-flex;align-items:center;gap:12px}
-#needleBtn::after{content:"Space";font:600 11px/1 var(--sans);letter-spacing:.02em;padding:4px 7px;border-radius:5px;
-  background:color-mix(in srgb,var(--bg) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 18%,transparent);opacity:.75}
-#needleBtn:disabled::after{display:none}
+#needleBtn::after{content:none}
 #pBar .needlebar{gap:22px}
 #pBar .readout{padding-left:22px;border-left:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:baseline;max-width:min(280px,20vw);text-align:left}
 #pBar .readout .rN{grid-row:1;font:500 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -825,8 +822,8 @@ body.focus .scrollCue{margin:-112px calc(-1 * var(--dp)) calc(-1 * var(--fy));bo
 #hero .sub{max-width:38ch;margin-top:22px}
 #hero .hright{align-self:flex-start}
 .heroAct{display:flex;align-items:center;gap:20px;margin-top:36px}
-.heroGo{font:500 15px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;transition:transform .15s ease-out,background-color .2s}
-.heroGo::after{content:"↓";display:inline-block;margin-left:8px;transition:transform .2s ease-out}
+.heroGo{display:inline-flex;align-items:center;justify-content:center;font:500 15px/1.2 var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:999px;padding:13px 22px;cursor:pointer;transition:transform .15s ease-out,background-color .2s}
+.heroGo::after{content:"↓";display:inline-block;margin-left:8px;line-height:1;transition:transform .2s ease-out}
 .heroGo:hover::after{transform:translateY(2px)}
 .heroGo:active{transform:scale(.97)}
 .heroGo:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
@@ -1151,7 +1148,7 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
 #pBar #fpA{grid-column:1;justify-self:end;font:400 14px/1.4 var(--sans);color:var(--muted);min-width:0}
 #pBar #fpA:empty{display:none}
 #pBar .fpTimes{grid-column:2;display:flex;gap:0;font:400 14px/1.4 var(--sans);color:var(--muted);white-space:nowrap}
-#pBar #fpA:not(:empty)~.fpTimes::before{content:"·";margin:0 7px}
+#pBar #fpA:not(:empty)~.fpTimes::before{content:"";margin:0 6px}
 #pBar #fpAll::before{content:"/";margin:0 5px;opacity:.6}
 #pBar .fpBar{grid-column:1/-1;grid-row:3;margin-top:8px;height:2px}
 #pBar .fpTl{position:absolute;right:0;bottom:calc(100% + 10px);margin:0;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1);pointer-events:none}
@@ -1413,25 +1410,23 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
           <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Browser playback is Premium only.</span></div></li>
           <li><span class="gDot"></span><div><b>A free Spotify app</b><span>About two minutes. I'll walk you through it.</span></div></li>
         </ul>
-        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button></div>
+        <div class="gAct"><button class="gBtn" data-go="2">Get started</button></div>
       </section>
 
       <!-- step 2: three records of their own, picked before any Spotify setup -->
       <section class="gStep" data-step="2" aria-labelledby="gPh" hidden>
-        <p class="gKick">Step 2 of 4</p>
-        <h1 id="gPh">Three records you'd never skip</h1>
+                <h1 id="gPh">Three records you'd never skip</h1>
         <p class="gLead">They'll be waiting in a crate of your own.</p>
         <ol class="gPicks" id="gPicks" aria-label="Your three records"></ol>
         <div class="gPickRow"><input id="gPickIn" list="gPickList" placeholder="Album, artist" autocomplete="off" spellcheck="false" aria-label="Album and artist" aria-describedby="gPickHint"><button class="gMini" id="gPickAdd">Add</button></div>
         <datalist id="gPickList"></datalist>
         <p class="gFine" id="gPickHint">Like <b>Blonde, Frank Ocean</b></p>
-        <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn gGhost" id="gPickGo">Skip for now</button></div>
+        <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn gGhost" id="gPickGo">Skip</button></div>
       </section>
 
       <!-- step 3: their own Spotify app (main path), my guest list (the quiet alternative) -->
       <section class="gStep" data-step="3" aria-labelledby="g2h" hidden>
-        <p class="gKick">Step 3 of 4</p>
-        <h1 id="g2h">Make your Spotify app</h1>
+                <h1 id="g2h">Make your Spotify app</h1>
         <p class="gLead">It's free. Keep this tab open while you make it.</p>
         <ol class="gHow">
           <li><div><b>Open the Spotify developer dashboard</b><span>Use the account you'll listen on, then <b>Create app</b>.</span>
@@ -1444,26 +1439,25 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
         </ol>
         <div class="gAct gNav"><button class="gBack" data-go="2">Back</button><button class="gBtn" id="g2next">Continue</button></div>
         <details class="gAlt" id="gAlt">
-          <summary>Rather not make an app? Ask me to add you</summary>
+          <summary>No app? Ask me to add you</summary>
           <div class="gAltIn">
             <p>I can add you to my app's guest list instead. Spotify caps it at a handful of people, so it can take me a little while. Send me the email on your Spotify account (it's under <b>Account</b>, then <b>Edit profile</b>).</p>
-            <div class="gAct"><button class="gBtn gGhost" id="gCopy">Copy a message to send me</button><a class="gLink" id="gX" target="_blank" rel="noopener" hidden>Message me on X</a></div>
-            <button class="gBack gMine" id="gUseMine">I'm already on your guest list</button>
+            <div class="gAct"><button class="gBtn gGhost" id="gCopy">Copy message</button><a class="gLink" id="gX" target="_blank" rel="noopener" hidden>Message on X</a></div>
+            <button class="gBack gMine" id="gUseMine">I'm on the list</button>
           </div>
         </details>
       </section>
 
       <!-- step 3: connect -->
       <section class="gStep" data-step="4" aria-labelledby="g3h" hidden>
-        <p class="gKick">Step 4 of 4</p>
-        <h1 id="g3h">Connect your Spotify</h1>
+                <h1 id="g3h">Connect your Spotify</h1>
         <p class="gLead" id="g3lead">You'll hop over to Spotify to say yes, then land back here with the crates out.</p>
         <div class="gPerm">
           <div><h2 class="gSub">analog can</h2><ul><li>Play albums in this tab</li><li>See what's playing on your account</li><li>See your name and email</li></ul></div>
           <div><h2 class="gSub">analog can't</h2><ul><li>Read or change your playlists</li><li>Touch your saved music</li><li>Post anything</li></ul></div>
         </div>
         <div class="gAct gNav"><button class="gBack" data-go="3">Back</button><button class="gBtn gSpot" id="gLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".16"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7.2 12.4c3.1-.8 6.5-.5 9.2 1M7.9 15.4c2.4-.6 4.9-.4 7 .8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Log in with Spotify</span></button></div>
-        <p class="gFine" id="g3fine">If Spotify says the redirect URI or client is invalid, go back a step and check both. You can log out any time from the sidebar.</p>
+        <p class="gFine" id="g3fine">If Spotify says the redirect URI or client is invalid, go back and check both.</p>
       </section>
     </div>
   </div>
@@ -1483,7 +1477,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
     <a href="#foot" data-to="foot">About analog</a>
     <div class="rAcct" id="rAcct" hidden>
       <span class="av" id="rAv2" aria-hidden="true"></span>
-      <div class="who"><b id="rName2"></b><span>Spotify connected</span></div>
+      <div class="who"><b id="rName2"></b></div>
       <button type="button" class="rOut2" id="logout2">Log out</button>
     </div>
   </div>
@@ -1491,7 +1485,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
 <div class="rMe" id="rMe" hidden>
   <button type="button" class="meBtn" id="meBtn" aria-label="Your account"><span class="av" id="rAv" aria-hidden="true"></span></button>
-  <div class="mePop"><div class="meCard"><b id="rName"></b><span>Spotify connected</span><button type="button" class="rOut" id="logout">Log out</button></div></div>
+  <div class="mePop"><div class="meCard"><b id="rName"></b><button type="button" class="rOut" id="logout">Log out</button></div></div>
 </div>
 <main id="home" hidden>
  <a class="skip" href="#crates">Skip to the crates</a>
@@ -1502,7 +1496,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
       <div class="kick0">analog</div>
       <h1>Whole records, front to back</h1>
       <p class="sub">Pull a record from a crate and it plays straight through, the way it was sequenced.</p>
-      <div class="heroAct"><button class="heroGo" id="heroGo">Flip through the crates</button><div id="stat"></div></div>
+      <div class="heroAct"><button class="heroGo" id="heroGo">Browse crates</button><div id="stat"></div></div>
       <div id="heroLoad" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Pulling sleeves"><div class="hlBar"><i></i></div><span class="hlTxt">Pulling sleeves… 0%</span></div>
       <div id="tour" hidden><div class="tHd"><b></b><button id="tourX">Hide</button></div><ol><li data-k="flip">Flip through a crate</li><li data-k="open">Pick a record and put it on</li><li data-k="needle">Set the needle down</li></ol></div>
     </div>
@@ -1516,7 +1510,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
    <div class="fIn">
     <div class="fTop">
       <p class="fLine">Put a record on. <em>Let it play out.</em></p>
-      <div class="fBy"><a class="fMe" href="https://arnavbatra.in" target="_blank" rel="noopener author" aria-label="Arnav Batra: visit arnavbatra.in (opens in a new tab)"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/img/me.webp"><img src="assets/img/me-anim.webp" alt="" width="38" height="38" loading="lazy" decoding="async"></picture></a><button class="fUp" id="toTop">Back to the top</button></div>
+      <div class="fBy"><a class="fMe" href="https://arnavbatra.in" target="_blank" rel="noopener author" aria-label="Arnav Batra: visit arnavbatra.in (opens in a new tab)"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/img/me.webp"><img src="assets/img/me-anim.webp" alt="" width="38" height="38" loading="lazy" decoding="async"></picture></a><button class="fUp" id="toTop">Top</button></div>
     </div>
     <div class="fCols">
       <div><h3>Crates</h3><ul id="fCrates"></ul></div>
@@ -1525,7 +1519,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
     </div>
    </div>
    <div class="fMark" aria-hidden="true">analog</div>
-   <div class="fMeta"><span>© 2026 Arnav · Whole records, front to back</span><span>Album art and audio belong to their owners, streamed through Spotify</span></div>
+   <div class="fMeta"><span>© 2026 Arnav</span><span>Album art and audio belong to their owners, streamed through Spotify</span></div>
   </footer>
 </main>
 <div id="zoom" hidden><div class="bd"></div><div class="disc"><div class="lab"></div><div class="sh"></div><svg viewBox="0 0 1000 1000"><defs><path id="rimPath" d="M 500 304 A 196 196 0 1 1 499.9 304"/></defs><circle cx="500" cy="500" r="168" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="22"/><circle cx="500" cy="500" r="9" fill="#e9e3d6"/><text font-family="Space Grotesk,Arial,sans-serif" font-size="13" letter-spacing="2" fill="#efe6d2" opacity=".9"><textPath href="#rimPath" id="rimText"></textPath></text></svg></div><img class="cov" alt=""></div>
@@ -1534,10 +1528,9 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
 <main id="player" hidden>
   <div id="ambient" aria-hidden="true"><div class="ow"><i class="ob o1"></i><i class="ob o2"></i><i class="ob o3"></i><i class="ob o4"></i></div></div>
   <div id="fInfo"><p class="fHi"><b id="fHi"></b><span id="fLine"></span></p><p class="fClock"><b id="fTime"></b><span id="fDate"></span><span id="fWx" hidden></span></p></div>
-  <div id="fProg" role="button" tabindex="0" aria-controls="sleeveback" aria-expanded="false" aria-label="Show the tracklist"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div><span class="fpTl">Tracklist <kbd>T</kbd></span></div>
+  <div id="fProg" role="button" tabindex="0" aria-controls="sleeveback" aria-expanded="false" aria-label="Show the tracklist"><b id="fpT"></b><span id="fpA"></span><div class="fpBar"><i id="fpFill"></i></div><div class="fpTimes"><span id="fpNow"></span><span id="fpAll"></span></div><span class="fpTl">Tracklist</span></div>
   <header>
-    <button class="btn" id="eject" aria-label="Back to the shelf"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cl">Back to the shelf</span></button>
-    <span class="tag">No skipping &middot; No scrubbing</span>
+    <button class="btn" id="eject" aria-label="Back to the shelf"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cl">Shelf</span></button>
     <div style="display:flex;gap:8px"><button class="btn" id="viewBtn" title="3D view (V)" aria-pressed="true">3D</button><button class="btn" id="fxBtn" title="Surface noise (C)" aria-pressed="true">Crackle</button><button class="btn" id="autoFlipBtn" title="Flip each side for me" aria-pressed="false">Auto-flip</button><button class="btn" id="focusBtn" title="Focus mode (F)" aria-pressed="false">Focus</button><button class="btn" id="pipBtn" title="Mini deck in its own window (P)" hidden>Mini deck</button></div>
   </header>
   <section class="stage">
@@ -1745,16 +1738,16 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
         <div class="flip3d" id="flip3d" hidden><div class="fsh"></div><div class="fd"><div class="face a"><div class="lab"></div><b></b></div><div class="face b"><div class="lab"></div><b></b></div></div></div>
         <div class="edge"><i></i><i></i></div>
         </div>
-        <button id="flipBtn" hidden>Side complete &middot; Flip the record</button>
+        <button id="flipBtn" hidden>Flip the record</button>
       </div>
       <div class="needlebar">
-        <button id="needleBtn"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.3 6.7 6 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.2 13.2l2.6 2.6-1.8 1.4-2.2-2.2z" fill="currentColor"/></svg><span class="cl nbT">Set the needle down</span></button>
+        <button id="needleBtn"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.3 6.7 6 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.2 13.2l2.6 2.6-1.8 1.4-2.2-2.2z" fill="currentColor"/></svg><span class="cl nbT">Drop needle</span></button>
         <button class="btn small" id="testFlip" title="Skip to the end of this side" hidden>Test flip</button>
         <div class="readout" id="readout"></div>
       </div>
     </div>
 
-    <aside class="sleeveback" id="sleeveback" tabindex="-1" aria-label="Tracklist"><button type="button" class="tlX" id="tlX">Close <kbd>Esc</kbd></button>
+    <aside class="sleeveback" id="sleeveback" tabindex="-1" aria-label="Tracklist"><button type="button" class="tlX" id="tlX">Close</button>
       <div class="kick" id="kicker"></div>
       <h1 id="album"></h1>
       <div class="artist" id="artist"></div>
@@ -1775,15 +1768,15 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
 
 <section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
   <div class="fcard">
-    <div class="kick" id="finKick">Side B &middot; run-out groove</div>
+    <div class="kick" id="finKick">Side B</div>
     <h2 id="finaleTitle">Played front to back</h2>
     <div class="sub" id="finaleSub"></div>
     <div class="xp"><p class="xpN"><span id="xpN">+0</span><small>XP</small></p><ul class="xpList" id="xpList"></ul>
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
     <div id="stars" role="radiogroup" aria-label="Your rating"></div>
-    <textarea id="note" placeholder="One line for the sleeve: how did it land?"></textarea>
-    <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to the shelf</button></div>
+    <textarea id="note" placeholder="One line for the sleeve"></textarea>
+    <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
     <p class="finBed" id="finBed" hidden aria-live="polite"><i aria-hidden="true"><b></b><b></b><b></b></i><span></span></p>
   </div>
 </section>
@@ -1816,7 +1809,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
     <h2 id="tpH"></h2>
     <p class="tpMeta" id="tpMeta" aria-live="polite"></p>
     <ol class="tpList" id="tpList"></ol>
-    <div class="row"><button type="button" class="btn" id="tpClose">Close</button><button type="button" class="btn solid" id="tpPlay">Put it on</button></div>
+    <div class="row"><button type="button" class="btn" id="tpClose">Close</button><button type="button" class="btn solid" id="tpPlay">Play</button></div>
   </div>
 </dialog>
 
@@ -2111,7 +2104,7 @@ function heroLoad(f){
   const pc=Math.round(Math.max(0,Math.min(1,f))*100);
   scrollLock(pc<100);
   el.hidden=false;el.classList.remove('done');el.style.setProperty('--p',pc/100);el.setAttribute('aria-valuenow',pc);
-  el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled · 100%';
+  el.querySelector('.hlTxt').textContent=pc<100?`Pulling sleeves… ${pc}%`:'Sleeves pulled';
   if(pc>=100)hlT=setTimeout(()=>{el.classList.add('done');hlT=setTimeout(()=>{el.hidden=true},420)},700);
 }
 const FIRST_OUT={'Night Song':'1996-02-27','The Miseducation of Lauryn Hill':'1998-08-25','First Love':'1999-03-10','Madvillainy':'2004-03-23','So Far Gone':'2009-02-13','Take Care (Deluxe)':'2011-11-15','Nothing Was The Same (Deluxe)':'2013-09-24','2014 Forest Hills Drive':'2014-12-09','4 Your Eyez Only':'2016-12-09'};
@@ -2190,7 +2183,7 @@ function railBuild(){
 function railCounts(){
   for(const it of NAV){const C=crates[it.key],a=$(`#rList a[data-to="${it.to}"]`);if(!a||!C?.loaded)continue;
     const ys=C.albs.map(x=>+x.year).filter(Boolean),n=C.albs.length,k=C.all.filter(x=>!x.missing&&doneInfo(x.id)?.n).length;
-    a.querySelector('.m').textContent=[n+' records',k?k+' played':ys.length?Math.min(...ys)+'–'+Math.max(...ys):''].filter(Boolean).join(' · ');
+    a.querySelector('.m').textContent=[n+' records',k?k+' played':ys.length?Math.min(...ys)+'–'+Math.max(...ys):''].filter(Boolean).join(', ');
     const pick=[C.albs[C.sel],C.albs[C.sel+1]||C.albs[0],C.albs[C.sel-1]||C.albs[1]].filter(Boolean);
     a.querySelectorAll('.cov i').forEach((el,i)=>{const al=pick[[1,2,0][i]]||pick[0];el.style.backgroundImage=al?.cover?`url("${al.cover}")`:''});
     const f=$(`#fCrates .c[data-k="${it.key}"]`);if(f)f.textContent=n+' records'}
@@ -2271,9 +2264,9 @@ function buildShelf(){
 <div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
-<div class="playrow"><button class="btn solid play">Put it on</button></div><button type="button" class="tlHint" aria-haspopup="dialog" tabindex="-1">View tracklist <kbd>T</kbd></button><div class="shelfNote"></div>`;
+<div class="playrow"><button class="btn solid play">Put it on</button></div><button type="button" class="tlHint" aria-haspopup="dialog" tabindex="-1">Tracklist</button><div class="shelfNote"></div>`;
     s.querySelector('h2').textContent=c.title;
-    s.querySelector('.board span').textContent=`Crate ${c.no} · ${c.title}`;
+    s.querySelector('.board span').textContent=`Crate ${c.no}: ${c.title}`;
     host.appendChild(s);
     const C=crates[c.key]={...c,sec:s,st3:s.querySelector('.stage3'),cap:s.querySelector('.capStage'),els:[],albs:[],all:[],sel:0,genre:'all',loaded:false,loading:null};
     s.querySelector('.prev').onclick=()=>select(C,C.sel-1);
@@ -2359,7 +2352,7 @@ function paintCrate(C,opts={}){
   C.sel=Math.max(0,Math.min(C.albs.length-1,want|0));
   layoutCrate(C);caption(C,true);rmPaint(C);
   const ys=C.albs.map(a=>+a.year).filter(Boolean);
-  s.querySelector('.cmeta').textContent=[C.blurb,`${C.albs.length} records`,ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:''].filter(Boolean).join(' · ');
+  s.querySelector('.cmeta').textContent=[C.blurb,`${C.albs.length} records`,ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:''].filter(Boolean).join(', ');
   s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
   updateStat();
 }
@@ -2427,11 +2420,11 @@ function caption(C,instant){
   L.innerHTML='<div class="no"></div><div class="ct"></div><div class="ca"></div>'+(rv.note?'<div class="mine"></div>':a.note?'<div class="why"></div>':'')+'<div class="cs"></div>';
   if(rv.note){const m=L.querySelector('.mine');m.textContent='“'+rv.note+'”';m.title='Your note'}
   else if(a.note)L.querySelector('.why').textContent=a.note;
-  L.querySelector('.no').textContent=[a.year,`${C.sel+1} of ${C.albs.length}`].filter(Boolean).join(' · ');
+  L.querySelector('.no').textContent=[a.year,`${C.sel+1} of ${C.albs.length}`].filter(Boolean).join(', ');
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
-  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' · '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
+  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
   host.appendChild(L);
   verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
@@ -2538,7 +2531,7 @@ function miniTick(){
   const t=tracks[cur],key=(pendingFlip?'F':'')+cur+'|'+side+'|'+(upNext?.a.id||'');
   if(key!==miniLast){miniLast=key;
     $('#miniT').textContent=pendingFlip?'Time to flip':(t?t.title:'');
-    $('#miniS').textContent=pendingFlip?'Back to the deck':upNext?'Next: '+upNext.a.name:album.name+' · '+sideName(side);
+    $('#miniS').textContent=pendingFlip?'Back to the deck':upNext?'Next: '+upNext.a.name:album.name+', '+sideName(side);
     m.classList.toggle('flip',!!pendingFlip)}
 }
 /* fully stop whatever is mounted (position is saved so you can pick it back up) */
@@ -2585,7 +2578,7 @@ function verTag(){const t=document.createElement('span');t.className='ver';t.tex
 let tpC=null,tpSeq=0;
 async function tlPreview(C){
   const a=C?.albs?.[C.sel];if(!a)return;tpC=C;const seq=++tpSeq;
-  $('#tpKick').textContent=[a.artist,a.year].filter(Boolean).join(' · ');
+  $('#tpKick').textContent=[a.artist,a.year].filter(Boolean).join(', ');
   $('#tpH').textContent=a.name;$('#tpMeta').textContent='Pulling the tracklist…';$('#tpList').innerHTML='';
   $('#tpPlay').textContent=C.sec.querySelector('.play').textContent;
   if(!$('#tlPrev').open){$('#tlPrev').showModal();$('#tpPlay').focus()}
@@ -2594,7 +2587,7 @@ async function tlPreview(C){
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     if(seq!==tpSeq||!$('#tlPrev').open)return;
     const tot=items.reduce((n,t)=>n+t.duration_ms/1000,0),m=$('#tpMeta');
-    m.textContent=items.length+' tracks · '+fmt(tot);
+    m.textContent=items.length+' tracks, '+fmt(tot);
     verOf(a).then(v=>{if(v&&seq===tpSeq)m.append(verTag(v))});
     const ol=$('#tpList');
     items.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML='<span class="n"></span><span class="t"></span><span class="d"></span>';
@@ -2641,7 +2634,7 @@ function arPaint(items){
     b.innerHTML='<img alt="" loading="lazy" decoding="async"><span class="t"><b></b><span></span></span><span class="go"></span>';
     b.querySelector('img').src=(a.images?.[2]||a.images?.[1]||a.images?.[0])?.url||'';
     b.querySelector('b').textContent=a.name;
-    b.querySelector('.t span').textContent=[a.artists.map(x=>x.name).join(', '),(a.release_date||'').slice(0,4),kind].filter(Boolean).join(' · ');
+    b.querySelector('.t span').textContent=[a.artists.map(x=>x.name).join(', '),(a.release_date||'').slice(0,4),kind].filter(Boolean).join(', ');
     const mark=()=>{const has=inCrate(arC,a.id);b.setAttribute('aria-disabled',has);b.querySelector('.go').textContent=has?'In the crate ✓':'Add';
       b.setAttribute('aria-label',(has?'Already in the crate: ':'Add ')+a.name+' by '+a.artists.map(x=>x.name).join(', '))};
     mark();b.onclick=()=>{if(inCrate(arC,a.id))return;addAlbum(arC,toAlb(a));mark()};
@@ -2806,8 +2799,8 @@ $('#viewBtn').onclick=()=>document.body.classList.contains('webgl')?setView(!vie
 async function flipRecord(fromSide,toSide){
   const F=$('#flip3d'),fd=F.querySelector('.fd'),sh=F.querySelector('.fsh');
   F.querySelectorAll('.lab').forEach(l=>l.style.backgroundImage=album?.cover?`url("${album.cover}")`:'none');
-  F.querySelector('.a b').textContent='SIDE '+'AB'[fromSide]+' · 33⅓';
-  F.querySelector('.b b').textContent='SIDE '+'AB'[toSide]+' · 33⅓';
+  F.querySelector('.a b').textContent='SIDE '+'AB'[fromSide];
+  F.querySelector('.b b').textContent='SIDE '+'AB'[toSide];
   const r=(recAngle%360).toFixed(1);
   F.querySelector('.a').style.transform=`rotate(${r}deg)`;
   F.querySelector('.b').style.transform=`rotateY(180deg) rotate(${r}deg)`;
@@ -2974,7 +2967,7 @@ function setupRecord(){
     mkEl('circle',{r:(r+2.9).toFixed(1),fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':'.8'},gp);
     mkEl('circle',{r:(r-2.9).toFixed(1),fill:'none',stroke:'rgba(255,255,255,.08)','stroke-width':'.8'},gp);
   }
-  $('#labelText').textContent=(sides.length>1?'SIDE '+'AB'[side]:'LONG PLAYER')+' · 33⅓ RPM';
+  $('#labelText').textContent=(sides.length>1?'SIDE '+'AB'[side]:'LONG PLAYER');
 }
 
 /* ---------- animation loop ---------- */
@@ -3026,7 +3019,7 @@ function paintText(){
     const albLeft=Math.max(0,total-(t.start+Math.min(est(),t.dur)));
     /* p83: the bar names the song that is playing; side and time stay in the top band */
     const ti=Math.min(cur,s.to),tk=tracks[ti],song=pendingFlip?sideName(side)+' is done':(tk?.title||''),
-      who=pendingFlip?'Time to flip':(()=>{const a=tk?.artists||[];return a.length?a[0]+(a.length>1?' · feat. '+a.slice(1).join(', '):''):(album?.artist||'')})(),
+      who=pendingFlip?'Time to flip':(()=>{const a=tk?.artists||[];return a.length?a[0]+(a.length>1?' feat. '+a.slice(1).join(', '):''):(album?.artist||'')})(),
       num=pendingFlip?'':String(ti+1).padStart(2,'0'),key=num+'|'+song+'|'+who;
     if(key!==lastRead){const had=!!lastRead;lastRead=key;const ro=$('#readout'),w0=ro.getBoundingClientRect().width;
       ro.innerHTML='<span class="rN"></span><span class="rT"></span><span class="rA"></span>';ro.querySelector('.rN').textContent=num;ro.querySelector('.rT').textContent=song;ro.querySelector('.rA').textContent=who;ro.title=song+(who?' — '+who:'');
@@ -3082,8 +3075,8 @@ async function openAlbum(a,o={}){
 function renderSleeve(){
   $('#kicker').textContent='';
   $('#album').textContent=album.name;
-  $('#artist').innerHTML='';const who=document.createElement('span');who.className='who';who.textContent=[album.artist,album.year].filter(Boolean).join(' · ');
-  const meta=document.createElement('span');meta.className='meta';meta.textContent=`${tracks.length} tracks · ${fmt(total)}`;$('#artist').append(who,meta);
+  $('#artist').innerHTML='';const who=document.createElement('span');who.className='who';who.textContent=[album.artist,album.year].filter(Boolean).join(', ');
+  const meta=document.createElement('span');meta.className='meta';meta.textContent=`${tracks.length} tracks, ${fmt(total)}`;$('#artist').append(who,meta);
   {const al=album;verOf(al).then(v=>{if(v&&album===al)meta.append(verTag(v))})}
   const ul=$('#tracklist');ul.innerHTML='';
   sides.forEach((s,si)=>{
@@ -3097,7 +3090,7 @@ function renderSleeve(){
 }
 function updateTrackUI(){
   document.querySelectorAll('#tracklist li[data-i]').forEach(li=>{const i=+li.dataset.i;li.classList.toggle('cur',i===cur);li.classList.toggle('done',i<cur)});
-  document.title=`${tracks[cur].title} · ${album.name}`;
+  document.title=`${tracks[cur].title}, ${album.name}`;
 }
 
 /* ---------- the needle: the only transport control ---------- */
@@ -3106,7 +3099,7 @@ function updateNeedleBtn(){
   const b=$('#needleBtn');
   {const k=pendingFlip?'flip':liftTarget===0?'pause':'play',ic=b.querySelector('.ci');if(ic&&ic.dataset.k!==k){ic.dataset.k=k;ic.innerHTML=NB_IC[k]}}
   b.disabled=(pendingFlip&&(!flipReady||flipBusy))||!mounted;
-  (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Flip to side '+'AB'[tracks[cur]?.side||1]:'Flip the record first'):(liftTarget===0?'Lift the needle':'Set the needle down');
+  (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Side '+'AB'[tracks[cur]?.side||1]:'Flip first'):(liftTarget===0?'Lift needle':'Drop needle');
 }
 async function lowerNeedle(){
   if(needleBusy||pendingFlip||!mounted)return;tour('needle');
@@ -3301,7 +3294,7 @@ function pickStamp(d,T,C){
   const h=new Date().getHours(),lifted=ls.get('ftb:lift:'+album.id)==='1',live=C?C.all.filter(x=>!x.missing):[];
   if([10,25,50,100,250,500].includes(T))return{k:'mile',g:String(T),t:ord(T)+' record',d:`Your ${ord(T)} record front to back`};
   if(d.n===1&&live.length>1&&live.every(x=>doneInfo(x.id)?.n))return{k:'cleared',g:live.length+'/'+live.length,d:`Every record in ${C.title}, front to back`};
-  if(h<5)return{k:'late',g:'☾',d:`Finished after midnight · your ${ord(T)} record`};
+  if(h<5)return{k:'late',g:'☾',d:`Finished after midnight, your ${ord(T)} record`};
   if(!lifted&&total>=2100)return{k:'nolift',g:'↓',d:`${Math.round(total/60)} minutes and the needle never lifted`};
   if(d.n>1)return{k:'repeat',g:'×'+d.n,d:`Your ${ord(d.n)} time through this one`};
   return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
@@ -3328,8 +3321,8 @@ async function finish(){
   await sleep(700);if(tok===finTok&&finished&&!$('#finale').hidden)bedStart();
 }
 function showFinale(d,X,C){
-  $('#finKick').textContent=sideName(side)+' · run-out groove';
-  $('#finaleSub').textContent=`${album.name} · ${tracks.length} tracks · ${fmt(total)}`;
+  $('#finKick').textContent=sideName(side);
+  $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
   xpPaint(X);$('#finBed').hidden=true;$('#finBed').classList.remove('on');
   {const fp=$('#finProg'),L=C?C.all.filter(x=>!x.missing):[];fp.hidden=!C||L.length<2;
     if(!fp.hidden){const k=L.filter(x=>doneInfo(x.id)?.n).length,was=d.n===1?k-1:k,i=fp.querySelector('i');
@@ -3410,7 +3403,7 @@ function save(){
   if(!mounted||finished||!album)return;
   const t=tracks[cur];if(!t)return;
   ls.set('ftb:pos:'+album.id,JSON.stringify({track:cur,pos:pendingFlip?0:est()}));
-  ls.set('ftb:prog:'+album.id,`${sideName(t.side)} · track ${cur-sides[t.side].from+1}`);
+  ls.set('ftb:prog:'+album.id,`${sideName(t.side)}, track ${cur-sides[t.side].from+1}`);
 }
 setInterval(()=>{if(!st.paused)save()},3000);
 addEventListener('beforeunload',save);
@@ -3615,7 +3608,7 @@ function fInfoTick(){
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
   swapText($('#fHi'),greeting(nm));swapText($('#fLine'),wxLine());
-  const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(' · ');
+  const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(', ');
 }
 setInterval(()=>{if(document.body.classList.contains('focus'))fInfoTick()},5000);
 let fpKey='';
@@ -3649,7 +3642,7 @@ async function loadWx(){
 setAutoFlip(autoFlip);
 /* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
 (()=>{const bar=document.createElement('div');bar.id='pBar';
-  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="cl">Settings</span></button></div></div>';
+  bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h6M13.5 6h3M3.5 14h3M10.5 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="cl">Settings</span></button></div></div>';
   $('#player').appendChild(bar);bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
   const top=document.createElement('div');top.id='pTop';$('#player').appendChild(top);top.appendChild($('#eject'));
   {const lb=document.createElement('button');lb.type='button';lb.id='lyrBtn';lb.className='pSetBtn';lb.setAttribute('aria-pressed','false');lb.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="cl">Lyrics</span>';lb.onclick=e=>{e.stopPropagation();lyrOpen(!LYR.on)};const rg=document.createElement('div');rg.id='pTopR';rg.appendChild(lb);top.appendChild(rg)}
@@ -3659,7 +3652,7 @@ setAutoFlip(autoFlip);
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
   const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['3D or top view','V'],['Back to the shelf','Esc']];
   sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
-    +'<div class="spSep"></div><p class="spRule"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span>Sides play straight through. No skipping, no scrubbing.</span></p>');
+    +'');
 })();
 /* ---------- p132: live lyrics. Time-synced lines from LRCLIB (free, open, no key), plain text when that's all there is ---------- */
 const LYR={on:false,mem:new Map(),key:'',data:null,idx:-2,raf:0,tok:0};
@@ -3847,8 +3840,8 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
     disc.style.transform=`rotate(${ang.toFixed(2)}deg)`;
     if(tracks.length){const sd=sides[side],t=tracks[cur];
       const left=pendingFlip?0:Math.max(0,sd.dur-(t.start-sd.start+Math.min(est(),t.dur)));
-      const txt=[album?.name||'',t.title,`${sideName(side)} · track ${Math.min(cur,sd.to)-sd.from+1} of ${sd.to-sd.from+1} · ${mins(left)} left`,
-        pendingFlip?'Flip the record':(liftTarget===0?'Lift the needle':'Set the needle down'),motorOn()?'Stop':'Start'].join('|');
+      const txt=[album?.name||'',t.title,`${sideName(side)}, track ${Math.min(cur,sd.to)-sd.from+1} of ${sd.to-sd.from+1} · ${mins(left)} left`,
+        pendingFlip?'Flip the record':(liftTarget===0?'Lift needle':'Drop needle'),motorOn()?'Stop':'Start'].join('|');
       if(txt!==lastTxt){lastTxt=txt;const p=txt.split('|');D.querySelector('.al').textContent=p[0];D.querySelector('.tr').textContent=p[1];D.querySelector('.meta').textContent=p[2];nd.textContent=p[3];ss.textContent=p[4];
         nd.disabled=!mounted||needleBusy&&!pendingFlip;ss.disabled=!mounted||finished}}
     w.requestAnimationFrame(loop)};
