@@ -1,0 +1,143 @@
+# analog: project handoff for the launch / marketing agent
+
+Written 2026-12-06 from the project files, the in-app copy, the audit docs and the build conversations. Anything marked **(inferred)** is my reading of the product, not something Arnav said. Anything marked **(open)** is undecided and worth asking him about before you commit to it.
+
+---
+
+## 1. What it is, in one line
+
+**analog is a record player for Spotify that plays whole albums front to back, in order, with no skipping.**
+
+Live at https://analog-swart.vercel.app/ (Vercel project "analog", repo `arnav21/analog`). Share image is `/assets/img/share.png` (1200x630).
+
+Tagline on the site: **"Whole records, front to back."**
+Meta description: "A record player for Spotify that plays albums front to back, the way they were sequenced. Pull a record from the crate and it plays straight through, no skipping."
+Intro line on the setup screen: **"A small thing I built."** (Arnav's own framing: personal, modest, handmade.)
+
+## 2. What it does
+
+- You log in with your own Spotify account (Premium required for browser playback) and see a shelf of "crates" of albums.
+- Pick a record and put it on. It plays through in order. **No skipping, no scrubbing.** The "House rules" on the site say exactly this: No skipping, No scrubbing, Flip at the end of a side, Let the run-out groove turn.
+- A 3D turntable (three.js) sits in the player, modeled on an Audio-Technica LP120X: spinning record, tonearm, paper tracklist, brake and spin-down.
+- Analogue feel: vinyl crackle and surface noise generated in WebAudio (toggle), subtle grain and shader effects, "Side A / Side B" flip at the halfway point, lights-off Focus mode, a mini deck (small spinning record, bottom right) so the album keeps playing while you browse the shelf.
+- Synced lyrics from LRCLIB.
+- Light progress layer: **XP and levels.** +1 XP per minute played, +20 first time through a record, +15% if the needle never lifted for 20+ minutes, +100 for finishing every record in a crate. Finishing a record gives an end-of-album card ("Played front to back", with a stamp and the XP earned).
+- **Crates:**
+  - *Arnav's Crate* (his own curated list, always present for every visitor; his picks include Sidemont, J. Cole, Travis Scott, Nusrat Fateh Ali Khan, Larry June, Gurinder Gill, Chaar Diwari, Killer Mike, S-X, and others, a mix of hip-hop, Punjabi/Indian independent music and qawwali via Nusrat Fateh Ali Khan).
+  - *Your Crate*: during onboarding ("Your three") a visitor picks three albums they "would never skip", and those wait in a crate of their own.
+  - *Discover*: a curated list of critically acclaimed classics (Kind of Blue, A Love Supreme, Pet Sounds, Rumours, What's Going On, Blue, etc.) plus newer well-reviewed projects, each with a one-line note. Data lives in `discover.json`.
+  - Visitors can add records and flip through crates with the arrow keys.
+- Desktop only for now. Below 767px it shows a "Desktop only, for now" message. Do **not** build phone-first marketing; the product can't be used on a phone yet.
+
+## 3. Who it is for
+
+Stated by Arnav's own copy and decisions, plus my inference:
+
+- **People who still listen to albums as albums.** Fans of records, sequencing, and sitting with a project (inferred from "the way it was sequenced" and the no-skip rule).
+- **Spotify Premium users on a laptop or desktop.** Hard requirement.
+- **People a bit technical or patient.** Setup is unusual: each user either makes their own free Spotify developer app (about two minutes, they paste a Client ID) or asks Arnav to add them to his app's guest list, which Spotify caps at a handful of people. This is the biggest friction point in launch. See section 8.
+- **Taste communities Arnav belongs to** (inferred from his crate): independent hip-hop, Punjabi and desi underground, jazz/soul classics. His crate is the first thing every visitor sees, so the product carries his taste.
+- **Design/dev audience** as a second ring: it doubles as a portfolio piece (Arnav is building a design-engineer portfolio; see sessions "Design engineer portfolio strategy" and "WebGL shaders and visual effects").
+
+## 4. Why it exists
+
+Arnav wanted a listening tool that removes the temptation to skip and shuffle, built around a small, fixed set of albums rather than a customizable library. It began as a personal tool with 10 sample albums and grew into something for other people to discover records through.
+
+## 5. Values and voice
+
+From the unslop/copy audit (`reviews/unslop-audit.md`, 2026-12-04):
+
+- **Character:** patient, warm, a little stubborn.
+- **World:** a record shop and a listening room at night. Vinyl, paper sleeves, brass, lamp light.
+- **Words are used exactly:** needle, side, sleeve, run-out groove, "front to back".
+- **Voice rules:** plain, one person talking. No hype words, no exclamation marks, no chatbot wrappers, no em dashes, no forced triads. Headings take no period. Straight apostrophes.
+- **Visual:** dark listening room, an italic serif, cream paper tracklist, the spinning record as the one bright element. Subtle effects only (a recurring note from Arnav).
+- **Principles that show up in decisions:**
+  1. Constraint as a feature (no skipping, no scrubbing, no customizing).
+  2. Curated over infinite (a few crates, not a catalog).
+  3. Small and honest: it says what it can and can't do (the Spotify permission screen lists what analog can and can't touch).
+  4. Respect the artist: "Album art and audio belong to their owners, streamed through Spotify." Nothing is hosted or redistributed.
+  5. Feels like an object, not an app: physical metaphors, tactile animation, sound.
+
+## 6. Objective
+
+**(open)** Arnav has not written a formal objective. What the work implies:
+
+1. Get real people to listen to full albums through analog and come back.
+2. Spread his taste (Arnav's Crate) and help people find records (Discover).
+3. Serve as a standout portfolio/creative-technology piece for jobs and internships (he is also running an internship search in a separate session).
+
+Ask him which of the three is the priority; it changes every launch decision below.
+
+## 7. Process and what has been built (timeline)
+
+- **Nov 30:** first session. Local prototype, Spotify app set up, 10 sample albums. Iterations v1 to v5 kept as `index.v1.html` ... `index.v5-svg.html` (v4 = crate, v5 = SVG record).
+- **Dec 1:** light mode, Audio-Technica LP120X-inspired turntable, vinyl FX and crackle, brake and spin-down, flip animation, microanimation ideas from a screen recording. Shelf redesigned (no spined "book" sleeves). Deployed to Vercel as **analog**.
+- **Dec 2:** discover flow, mini deck widget, analogue textures and shaders, splash screen, "Your three" onboarding and Your Crate, owner exception, desktop-only decision, step-by-step Spotify app setup flow.
+- **Dec 3-4:** deck3d (three.js turntable), audits (UX, plan, finish, flip, unslop/copy), animation pass, test with real Spotify (session "deploy audit fixes and test with Spotify").
+- **Dec 6:** button UI audit and cleanup, border/overlay polish, many incremental backups (`backup/`).
+- Design docs live in `reviews/`: `audit-as-ux-eng.md`, `audit-finish.md`, `audit-flip.md`, `audit-plan-full.md`, `unslop-audit.md`, plus `brand-workbook.html/pdf` (a printable two-sitting exercise Arnav was given to define why it exists and what it's called; **blank, not completed yet**, so brand foundations are still open).
+- Stack: single `index.html` (about 376 KB, vanilla), `deck3d.js` (three.js), Spotify Web Playback SDK + Web API, LRCLIB for lyrics, Vercel static hosting. Local dev: `node server.js` (port 8765) or `start.bat`.
+
+### Working rules from Arnav (carry these into any agent that touches the code)
+- **Never deploy unless he asks in that message.** Test locally, send a screengrab, stop. (2026-12-06.)
+- **Desktop only.** Don't check or design for phones.
+- **Keep his crate** for every visitor. He himself skips "Your three"/Your Crate (via `?owner` or `OWNER_IDS`).
+- Never deploy `.env.local`.
+
+## 8. Constraints that shape the launch (read before planning)
+
+1. **Spotify developer-mode cap.** In development mode, Spotify allows only a handful of allowlisted users on the app. That is why the site tells people to create their own Spotify app or ask Arnav to add their email. A big public launch cannot grow past this without either (a) every user making their own app (the current "bring your own Client ID" path), or (b) applying to Spotify for extended quota (hard for a small hobby app). **Plan the launch around "small, invite-style, high-quality cohort", not mass signups.** This can be turned into a feature: scarcity and a waitlist.
+2. **Premium only, desktop only.** Narrows the funnel; say so up front so nobody bounces.
+3. **Copyright/brand:** uses Audio-Technica's look and logo for the turntable. Arnav chose to use the logo; be careful in promotional material (don't imply endorsement) **(open)**.
+4. **No cost model.** It's free and personal. Don't promise support or uptime.
+
+## 9. Brief for the launch planning agent
+
+Please build a **pre-launch, launch-day and post-launch** plan, with creative ideas, for analog. Keep it consistent with the voice in section 5 (quiet, warm, no hype). Constraints: tiny budget, one builder (Arnav), invite-sized capacity, desktop Premium users.
+
+Give me for each phase:
+
+- **Goal and one metric** (e.g. waitlist signups, completed records, return listeners).
+- **5-10 specific creative ideas**, ranked by effort vs. payoff.
+- **Assets Arnav would need** (clips, copy, images) and what in the product already provides them (3D turntable, flip animation, end-of-album stamp card, XP, crates).
+- **A weekly calendar** for the 2 weeks before, launch week, and 4 weeks after.
+
+Idea seeds to start from (feel free to discard):
+
+**Pre-launch**
+- Short screen-capture loops of the turntable, needle drop, side flip and crackle. The visuals are the strongest asset.
+- "Albums I never skip" series: Arnav posts one record a day from his crate with a line on why it must be heard in order.
+- A waitlist page that makes the Spotify cap a feature ("30 seats, listening room opens on <date>"). Spotify-allowlist adds are manual, so a form that collects the account email fits.
+- Print or share the brand workbook as a "Side A / Side B" worksheet (a real thing already made): content for design communities.
+- Behind-the-build thread: why skipping is the enemy, the vinyl shader, the LP120X reference.
+
+**During launch**
+- A "listening party": everyone presses play on the same record at the same time and chats (a time-boxed event fits a no-skip product). Pair with the Live streaming plan session he already did.
+- Launch on a day with a famous anniversary album.
+- Post to communities that value albums and craft: r/vinyl, r/musicsuggestions, r/InternetIsBeautiful, Hacker News "Show HN" (be upfront about Premium + setup), Product Hunt (only if the allowlist problem is solved), design Twitter/X, Awwwards-style galleries, three.js and creative-coding communities.
+- Desi/Punjabi independent-music corners where his crate is relevant (artist shout-outs; ask artists to share the page for their own record).
+
+**Post-launch**
+- "Record of the week": one Discover pick with a one-line note and a link that opens straight to it.
+- Share cards from the end-of-album stamp ("Played front to back. +120 XP"), so finishing a record becomes a shareable moment.
+- Guest crates: invite a musician, DJ, designer or writer to make a crate of 5.
+- A weekly "most finished records" board (privacy permitting; today there is no backend, so this needs design).
+- Case study write-up for portfolio use: problem, constraint, craft, numbers.
+
+## 10. Open questions for Arnav (ask before executing)
+
+1. Which objective is first: listening community, taste-sharing, or portfolio/jobs?
+2. How much of the origin story goes public?
+3. Is a waitlist/invite model acceptable, or does he want to attempt Spotify's extended quota?
+4. Is a name/domain beyond `analog-swart.vercel.app` planned? (The brand workbook's "Fifty names" exercise is still blank.)
+5. Is he okay promoting while using the Audio-Technica logo on the turntable?
+6. Is there appetite for a feedback loop (a form, or an X/Twitter handle for the "Message on X" button in setup)?
+7. Which platforms does he actually use daily? Start where he already posts.
+
+## 11. Key files
+
+- `index.html` (the app), `deck3d.js` (turntable), `discover.json` (discover list)
+- `reviews/` (all audits, brand workbook)
+- `assets/` (logo, fonts, images), `backup/` (pre-change snapshots)
+- Memory notes: `C:\Users\msi pc\.claude\projects\D--FrontToBack\memory\`
