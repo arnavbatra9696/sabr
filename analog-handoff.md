@@ -35,7 +35,7 @@ Stated by Arnav's own copy and decisions, plus my inference:
 
 - **People who still listen to albums as albums.** Fans of records, sequencing, and sitting with a project (inferred from "the way it was sequenced" and the no-skip rule).
 - **Spotify Premium users on a laptop or desktop.** Hard requirement.
-- **People a bit technical or patient.** Setup is unusual: each user either makes their own free Spotify developer app (about two minutes, they paste a Client ID) or asks Arnav to add them to his app's guest list, which Spotify caps at a handful of people. This is the biggest friction point in launch. See section 8.
+- **People willing to do a two-minute setup.** The primary onboarding is **bring your own Spotify app**: each user creates a free app in their own Spotify developer dashboard (dev mode), pastes the redirect URI, ticks Web API and Web Playback SDK, and pastes their Client ID (stored only in their browser). They then build on top of their own account, so nobody depends on Arnav. The guest-list route (ask Arnav to add their email) exists only as a small fallback. The setup is the main friction point in launch. See section 8.
 - **Taste communities Arnav belongs to** (inferred from his crate): independent hip-hop, Punjabi and desi underground, jazz/soul classics. His crate is the first thing every visitor sees, so the product carries his taste.
 - **Design/dev audience** as a second ring: it doubles as a portfolio piece (Arnav is building a design-engineer portfolio; see sessions "Design engineer portfolio strategy" and "WebGL shaders and visual effects").
 
@@ -87,18 +87,18 @@ Ask him which of the three is the priority; it changes every launch decision bel
 
 ## 8. Constraints that shape the launch (read before planning)
 
-1. **Spotify developer-mode cap.** In development mode, Spotify allows only a handful of allowlisted users on the app. That is why the site tells people to create their own Spotify app or ask Arnav to add their email. A big public launch cannot grow past this without either (a) every user making their own app (the current "bring your own Client ID" path), or (b) applying to Spotify for extended quota (hard for a small hobby app). **Plan the launch around "small, invite-style, high-quality cohort", not mass signups.** This can be turned into a feature: scarcity and a waitlist.
+1. **Setup friction, not a user cap.** Because every user runs analog on their own Spotify app in dev mode, Arnav is not the bottleneck and the app can grow past a handful of people. The cost is a roughly two-minute, multi-step setup (create app, copy redirect URI, tick two API options, paste Client ID) that will lose some visitors. Marketing has to sell the payoff before the setup, show the steps are short and safe (the Client ID is not a password and stays in the browser; the consent screen lists what analog can and cannot touch), and ideally show a video of the setup. The guest-list fallback is capped by Spotify at a handful of people, so do not build the launch around it.
 2. **Premium only, desktop only.** Narrows the funnel; say so up front so nobody bounces.
 3. **Copyright/brand:** uses Audio-Technica's look and logo for the turntable. Arnav chose to use the logo; be careful in promotional material (don't imply endorsement) **(open)**.
 4. **No cost model.** It's free and personal. Don't promise support or uptime.
 
 ## 9. Brief for the launch planning agent
 
-Please build a **pre-launch, launch-day and post-launch** plan, with creative ideas, for analog. Keep it consistent with the voice in section 5 (quiet, warm, no hype). Constraints: tiny budget, one builder (Arnav), invite-sized capacity, desktop Premium users.
+Please build a **pre-launch, launch-day and post-launch** plan, with creative ideas, for analog. Keep it consistent with the voice in section 5 (quiet, warm, no hype). Constraints: tiny budget, one builder (Arnav), a setup flow that asks users to build on their own Spotify account, desktop Premium users.
 
 Give me for each phase:
 
-- **Goal and one metric** (e.g. waitlist signups, completed records, return listeners).
+- **Goal and one metric** (e.g. setup completions, first record finished, completed records, return listeners).
 - **5-10 specific creative ideas**, ranked by effort vs. payoff.
 - **Assets Arnav would need** (clips, copy, images) and what in the product already provides them (3D turntable, flip animation, end-of-album stamp card, XP, crates).
 - **A weekly calendar** for the 2 weeks before, launch week, and 4 weeks after.
@@ -108,14 +108,14 @@ Idea seeds to start from (feel free to discard):
 **Pre-launch**
 - Short screen-capture loops of the turntable, needle drop, side flip and crackle. The visuals are the strongest asset.
 - "Albums I never skip" series: Arnav posts one record a day from his crate with a line on why it must be heard in order.
-- A waitlist page that makes the Spotify cap a feature ("30 seats, listening room opens on <date>"). Spotify-allowlist adds are manual, so a form that collects the account email fits.
+- A short "set it up in two minutes" video and a clean written walkthrough, posted early so people trust the flow before launch. Optionally a waitlist or email list for the launch date, but it is not needed to gate access.
 - Print or share the brand workbook as a "Side A / Side B" worksheet (a real thing already made): content for design communities.
 - Behind-the-build thread: why skipping is the enemy, the vinyl shader, the LP120X reference.
 
 **During launch**
 - A "listening party": everyone presses play on the same record at the same time and chats (a time-boxed event fits a no-skip product). Pair with the Live streaming plan session he already did.
 - Launch on a day with a famous anniversary album.
-- Post to communities that value albums and craft: r/vinyl, r/musicsuggestions, r/InternetIsBeautiful, Hacker News "Show HN" (be upfront about Premium + setup), Product Hunt (only if the allowlist problem is solved), design Twitter/X, Awwwards-style galleries, three.js and creative-coding communities.
+- Post to communities that value albums and craft: r/vinyl, r/musicsuggestions, r/InternetIsBeautiful, Hacker News "Show HN" (be upfront about Premium + setup), Product Hunt (lead with the setup video so the BYO-app step reads as easy), design Twitter/X, Awwwards-style galleries, three.js and creative-coding communities.
 - Desi/Punjabi independent-music corners where his crate is relevant (artist shout-outs; ask artists to share the page for their own record).
 
 **Post-launch**
@@ -129,7 +129,7 @@ Idea seeds to start from (feel free to discard):
 
 1. Which objective is first: listening community, taste-sharing, or portfolio/jobs?
 2. How much of the origin story goes public?
-3. Is a waitlist/invite model acceptable, or does he want to attempt Spotify's extended quota?
+3. Is the bring-your-own-Spotify-app flow staying the primary path long term, or does he want to attempt Spotify extended quota later?
 4. Is a name/domain beyond `analog-swart.vercel.app` planned? (The brand workbook's "Fifty names" exercise is still blank.)
 5. Is he okay promoting while using the Audio-Technica logo on the turntable?
 6. Is there appetite for a feedback loop (a form, or an X/Twitter handle for the "Message on X" button in setup)?
