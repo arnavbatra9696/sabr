@@ -1,0 +1,75 @@
+# analog: pre-launch checklist
+
+Goal: listening community first, internships second. Tick as you go. Items marked (verify) are things I couldn't confirm from the files, so check them yourself.
+
+## 1. Decide (30 minutes, do these first)
+- [ ] Pick the launch date and the first audience (friends and family, then a small community, then public).
+- [ ] Decide who gets the first guest-list seats. Spotify caps them at a handful, so list names now.
+- [ ] Decide how people request a guest-list seat (DM, form, or the "Message on X" button) and where requests land.
+- [ ] Decide whether to keep the Audio-Technica logo and look in public promotion, and never imply their endorsement.
+- [ ] Finish the brand workbook (`reviews/brand-workbook.pdf`): why it exists, one listener, values. Even half of it sharpens the launch copy.
+- [ ] Decide on a name/domain beyond `analog-swart.vercel.app` (optional; the "Fifty names" exercise is blank).
+
+## 2. Product must-haves
+- [ ] **Say "Spotify Premium required" everywhere a seat is requested:** setup screen (already lists it), request message, social posts, README. (verify the "Message on X" template says it)
+- [ ] Walk the whole setup as a stranger on a fresh browser profile: create Spotify app, redirect URI, tick Web API and Web Playback SDK, paste Client ID, log in, play a record. Time it. Fix anything that confuses you.
+- [ ] Confirm the redirect URI shown in setup matches production exactly (`https://analog-swart.vercel.app/...`).
+- [ ] Test with a **non-Premium account**: what do they see? The page should say clearly why they can't play. (verify)
+- [ ] Test a guest-list account (not yours) end to end.
+- [ ] Confirm the owner exception behaves: you skip "Your three"/Your Crate, everyone else gets them and still sees Arnav's Crate. `OWNER_OFF` should be false.
+- [ ] Test a finished record: end-of-album card, XP, crate progress, "Play it again".
+- [ ] Test in Chrome, Edge and Firefox, and Safari if possible (Web Playback SDK and three.js differences). Desktop widths only.
+- [ ] Check the desktop-only message at phone widths shows (no phone fixes needed).
+- [ ] Check a slow connection and a returning visit (does the splash/loader feel fine?).
+- [ ] Check what happens when a track is unavailable in a visitor's country (regional restrictions) or Spotify is open on another device.
+- [ ] Add a visible way to send feedback or report a bug (X handle, email or form).
+
+## 3. Trust, legal and privacy
+- [ ] Say plainly what analog stores: Client ID and settings in the browser only, no server database. (Confirm that is true; check network calls.)
+- [ ] Say what permissions it asks of Spotify (play in this tab, see what's playing, name and email) and that it can't touch playlists or saved music. The consent step already does this; make sure it matches the actual scopes in code.
+- [ ] Footer line already credits album art and audio to owners via Spotify. Keep it. Check LRCLIB lyrics credit.
+- [ ] Don't upload or host any audio or art yourself.
+- [ ] Make sure `.env.local` is excluded from deploys (`.vercelignore`) and no secret is in `index.html`. Your Client ID is public by design; no client secret should appear anywhere.
+- [ ] Decide if you need a short privacy note and terms line (a small page or footer link).
+
+## 4. Deploy and hosting (you deploy only when you say so)
+- [ ] When you are ready, ask for a deploy. Then confirm the alias is Ready and the live files match local.
+- [ ] Check `/assets/img/share.png` loads and the link preview looks right on X, WhatsApp, iMessage and Discord.
+- [ ] Set a custom domain only if you picked one.
+- [ ] Keep a rollback copy (`backup/`) of the version you launch.
+
+## 5. Assets to make (before posting anything)
+- [ ] 15-30 second screen capture: needle drop, spin, side flip, crackle.
+- [ ] 60-90 second "set it up in two minutes" video and a written walkthrough with screenshots.
+- [ ] 3-5 stills: shelf, player, end-of-album stamp card, the setup screen.
+- [ ] One-line pitch, 30-second pitch, and a longer "why I built this" post in your voice (quiet, warm, no hype, no exclamation marks).
+- [ ] A short invitation message for guest-list requests that opens with "Spotify Premium required".
+- [ ] A crate to launch with: confirm Arnav's Crate and Discover list are final and every album ID plays (`discover.json` has links that can go stale).
+
+## 6. Community setup
+- [ ] Choose one home for conversation (a Discord/WhatsApp group, a Notion/page, or just X replies) and set it up before inviting.
+- [ ] Write 3 starter prompts ("what's the record you never skip?").
+- [ ] Line up 5-10 friends and family to be first listeners and to post their first finished record.
+- [ ] Ask 1-3 artists on your shelf if they'd share it (optional).
+- [ ] Plan the first listening party date and the first "record of the week".
+
+## 7. Measure (keep it light)
+- [ ] Decide the few numbers that matter: setup completions, first record finished, people who return in a week.
+- [ ] Note that there is no analytics or backend today (verify). Either add a privacy-friendly counter, or track by asking people in the community.
+
+## 8. Internship track (quiet channel, not the launch)
+- [ ] Draft a case study: problem (skipping), constraint (Premium, BYO app), craft (turntable, crackle, shaders), what you learned.
+- [ ] Add analog to your portfolio and application material once it has a few real listeners.
+- [ ] Keep applications going in parallel; don't wait on the launch.
+
+## 9. Launch day
+- [ ] Sleep, then re-run the stranger test one more time.
+- [ ] Post in your own words, with the video and the setup link.
+- [ ] Be online for the first few hours to answer setup problems and add guest-list emails in Spotify's dashboard.
+- [ ] Write down every setup snag people hit. Those are your fixes for week one.
+
+## 10. First week after
+- [ ] Fix the top three setup problems.
+- [ ] Share the first finished-record moments (with permission).
+- [ ] Post record of the week; thank the first listeners by name.
+- [ ] Revisit the guest-list requests and the Premium messaging based on what people asked.
