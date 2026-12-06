@@ -2892,7 +2892,8 @@ $('#swNext').onclick=()=>{const r=swReq;if(!r)return;closeSwitch();upNext={C:r.C
    (or, if the record is still playing, into the mini player) */
 function openMark(o){const v=jget('ftb:open');if(v&&mounted&&album&&v.id===album.id)ls.set('ftb:open',JSON.stringify({...v,...o}))}
 async function leave(){
-  if(zooming)return;ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
+  if(zooming)return;
+  try{orb.stop()}catch{} /* p148: off the deck, beat sync stops sharing, so Chrome's "sharing this tab" bar goes with it */ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
   document.body.classList.remove('idle');$('#resume').hidden=true;
@@ -3473,6 +3474,7 @@ async function finish(){
   /* p145: the record plays out. The needle rides the run-out groove with the crackle under it for a beat and a half,
      then the platter brakes (the same brake as START·STOP) and the arm goes home. Away from the tab, a chime says it's done.
      The card comes up on a still deck, and the album comes back in, low, a moment later */
+  try{orb.stop()}catch{} /* p148: the record's over, so is beat sync: the sharing bar doesn't linger over the review */
   startRunout();if(fxOn){startFx();fxRate(1,0)}
   await sleep(1600);if(!mounted||tok!==finTok)return;
   stopRunout();braking=true;motor=false;motorSfx(false);brakeSfx();fxRate(.03,740,true);
@@ -4472,7 +4474,7 @@ const orb=(()=>{
         else if(err?.message==='unsupported')toast('Beat sync needs Chrome or Edge on a desktop.',5000);
         else if(err&&err.name!=='NotAllowedError')console.warn('beat sync',err)}finally{bb.disabled=false}});row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
   setMode(mode);
-  return{setMode,beatDet,get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
+  return{setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
 })();
 </script>
 </body>
