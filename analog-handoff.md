@@ -35,9 +35,9 @@ Stated by Arnav's own copy and decisions, plus my inference:
 
 - **People who still listen to albums as albums.** Fans of records, sequencing, and sitting with a project (inferred from "the way it was sequenced" and the no-skip rule).
 - **Spotify Premium users on a laptop or desktop.** Hard requirement.
-- **People willing to do a two-minute setup.** The primary onboarding is **bring your own Spotify app**: each user creates a free app in their own Spotify developer dashboard (dev mode), pastes the redirect URI, ticks Web API and Web Playback SDK, and pastes their Client ID (stored only in their browser). They then build on top of their own account, so nobody depends on Arnav. The guest-list route (ask Arnav to add their email) exists only as a small fallback. The setup is the main friction point in launch. See section 8.
+- **People willing to do a two-minute setup.** The primary onboarding is **bring your own Spotify app**: each user creates a free app in their own Spotify developer dashboard (dev mode), pastes the redirect URI, ticks Web API and Web Playback SDK, and pastes their Client ID (stored only in their browser). They then build on top of their own account, so nobody depends on Arnav. The guest-list route (ask Arnav to add their email) is a separate, request-based invitation with a handful of seats; see section 6. The setup is the main friction point in launch. See section 8.
 - **Taste communities Arnav belongs to** (inferred from his crate): independent hip-hop, Punjabi and desi underground, jazz/soul classics. His crate is the first thing every visitor sees, so the product carries his taste.
-- **Design/dev audience** as a second ring: it doubles as a portfolio piece (Arnav is building a design-engineer portfolio; see sessions "Design engineer portfolio strategy" and "WebGL shaders and visual effects").
+- **Design/dev audience** as a second ring: it also works as a portfolio piece, which is the secondary goal (Arnav is building a design-engineer portfolio; see sessions "Design engineer portfolio strategy" and "WebGL shaders and visual effects").
 
 ## 4. Why it exists
 
@@ -61,13 +61,14 @@ From the unslop/copy audit (`reviews/unslop-audit.md`, 2026-12-04):
 
 ## 6. Objective
 
-**(open)** Arnav has not written a formal objective. What the work implies:
+**A passion project. Listening community first, internship second.** (Arnav, 2026-12-06.)
 
-1. Get real people to listen to full albums through analog and come back.
-2. Spread his taste (Arnav's Crate) and help people find records (Discover).
-3. Serve as a standout portfolio/creative-technology piece for jobs and internships (he is also running an internship search in a separate session).
+1. **Primary: a listening community.** Get real people to hear whole albums through analog, come back, and talk about records. Success is people finishing records and returning, not traffic or revenue. Spreading his taste (Arnav's Crate) and helping people find records (Discover) serve this.
+2. **Secondary: internships.** The project is also proof of craft for design-engineer internships (he is searching in a separate session). Treat this as a by-product of doing the community well, not the headline. Keep public copy about the music and the listening, not a job pitch. Save the case study, build notes and portfolio framing for a quieter channel (portfolio site, applications, LinkedIn).
 
-Ask him which of the three is the priority; it changes every launch decision below.
+### Two ways in
+- **Everyone: bring your own Spotify app (dev mode).** The default, open to anyone with Premium on a desktop. No waiting on Arnav.
+- **By request: Arnav's Spotify guest list.** Skips the setup. Spotify caps it at a handful of people, so it is a scarce, personal invitation, not a funnel. Use it deliberately: friends, artists whose records are on the shelf, early community members, and people who can't be asked to do the setup. Handle it as request-based (a short request form or DM; Arnav adds the email manually).
 
 ## 7. Process and what has been built (timeline)
 
@@ -87,7 +88,7 @@ Ask him which of the three is the priority; it changes every launch decision bel
 
 ## 8. Constraints that shape the launch (read before planning)
 
-1. **Setup friction, not a user cap.** Because every user runs analog on their own Spotify app in dev mode, Arnav is not the bottleneck and the app can grow past a handful of people. The cost is a roughly two-minute, multi-step setup (create app, copy redirect URI, tick two API options, paste Client ID) that will lose some visitors. Marketing has to sell the payoff before the setup, show the steps are short and safe (the Client ID is not a password and stays in the browser; the consent screen lists what analog can and cannot touch), and ideally show a video of the setup. The guest-list fallback is capped by Spotify at a handful of people, so do not build the launch around it.
+1. **Setup friction, not a user cap.** Because every user runs analog on their own Spotify app in dev mode, Arnav is not the bottleneck and the app can grow past a handful of people. The cost is a roughly two-minute, multi-step setup (create app, copy redirect URI, tick two API options, paste Client ID) that will lose some visitors. Marketing has to sell the payoff before the setup, show the steps are short and safe (the Client ID is not a password and stays in the browser; the consent screen lists what analog can and cannot touch), and ideally show a video of the setup. The guest list is capped by Spotify at a handful of people, so it is for request-based invitations only; do not build the launch around it. Its scarcity can be part of the story ("a few seats at the listening room, by request").
 2. **Premium only, desktop only.** Narrows the funnel; say so up front so nobody bounces.
 3. **Copyright/brand:** uses Audio-Technica's look and logo for the turntable. Arnav chose to use the logo; be careful in promotional material (don't imply endorsement) **(open)**.
 4. **No cost model.** It's free and personal. Don't promise support or uptime.
@@ -127,7 +128,7 @@ Idea seeds to start from (feel free to discard):
 
 ## 10. Open questions for Arnav (ask before executing)
 
-1. Which objective is first: listening community, taste-sharing, or portfolio/jobs?
+1. Settled: community first, internship second. Remaining: who should get the first guest-list seats?
 2. How much of the origin story goes public?
 3. Is the bring-your-own-Spotify-app flow staying the primary path long term, or does he want to attempt Spotify extended quota later?
 4. Is a name/domain beyond `analog-swart.vercel.app` planned? (The brand workbook's "Fifty names" exercise is still blank.)
