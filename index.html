@@ -443,7 +443,9 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 .rXP i{position:relative;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
 .rXP i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--brass);border-radius:3px}
 @media(prefers-reduced-motion:reduce){.xpList li,.xpFloat,.xpLvT b.up{animation:none}#xpBar::after{transition:none}}
-.tst .tAct{margin-left:12px;padding:0;background:none;border:0;color:inherit;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;pointer-events:auto}
+.tst .tAct{flex:none;margin-left:auto;height:26px;padding:0 10px;border:0;border-radius:6px;background:var(--fg);color:var(--bg);font:500 12px/1 var(--sans);cursor:pointer;pointer-events:auto;transition:opacity .15s ease,transform .12s ease-out}
+.tst .tAct:hover{opacity:.88}.tst .tAct:active{transform:scale(.96)}
+.tst .tAct:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .fcard .kick{font:500 10px var(--mono);color:var(--ink2)}
 .fcard h2{font-size:34px;margin:10px 0 4px;letter-spacing:-.01em}
 .fcard .sub{font-family:var(--serif);font-style:italic;color:var(--ink2)}
@@ -537,17 +539,20 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 .arFine:empty{display:none}
 #addRec .row{justify-content:flex-end;margin-top:14px}
 @media(prefers-reduced-motion:reduce){.cAdd,.cRm,.arList button,#arQ{transition:none}}
-#toaster{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:356px;max-width:calc(100vw - 32px);margin:0;padding:0;list-style:none;transition:height .4s ease}
+#toaster{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:60;width:356px;max-width:calc(100vw - 32px);margin:0;padding:0;list-style:none;transition:height .4s ease}
 #toaster:empty{pointer-events:none}
-.tst{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:14px 16px;border-radius:10px;
+.tst{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:52px;padding:14px 16px;border-radius:8px;
   background:#1c1a17;color:var(--fg);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.4);
-  font:400 14px/1.4 var(--sans);transform-origin:center bottom;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+  font:400 13px/1.45 var(--sans);text-wrap:pretty;transform-origin:center bottom;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
   transform:translateY(calc(var(--y,0px) + var(--dy,0px))) scale(var(--s,1));
   transition:transform .4s ease,opacity .4s ease,height .4s ease}
 .tst[data-mounted=false]{transform:translateY(100%);opacity:0}
 .tst[data-swiping=true]{transition:none;cursor:grabbing}
-.tst[data-front=false]{color:transparent}
-#toaster:hover .tst[data-front=false]{color:var(--fg)}
+.tst .tTx{flex:1;min-width:0}
+.tst[data-front=false]>*{opacity:0;transition:opacity .4s ease}
+#toaster:hover .tst[data-front=false]>*{opacity:1}
+/* in the player the bar owns the bottom edge; toasts sit just above it */
+body[data-view=player] #toaster{bottom:calc(var(--fy) + 44px + 16px)}
 .tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
 @media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
 /* hero loader helpers */
@@ -1317,8 +1322,9 @@ body.focus.lyrOn.view3d #player #ambient:not(.edge){translate:0 -10vh;scale:.88}
 #lyrBtn.on{color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent)}
 @media(prefers-reduced-motion:reduce){#lyrList,#lyrList li,body[data-view=player] #player>.stage{transition:none}#lyrList li.gap.now i{animation:none}}
 #lyrBtn{position:relative}
-#lyrBtn.has::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg,#0b0b0a)}
-#lyrBtn.on::after{display:none}
+/* lyrics found for this track: the pill picks up the accent, a soft glow rather than a dot */
+#lyrBtn{transition:border-color .4s ease,box-shadow .4s ease,background-color .2s ease}
+#lyrBtn.has:not(.on){border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent),0 0 14px -2px color-mix(in srgb,var(--accent) 45%,transparent)}
 #pTopR{display:flex;align-items:center;gap:10px}
 /* 3D view: the deck reads bottom heavy, so the lyrics sit a little higher to balance it */
 /* three lines under the deck: the one being sung, and a blurred line either side */
@@ -1942,7 +1948,7 @@ const TOAST={gap:14,visible:3,swipe:45};
 let toasts=[],toastHover=false;
 function toast(msg,ms=4000,act){
   const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
-  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';li.textContent=msg;li.dataset.mounted='false';tl.prepend(li);
+  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
   if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on()};li.append(b)}
   const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
   t.h=li.getBoundingClientRect().height;
@@ -2346,7 +2352,7 @@ $('#rAcct').addEventListener('click',e=>{if(e.target.closest('#logout2'))return;
 $('#pfX').onclick=()=>{profOpen(false);$('#meBtn').focus({preventScroll:true})};
 $('#prof').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();profOpen(false)}e.stopPropagation()});
 document.addEventListener('pointerdown',e=>{if(!$('#prof').hidden&&!e.target.closest('#prof,#meBtn,#rAcct'))profOpen(false)});
-$('#pfCidCopy').onclick=async()=>{const v=ls.get('ftb:cid')||'';if(!v)return;try{await navigator.clipboard.writeText(v);const b=$('#pfCidCopy').querySelector('span');b.textContent='Copied';setTimeout(()=>b.textContent='Copy Client ID',1600)}catch{toast('Copy failed. Select the ID and copy it by hand.')}};
+$('#pfCidCopy').onclick=async()=>{const v=ls.get('ftb:cid')||'';if(!v)return;try{await navigator.clipboard.writeText(v);const b=$('#pfCidCopy').querySelector('span');b.textContent='Copied';setTimeout(()=>b.textContent='Copy Client ID',1600)}catch{toast("Couldn't copy. Hover the button to see the ID.")}};
 railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 /* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
@@ -3154,7 +3160,7 @@ async function openAlbum(a,o={}){
   if(pb){pb.textContent='Pulling the record…';pb.disabled=true}
   try{
     try{await initPlayer()}catch(e){
-      toast(e.premium?"Spotify only plays in a browser for Premium accounts, so this one can't play here.":"Spotify's player didn't start. Reload the page, and if it still won't, try Chrome or Edge.",7000);
+      toast(e.premium?"Browser playback needs Spotify Premium.":"Spotify's player didn't start. Reload, or try Chrome or Edge.",7000);
       return;
     }
     player.activateElement?.();
@@ -3184,7 +3190,7 @@ async function openAlbum(a,o={}){
       $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
       $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
-  }catch(e){toast("Spotify won't play this one. Try another record.");console.warn('record load',e)}
+  }catch(e){toast("Spotify won't play this one. Try another.");console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
 }
 function renderSleeve(){
@@ -3286,7 +3292,7 @@ async function startAt(idx,sec){
     await api('/me/player/play?device_id='+deviceId,{method:'PUT',body:{context_uri:'spotify:album:'+album.id,offset:{position:idx},position_ms:Math.round(sec*1000)}});
     api('/me/player/shuffle?state=false&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
     api('/me/player/repeat?state=off&device_id='+deviceId,{method:'PUT'}).catch(()=>{});
-  }catch(e){toast(e.status===404?"Spotify isn't ready yet. Try again in a moment.":"Playback didn't start. Check that Spotify Premium is active, then try again.");console.warn('playback',e);st={...st,paused:true};liftTarget=1;updateNeedleBtn()}
+  }catch(e){toast(e.status===404?"Spotify isn't ready. Try again in a moment.":"Playback didn't start. Check Premium is active and try again.");console.warn('playback',e);st={...st,paused:true};liftTarget=1;updateNeedleBtn()}
 }
 function enforce(e){
   if(Date.now()<cool)return;cool=Date.now()+3000;
@@ -3309,7 +3315,7 @@ function onState(s){
   if(idx<0){if(cur===last&&e>=tracks[cur].dur-6){try{player.pause()}catch{};finish()}else if(!wasPaused)enforce(e);return}
   if(idx!==cur){
     if(idx===cur+1&&e>=tracks[cur].dur-13){
-      if(e<tracks[cur].dur-5&&!ls.get('ftb:xfade')){ls.set('ftb:xfade','1');toast("Spotify's Crossfade is on, so it cuts the end of every track. Turn it off in Spotify's settings, under Playback.",8000)}
+      if(e<tracks[cur].dur-5&&!ls.get('ftb:xfade')){ls.set('ftb:xfade','1');toast("Spotify's Crossfade cuts each track's ending. Turn it off under Playback.",8000)}
       const crossing=tracks[idx].side!==tracks[cur].side;
       cur=idx;
       if(crossing){beginFlip()}
@@ -3869,7 +3875,7 @@ document.addEventListener('click',e=>{
   if(document.body.classList.contains('tlOpen')&&!e.target.closest('#sleeveback,#fProg'))tlOpen(false);
 });
 $('#autoFlipBtn').onclick=()=>{setAutoFlip(!autoFlip);
-  toast(autoFlip?'Auto-flip on. Each side turns over and plays on its own.':"Auto-flip off. You'll hear a chime when a side ends.",3600);
+  toast(autoFlip?'Auto-flip on':"Auto-flip off. A chime plays when a side ends.",3600);
   if(!autoFlip)try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch{}};
 $('#focusBtn').onclick=()=>vt(()=>setFocus(!document.body.classList.contains('focus')));
 async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch{}}
@@ -4036,7 +4042,7 @@ $('#g2next').onclick=()=>{
 $('#gUseMine').onclick=()=>{ls.set('ftb:cid','');gNote('');gStep(4)};
 $('#gCopy').onclick=async()=>{
   const msg=`Hey ${OWNER.name}, could you add me to analog? The email on my Spotify account is: `;
-  try{await navigator.clipboard.writeText(msg);toast('Copied. Paste it into a message to me and add your email.')}catch{toast(msg,9000)}
+  try{await navigator.clipboard.writeText(msg);toast('Copied. Add your email and send it to me.')}catch{toast(msg,9000)}
 };
 if(OWNER.x){const x=$('#gX');x.hidden=false;x.href='https://x.com/'+OWNER.x}
 $('#gLogin').onclick=()=>{$('#gLogin').disabled=true;$('#gLogin span').textContent='Opening Spotify…';ss.set('ftb:failed','');login()};
@@ -4106,8 +4112,8 @@ function tourPaint(){
 }
 function tour(k){
   const t=tourGet();if(!t.on||t.off||t[k])return;t[k]=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint();
-  if(k==='open'&&!t.needle)setTimeout(()=>toast('Now set the needle down to start side A.'),900);
-  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("That's all there is. It'll play to the end of side A, then ask you to flip."),2200)}
+  if(k==='open'&&!t.needle)setTimeout(()=>toast('Set the needle down to start side A.'),900);
+  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("It plays to the end of side A, then asks you to flip."),2200)}
 }
 $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
 
@@ -4143,7 +4149,7 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
       if(C&&!C.loaded)await loadCrate(C).catch(()=>{});
       const a=C?.all?.find(x=>x.id===o.id&&!x.missing);
       if(a){back=true;openedFrom=C;active=C;await openAlbum(a,{quiet:true});if(mounted&&o.f)setFocus(true)}else ls.set('ftb:open','')}
-    if(!back)initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected to Spotify. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} at the top, in a crate of your own.`:`Connected to Spotify. ${crates.mine?.albs.length||'The'} records are in my crate, oldest first.`,5000)}
+    if(!back)initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} in the top crate.`:`Connected. ${crates.mine?.albs.length||'The'} records are in my crate.`,5000)}
   catch{ls.set('ftb:tok','');boot('expired')}
 })();
 </script>
