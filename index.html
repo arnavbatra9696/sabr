@@ -1361,7 +1361,7 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
 /* p140: tracklist hint keeps its key; lists get room beside their scrollbars */
 .tlHint{padding:8px 8px 8px 14px}
 .tpList{margin:0 -14px 0 0;padding:0 14px 0 0;scrollbar-gutter:stable}
-.arList{padding-right:10px;scrollbar-gutter:stable}
+.arList{scrollbar-width:thin;scrollbar-color:rgba(29,26,21,.28) transparent}
 #prof .pfList,.arList,.tpList,.sleeveback{scrollbar-width:thin}
 .pfList{scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
 @media(min-width:1101px){body:not(.railOff) #prof{max-height:calc(100vh - 2 * var(--railGap))}}
@@ -1427,6 +1427,29 @@ body:not([data-view=home]) #prof{display:none}
 #prof .rOut{margin-left:auto}
 #prof :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#prof,#prof.out{animation:none}}
+/* p142: dialogs share one rhythm. 32px around centred cards, 28px around list cards, 24px above every row of actions,
+   10px between buttons and between rows, no labels that only restate the title */
+.fcard{padding:32px}
+.fcard .row{margin-top:24px;gap:10px}
+.fcard .row+.row{margin-top:10px}
+#addRec .fcard,#tlPrev .fcard{padding:28px}
+#addRec .row,#tlPrev .row{margin-top:20px}
+#finKick[hidden]{display:none}
+#finaleTitle{margin-top:0}
+#switch h2{margin:0}
+#swSub{margin:8px 0 0}
+.xp{width:100%;margin:24px 0 4px}
+#stars{margin:20px 0 16px}
+/* one solid action per card: when "up next" leads, the way out steps back */
+#nextUp:not([hidden])~#closeFinale{background:none;color:var(--ink);border-color:rgba(29,26,21,.4)}
+#addRec h2{margin:6px 0 16px}
+.tpMeta{margin-bottom:18px}
+/* p142: word-synced lyrics. The word being sung takes the accent and glows; the glow hands on to the next word */
+#lyrList li.hasW.now{color:color-mix(in srgb,var(--fg) 58%,transparent)}
+#lyrList li .w{transition:color .32s ease,text-shadow .45s ease}
+#lyrList li.now .w.sung{color:var(--fg)}
+#lyrList li.now .w.on{color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent),0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+@media(prefers-reduced-motion:reduce){#lyrList li .w{transition:none}}
 </style>
 </head>
 <body class="dark">
@@ -1856,7 +1879,7 @@ body:not([data-view=home]) #prof{display:none}
 
 <section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
   <div class="fcard">
-    <div class="kick" id="finKick">Side B</div>
+    <div class="kick" id="finKick" hidden>Side B</div>
     <h2 id="finaleTitle">Played front to back</h2>
     <div class="sub" id="finaleSub"></div>
     <div class="xp"><p class="xpN"><span id="xpN">+0</span><small>XP</small></p><ul class="xpList" id="xpList"></ul>
@@ -1871,7 +1894,6 @@ body:not([data-view=home]) #prof{display:none}
 
 <dialog id="switch" aria-labelledby="swH" aria-describedby="swSub">
   <div class="fcard">
-    <div class="kick">Needle's down</div>
     <h2 id="swH"></h2>
     <div class="sub" id="swSub"></div>
     <div class="row"><button type="button" id="swNext" class="btn solid">Play it next</button><button type="button" id="swKeep" class="btn">Keep listening</button></div>
@@ -3442,7 +3464,7 @@ async function finish(){
   await sleep(700);if(tok===finTok&&finished&&!$('#finale').hidden)bedStart();
 }
 function showFinale(d,X,C){
-  $('#finKick').textContent=sideName(side);
+  
   $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
   xpPaint(X);$('#finBed').hidden=true;$('#finBed').classList.remove('on');
   {const fp=$('#finProg'),L=C?C.all.filter(x=>!x.missing):[];fp.hidden=!C||L.length<2;
@@ -3781,8 +3803,11 @@ const lyrClean=t=>cleanTitle(t||'').replace(/\s*[\(\[](feat\.?|ft\.?|with|prod\.
 function lrcParse(txt){
   const out=[];for(const raw of (txt||'').split(/\r?\n/)){
     const tags=[...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];if(!tags.length)continue;
-    const text=raw.replace(/\[[^\]]*\]/g,'').trim();
-    for(const m of tags)out.push({t:+m[1]*60+ +m[2],text})}
+    const body=raw.replace(/\[[^\]]*\]/g,'');
+    /* enhanced LRC: <mm:ss.xx> before each word. Kept only for lines sung once, where the word times can be trusted */
+    let words=null;if(tags.length===1&&/<\d+:\d+(?:\.\d+)?>/.test(body)){words=[...body.matchAll(/<(\d+):(\d+(?:\.\d+)?)>([^<]*)/g)].map(m=>({t:+m[1]*60+ +m[2],w:m[3]})).filter(x=>x.w.trim());if(!words.length)words=null}
+    const text=(words?words.map(x=>x.w).join(''):body.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();
+    for(const m of tags)out.push(words?{t:+m[1]*60+ +m[2],text,words}:{t:+m[1]*60+ +m[2],text})}
   out.sort((a,b)=>a.t-b.t);
   /* long silences become a quiet beat marker, so the view never sits on a stale line */
   const L=[];out.forEach((l,i)=>{if(!l.text){if(L.length&&L[L.length-1].gap)return;L.push({t:l.t,text:'',gap:true});return}L.push(l)});
@@ -3792,10 +3817,10 @@ function lrcParse(txt){
 const PROF=/\b(?:fuck|shit|bitch|nigga|nigger|pussy|motherfuck)\w*/gi,CENS=/\w\*+\w*|\*{2,}|(?:^|\s)(?:f|fu|sh|b|bi|n|ni|m|p|d)-(?=[\s,.!?"')\]]|$)/gim;
 function lyrVer(x){const s=x?.syncedLyrics||x?.plainLyrics||'';if(!s)return '';const c=(s.match(CENS)||[]).length,p=(s.match(PROF)||[]).length;return c>=2&&c>=p?'clean':p?'explicit':''}
 /* the old cache didn't know about versions; clear it once */
-try{const o=jget('ftb:lyrIdx',null);if(o){o.forEach(k=>localStorage.removeItem('ftb:lyrc:'+k));localStorage.removeItem('ftb:lyrIdx')}}catch{}
+try{for(const [ik,ck] of [['ftb:lyrIdx','ftb:lyrc:'],['ftb:lyrIdx2','ftb:lyrc2:']]){const o=jget(ik,null);if(o){o.forEach(k=>localStorage.removeItem(ck+k));localStorage.removeItem(ik)}}}catch{}
 async function lyrGet(t){
   const k=t.uri;if(LYR.mem.has(k))return LYR.mem.get(k);
-  const c=jget('ftb:lyrc2:'+k);if(c){LYR.mem.set(k,c);return c}
+  const c=jget('ftb:lyrc3:'+k);if(c){LYR.mem.set(k,c);return c}
   /* explicit tracks want the uncensored words; a clean release wants the edited ones */
   const want=t.e?'explicit':album&&expOf(album.id)===false?'clean':'';
   const H={},name=lyrClean(t.title),artist=(t.artists?.[0]||album?.artist||'').split(',')[0].trim();
@@ -3812,7 +3837,7 @@ async function lyrGet(t){
   if(d.kind==='none'&&!answered)return d; /* offline or blocked: try again next time */
   LYR.mem.set(k,d);
   /* keep the last 60 tracks on disk; lyrics are small and songs repeat */
-  try{const idx=jget('ftb:lyrIdx2',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc2:'+idx.shift());ls.set('ftb:lyrIdx2',JSON.stringify(idx));ls.set('ftb:lyrc2:'+k,JSON.stringify(d))}catch{}
+  try{const idx=jget('ftb:lyrIdx3',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc3:'+idx.shift());ls.set('ftb:lyrIdx3',JSON.stringify(idx));ls.set('ftb:lyrc3:'+k,JSON.stringify(d))}catch{}
   return d;
 }
 function lyrPaint(d,t){
@@ -3821,7 +3846,9 @@ function lyrPaint(d,t){
   box.dataset.kind=d?.kind||'load';
   if(!d){st0.textContent='Finding the words…';return}
   st0.textContent=d.kind==='instr'?'Instrumental':d.kind==='none'?'No lyrics for this one yet':d.kind==='plain'?'Not timed: scrolls with the song':'';
-  for(const l of d.lines){const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}else li.textContent=l.text||' ';ol.append(li)}
+  for(const l of d.lines){const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}
+    else if(l.words){li.className='hasW';l.words.forEach(x=>{const sp=document.createElement('span');sp.className='w';sp.textContent=x.w;li.append(sp)})}
+    else li.textContent=l.text||' ';ol.append(li)}
 }
 async function lyrLoad(){
   const t=tracks[cur];if(!LYR.on||!t)return;if(t.uri===LYR.key&&LYR.data)return;
@@ -3837,12 +3864,15 @@ function lyrTick(){
   const ol=$('#lyrList'),pos=est();let i;
   if(d.kind==='synced'){i=-1;for(let k=0;k<d.lines.length;k++){if(d.lines[k].t<=pos+.18)i=k;else break}}
   else i=Math.floor(Math.max(0,Math.min(.999,pos/(t?.dur||1)))*d.lines.length);
-  if(i===LYR.idx)return;LYR.idx=i;
-  [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
-  /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
-  const li=ol.children[Math.max(0,i)];if(!li)return;
-  const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.5;
-  ol.style.transform=`translateY(${-y}px)`;
+  if(i!==LYR.idx){LYR.idx=i;LYR.wj=-2;
+    [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
+    /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
+    const li=ol.children[Math.max(0,i)];if(li){const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.5;ol.style.transform=`translateY(${-y}px)`}}
+  /* word-synced lines: the word being sung, every frame */
+  const W=d.kind==='synced'&&i>=0&&d.lines[i]?.words;if(!W)return;
+  let j=-1;for(let k=0;k<W.length;k++){if(W[k].t<=pos+.08)j=k;else break}
+  if(j===LYR.wj)return;LYR.wj=j;
+  [...(ol.children[i]?.children||[])].forEach((sp,k)=>{sp.classList.toggle('on',k===j);sp.classList.toggle('sung',k<j)});
 }
 function lyrOpen(v){
   LYR.on=v;{const bx=$('#lyrics');if(bx.parentNode!==document.body)document.body.appendChild(bx)} /* out of the player's transformed layers, so fixed means the window */
