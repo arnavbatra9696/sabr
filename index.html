@@ -1364,8 +1364,8 @@ body.focus .sleeveback{scrollbar-gutter:stable}
 .rAcct{cursor:pointer;transition:background-color .2s ease}
 .rAcct:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
 body.profOpen .meBtn{box-shadow:0 0 0 2px var(--brass),0 6px 18px rgba(0,0,0,.35)}
-#prof{position:fixed;left:20px;bottom:72px;z-index:29;width:340px;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent;
-  display:grid;gap:16px;padding:16px 10px 12px 16px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--fg);box-shadow:0 24px 60px rgba(0,0,0,.55);
+#prof{position:fixed;left:20px;bottom:72px;z-index:29;width:300px;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent;
+  display:grid;gap:14px;padding:14px 14px 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);box-shadow:0 24px 60px rgba(0,0,0,.55);
   transform-origin:0 100%;animation:pfIn .32s cubic-bezier(.22,1,.36,1) both}
 #prof[hidden]{display:none}
 #prof.out{animation:pfOut .2s ease-in both}
@@ -1373,54 +1373,52 @@ body.profOpen .meBtn{box-shadow:0 0 0 2px var(--brass),0 6px 18px rgba(0,0,0,.35
 @keyframes pfOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @media(min-width:1101px){body:not(.railOff) #prof{left:calc(var(--railGap) + var(--rail) + 12px);bottom:var(--railGap)}}
 body:not([data-view=home]) #prof{display:none}
-.pfHd{display:flex;align-items:center;gap:12px}
-.pfHd .av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 16px var(--sans);color:#0b0a09}
-.pfHd .who{flex:1;min-width:0;display:grid;gap:2px}
-.pfHd .who b{font:500 16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfHd{display:flex;align-items:center;gap:10px}
+.pfHd .av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 14px var(--sans);color:#0b0a09}
+.pfHd .who{flex:1;min-width:0;display:grid;gap:1px}
+.pfHd .who b{font:500 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfHd .who span{font:500 12px var(--sans);color:var(--brass)}
-.pfX{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;transition:color .15s ease,background-color .15s ease}
-.pfX svg{width:18px;height:18px}
+.pfX{flex:none;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;transition:color .15s ease,background-color .15s ease}
+.pfX svg{width:16px;height:16px}
 .pfX:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 7%,transparent)}
-.pfXp{display:grid;gap:8px}
-.pfXpT{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
-.pfXpT b{font:600 20px var(--sans);color:var(--fg)}
-#pfBar{position:relative;display:block;height:6px;border-radius:6px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
-#pfBar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:6px;background:var(--brass);transition:width .6s cubic-bezier(.22,1,.36,1)}
-.pfStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pfStats div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
-.pfStats b{font:600 18px var(--sans);font-variant-numeric:tabular-nums}
-.pfStats span{font:400 11px var(--sans);color:var(--muted)}
-.pfSec{display:grid;gap:10px}
+.pfXp{display:grid;gap:6px}
+.pfXpT{display:flex;justify-content:space-between;gap:12px;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+#pfXp{color:var(--fg);font-weight:500}
+#pfBar{position:relative;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+#pfBar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:4px;background:var(--brass);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.pfStats{margin:0;display:flex;gap:16px;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.pfStats[hidden]{display:none}
+.pfStats b{font-weight:600;font-size:14px;color:var(--fg);margin-right:1px}
+.pfSec{display:grid;gap:8px}
 .pfSec[hidden]{display:none}
 .pfH{margin:0;font:500 12px var(--sans);color:var(--muted)}
-.pfTop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.pfTop li{min-width:0;display:grid;gap:2px}
-.pfTop i{display:block;aspect-ratio:1;border-radius:6px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat;margin-bottom:6px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.pfTop b{font:500 12px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfTop span{font:400 11px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfTop em{font:500 11px var(--sans);font-style:normal;color:var(--brass);font-variant-numeric:tabular-nums}
-.pfList{list-style:none;margin:0;padding:0 6px 0 0;display:grid;gap:2px;max-height:216px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.pfList li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 0}
-.pfList i{width:32px;height:32px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat}
-.pfList div{min-width:0;display:grid}
-.pfList b{font:500 13px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfList span{font:400 11px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfTop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pfTop li{min-width:0;display:grid;gap:6px}
+.pfTop i{position:relative;display:block;aspect-ratio:1;border-radius:6px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat}
+.pfTop em{position:absolute;right:5px;bottom:5px;font:600 11px/1 var(--sans);font-style:normal;color:#f4ecdf;background:rgba(10,9,8,.72);padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums}
+.pfTop b{font:500 12px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfList{list-style:none;margin:0;padding:0 4px 0 0;display:grid;max-height:176px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
+.pfList li{display:grid;grid-template-columns:28px minmax(0,auto) minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:4px 0}
+.pfList i{width:28px;height:28px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat}
+.pfList b{font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfList span{font:400 12px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfList em{font:500 12px var(--sans);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
 .pfEmpty{margin:0;font:400 13px/1.45 var(--sans);color:var(--muted)}
 .pfEmpty[hidden]{display:none}
-.pfHow{border-top:1px solid var(--line);padding-top:12px}
-.pfHow summary{font:500 13px var(--sans);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.pfHow summary{font:500 12px var(--sans);color:var(--muted);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;transition:color .15s ease}
+.pfHow summary:hover{color:var(--fg)}
 .pfHow summary::-webkit-details-marker{display:none}
-.pfHow summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
-.pfHow[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.pfHow ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.pfHow summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.pfHow[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.pfHow ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
 .pfHow li{display:flex;justify-content:space-between;gap:12px;font:400 12px var(--sans);color:var(--muted)}
 .pfHow li b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
-.pfCid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;border-top:1px solid var(--line);padding-top:12px}
-.pfCidL{grid-column:1/-1;font:500 12px var(--sans);color:var(--muted)}
-#pfCidV{font:400 12px ui-monospace,Consolas,monospace;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all}
-#pfCidV.none{font:400 12px var(--sans);color:var(--muted);user-select:auto}
-#prof .rOut{padding:12px 0 2px;text-align:left}
+.pfFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -6px;padding-top:8px;border-top:1px solid var(--line)}
+.pfCid,#prof .rOut{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 8px;border:0;border-radius:8px;background:none;font:500 12px var(--sans);color:var(--muted);cursor:pointer;transition:color .15s ease,background-color .15s ease}
+.pfCid[hidden]{display:none}
+.pfCid svg{width:15px;height:15px;flex:none}
+.pfCid:hover,#prof .rOut:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 7%,transparent)}
+#prof .rOut{margin-left:auto}
 #prof :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#prof,#prof.out{animation:none}}
 </style>
@@ -1556,17 +1554,15 @@ body:not([data-view=home]) #prof{display:none}
 <section id="prof" role="dialog" aria-labelledby="rName" hidden>
   <div class="pfHd"><span class="av" id="pfAv" aria-hidden="true"></span><div class="who"><b id="rName"></b><span id="pfLv">Level 1</span></div>
     <button type="button" class="pfX" id="pfX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-  <div class="pfXp"><div class="pfXpT"><b id="pfXp">0 XP</b><span id="pfTo"></span></div><i id="pfBar"></i></div>
-  <div class="pfStats"><div><b id="pfPlays">0</b><span>Plays</span></div><div><b id="pfRecs">0</b><span>Records</span></div><div><b id="pfHrs">0</b><span>Hours</span></div></div>
-  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Your top three</h3><ol class="pfTop" id="pfTop"></ol></div>
-  <div class="pfSec" id="pfListSec"><h3 class="pfH">Played front to back</h3><ol class="pfList" id="pfList"></ol></div>
+  <div class="pfXp"><i id="pfBar"></i><div class="pfXpT"><span id="pfXp">0 XP</span><span id="pfTo"></span></div></div>
+  <p class="pfStats" id="pfStats"></p>
+  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
+  <div class="pfSec" id="pfListSec"><h3 class="pfH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
   <p class="pfEmpty" id="pfEmpty" hidden>Finish a record and it lands here, with the XP it earned.</p>
   <details class="pfHow"><summary>How XP works</summary><ul>
     <li><span>Each minute played through</span><b>+1</b></li><li><span>First time through a record</span><b>+20</b></li>
-    <li><span>Needle never lifted, 20 min or more</span><b>+15%</b></li><li><span>Every record in a crate</span><b>+100</b></li>
-    <li><span>Levels</span><b>100, 200, 300…</b></li></ul></details>
-  <div class="pfCid" id="pfCid"><span class="pfCidL">Client ID</span><code id="pfCidV"></code><button type="button" class="gMini" id="pfCidCopy">Copy</button></div>
-  <button type="button" class="rOut" id="logout">Log out</button>
+    <li><span>Needle never lifted, 20 min or more</span><b>+15%</b></li><li><span>Every record in a crate</span><b>+100</b></li></ul></details>
+  <div class="pfFoot"><button type="button" class="pfCid" id="pfCidCopy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy Client ID</span></button><button type="button" class="rOut" id="logout">Log out</button></div>
 </section>
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
 <div class="rMe" id="rMe" hidden>
@@ -2321,23 +2317,24 @@ $('#logout').onclick=logout;$('#logout2').onclick=logout;
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
   const x=xpTotal(),L=lvlOf(x),ids=doneIds();
-  $('#pfLv').textContent='Level '+L.l;$('#pfXp').textContent=x.toLocaleString()+' XP';$('#pfTo').textContent=(L.need-L.into)+' to level '+(L.l+1);
+  $('#pfLv').textContent='Level '+L.l;$('#pfXp').textContent=x.toLocaleString()+' XP';$('#pfTo').textContent=(L.need-L.into)+' XP to level '+(L.l+1);
   $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
   {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
   const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
     if(m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
     return{id,n:d.n||0,last:d.last||0,min:(d.min||0)+45*Math.max(0,(d.n||0)-(d.tn||0)),m}}).sort((a,b)=>b.n-a.n||b.last-a.last);
   const plays=rows.reduce((t,r)=>t+r.n,0),mins=rows.reduce((t,r)=>t+r.min,0);
-  $('#pfPlays').textContent=plays;$('#pfRecs').textContent=rows.length;$('#pfHrs').textContent=mins<60?(mins?'<1':'0'):Math.round(mins/60);
+  {const h=mins<60?(mins?'<1':0):Math.round(mins/60),st=$('#pfStats');st.innerHTML='';st.hidden=!rows.length;
+    [[plays,plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
   const known=rows.filter(r=>r.m),cov=(r,el)=>{if(r.m.cover)el.style.backgroundImage='url("'+r.m.cover+'")'};
   $('#pfEmpty').hidden=!!rows.length;$('#pfTopSec').hidden=!known.length;$('#pfListSec').hidden=known.length<4;
   const top=$('#pfTop');top.innerHTML='';
-  known.slice(0,3).forEach((r,i)=>{const li=document.createElement('li');li.innerHTML='<i></i><b></b><span></span><em></em>';cov(r,li.querySelector('i'));
-    li.querySelector('b').textContent=r.m.name;li.querySelector('span').textContent=r.m.artist||'';li.querySelector('em').textContent=r.n+(r.n===1?' play':' plays');li.title=r.m.name+(r.m.artist?', '+r.m.artist:'');top.append(li)});
+  known.slice(0,3).forEach((r,i)=>{const li=document.createElement('li');li.innerHTML='<i><em></em></i><b></b>';cov(r,li.querySelector('i'));
+    li.querySelector('b').textContent=r.m.name;li.querySelector('em').textContent='×'+r.n;li.title=r.m.name+(r.m.artist?', '+r.m.artist:'');top.append(li)});
   const ul=$('#pfList');ul.innerHTML='';
-  known.slice(3).forEach(r=>{const li=document.createElement('li');li.innerHTML='<i></i><div><b></b><span></span></div><em></em>';cov(r,li.querySelector('i'));
-    li.querySelector('b').textContent=r.m.name;li.querySelector('span').textContent=r.m.artist||'';li.querySelector('em').textContent='×'+r.n;ul.append(li)});
-  const cid=ls.get('ftb:cid')||'';$('#pfCidV').textContent=cid||'Using the shared app';$('#pfCidV').classList.toggle('none',!cid);$('#pfCidCopy').hidden=!cid;
+  known.slice(3).forEach(r=>{const li=document.createElement('li');li.innerHTML='<i></i><b></b><span></span><em></em>';cov(r,li.querySelector('i'));
+    li.querySelector('b').textContent=r.m.name;li.querySelector('span').textContent=r.m.artist||'';li.querySelector('em').textContent='×'+r.n;li.title=r.m.name+(r.m.artist?', '+r.m.artist:'');ul.append(li)});
+  const cid=ls.get('ftb:cid')||'';$('#pfCidCopy').hidden=!cid;$('#pfCidCopy').title=cid;
 }
 function profOpen(on){const p=$('#prof');if(on===!p.hidden&&!p.classList.contains('out'))return;
   $('#meBtn').setAttribute('aria-expanded',String(on));
@@ -2349,7 +2346,7 @@ $('#rAcct').addEventListener('click',e=>{if(e.target.closest('#logout2'))return;
 $('#pfX').onclick=()=>{profOpen(false);$('#meBtn').focus({preventScroll:true})};
 $('#prof').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();profOpen(false)}e.stopPropagation()});
 document.addEventListener('pointerdown',e=>{if(!$('#prof').hidden&&!e.target.closest('#prof,#meBtn,#rAcct'))profOpen(false)});
-$('#pfCidCopy').onclick=async()=>{const v=ls.get('ftb:cid')||'';if(!v)return;try{await navigator.clipboard.writeText(v);const b=$('#pfCidCopy');b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)}catch{toast('Copy failed. Select the ID and copy it by hand.')}};
+$('#pfCidCopy').onclick=async()=>{const v=ls.get('ftb:cid')||'';if(!v)return;try{await navigator.clipboard.writeText(v);const b=$('#pfCidCopy').querySelector('span');b.textContent='Copied';setTimeout(()=>b.textContent='Copy Client ID',1600)}catch{toast('Copy failed. Select the ID and copy it by hand.')}};
 railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 /* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
