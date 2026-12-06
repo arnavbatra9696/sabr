@@ -1352,6 +1352,77 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
 .tlHint kbd{font:600 10px/1 var(--sans);padding:3px 5px;border-radius:4px;background:rgba(255,255,255,.1)}
 @media(prefers-reduced-motion:reduce){.tlHint{transition:opacity .18s ease}}
 .tpList{scrollbar-width:thin;scrollbar-color:rgba(29,26,21,.28) transparent}
+/* p140: tracklist hint keeps its key; lists get room beside their scrollbars */
+.tlHint{padding:8px 8px 8px 14px}
+.tpList{margin:0 -14px 0 0;padding:0 14px 0 0;scrollbar-gutter:stable}
+.arList{padding-right:10px;scrollbar-gutter:stable}
+#prof .pfList,.arList,.tpList,.sleeveback{scrollbar-width:thin}
+.pfList{scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
+@media(min-width:1101px){body:not(.railOff) #prof{max-height:calc(100vh - 2 * var(--railGap))}}
+body.focus .sleeveback{scrollbar-gutter:stable}
+/* p140: the profile panel */
+.rAcct{cursor:pointer;transition:background-color .2s ease}
+.rAcct:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+body.profOpen .meBtn{box-shadow:0 0 0 2px var(--brass),0 6px 18px rgba(0,0,0,.35)}
+#prof{position:fixed;left:20px;bottom:72px;z-index:29;width:340px;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent;
+  display:grid;gap:16px;padding:16px 10px 12px 16px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--fg);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform-origin:0 100%;animation:pfIn .32s cubic-bezier(.22,1,.36,1) both}
+#prof[hidden]{display:none}
+#prof.out{animation:pfOut .2s ease-in both}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes pfOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@media(min-width:1101px){body:not(.railOff) #prof{left:calc(var(--railGap) + var(--rail) + 12px);bottom:var(--railGap)}}
+body:not([data-view=home]) #prof{display:none}
+.pfHd{display:flex;align-items:center;gap:12px}
+.pfHd .av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 16px var(--sans);color:#0b0a09}
+.pfHd .who{flex:1;min-width:0;display:grid;gap:2px}
+.pfHd .who b{font:500 16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfHd .who span{font:500 12px var(--sans);color:var(--brass)}
+.pfX{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;transition:color .15s ease,background-color .15s ease}
+.pfX svg{width:18px;height:18px}
+.pfX:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.pfXp{display:grid;gap:8px}
+.pfXpT{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.pfXpT b{font:600 20px var(--sans);color:var(--fg)}
+#pfBar{position:relative;display:block;height:6px;border-radius:6px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+#pfBar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:6px;background:var(--brass);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.pfStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pfStats div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.pfStats b{font:600 18px var(--sans);font-variant-numeric:tabular-nums}
+.pfStats span{font:400 11px var(--sans);color:var(--muted)}
+.pfSec{display:grid;gap:10px}
+.pfSec[hidden]{display:none}
+.pfH{margin:0;font:500 12px var(--sans);color:var(--muted)}
+.pfTop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pfTop li{min-width:0;display:grid;gap:2px}
+.pfTop i{display:block;aspect-ratio:1;border-radius:6px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat;margin-bottom:6px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.pfTop b{font:500 12px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfTop span{font:400 11px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfTop em{font:500 11px var(--sans);font-style:normal;color:var(--brass);font-variant-numeric:tabular-nums}
+.pfList{list-style:none;margin:0;padding:0 6px 0 0;display:grid;gap:2px;max-height:216px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.pfList li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 0}
+.pfList i{width:32px;height:32px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent) center/cover no-repeat}
+.pfList div{min-width:0;display:grid}
+.pfList b{font:500 13px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfList span{font:400 11px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfList em{font:500 12px var(--sans);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.pfEmpty{margin:0;font:400 13px/1.45 var(--sans);color:var(--muted)}
+.pfEmpty[hidden]{display:none}
+.pfHow{border-top:1px solid var(--line);padding-top:12px}
+.pfHow summary{font:500 13px var(--sans);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.pfHow summary::-webkit-details-marker{display:none}
+.pfHow summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.pfHow[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.pfHow ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.pfHow li{display:flex;justify-content:space-between;gap:12px;font:400 12px var(--sans);color:var(--muted)}
+.pfHow li b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.pfCid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.pfCidL{grid-column:1/-1;font:500 12px var(--sans);color:var(--muted)}
+#pfCidV{font:400 12px ui-monospace,Consolas,monospace;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all}
+#pfCidV.none{font:400 12px var(--sans);color:var(--muted);user-select:auto}
+#prof .rOut{padding:12px 0 2px;text-align:left}
+#prof :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#prof,#prof.out{animation:none}}
 </style>
 </head>
 <body class="dark">
@@ -1482,10 +1553,25 @@ body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visi
     </div>
   </div>
 </nav>
+<section id="prof" role="dialog" aria-labelledby="rName" hidden>
+  <div class="pfHd"><span class="av" id="pfAv" aria-hidden="true"></span><div class="who"><b id="rName"></b><span id="pfLv">Level 1</span></div>
+    <button type="button" class="pfX" id="pfX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <div class="pfXp"><div class="pfXpT"><b id="pfXp">0 XP</b><span id="pfTo"></span></div><i id="pfBar"></i></div>
+  <div class="pfStats"><div><b id="pfPlays">0</b><span>Plays</span></div><div><b id="pfRecs">0</b><span>Records</span></div><div><b id="pfHrs">0</b><span>Hours</span></div></div>
+  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Your top three</h3><ol class="pfTop" id="pfTop"></ol></div>
+  <div class="pfSec" id="pfListSec"><h3 class="pfH">Played front to back</h3><ol class="pfList" id="pfList"></ol></div>
+  <p class="pfEmpty" id="pfEmpty" hidden>Finish a record and it lands here, with the XP it earned.</p>
+  <details class="pfHow"><summary>How XP works</summary><ul>
+    <li><span>Each minute played through</span><b>+1</b></li><li><span>First time through a record</span><b>+20</b></li>
+    <li><span>Needle never lifted, 20 min or more</span><b>+15%</b></li><li><span>Every record in a crate</span><b>+100</b></li>
+    <li><span>Levels</span><b>100, 200, 300…</b></li></ul></details>
+  <div class="pfCid" id="pfCid"><span class="pfCidL">Client ID</span><code id="pfCidV"></code><button type="button" class="gMini" id="pfCidCopy">Copy</button></div>
+  <button type="button" class="rOut" id="logout">Log out</button>
+</section>
 <button id="railShow" aria-label="Show sidebar" title="Show sidebar  [ ]"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 8l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crates</span></button>
 <div class="rMe" id="rMe" hidden>
-  <button type="button" class="meBtn" id="meBtn" aria-label="Your account"><span class="av" id="rAv" aria-hidden="true"></span></button>
-  <div class="mePop"><div class="meCard"><b id="rName"></b><button type="button" class="rOut" id="logout">Log out</button></div></div>
+  <button type="button" class="meBtn" id="meBtn" aria-label="Your account" aria-haspopup="dialog" aria-expanded="false" aria-controls="prof"><span class="av" id="rAv" aria-hidden="true"></span></button>
+  
 </div>
 <main id="home" hidden>
  <a class="skip" href="#crates">Skip to the crates</a>
@@ -2231,8 +2317,39 @@ function logout(){
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;$('#logout2').onclick=logout;
-$('#meBtn').onclick=e=>e.currentTarget.focus(); /* some browsers don't focus a clicked button */
-$('#rMe').addEventListener('keydown',e=>{if(e.key==='Escape')document.activeElement.blur();e.stopPropagation()});
+/* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
+function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
+function profPaint(){
+  const x=xpTotal(),L=lvlOf(x),ids=doneIds();
+  $('#pfLv').textContent='Level '+L.l;$('#pfXp').textContent=x.toLocaleString()+' XP';$('#pfTo').textContent=(L.need-L.into)+' to level '+(L.l+1);
+  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
+  {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
+  const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
+    if(m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
+    return{id,n:d.n||0,last:d.last||0,min:(d.min||0)+45*Math.max(0,(d.n||0)-(d.tn||0)),m}}).sort((a,b)=>b.n-a.n||b.last-a.last);
+  const plays=rows.reduce((t,r)=>t+r.n,0),mins=rows.reduce((t,r)=>t+r.min,0);
+  $('#pfPlays').textContent=plays;$('#pfRecs').textContent=rows.length;$('#pfHrs').textContent=mins<60?(mins?'<1':'0'):Math.round(mins/60);
+  const known=rows.filter(r=>r.m),cov=(r,el)=>{if(r.m.cover)el.style.backgroundImage='url("'+r.m.cover+'")'};
+  $('#pfEmpty').hidden=!!rows.length;$('#pfTopSec').hidden=!known.length;$('#pfListSec').hidden=known.length<4;
+  const top=$('#pfTop');top.innerHTML='';
+  known.slice(0,3).forEach((r,i)=>{const li=document.createElement('li');li.innerHTML='<i></i><b></b><span></span><em></em>';cov(r,li.querySelector('i'));
+    li.querySelector('b').textContent=r.m.name;li.querySelector('span').textContent=r.m.artist||'';li.querySelector('em').textContent=r.n+(r.n===1?' play':' plays');li.title=r.m.name+(r.m.artist?', '+r.m.artist:'');top.append(li)});
+  const ul=$('#pfList');ul.innerHTML='';
+  known.slice(3).forEach(r=>{const li=document.createElement('li');li.innerHTML='<i></i><div><b></b><span></span></div><em></em>';cov(r,li.querySelector('i'));
+    li.querySelector('b').textContent=r.m.name;li.querySelector('span').textContent=r.m.artist||'';li.querySelector('em').textContent='×'+r.n;ul.append(li)});
+  const cid=ls.get('ftb:cid')||'';$('#pfCidV').textContent=cid||'Using the shared app';$('#pfCidV').classList.toggle('none',!cid);$('#pfCidCopy').hidden=!cid;
+}
+function profOpen(on){const p=$('#prof');if(on===!p.hidden&&!p.classList.contains('out'))return;
+  $('#meBtn').setAttribute('aria-expanded',String(on));
+  if(on){profPaint();p.classList.remove('out');p.hidden=false;document.body.classList.add('profOpen');requestAnimationFrame(()=>$('#pfX').focus({preventScroll:true}))}
+  else{document.body.classList.remove('profOpen');if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.hidden=true;return}
+    p.classList.add('out');setTimeout(()=>{if(p.classList.contains('out')){p.hidden=true;p.classList.remove('out')}},200)}}
+$('#meBtn').onclick=e=>{e.stopPropagation();profOpen($('#prof').hidden)};
+$('#rAcct').addEventListener('click',e=>{if(e.target.closest('#logout2'))return;e.stopPropagation();profOpen($('#prof').hidden)});
+$('#pfX').onclick=()=>{profOpen(false);$('#meBtn').focus({preventScroll:true})};
+$('#prof').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();profOpen(false)}e.stopPropagation()});
+document.addEventListener('pointerdown',e=>{if(!$('#prof').hidden&&!e.target.closest('#prof,#meBtn,#rAcct'))profOpen(false)});
+$('#pfCidCopy').onclick=async()=>{const v=ls.get('ftb:cid')||'';if(!v)return;try{await navigator.clipboard.writeText(v);const b=$('#pfCidCopy');b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)}catch{toast('Copy failed. Select the ID and copy it by hand.')}};
 railBuild();paintMe();
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 /* keep only search hits by the right artist, so a same-named tribute or compilation can't win on title alone */
@@ -2264,7 +2381,7 @@ function buildShelf(){
 <div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
-<div class="playrow"><button class="btn solid play">Put it on</button></div><button type="button" class="tlHint" aria-haspopup="dialog" tabindex="-1">Tracklist</button><div class="shelfNote"></div>`;
+<div class="playrow"><button class="btn solid play">Put it on</button></div><button type="button" class="tlHint" aria-haspopup="dialog" tabindex="-1">Tracklist <kbd>T</kbd></button><div class="shelfNote"></div>`;
     s.querySelector('h2').textContent=c.title;
     s.querySelector('.board span').textContent=`Crate ${c.no}: ${c.title}`;
     host.appendChild(s);
@@ -2273,9 +2390,10 @@ function buildShelf(){
     s.querySelector('.next').onclick=()=>select(C,C.sel+1);
     s.querySelector('.play').onclick=()=>openFromShelf(C);
     {const h=s.querySelector('.tlHint');let ht=0;
-      const place=()=>{const el=C.els[C.sel];if(!el)return;const r=el.querySelector('.sleeve').getBoundingClientRect(),b=s.getBoundingClientRect();
-        h.style.left=(r.left+r.width/2-b.left)+'px';h.style.top=(r.bottom-b.top-16)+'px'};
-      const show=()=>{clearTimeout(ht);if(zooming||drag.on||!C.els[C.sel])return;place();h.classList.add('on')};
+      const place=()=>{const el=C.els[C.sel];if(!el)return;const sl=el.querySelector('.sleeve img,.sleeve')||el,r=sl.getBoundingClientRect(),b=(h.offsetParent||s).getBoundingClientRect();
+        h.style.left=Math.round(r.left+r.width/2-b.left)+'px';h.style.top=Math.round(r.bottom-b.top-16)+'px'};
+      let pr=0;const track=()=>{cancelAnimationFrame(pr);const t0=performance.now(),f=now=>{place();if(now-t0<520&&h.classList.contains('on'))pr=requestAnimationFrame(f)};pr=requestAnimationFrame(f)};
+      const show=()=>{clearTimeout(ht);if(zooming||drag.on||!C.els[C.sel])return;place();h.classList.add('on');track()};
       const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>h.classList.remove('on'),140)};
       C.hint={show,hide};
       s.querySelector('.crate').addEventListener('pointerover',e=>{const el=e.target.closest('.rec');if(el&&el===C.els[C.sel])show();else if(el)hide()});
@@ -3304,7 +3422,7 @@ async function finish(){
   const xp0=xpTotal();
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
-  const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();ls.set('ftb:done:'+album.id,JSON.stringify(d));
+  const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
   let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
   const C=crateOf(album.id),X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
   X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;
