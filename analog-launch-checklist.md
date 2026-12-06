@@ -2,6 +2,21 @@
 
 Goal: listening community first, internships second. Tick as you go. Items marked (verify) are things I couldn't confirm from the files, so check them yourself.
 
+## Schedule (set 2026-12-07)
+Public launch: **Tuesday 5 Jan 2027**, the first full working week, when people are back and on socials. Testing starts now.
+
+| Dates | Focus |
+|---|---|
+| 7-13 Dec | Test round 1: 3-5 close friends and family, guest list plus bring-your-own-app. Put "Premium required" everywhere. Fix setup snags. |
+| 14-20 Dec | Test round 2: 10-15 people, mix of guest-list and bring-your-own-app. Start brand strategy and identity. |
+| 21 Dec - 1 Jan | Design pass: type system, visuals, hero, footer. Ship quiet updates to testers. Collect their finished-record stories. |
+| 2-3 Jan | Final stranger test, share image, setup video, posts written and scheduled. No new features. |
+| Mon 4 Jan | Rest day, last checks, line up first listeners. |
+| **Tue 5 Jan** | **Public launch.** Be online all day. |
+| 6-31 Jan | Fix top setup problems, record of the week, first listening party. |
+
+Rules: no deploys unless you ask. Keep the 25 Dec - 1 Jan stretch light, since people are away. Slip the launch to Tue 12 Jan rather than ship a rushed identity.
+
 ## 1. Decide (30 minutes, do these first)
 - [ ] Pick the launch date and the first audience (friends and family, then a small community, then public).
 - [ ] Decide who gets the first guest-list seats. Spotify caps them at a handful, so list names now.
