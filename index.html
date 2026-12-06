@@ -1291,7 +1291,12 @@ body[data-view=player] .deckcol{transition:translate .7s cubic-bezier(.22,1,.36,
 /* with lyrics on, the deck gets smaller rather than the gaps: clock, deck, lyrics and the bottom bar keep even space between them */
 body.focus.lyrOn .deckcol{translate:0 -8vh;scale:.82}
 body.focus.lyrOn.view3d .deckcol{translate:0 -7.5vh;scale:.88}
-@media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol{transition:none}}
+/* the orb glow follows the deck: up a touch in 3D, where the model sits high in its box, and up and smaller with the deck when lyrics are on */
+body.focus #player #ambient:not(.edge){transition:opacity 1.6s ease,translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
+body.focus.view3d #player #ambient:not(.edge){translate:0 -2.5vh}
+body.focus.lyrOn #player #ambient:not(.edge){translate:0 -8vh;scale:.82}
+body.focus.lyrOn.view3d #player #ambient:not(.edge){translate:0 -10vh;scale:.88}
+@media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol,body.focus #player #ambient:not(.edge){transition:none}}
 #lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(18vh,140px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
 .lyrKick{margin:0 0 14px;display:flex;align-items:baseline;gap:10px;font:400 12px var(--sans);color:var(--muted);opacity:.8}
