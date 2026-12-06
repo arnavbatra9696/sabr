@@ -1311,6 +1311,8 @@ body.focus.lyrOn #player>.stage{transform:translateX(-11vw)}
 #lyrBtn.has::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg,#0b0b0a)}
 #lyrBtn.on::after{display:none}
 #pTopR{display:flex;align-items:center;gap:10px}
+/* 3D view: the deck reads bottom heavy, so the lyrics sit a little higher to balance it */
+body.view3d #lyrics{top:27vh;bottom:31vh}
 </style>
 </head>
 <body class="dark">
