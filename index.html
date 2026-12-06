@@ -110,8 +110,8 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
   box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.35)}
 /* caption: old text drifts up and blurs out while the new one rises in */
 .deckinfo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,3vw,28px);max-width:720px;width:100%;margin:0 auto}
-.arrow{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;font-size:18px;transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .2s,background .2s}
-.arrow:hover{border-color:var(--fg);transform:scale(1.07)}
+.arrow{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;font-size:18px;transition:border-color .16s ease,background .16s ease}
+.arrow:hover{border-color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent)}
 .arrow:active{transform:scale(.92)}
 .arrow:disabled{opacity:.25;cursor:default;transform:none}
 .capStage{position:relative;height:122px}
@@ -129,13 +129,13 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
 @keyframes blink{50%{opacity:.25}}
 .cs.done{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 45%,transparent)}
 .playrow{display:flex;justify-content:center;margin-top:4px}
-.crateSec .play{font:500 12px var(--mono);padding:.9em 1.9em;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
-.crateSec .play:hover{transform:translateY(-2px);box-shadow:0 12px 26px var(--shadow)}
+.crateSec .play{font:500 12px var(--mono);padding:.9em 1.9em;transition:box-shadow .16s ease,translate .12s ease}
+.crateSec .play:hover{box-shadow:0 12px 26px var(--shadow)}.crateSec .play:active{translate:0 1px}
 /* set tabs: a pill slides under the active one */
 .sets{position:relative;align-self:center;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .sets button{position:relative;z-index:1;background:none;border:0;border-radius:999px;padding:.6em 1.15em;font:500 11px var(--mono);color:var(--muted);transition:color .35s}
 .sets button.on{color:var(--bg)}
-.sets i{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--fg);transition:left .5s cubic-bezier(.3,1.3,.5,1),width .5s cubic-bezier(.3,1.3,.5,1)}
+.sets i{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--fg);transition:left .48s var(--spring),width .48s var(--spring)}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:clamp(6px,1.5vh,16px);min-height:28px}
 .chips button{background:none;border:1px solid var(--line);border-radius:999px;padding:.45em .95em;font:400 11px var(--mono);letter-spacing:.08em;color:var(--muted);transition:background .25s,color .25s,border-color .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}
 .chips button:hover{border-color:var(--fg);color:var(--fg)}
@@ -166,8 +166,8 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
 #mini{position:fixed;right:clamp(12px,2vw,26px);bottom:clamp(12px,2vw,26px);z-index:30;display:flex;align-items:center;gap:12px;max-width:min(330px,calc(100vw - 24px));
   padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 86%,transparent);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 16px 38px var(--shadow);cursor:pointer;
-  transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
-#mini:hover{transform:translateY(-3px);box-shadow:0 22px 44px var(--shadow)}
+  transition:box-shadow .16s ease}
+#mini:hover{box-shadow:0 22px 44px var(--shadow)}
 #mini:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 #mini .mtxt{display:flex;flex-direction:column;min-width:0;order:-1}
 #mini b{font:600 15px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,7 +179,7 @@ body.dark .sleeve{-webkit-box-reflect:below 4px linear-gradient(transparent 80%,
 #mini .mrot::after{content:"";position:absolute;left:48%;top:48%;width:4%;height:4%;border-radius:50%;background:#e9e3d6}
 #mini .mx{all:unset;cursor:pointer;position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);opacity:0;transition:opacity .2s,transform .2s}
 #mini:hover .mx,#mini:focus-within .mx{opacity:1}
-#mini .mx:hover{transform:scale(1.12);border-color:var(--fg)}
+#mini .mx:hover{border-color:var(--fg)}
 #mini.flip .mdisc::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--accent);animation:miniPulse 1.4s ease-out 5}
 #mini.flip span{color:var(--accent)}
 @keyframes miniPulse{from{opacity:.9;transform:scale(.94)}to{opacity:0;transform:scale(1.18)}}
@@ -223,14 +223,14 @@ body.webgl #flipBtn{z-index:4}
 .hw.down .face{transform:translateY(3px);filter:brightness(.9)}
 #adapter.down .cap{transform:translateY(-4px) scale(1.06)}
 .spd .sled{transition:fill .25s}
-#asKnob{transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+#asKnob{transition:transform .14s cubic-bezier(.22,1,.36,1)}
 #fader.down{cursor:grabbing}
 #flipBtn{position:absolute;left:40%;top:51.3%;transform:translate(-50%,-50%);z-index:3;background:rgba(10,9,8,.8);backdrop-filter:blur(6px);
   border:1px solid #c9a35b;color:#efe8da;border-radius:999px;padding:.8em 1.6em;font:500 12px var(--mono);animation:pulse 2s ease-in-out 4}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(201,163,91,.16)}}
 .needlebar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
 #needleBtn{background:var(--fg);color:var(--bg);border:0;border-radius:999px;padding:.9em 1.9em;font:500 12px var(--mono);transition:.2s}
-#needleBtn:hover{transform:translateY(-1px);box-shadow:0 10px 24px var(--shadow)}
+#needleBtn:hover{box-shadow:0 10px 24px var(--shadow)}
 #needleBtn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
 .readout{font:500 11px/1.7 var(--mono);color:var(--muted);pointer-events:none}
 .readout b{color:var(--brass);font-weight:500}
@@ -926,7 +926,7 @@ body:not(.railOff) .rMe{opacity:0;transform:translateX(-12px) scale(.85);visibil
 @media(max-width:1100px){.rAcct{display:none!important}body:not(.railOff) .rMe{opacity:1;transform:none;visibility:visible;pointer-events:auto}
   body[data-view=home]:has(#rMe:not([hidden])) #rail{padding-bottom:66px}}
 .meBtn{display:block;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s ease-out}
-.meBtn:hover{transform:scale(1.05)}
+.meBtn:hover{filter:brightness(1.08)}
 .meBtn:active{transform:scale(.96)}
 .rMe .av{width:100%;height:100%;border-radius:50%;background:var(--brass) center/cover no-repeat;display:grid;place-items:center;font:600 14px var(--sans);color:#0b0a09}
 /* the padding bridges the gap, so the pointer can travel from the picture to the card */
@@ -1067,7 +1067,7 @@ body.railOff #railShow{transform:none;opacity:1;pointer-events:auto}
 .gPicks .sl i{font:italic 600 34px var(--serif);color:color-mix(in srgb,var(--fg) 24%,transparent)}
 .gPicks li.on .sl{border:0;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:12px;text-align:left;color:#efe8da;
   background:radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.10),transparent 55%),linear-gradient(150deg,hsl(var(--h) 36% 32%),hsl(calc(var(--h) + 40) 28% 14%));
-  box-shadow:0 12px 24px -14px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07);animation:pickIn .32s cubic-bezier(.2,.9,.3,1.15)}
+  box-shadow:0 12px 24px -14px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07);animation:pickIn .32s cubic-bezier(.22,1,.36,1)}
 .gPicks li.on .sl b{font:italic 600 18px/1.1 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .gPicks li.on .sl span{font:400 12px/1.3 var(--sans);opacity:.75;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gX{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.4);color:#efe8da;cursor:pointer;font:400 16px/1 var(--sans);opacity:0;transition:opacity .2s ease,transform .15s ease-out}
@@ -1229,6 +1229,17 @@ body.focus #player #ambient.edge.on.rest{opacity:.18}
 #setPanel .spSeg button{all:unset;box-sizing:border-box;padding:4px 9px;border-radius:6px;font:500 12px var(--sans);color:var(--muted);cursor:pointer;transition:background-color .16s ease,color .16s ease}
 #setPanel .spSeg button:hover{color:var(--fg)}
 #setPanel .spSeg button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}
+/* p154 (taste): one lit knob slides between the options on a critically damped spring, instead of each tab lighting up on its own */
+:root{--spring:linear(0,.066,.203,.355,.496,.616,.713,.788,.845,.888,.92,.943,.96,.971,.98,.986,.99,.993,.995,.997,.998,.998,.999,.999,1)}
+#setPanel .spSeg .sg{position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+#setPanel .spSeg .sg>i{position:absolute;top:2px;bottom:2px;left:0;width:0;border-radius:6px;pointer-events:none;opacity:0;
+  background:color-mix(in srgb,var(--fg) 15%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 2px rgba(0,0,0,.4);
+  transition:translate .48s var(--spring),width .48s var(--spring),opacity .2s ease}
+#setPanel .spSeg .sg.k>i{opacity:1}
+#setPanel .spSeg .sg.k button[aria-pressed=true]{background:none}
+#setPanel .spSeg button{position:relative;z-index:1}
+#setPanel .spSeg button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#setPanel .spSeg .sg>i{transition:opacity .2s ease}}
 #setPanel .spSeg button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 /* p96: orb blobs share one centre so the glow sits square behind the deck; edges toned down */
 body.focus #player #ambient:not(.edge) .ob{left:50%;top:50%;right:auto;bottom:auto;translate:-50% -50%}
@@ -1467,7 +1478,6 @@ body:not([data-view=home]) #prof{display:none}
     <div class="spRec"><div class="spDisc"><svg viewBox="0 0 200 200"><defs><path id="spPath" d="M100 100 m-27 0 a27 27 0 1 1 54 0 a27 27 0 1 1 -54 0"/></defs>
       <text font-family="Space Grotesk,Arial,sans-serif" font-size="6.4" letter-spacing="1.6" fill="#f4ebd7" fill-opacity=".85"><textPath href="#spPath">ANALOG · 33⅓ RPM · WHOLE RECORDS · FRONT TO BACK ·</textPath></text></svg></div><i class="spHole"></i></div>
     <p class="spName"><span>a</span><span>n</span><span>a</span><span>l</span><span>o</span><span>g</span></p>
-    <p class="spTag">Whole records, front to back</p>
   </div>
 </div>
 <script>
@@ -1508,7 +1518,7 @@ body:not([data-view=home]) #prof{display:none}
 
       <!-- step 1: who I am and what you need -->
       <section class="gStep" data-step="1" aria-labelledby="g1h">
-        <p class="gKick" id="gKick">A small thing I built</p>
+        <p class="gKick" id="gKick" hidden></p>
         <h1 id="g1h">Albums, front to back</h1>
         <p class="gLead">A turntable for your Spotify. Pull a record, set the needle down, and the whole album plays in order.</p>
         <h2 class="gSub">You'll need</h2>
@@ -1517,7 +1527,7 @@ body:not([data-view=home]) #prof{display:none}
           <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Browser playback is Premium only.</span></div></li>
           <li><span class="gDot"></span><div><b>A free Spotify app</b><span>About two minutes. I'll walk you through it.</span></div></li>
         </ul>
-        <div class="gAct"><button class="gBtn" data-go="2">Get started</button></div>
+        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button></div>
       </section>
 
       <!-- step 2: three records of their own, picked before any Spotify setup -->
@@ -1972,6 +1982,27 @@ const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floo
 const mins=s=>{const m=Math.max(0,Math.round(s/60));return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m} min`};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=(fn,ms=3000)=>new Promise(res=>{const t0=performance.now();(function c(){if(fn()||performance.now()-t0>ms)res();else setTimeout(c,30)})()});
+/* p154 (taste): the sliding knob behind a segmented row. Measures the pressed option; re-measures when the panel opens */
+function segKnob(sg){if(!sg)return;let k=sg.querySelector(':scope>i');
+  if(!k){k=document.createElement('i');k.setAttribute('aria-hidden','true');sg.prepend(k);new ResizeObserver(()=>segKnob(sg)).observe(sg)}
+  const b=sg.querySelector('button[aria-pressed=true]:not([hidden])');if(!b||!sg.offsetWidth){sg.classList.remove('k');return}
+  const first=!sg.classList.contains('k');if(first)k.style.transition='none';
+  k.style.width=b.offsetWidth+'px';k.style.translate=b.offsetLeft+'px 0';sg.classList.add('k');
+  if(first){k.offsetWidth;k.style.transition=''}}
+/* p154 (taste): changed digits roll, blurring out the way the number moved; columns stay put (tabular) */
+/* the roll's spans take the number's own type, whatever span rules the host has */
+const RS='font:inherit;color:inherit;letter-spacing:inherit;margin:0;padding:0;';
+const ROLL_E='linear(0,.066,.203,.355,.496,.616,.713,.788,.845,.888,.92,.943,.96,.971,.98,.986,.99,.993,.995,.997,.998,.998,.999,.999,1)';
+function rollDigits(el,s){if(!el)return;s=String(s);const old=el.dataset.v;if(old===s)return;el.dataset.v=s;
+  if(old==null||old.length!==s.length||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=s;return}
+  const n=x=>parseFloat(x.replace(/[^\d.]/g,''))||0,dir=n(s)>=n(old)?1:-1;el.textContent='';el.style.fontVariantNumeric='tabular-nums';
+  [...s].forEach((c,i)=>{const sp=document.createElement('span');sp.style.cssText=RS+'display:inline-block;position:relative';el.append(sp);
+    const nw=document.createElement('span');nw.style.cssText=RS+'display:inline-block';nw.textContent=c;sp.append(nw);
+    if(c===old[i])return;
+    const o=document.createElement('span');o.setAttribute('aria-hidden','true');o.style.cssText=RS+'position:absolute;left:0;top:0';o.textContent=old[i];sp.append(o);
+    const d=i*28;
+    nw.animate([{transform:`translateY(${dir*.45}em)`,filter:'blur(4px)',opacity:0},{transform:'none',filter:'blur(0)',opacity:1}],{duration:620,delay:d,easing:ROLL_E,fill:'backwards'});
+    o.animate([{transform:'none',filter:'blur(0)',opacity:1},{transform:`translateY(${-dir*.9}em)`,filter:'blur(4px)',opacity:0}],{duration:620,delay:d,easing:ROLL_E,fill:'forwards'}).onfinish=()=>o.remove()})}
 function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
 /* toasts, after Emil Kowalski's Sonner: newest in front, older ones tucked behind and smaller;
    hover spreads them into a list and pauses their timers; swipe one down to dismiss it */
@@ -2356,7 +2387,7 @@ $('#logout').onclick=logout;$('#logout2').onclick=logout;
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
   const x=xpTotal(),L=lvlOf(x),ids=doneIds();
-  $('#pfLv').textContent='Level '+L.l;$('#pfXp').textContent=x.toLocaleString()+' XP';$('#pfTo').textContent=(L.need-L.into)+' XP to level '+(L.l+1);
+  rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
   $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
   {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
   const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
@@ -2609,7 +2640,7 @@ addEventListener('pointermove',e=>{
     const off=over?Math.sign(resid)*44*Math.tanh(Math.abs(resid)/160):resid*.3;
     C.st3.style.transition='none';C.st3.style.translate=off.toFixed(1)+'px 0'}
 });
-addEventListener('pointerup',()=>{if(drag.on){drag.on=false;const C=drag.C;if(C){C.st3.style.transition='translate .5s cubic-bezier(.3,1.35,.5,1)';C.st3.style.translate='0 0'}setTimeout(()=>drag.moved=false,0)}});
+addEventListener('pointerup',()=>{if(drag.on){drag.on=false;const C=drag.C;if(C){C.st3.style.transition='translate .5s '+ROLL_E;C.st3.style.translate='0 0'}setTimeout(()=>drag.moved=false,0)}});
 let wheelT=0;
 addEventListener('resize',()=>{if(!$('#home').hidden)Object.values(crates).forEach(C=>{if(C.loaded)layoutCrate(C)})});
 
@@ -2946,7 +2977,10 @@ let view3d=ls.get('ftb:view')!=='top';
 /* p152: in WebGL the button cycles 3D → Iso → Top; the label names the camera you're on */
 var camIso=ls.get('ftb:cam')==='iso';
 function paintViewBtn(){const b=$('#viewBtn'),iso=view3d&&camIso&&document.body.classList.contains('webgl');document.body.classList.toggle('iso',iso);b.textContent=!view3d?'Top':iso?'Iso':'3D';
-  b.title=document.body.classList.contains('webgl')?'Camera: 3D, Iso or Top (V)':'3D view (V)'}
+  b.title=document.body.classList.contains('webgl')?'Camera: 3D, Iso or Top (V)':'3D view (V)';
+  const cs=document.getElementById('camSeg');if(cs){const now=!view3d?'top':iso?'iso':'3d';
+    cs.querySelector('[data-c=iso]').hidden=!document.body.classList.contains('webgl');
+    cs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===now));window.segKnob?.(cs)}}
 function setIso(v){camIso=v;ls.set('ftb:cam',v?'iso':'3d');paintViewBtn()}
 function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
   $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);paintViewBtn();
@@ -3558,7 +3592,7 @@ function crateProg(C){
 }
 function railStamps(){
   const box=$('#rStamps');if(!box)return;const x=xpTotal(),L=lvlOf(x);box.hidden=!x;if(!x)return;
-  $('#rLv').textContent='Level '+L.l;$('#rXpT').textContent=x.toLocaleString()+' XP';box.querySelector('i').style.setProperty('--p',(L.into/L.need*100)+'%');
+  rollDigits($('#rLv'),'Level '+L.l);rollDigits($('#rXpT'),x.toLocaleString()+' XP');box.querySelector('i').style.setProperty('--p',(L.into/L.need*100)+'%');
 }
 $('#note').addEventListener('input',saveRev);
 $('#nextUp').onclick=async()=>{
@@ -3789,7 +3823,7 @@ function swapText(el,t){if(el.textContent===t)return;const had=el.textContent;el
   el.animate(rm?[{opacity:0},{opacity:1}]:[{opacity:0,filter:'blur(3px)',transform:'translateY(4px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:rm?200:360,easing:'cubic-bezier(.22,1,.36,1)'})}
 function fInfoTick(){
   const t=new Date(),h=t.getHours(),pad=n=>String(n).padStart(2,'0');
-  $('#fTime').textContent=pad(h)+':'+pad(t.getMinutes());
+  rollDigits($('#fTime'),pad(h)+':'+pad(t.getMinutes()));
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
   swapText($('#fHi'),greeting(nm));swapText($('#fLine'),wxLine());
@@ -3834,8 +3868,17 @@ setAutoFlip(autoFlip);
   $('#pTopR').appendChild(bar.querySelector('#pSet'));
   bar.querySelector('.pbL').appendChild(document.querySelector('#fInfo .fHi'));bar.querySelector('.pbR').appendChild($('#fProg'));
   const sp=$('#setPanel');['#viewBtn','#fxBtn','#autoFlipBtn','#pipBtn'].forEach(q=>{const b=$(q);if(b)sp.appendChild(b)});
+  /* p154 (taste): the camera is a three-way choice, so it's a segmented row like Glow, not an on/off switch.
+     #viewBtn stays (hidden) as the V key's target */
+  {const vb=$('#viewBtn');vb.hidden=true;const row=document.createElement('div');row.className='spSeg';
+   row.innerHTML='<span id="camLbl">View</span><div class="sg" id="camSeg" role="group" aria-labelledby="camLbl">'+[['3d','3D'],['iso','Iso'],['top','Top']].map(([c,t])=>'<button type="button" data-c="'+c+'">'+t+'</button>').join('')+'</div>';
+   sp.insertBefore(row,vb);
+   row.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.c,gl=document.body.classList.contains('webgl');
+     if(c==='top'){if(view3d)(gl?setView(false):vt(()=>setView(false)))}
+     else{if(gl)setIso(c==='iso');if(!view3d)(gl?setView(true):vt(()=>setView(true)))}});
+   paintViewBtn()}
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
-  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['3D or top view','V'],['Back to the shelf','Esc']];
+  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['Change the view','V'],['Back to the shelf','Esc']];
   sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
     +'');
 })();
@@ -4176,7 +4219,7 @@ async function pickCatalog(){
 function boot(reason){
   $('#redirect').textContent=REDIRECT;$('#cid').value=ls.get('ftb:cid')||'';
   const from=reason==='bye'?'bye':arrivedFrom();
-  $('#gKick').textContent=KICK[from]||'A small thing I built';
+  {const k=KICK[from]||'';$('#gKick').textContent=k;$('#gKick').hidden=!k} /* p154 (taste): only a line that says something about how you arrived; no default eyebrow */
   browserCheck();gNote('');$('#gAlt').open=false;pickPaint();
   document.querySelector('.gSteps li[data-s="2"]').hidden=isOwner();
   const own=mode()==='own';let step=1;
@@ -4470,7 +4513,7 @@ const orb=(()=>{
       liveSay(peak<.01&&now-liveT0>2500?'No sound from the tab':P?Math.round(60/P)+' BPM':'Listening')}}
   let liveT0=0;function liveSay(t){const x=$('#beatBtn .bsS');if(x&&x.textContent!==t)x.textContent=t}
   function setMode(m){mode=m;ls.set('ftb:glow',m);el.classList.toggle('edge',m==='edge');el.classList.toggle('off',m==='off');
-    document.querySelectorAll('#glowSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+    document.querySelectorAll('#glowSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));window.segKnob?.(document.getElementById('glowSeg'))}
   const sp=$('#setPanel');if(sp){const row=document.createElement('div');row.className='spSeg';
     row.innerHTML='<span id="glowLbl">Glow</span><div class="sg" id="glowSeg" role="group" aria-labelledby="glowLbl">'+[['orb','Orb'],['edge','Edges'],['off','Off']].map(([m,t])=>'<button type="button" data-m="'+m+'">'+t+'</button>').join('')+'</div>';
     const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);
