@@ -582,9 +582,9 @@ function frame(now){
   stepSlider(S.sl,dt);const sz=slBot.z+(slTop.z-slBot.z)*S.sl.p;slCap.position.set(slTop.x,0,sz);slAo.position.set(slTop.x,.003,sz);
   if(adapterPop>0){adapterPop=Math.max(0,adapterPop-dt*3.2);puck.position.y=.05+Math.sin(adapterPop*Math.PI)*.12;puckHub.position.y=puck.position.y+.01}
   // keep the flip prompt over the record
-  /* p150: the Flip button sits on the label. Measured against the element it's actually positioned in, and in that element's own
-     (unscaled) pixels, so the lyrics-mode deck scale and the canvas wrapper's offset can't push it off the centre */
-  if(flipBtn&&!flipBtn.hidden){const p=toScreen(new THREE.Vector3(PC.x,.345,PC.z)),op=flipBtn.offsetParent||wrap,r=op.getBoundingClientRect(),
+  /* p150: the Flip button sits in the middle of the turntable (the deck's top plate, not the label). Measured against the element it's
+     actually positioned in, and in that element's own (unscaled) pixels, so the lyrics-mode deck scale and the canvas offset can't move it */
+  if(flipBtn&&!flipBtn.hidden){const p=toScreen(new THREE.Vector3(0,0,0)),op=flipBtn.offsetParent||wrap,r=op.getBoundingClientRect(),
     kx=op.offsetWidth?r.width/op.offsetWidth:1,ky=op.offsetHeight?r.height/op.offsetHeight:1;
     flipBtn.style.left=((p.x-r.left)/kx).toFixed(1)+'px';flipBtn.style.top=((p.y-r.top)/ky).toFixed(1)+'px'}
   const sig=sigOf(),spun=!(Math.abs(platter.rotation.y-lastRot)<1e-5),moved=differs(sig,lastSig,1e-5);
