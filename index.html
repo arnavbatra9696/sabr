@@ -275,8 +275,8 @@ body.focus #fInfo{opacity:1;transform:none}
 #fInfo p{margin:0;display:grid;gap:4px}
 .fHi b{font:italic 400 26px/1.1 var(--serif);color:var(--fg)}
 .fHi span{font:400 14px/1.4 var(--sans);color:var(--muted);max-width:34ch}
-.fClock b{font:500 44px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
-.fClock span{font:400 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.fClock b{font:500 clamp(54px,4.4vw,68px)/1 var(--sans);letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums}
+.fClock span{font:400 15px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 .fClock span[hidden]{display:none}
 #fProg{position:fixed;right:clamp(24px,3vw,44px);top:clamp(20px,3.4vh,36px);z-index:6;width:min(340px,30vw);display:grid;gap:4px;text-align:right;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
 body.focus #fProg{opacity:1;transform:none}
@@ -1282,6 +1282,35 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 #gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 #gate .gHow li.done>div>b{color:var(--muted)}
 #gate .gHow #cid.ok{border-color:color-mix(in srgb,#7fae6b 60%,var(--line))}
+
+/* p132: live lyrics. The deck steps left, the words take the right; one line lit at a time */
+body[data-view=player] #player>.stage{transition:z-index 0s linear .45s,transform .7s cubic-bezier(.22,1,.36,1)}
+body.focus.lyrOn #player>.stage{transform:translateX(-16vw)}
+#lyrics{position:fixed;z-index:12;right:max(56px,5vw);top:max(190px,22vh);bottom:max(150px,17vh);width:min(32vw,500px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
+#lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
+.lyrKick{margin:0 0 18px;display:flex;align-items:baseline;gap:12px;font:400 13px var(--sans);color:var(--muted)}
+.lyrKick b{font-weight:400;color:var(--fg);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyrView{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 72%,transparent)}
+#lyrList{list-style:none;margin:0;padding:0;transition:transform .85s cubic-bezier(.22,1,.36,1);will-change:transform}
+#lyrList li{font:400 clamp(22px,1.9vw,30px)/1.3 var(--serif);color:var(--fg);opacity:.24;margin:0 0 .6em;transform-origin:0 50%;transition:opacity .55s ease,transform .7s cubic-bezier(.22,1,.36,1);text-wrap:balance}
+#lyrList li.past{opacity:.12}#lyrList li.soon{opacity:.4}
+#lyrList li.now{opacity:1;transform:scale(1.045)}
+#lyrics[data-kind=plain] #lyrList li{font-size:clamp(18px,1.4vw,22px);margin-bottom:.35em}
+#lyrList li.gap{display:flex;align-items:center;gap:7px;height:1.3em}
+#lyrList li.gap i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+#lyrList li.gap.now i{animation:lyrDot 1.5s ease-in-out infinite}#lyrList li.gap.now i:nth-child(2){animation-delay:.2s}#lyrList li.gap.now i:nth-child(3){animation-delay:.4s}
+@keyframes lyrDot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.lyrState{margin:12px 0 0;font:400 13px var(--sans);color:var(--muted)}
+.lyrState:empty{display:none}
+#lyrics[data-kind=none] .lyrView,#lyrics[data-kind=instr] .lyrView,#lyrics[data-kind=load] .lyrView{display:none}
+#lyrics[data-kind=none] .lyrState,#lyrics[data-kind=instr] .lyrState,#lyrics[data-kind=load] .lyrState{align-self:center;margin:0;font:italic 400 26px/1.3 var(--serif);color:var(--fg);opacity:.42}
+.lyrSrc{margin:10px 0 0;font:400 11px var(--sans);color:var(--muted);opacity:.6}
+#lyrBtn.on{color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent)}
+@media(prefers-reduced-motion:reduce){#lyrList,#lyrList li,body[data-view=player] #player>.stage{transition:none}#lyrList li.gap.now i{animation:none}}
+#lyrBtn{position:relative}
+#lyrBtn.has::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg,#0b0b0a)}
+#lyrBtn.on::after{display:none}
+#pTopR{display:flex;align-items:center;gap:10px}
 </style>
 </head>
 <body class="dark">
@@ -1690,6 +1719,7 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
       <div class="foot"><span id="albumLeft"></span></div>
       <div class="scrollCue" id="scrollCue"><button id="scrollCueBtn" aria-label="Scroll down the tracklist"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11M5 10.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </aside>
+    <section id="lyrics" hidden aria-label="Lyrics" data-kind="load"><p class="lyrKick"><span>Lyrics</span><b id="lyrT"></b></p><div class="lyrView"><ol id="lyrList"></ol></div><p class="lyrState" id="lyrState"></p><p class="lyrSrc">Lyrics from LRCLIB</p></section>
   </section>
 
   <div id="resume" hidden>
@@ -3508,14 +3538,90 @@ setAutoFlip(autoFlip);
 (()=>{const bar=document.createElement('div');bar.id='pBar';
   bar.innerHTML='<div class="pbL"></div><div class="pbC"></div><div class="pbR"><div id="pSet"><div id="setPanel" role="group" aria-label="Player settings" hidden></div><button type="button" class="pSetBtn" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="cl">Settings</span></button></div></div>';
   $('#player').appendChild(bar);bar.querySelector('.pbC').appendChild(document.querySelector('.needlebar'));
-  const top=document.createElement('div');top.id='pTop';$('#player').appendChild(top);top.appendChild($('#eject'));top.appendChild(bar.querySelector('#pSet'));
+  const top=document.createElement('div');top.id='pTop';$('#player').appendChild(top);top.appendChild($('#eject'));
+  {const lb=document.createElement('button');lb.type='button';lb.id='lyrBtn';lb.className='pSetBtn';lb.setAttribute('aria-pressed','false');lb.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="cl">Lyrics</span>';lb.onclick=e=>{e.stopPropagation();lyrOpen(!LYR.on)};const rg=document.createElement('div');rg.id='pTopR';rg.appendChild(lb);top.appendChild(rg)}
+  $('#pTopR').appendChild(bar.querySelector('#pSet'));
   bar.querySelector('.pbL').appendChild(document.querySelector('#fInfo .fHi'));bar.querySelector('.pbR').appendChild($('#fProg'));
   const sp=$('#setPanel');['#viewBtn','#fxBtn','#autoFlipBtn','#pipBtn'].forEach(q=>{const b=$(q);if(b)sp.appendChild(b)});
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
-  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['3D or top view','V'],['Back to the shelf','Esc']];
+  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['3D or top view','V'],['Back to the shelf','Esc']];
   sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
     +'<div class="spSep"></div><p class="spRule"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span>Sides play straight through. No skipping, no scrubbing.</span></p>');
 })();
+/* ---------- p132: live lyrics. Time-synced lines from LRCLIB (free, open, no key), plain text when that's all there is ---------- */
+const LYR={on:false,mem:new Map(),key:'',data:null,idx:-2,raf:0,tok:0};
+const lyrClean=t=>cleanTitle(t||'').replace(/\s*[\(\[](feat\.?|ft\.?|with|prod\.?)[^\)\]]*[\)\]]/ig,'').trim();
+function lrcParse(txt){
+  const out=[];for(const raw of (txt||'').split(/\r?\n/)){
+    const tags=[...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];if(!tags.length)continue;
+    const text=raw.replace(/\[[^\]]*\]/g,'').trim();
+    for(const m of tags)out.push({t:+m[1]*60+ +m[2],text})}
+  out.sort((a,b)=>a.t-b.t);
+  /* long silences become a quiet beat marker, so the view never sits on a stale line */
+  const L=[];out.forEach((l,i)=>{if(!l.text){if(L.length&&L[L.length-1].gap)return;L.push({t:l.t,text:'',gap:true});return}L.push(l)});
+  return L;
+}
+async function lyrGet(t){
+  const k=t.uri;if(LYR.mem.has(k))return LYR.mem.get(k);
+  const c=jget('ftb:lyrc:'+k);if(c){LYR.mem.set(k,c);return c}
+  const H={},name=lyrClean(t.title),artist=(t.artists?.[0]||album?.artist||'').split(',')[0].trim();
+  /* answered: LRCLIB replied (found or not). A network failure is never remembered as "no lyrics" */
+  let j=null,answered=0;const has=x=>x&&(x.syncedLyrics||x.plainLyrics||x.instrumental);
+  const pick=(L,tol)=>{L=(L||[]).filter(x=>Math.abs((x.duration||0)-t.dur)<=tol);return L.find(x=>x.syncedLyrics)||L.find(x=>x.plainLyrics)||L.find(x=>x.instrumental)||null};
+  try{const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:name,artist_name:artist,album_name:album?.name||'',duration:Math.round(t.dur)}),{headers:H});if(r.ok||r.status===404)answered++;if(r.ok)j=await r.json()}catch{}
+  if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),4)||j}}catch{}
+  /* last try: a free-text search, a little looser on length (radio edits, intros) */
+  if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:name+' '+artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),7)||j}}catch{}
+  const d=j?.syncedLyrics?{kind:'synced',lines:lrcParse(j.syncedLyrics)}:j?.plainLyrics?{kind:'plain',lines:j.plainLyrics.split(/\r?\n/).map(text=>({text:text.trim()}))}:j?.instrumental?{kind:'instr',lines:[]}:{kind:'none',lines:[]};
+  if(d.kind==='none'&&!answered)return d; /* offline or blocked: try again next time */
+  LYR.mem.set(k,d);
+  /* keep the last 60 tracks on disk; lyrics are small and songs repeat */
+  try{const idx=jget('ftb:lyrIdx',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)ls.set('ftb:lyrc:'+idx.shift(),'');ls.set('ftb:lyrIdx',JSON.stringify(idx));ls.set('ftb:lyrc:'+k,JSON.stringify(d))}catch{}
+  return d;
+}
+function lyrPaint(d,t){
+  const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';LYR.idx=-2;
+  $('#lyrT').textContent=t?shortTitle(cleanTitle(t.title),40):'';
+  box.dataset.kind=d?.kind||'load';
+  if(!d){st0.textContent='Finding the words…';return}
+  st0.textContent=d.kind==='instr'?'Instrumental':d.kind==='none'?'No lyrics for this one yet':d.kind==='plain'?'Not timed: scrolls with the song':'';
+  for(const l of d.lines){const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}else li.textContent=l.text||' ';ol.append(li)}
+}
+async function lyrLoad(){
+  const t=tracks[cur];if(!LYR.on||!t)return;if(t.uri===LYR.key&&LYR.data)return;
+  const tk=++LYR.tok;LYR.key=t.uri;LYR.data=null;lyrPaint(null,t);
+  const d=await lyrGet(t);if(tk!==LYR.tok)return;LYR.data=d;lyrPaint(d,t);
+  const n=tracks[cur+1];if(n)setTimeout(()=>lyrGet(n).catch(()=>{}),1500); /* the next song is ready before it starts */
+}
+function lyrTick(){
+  LYR.raf=requestAnimationFrame(lyrTick);
+  if(!LYR.on||!mounted)return;
+  const t=tracks[cur];if(t&&t.uri!==LYR.key)lyrLoad();
+  const d=LYR.data;if(!d||!d.lines.length)return;
+  const ol=$('#lyrList'),pos=est();let i;
+  if(d.kind==='synced'){i=-1;for(let k=0;k<d.lines.length;k++){if(d.lines[k].t<=pos+.18)i=k;else break}}
+  else i=Math.floor(Math.max(0,Math.min(.999,pos/(t?.dur||1)))*d.lines.length);
+  if(i===LYR.idx)return;LYR.idx=i;
+  [...ol.children].forEach((li,k)=>{li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
+  const li=ol.children[Math.max(0,i)];if(!li)return;
+  const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.42;
+  ol.style.transform=`translateY(${-Math.max(0,y)}px)`;
+}
+function lyrOpen(v){
+  LYR.on=v;{const bx=$('#lyrics');if(bx.parentNode!==document.body)document.body.appendChild(bx)} /* out of the player's transformed layers, so fixed means the window */
+  document.body.classList.toggle('lyrOn',v);$('#lyrics').hidden=!v;
+  const b=$('#lyrBtn');if(b){b.setAttribute('aria-pressed',v);b.classList.toggle('on',v)}
+  if(v){if(!document.body.classList.contains('focus'))setFocus(true);tlOpen(false);LYR.key='';lyrLoad();cancelAnimationFrame(LYR.raf);lyrTick()}
+  else cancelAnimationFrame(LYR.raf);
+}
+/* p133: with the panel closed, each new track is checked quietly; if it has words, the button shows a dot and a short note offers them */
+let lyrPeekK='';
+setInterval(()=>{
+  const t=tracks[cur];if(!mounted||docked||LYR.on||!t||t.uri===lyrPeekK||$('#player').hidden||!$('#finale').hidden)return;
+  lyrPeekK=t.uri;const b=$('#lyrBtn');b?.classList.remove('has');
+  lyrGet(t).then(d=>{if(tracks[cur]?.uri!==t.uri||LYR.on)return;const ok=d.kind==='synced'||d.kind==='plain';b?.classList.toggle('has',ok);
+    if(ok&&!st.paused&&!finished)toast('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)})}).catch(()=>{});
+},1500);
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
 function tlOpen(v){const was=document.body.classList.contains('tlOpen');if(v===was)return;document.body.classList.toggle('tlOpen',v);
   if(v){const sb=$('#sleeveback'),li=sb.querySelector('#tracklist li.cur');if(li)sb.scrollTop=Math.max(0,li.offsetTop-sb.clientHeight*.4);
@@ -3544,6 +3650,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
   else if(e.key==='t'||e.key==='T')tlOpen(!document.body.classList.contains('tlOpen'));
+  else if(e.key==='l'||e.key==='L')lyrOpen(!LYR.on);
   else if(e.key==='s'||e.key==='S')startStop();
   else if(e.key==='c'||e.key==='C')setFx(!fxOn);
   else if(e.key==='v'||e.key==='V')$('#viewBtn').click();
