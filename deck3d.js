@@ -493,16 +493,21 @@ aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
-             persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}}};
+             persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}},
+             /* p152 isometric: 45° round, 35.26° down (the true-iso angle), pulled far back on a long lens so it reads near-orthographic */
+             iso:{pos:new THREE.Vector3(-17.3,16.7,17.5),look:new THREE.Vector3(0,-.6,.2),fov:20,lite:{exp:1.04,env:.62,key:2.2,fill:.2}}};
+const rig=()=>view3d?(window.camIso?'iso':'persp'):'top';
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,lite:{...v.lite},to:v};camT=1;setLite(v.lite,v.lite,1)}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,lite:{...lite},to:v};camT=0}}
-applyView(view3d?'persp':'top',true);
+applyView(rig(),true);
 const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'':'none';if(!v){try{paintAS();paintCW()}catch{}}else{for(const k of ['as','cw']){const d=S[k];d.a=d.t=d.val()/d.step;d.v=0}S.sl.p=vol;S.sl.v=0}};
 use3d(true);
 /* both views render the model; switching glides the camera between the three-quarter rig and straight down */
-const origSetView=window.setView;window.setView=v=>{const was=view3d;origSetView(v);if(was!==v)applyView(v?'persp':'top');dirty=true};
+const origSetView=window.setView;window.setView=v=>{const was=view3d;origSetView(v);if(was!==v)applyView(rig());dirty=true};
+const origSetIso=window.setIso;window.setIso=v=>{const was=window.camIso;origSetIso(v);if(was!==v&&view3d)applyView(rig());dirty=true};
+window.paintViewBtn?.();
 
 /* ---------- the flip, done properly in 3D ---------- */
 let flipT=-1,flipRes=null,flipDir=1,fk=0;const fkLook=new THREE.Vector3();
@@ -533,7 +538,7 @@ function frame(now){
   // camera
   if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=camT<.5?4*camT**3:1-(-2*camT+2)**3/2;
     camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);camCur.fov=camFrom.fov+(camFrom.to.fov-camFrom.fov)*e;setLite(camFrom.lite,camFrom.to.lite,e)}
-  cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*(Math.max(camCur.fov,43)-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
+  cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*((camCur.fov<25?camCur.fov*1.37:Math.max(camCur.fov,43))-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
   const sp=recSpeed/200;recGroup.position.y=flipT<0?.333+.004*sp*Math.sin(recAngle*deg*2):recGroup.position.y;

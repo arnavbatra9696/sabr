@@ -2940,11 +2940,17 @@ $('#themeBtn').onclick=()=>setTheme(!document.body.classList.contains('dark'));
 setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
 /* ---------- camera: a fixed 3D view of the deck, or straight down ---------- */
 let view3d=ls.get('ftb:view')!=='top';
+/* p152: in WebGL the button cycles 3D → Iso → Top; the label names the camera you're on */
+var camIso=ls.get('ftb:cam')==='iso';
+function paintViewBtn(){const b=$('#viewBtn'),iso=view3d&&camIso&&document.body.classList.contains('webgl');b.textContent=!view3d?'Top':iso?'Iso':'3D';
+  b.title=document.body.classList.contains('webgl')?'Camera: 3D, Iso or Top (V)':'3D view (V)'}
+function setIso(v){camIso=v;ls.set('ftb:cam',v?'iso':'3d');paintViewBtn()}
 function setView(v){view3d=v;ls.set('ftb:view',v?'3d':'top');document.body.classList.toggle('view3d',v);
-  $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);
+  $('#viewBtn').setAttribute('aria-pressed',v);$('#viewBtn').classList.toggle('solid',v);paintViewBtn();
   if(!v){const d=$('.deck3d');d.style.setProperty('--px','0deg');d.style.setProperty('--py','0deg')}}
 setView(view3d);
-$('#viewBtn').onclick=()=>document.body.classList.contains('webgl')?setView(!view3d):vt(()=>setView(!view3d));
+$('#viewBtn').onclick=()=>{if(!document.body.classList.contains('webgl'))return vt(()=>setView(!view3d));
+  if(!view3d){setIso(false);setView(true)}else if(!camIso)setIso(true);else setView(false)};
 
 
 /* ---------- the flip: lift the record off the platter, turn it over, set it down ---------- */
