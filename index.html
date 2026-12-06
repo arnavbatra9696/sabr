@@ -1153,7 +1153,8 @@ body.splashing #gate *,body.splashing #home *{animation-play-state:paused!import
 #pBar #fpA{grid-column:1;justify-self:end;font:400 14px/1.4 var(--sans);color:var(--muted);min-width:0}
 #pBar #fpA:empty{display:none}
 #pBar .fpTimes{grid-column:2;display:flex;gap:0;font:400 14px/1.4 var(--sans);color:var(--muted);white-space:nowrap}
-#pBar #fpA:not(:empty)~.fpTimes::before{content:"";margin:0 6px}
+#pBar #fpA:not(:empty)~.fpTimes{margin-left:12px}
+#pBar #fpA{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pBar #fpAll::before{content:"/";margin:0 5px;opacity:.6}
 #pBar .fpBar{grid-column:1/-1;grid-row:3;margin-top:8px;height:2px}
 #pBar .fpTl{position:absolute;right:0;bottom:calc(100% + 10px);margin:0;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1);pointer-events:none}
