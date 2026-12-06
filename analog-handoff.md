@@ -69,6 +69,8 @@ From the unslop/copy audit (`reviews/unslop-audit.md`, 2026-12-04):
 ### Two ways in
 - **Everyone: bring your own Spotify app (dev mode).** The default, open to anyone with Premium on a desktop. No waiting on Arnav.
 - **By request: Arnav's Spotify guest list.** Skips the setup. Spotify caps it at a handful of people, so it is a scarce, personal invitation, not a funnel. Use it deliberately: friends, artists whose records are on the shelf, early community members, and people who can't be asked to do the setup. Handle it as request-based (a short request form or DM; Arnav adds the email manually).
+  - Intended guests (Arnav, 2026-12-06): friends and family, **including people who do not have Premium.**
+  - **(open) Conflict:** analog plays through the Spotify Web Playback SDK, which needs Premium for whoever is listening, and the guest list does not waive that. Non-Premium guests would be able to log in but not play. Either (a) accept it and say so up front, (b) have them listen via a friend or family Premium account, or (c) Arnav builds a non-Premium mode (for example 30-second previews, or a no-playback "shelf and lyrics" view). Decide before inviting non-Premium people, and do not promote the guest list to them as a way around Premium.
 
 ## 7. Process and what has been built (timeline)
 
