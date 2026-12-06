@@ -2958,16 +2958,20 @@ async function flipRecord(fromSide,toSide){
   F.hidden=false;$('#recFlip').style.opacity=0;
   const T=Math.round((window.FLIP_S||1.9)*1000);
   const lift=`translateZ(${Math.round(F.offsetWidth/2+24)}px) rotateX(-12deg)`; /* more than the radius, so the turning edge never cuts into the deck */
+  /* p146: same timeline as the 3D flip: lift, show side A, a slow turn, show side B, lower, settle */
+  const tA=`${lift} rotateX(-22deg) rotateY(0deg) rotateZ(-4deg)`,tB=`${lift} rotateX(-22deg) rotateY(180deg) rotateZ(4deg)`,io='cubic-bezier(.45,0,.55,1)';
   const a=fd.animate([
-    {transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)'},
-    {transform:`${lift} rotateY(0deg) rotateZ(-8deg)`,offset:.26,easing:'cubic-bezier(.5,0,.3,1)'},
-    {transform:`${lift} rotateY(180deg) rotateZ(10deg)`,offset:.68,easing:'cubic-bezier(.6,0,.8,.3)'},
-    {transform:'translateZ(0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.92},
-    {transform:'translateZ(7px) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.96},
+    {transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)',easing:io},
+    {transform:`${lift} rotateY(0deg) rotateZ(-2deg)`,offset:.2,easing:io},
+    {transform:tA,offset:.3,easing:io},
+    {transform:tB,offset:.7,easing:io},
+    {transform:`${lift} rotateY(180deg) rotateZ(2deg)`,offset:.8,easing:io},
+    {transform:'translateZ(0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.94,easing:'ease-out'},
+    {transform:'translateZ(7px) rotateX(0deg) rotateY(180deg) rotateZ(0deg)',offset:.965,easing:'ease-in'},
     {transform:'translateZ(0) rotateX(0deg) rotateY(180deg) rotateZ(0deg)'}
-  ],{duration:T,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
-  sh.animate([{opacity:0,transform:'scale(1)'},{opacity:.55,transform:'scale(.92) translateY(4%)',offset:.26},{opacity:.55,transform:'scale(.92) translateY(4%)',offset:.68},{opacity:.0,transform:'scale(1)',offset:.92},{opacity:0}],{duration:T,fill:'forwards'});
-  setTimeout(()=>thunk(.25),T*.2);setTimeout(()=>thunk(.65),T*.92);
+  ],{duration:T,fill:'forwards'});
+  sh.animate([{opacity:0,transform:'scale(1)',easing:io},{opacity:.55,transform:'scale(.9) translateY(5%)',offset:.2},{opacity:.55,transform:'scale(.9) translateY(5%)',offset:.8,easing:io},{opacity:.0,transform:'scale(1)',offset:.94},{opacity:0}],{duration:T,fill:'forwards'});
+  setTimeout(()=>thunk(.25),T*.15);setTimeout(()=>thunk(.65),T*.94);
   await a.finished.catch(()=>{});
 }
 
@@ -3385,7 +3389,7 @@ function flipAlert(){
   titleBlink(true);
   try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(sideName(side)+' is done',{body:'Flip '+(album?.name||'the record')+' to keep it going.',icon:'assets/img/favicon.svg',tag:'ftb-flip'});n.onclick=()=>{window.focus();n.close()}}}catch{}
 }
-window.FLIP_S=1.4; /* seconds the record spends in the air, 2D and 3D */
+window.FLIP_S=4.2; /* p146: seconds the record spends in the air, 2D and 3D. Long enough to watch: it's the feature */
 function beginFlip(){
   pendingFlip=true;flipReady=false;clearTimeout(flipT1);clearTimeout(flipT2);
   st={pos:0,paused:true,ts:Date.now()}; /* side B waits at 0:00, and Spotify's own pause can't read as a skip */

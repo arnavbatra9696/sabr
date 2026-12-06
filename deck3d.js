@@ -550,13 +550,19 @@ function frame(now){
   leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
-    const up=t<.26?(1-Math.cos(t/.26*Math.PI))/2:t<.7?1:t<.92?(1+Math.cos((t-.7)/.22*Math.PI))/2:0;
-    const turn=t<.26?0:t<.7?(1-Math.cos((t-.26)/.44*Math.PI))/2:1;
-    /* the record turns about its middle, so its edge swings its full radius down: keep the middle higher than that */
-    fk=up;recGroup.position.y=.333+Math.max(up*1.7,3.36*PS*Math.sin(turn*Math.PI)+.18)+(t>.92&&t<.97?.03*Math.sin((t-.92)/.05*Math.PI):0);
-    recGroup.rotation.x=flipDir*turn*Math.PI;recGroup.rotation.z=up*.06*flipDir;
-    if(t>=.92&&!recGroup.userData.landed){recGroup.userData.landed=true;snd('bottom',PC,1);haptic(18,.7)}
-    if(t>=1){fk=0;flipT=-1;recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;const r=flipRes;flipRes=null;r?.()}
+    /* p146: the flip as a showpiece, one unbroken move. Lift (0–.2), side A tilts to the camera (.1–.38), a slow turn (.3–.7),
+       side B tilts to the camera (.6–.86), lower (.8–.94), a small settle. Every stage overlaps the next on smootherstep, so nothing halts */
+    const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*k*(k*(k*6-15)+10)};
+    const up=ss(0,.2,t)*(1-ss(.8,.94,t)),turn=ss(.3,.7,t),tilt=.3*up,R=3.36*PS,ang=turn*Math.PI+tilt;
+    /* tilted toward the camera the whole time it's in the air, so each label reads. The record turns about its middle, so its edge swings
+       down by up to its radius: a soft max keeps the middle above that edge, and the height rises and falls in one smooth arc */
+    const smax=(a,b,k=5)=>Math.log(Math.exp(k*a)+Math.exp(k*b))/k;
+    fk=up;recGroup.position.y=.333+up*smax(1.9+R*Math.sin(.3),R*Math.abs(Math.sin(ang))+.3)+up*.03*Math.sin(t*Math.PI*5)
+      +(t>.94&&t<.985?.03*Math.sin((t-.94)/.045*Math.PI):0);
+    recGroup.rotation.x=flipDir*turn*Math.PI+tilt;recGroup.rotation.z=up*.05*flipDir*Math.sin(t*Math.PI*2);
+    if(t>=.3&&!recGroup.userData.turned){recGroup.userData.turned=true;snd('grab',PC,.3)}
+    if(t>=.94&&!recGroup.userData.landed){recGroup.userData.landed=true;snd('bottom',PC,1);haptic(18,.7)}
+    if(t>=1){fk=0;flipT=-1;recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;recGroup.userData.turned=false;const r=flipRes;flipRes=null;r?.()}
   }
   // tonearm
   const wob=(1-lift)*sp*.16*Math.sin(recAngle*deg);
