@@ -2073,6 +2073,8 @@ async function bedStart(){
   try{await api('/me/player/play?device_id='+deviceId,{method:'PUT',body:{uris:[t.uri],position_ms:Math.round(t.dur*1000*.32)}})}catch{bedOn=false;try{player.setVolume(vol)}catch{};return}
   const ln=$('#finBed');ln.querySelector('span').textContent='Playing softly: '+shortTitle(cleanTitle(t.title),32);ln.hidden=false;requestAnimationFrame(()=>ln.classList.add('on'));
   await sleep(350);if(tk!==bedTok)return;await rampSpot(.0001,lv,2600,.6);
+  /* p145: a bed, not a second listen. After a minute and a half it fades out on its own */
+  setTimeout(()=>{if(tk===bedTok&&bedOn&&!$('#finale').hidden)bedStop(5000)},90000);
 }
 function bedStop(ms=1400){
   const ln=$('#finBed');ln.classList.remove('on');
@@ -3209,7 +3211,9 @@ async function openAlbum(a,o={}){
     mounted=true;if(upNext?.a.id===a.id)upNext=null;show('player');
     {const C=openedFrom?.all?.some(x=>x.id===a.id)?openedFrom:crateOf(a.id);ls.set('ftb:open',JSON.stringify({id:a.id,c:C?.key||'',f:document.body.classList.contains('focus')?1:0}))}updateTrackUI();updateNeedleBtn();tour('open');
     pendingStart={idx:0,sec:0};
-    const saved=jget('ftb:pos:'+a.id);paintLast(a);
+    let saved=jget('ftb:pos:'+a.id);paintLast(a);
+    /* p145: a spot in the last seconds of the last track is a finished record, not a place to pick up (older versions could leave one) */
+    if(saved&&saved.track===tracks.length-1&&tracks[saved.track]&&saved.pos>=tracks[saved.track].dur-10){saved=null;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:prog:'+a.id,'');ls.set('ftb:lift:'+a.id,'')}
     if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
       const tt=tracks[saved.track];
@@ -3323,7 +3327,7 @@ async function startAt(idx,sec){
   }catch(e){toast(e.status===404?"Spotify isn't ready. Try again in a moment.":"Playback didn't start. Check Premium is active and try again.");console.warn('playback',e);st={...st,paused:true};liftTarget=1;updateNeedleBtn()}
 }
 function enforce(e){
-  if(Date.now()<cool)return;cool=Date.now()+3000;
+  if(finished||Date.now()<cool)return;cool=Date.now()+3000;
   toast('No skipping. Back where you were.');
   startAt(cur,Math.max(0,Math.min(e,tracks[cur].dur-2)));
 }
@@ -3335,6 +3339,10 @@ function onState(s){
   const uris=[c.uri,c.linked_from?.uri].filter(Boolean);
   const idx=tracks.findIndex(t=>uris.includes(t.uri));
   const last=tracks.length-1;
+  /* p145: once the record has played out, whatever Spotify does next (wrap to track 1, autoplay, rewind to 0:00) isn't a skip */
+  if(finished)return;
+  /* the last track is over: Spotify has moved off it, or stopped it at 0:00. That's the end of the record */
+  if(cur===last&&e>=tracks[cur].dur-6&&(idx!==cur||(s.paused&&s.position<1500))){st={pos:tracks[cur].dur,paused:true,ts:Date.now()};try{player.pause()}catch{};finish();return}
   st={pos:s.position/1000,paused:s.paused,ts:Date.now()};
   if(Date.now()<busyUntil){if(idx===cur)busyUntil=0;return}
   // someone paused/played from another device: mirror it on the needle
@@ -3458,17 +3466,26 @@ async function finish(){
   const C=crateOf(album.id),X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
   X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;
   const tok=++finTok;
-  startRunout();await sleep(2500);
-  if(!mounted||tok!==finTok)return;
-  showFinale(d,X,C);
-  /* the groove keeps turning behind the card, then the arm goes home */
-  await sleep(2900);if(!mounted||tok!==finTok||!finished)return;
-  stopRunout();thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
-  await sleep(900);if(tok!==finTok||!finished)return;
-  motor=false;motorSfx(false);
-  /* the platter has stopped; the record comes back in, low, for as long as the card is up */
-  await sleep(700);if(tok===finTok&&finished&&!$('#finale').hidden)bedStart();
+  /* p145: the record plays out. The needle rides the run-out groove with the crackle under it for a beat and a half,
+     then the platter brakes (the same brake as START·STOP) and the arm goes home. Away from the tab, a chime says it's done.
+     The card comes up on a still deck, and the album comes back in, low, a moment later */
+  startRunout();if(fxOn){startFx();fxRate(1,0)}
+  await sleep(1600);if(!mounted||tok!==finTok)return;
+  stopRunout();braking=true;motor=false;motorSfx(false);brakeSfx();fxRate(.03,740,true);
+  await sleep(800);braking=false;if(!mounted||tok!==finTok)return;
+  thunk(.25);liftTarget=1;armSlow=true;armTarget=REST;
+  await sleep(500);if(!mounted||tok!==finTok)return;
+  finAlert();showFinale(d,X,C);
+  await sleep(1200);if(tok===finTok&&finished&&!$('#finale').hidden)bedStart();
 }
+/* only when they're elsewhere: another tab, another window, minimised. A chime, the tab title, and a notification if allowed */
+function finAlert(){
+  if(!document.hidden&&document.hasFocus())return;
+  chime();clearInterval(tbT);if(!tb0)tb0=document.title;let k=0;
+  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:'● Played front to back'},1200);
+  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
+}
+addEventListener('focus',()=>{if(tb0&&!pendingFlip){clearInterval(tbT);document.title=tb0;tb0=''}});
 function showFinale(d,X,C){
   
   $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
@@ -3555,6 +3572,10 @@ function save(){
   ls.set('ftb:prog:'+album.id,`${sideName(t.side)}, track ${cur-sides[t.side].from+1}`);
 }
 setInterval(()=>{if(!st.paused)save()},3000);
+/* p145: end the record ourselves in its last moment, so Spotify never gets to wrap round or autoplay something else */
+setInterval(()=>{const t=tracks[cur];
+  if(!mounted||finished||pendingFlip||st.paused||bedOn||!t||cur!==tracks.length-1||Date.now()<busyUntil||liftTarget!==0)return;
+  if(est()>=t.dur-.35){st={pos:t.dur,paused:true,ts:Date.now()};try{player.pause()}catch{};finish()}},200);
 addEventListener('beforeunload',save);
 $('#eject').onclick=leave;
 

@@ -1,55 +1,46 @@
-# UX Audit: account in the open sidebar, and adding records to a crate
+# UX Audit: Finishing an album
 
 **Perspective**: UX Engineer
-**Date**: 2026-12-03
-**Plan**: inline (see the session); file `index.html`
+**Date**: 2026-12-06
+**Plan**: album-completion flow in `index.html` (p145)
 
 ## Plan Summary
-1. With the sidebar open, your account becomes a row at the bottom of the sidebar again (picture, name, Log out). With it closed, it stays the bottom-left picture with a hover card.
-2. A new "Add a record" flow searches Spotify and adds albums to your own crate. Visitors add to Your Crate; the owner adds to Arnav's Crate. Records can be removed.
+When the last track ends, the record should play out like a real one: the needle rides the run-out groove with crackle, the platter brakes, and the review card comes up with the album playing softly underneath. A listener who is elsewhere gets a chime. Once finished, the next listen starts clean.
 
 ## User Journey Map
-| # | Step | State |
-|---|------|-------|
-| 1 | Open the shelf and see your crate at the top | WARN: a visitor who skipped "Your three" has no crate, so there is nothing to add to |
-| 2 | Spot "Add a record" in the crate heading | OK |
-| 3 | Type an album, see results with sleeve, artist, year and type | OK, if loading, no results and errors each say something |
-| 4 | Pick a result, see it confirmed | OK: the button turns into "In your crate" and a toast confirms |
-| 5 | Close, land on the record just added | WARN: needs the new record selected, or the user hunts for it |
-| 6 | Change your mind and remove it | FAIL without undo: removal is instant |
-| 7 | Owner adds to Arnav's Crate and expects visitors to see it | FAIL: it is stored in this browser only, so visitors won't see it |
+| Step | Before | After |
+|---|---|---|
+| Last track ends | FAIL: Spotify wraps to track 1 (or autoplays). Read as a skip: "No skipping" toast, and the last song replays | OK: Ended by the app 0.35s before the end; any wrap, autoplay or rewind after the last track counts as the end |
+| Run-out groove | WARN: Ran 2.5s, overlapping the card | OK: 1.6s of crackle with the needle in the groove |
+| Platter stops | WARN: Motor wind-down only, 6s later, behind the card | OK: The same brake as START·STOP: tape-stop sweep, thud, crackle slowing with it, then the arm goes home |
+| Listener is elsewhere | FAIL: Nothing | OK: Chime, blinking tab title, and a notification if already allowed. Only when the tab is hidden or unfocused |
+| Review card | OK: XP, rating, note | OK: Unchanged, but appears on a still deck |
+| Album bed | WARN: Started about 6.5s after the card | OK: Fades in 1.2s after the card. Leaves with the card, or fades out on its own after 90s |
+| Next listen | FAIL: The bug left a resume point near the end of the last track, so the next play offered "Pick up at…" | OK: Cleared at finish and can't be written afterwards. A stale near-end spot from older versions is dropped on open |
 
-## Verdict: APPROVE WITH CHANGES
+## Verdict: APPROVE WITH CHANGES (changes applied)
 
 ## Critical Issues (Must Fix)
-| # | Issue | Step | Impact on User | Fix |
-|---|-------|------|----------------|-----|
-| C1 | The owner's additions only exist in that browser | 7 | The owner thinks visitors see new records | Say so in the dialog and in the confirmation |
-| C2 | Visitors who skipped picks have no crate to add to | 1 | The feature is invisible to them | Every visitor gets Your Crate; when empty it shows what it is for and an Add button |
-| C3 | Remove has no way back | 6 | One misclick loses a record | Show "Undo" in place of Remove for a few seconds |
+| # | Issue | Step in Journey | Impact on User | Fix |
+|---|-------|----------------|----------------|-----|
+| 1 | End of album misread as a skip | Last track ends | Scolded for nothing, last song replays, no XP or review | Detect the end in `onState` before the skip check; end the record proactively |
+| 2 | Resume point survives a finish | Next listen | "Pick up at side B, track 9" on an album they finished | `finished` blocks all saves; near-end spots are discarded on open |
 
 ## Recommendations
 | # | Issue | Impact | Fix |
 |---|-------|--------|-----|
-| R1 | Same-named albums, singles and deluxe editions | Wrong record added | Show sleeve, artist, year and "Single" or "EP" on each result |
-| R2 | Adding a record that's already there | Duplicates | Mark it "In your crate" and disable it |
-| R3 | Silent search | Unsure if it's working | "Searching Spotify…", a no-results line that suggests adding the artist, an error line with what to do |
-| R4 | Keyboard | Slow for repeat adds | Enter in the search box moves to the first result; the dialog stays open for the next add; Escape closes |
-| R5 | Where did it go? | Hunting | Select the new record in the crate when the dialog closes |
-| R6 | Account jumping between two places | Disorienting | The row rides in with the sidebar's own slide while the floating picture fades out |
-
-## Nice-to-Haves
-| # | Suggestion | Rationale |
-|---|------------|-----------|
-| N1 | "Add" from the end-of-album card | Adds at the moment a record lands |
-| N2 | Reorder records in Your Crate | Your Crate keeps the order you added them |
+| 1 | No signal when the record ends while they're away | Album ends in silence and they miss the review | Chime, title and notification, only when away |
+| 2 | Brake hidden behind the card | The vinyl moment is lost | Brake first, then the card |
+| 3 | Bed could play for a whole track | Review turns into a second listen | 90s cap with a 5s fade |
 
 ## Interaction Consistency Check
-The dialog reuses the switching prompt's card and `<dialog>` pattern, so Escape and focus work the same way. Toasts confirm, as elsewhere. Your Crate keeps your order; Arnav's Crate stays oldest to newest.
+- The brake reuses START·STOP's exact sound and slowdown.
+- The away alert copies the side-flip alert (chime, blinking title, notification).
+- "No skipping" still fires for real skips mid-album.
 
 ## Verdict Details
-- Discoverability: CONCERNS (C2)
-- Flow Completeness: PASS once C1 and C3 are in
-- Error Recovery: CONCERNS (C3)
-- Feedback & Status: PASS with R3
+- Discoverability: PASS
+- Flow Completeness: PASS (was FAIL)
+- Error Recovery: PASS
+- Feedback & Status: PASS
 - Consistency: PASS
