@@ -275,8 +275,8 @@ body.focus #fInfo{opacity:1;transform:none}
 #fInfo p{margin:0;display:grid;gap:4px}
 .fHi b{font:italic 400 26px/1.1 var(--serif);color:var(--fg)}
 .fHi span{font:400 14px/1.4 var(--sans);color:var(--muted);max-width:34ch}
-.fClock b{font:500 clamp(54px,4.4vw,68px)/1 var(--sans);letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums}
-.fClock span{font:400 15px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.fClock b{font:500 44px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.fClock span{font:400 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
 .fClock span[hidden]{display:none}
 #fProg{position:fixed;right:clamp(24px,3vw,44px);top:clamp(20px,3.4vh,36px);z-index:6;width:min(340px,30vw);display:grid;gap:4px;text-align:right;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
 body.focus #fProg{opacity:1;transform:none}
@@ -1313,6 +1313,25 @@ body.focus.lyrOn #player>.stage{transform:translateX(-11vw)}
 #pTopR{display:flex;align-items:center;gap:10px}
 /* 3D view: the deck reads bottom heavy, so the lyrics sit a little higher to balance it */
 body.view3d #lyrics{top:27vh;bottom:31vh}
+/* p134: explicit and clean versions, tracklist preview */
+.ver{display:inline-block;margin-left:8px;padding:2px 5px 1px;border:1px solid currentColor;border-radius:3px;font:500 10px/1.2 var(--sans);font-style:normal;letter-spacing:.02em;vertical-align:2px;opacity:.7;white-space:nowrap}
+.ver.e{margin-left:6px;padding:1px 3px 0;font-size:9px;opacity:.55}
+.capL .ca .ver{vertical-align:1px}
+#tlPrev{margin:auto;border:0;padding:0;background:none;color:var(--ink);width:min(480px,calc(100vw - 32px));overflow:visible}
+#tlPrev::backdrop{background:rgba(10,8,6,.66)}
+#tlPrev .fcard{width:100%;text-align:left;padding:28px 28px 22px}
+#tlPrev .kick{text-align:left}
+#tlPrev h2{font-size:28px;line-height:1.15;margin:6px 0 4px}
+.tpMeta{margin:0 0 16px;font:400 13px var(--sans);color:var(--ink2)}
+.tpList{list-style:none;margin:0 -4px 0 0;padding:0 4px 0 0;max-height:min(48vh,420px);overflow:auto;overscroll-behavior:contain;border-top:1px solid rgba(29,26,21,.14)}
+.tpList li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid rgba(29,26,21,.12);font:400 15px/1.35 var(--serif);color:var(--ink)}
+.tpList .n,.tpList .d{font:400 12px/1.8 var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
+.tpList .ver.e{opacity:.6}
+#tlPrev .row{justify-content:flex-end;gap:10px;margin-top:18px}
+.crateSec .playrow .tlp{background:none;border:0;border-radius:4px;padding:8px 4px;font:500 15px var(--sans);color:var(--muted);cursor:pointer;transition:color .15s ease}
+.crateSec .playrow .tlp:hover{color:var(--fg)}
+.crateSec .playrow .tlp:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tpList{scrollbar-width:thin;scrollbar-color:rgba(29,26,21,.28) transparent}
 </style>
 </head>
 <body class="dark">
@@ -1768,6 +1787,16 @@ body.view3d #lyrics{top:27vh;bottom:31vh}
   </div>
 </dialog>
 
+<dialog id="tlPrev" aria-labelledby="tpH">
+  <div class="fcard">
+    <div class="kick" id="tpKick"></div>
+    <h2 id="tpH"></h2>
+    <p class="tpMeta" id="tpMeta" aria-live="polite"></p>
+    <ol class="tpList" id="tpList"></ol>
+    <div class="row"><button type="button" class="btn" id="tpClose">Close</button><button type="button" class="btn solid" id="tpPlay">Put it on</button></div>
+  </div>
+</dialog>
+
 <ol id="toaster" aria-live="polite" aria-label="Notifications"></ol>
 
 
@@ -2219,7 +2248,7 @@ function buildShelf(){
 <div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
-<div class="playrow"><button class="btn solid play">Put it on</button></div><div class="shelfNote"></div>`;
+<div class="playrow"><button class="btn solid play">Put it on</button><button type="button" class="btn tlp" aria-haspopup="dialog">Tracklist</button></div><div class="shelfNote"></div>`;
     s.querySelector('h2').textContent=c.title;
     s.querySelector('.board span').textContent=`Crate ${c.no} · ${c.title}`;
     host.appendChild(s);
@@ -2227,6 +2256,7 @@ function buildShelf(){
     s.querySelector('.prev').onclick=()=>select(C,C.sel-1);
     s.querySelector('.next').onclick=()=>select(C,C.sel+1);
     s.querySelector('.play').onclick=()=>openFromShelf(C);
+    s.querySelector('.tlp').onclick=()=>{active=C;tlPreview(C)};
     if(editable(C)){
       const ad=document.createElement('button');ad.type='button';ad.className='cAdd';ad.innerHTML='<span aria-hidden="true">+</span> Add a record';
       ad.onclick=()=>openAdd(C);s.querySelector('.crateHead').appendChild(ad);s.querySelector('.cAddBig').onclick=()=>openAdd(C);
@@ -2370,6 +2400,7 @@ function caption(C,instant){
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
   const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' · '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
   host.appendChild(L);
+  verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
   C.sec.querySelector('.play').textContent=playingNow?'Back to the deck':upNext?.a.id===a.id?'Up next':prog?'Pick it back up':'Put it on';
 }
@@ -2379,6 +2410,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();select(active,active.sel-1)}
   else if(e.key==='ArrowRight'){e.preventDefault();select(active,active.sel+1)}
   else if(e.key==='Enter'&&!e.target.matches('button:not(.rec)')){e.preventDefault();openFromShelf(active)}
+  else if((e.key==='t'||e.key==='T')&&!e.altKey&&!$('#addRec').open){e.preventDefault();tlPreview(active)}
 });
 /* the crate nearest the middle of the screen is the one the arrow keys drive */
 addEventListener('scroll',()=>{
@@ -2504,6 +2536,59 @@ $('#toTop').onclick=()=>railGo('hero');
 $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();undock()}});
 $('#miniX').onclick=e=>{e.stopPropagation();if(midRecord())return askSwitch({});stopAll();if(!$('#home').hidden)refreshCaptions()};
 
+/* ---------- p134: explicit and clean versions. Spotify flags explicit per track, so a record is explicit when any track is.
+   A record without explicit tracks is called Clean only when an explicit release of the same record exists ---------- */
+const FULL=new Map();
+function albFull(id){
+  if(FULL.has(id))return FULL.get(id);
+  const p=api('/albums/'+id).then(a=>{if(!a?.tracks)throw new Error('no tracks');ls.set('ftb:exp:'+id,a.tracks.items.some(t=>t.explicit)?'1':'0');return a});
+  FULL.set(id,p);p.catch(()=>FULL.delete(id));return p;
+}
+const expOf=id=>{const v=ls.get('ftb:exp:'+id);return v==='1'?true:v==='0'?false:null};
+async function expEnsure(id){const v=expOf(id);if(v!==null)return v;try{await albFull(id)}catch{}return expOf(id)}
+async function verOf(a){
+  if(!a?.id)return '';const e=await expEnsure(a.id);if(e)return 'explicit';if(e===null)return '';
+  const k='ftb:expSib:'+a.id,c=ls.get(k);if(c==='1')return 'clean';if(c==='0')return '';
+  try{
+    const art=(a.artist||'').split(',')[0].trim();
+    const r=await api('/search?type=album&limit=10&q='+encodeURIComponent('album:'+a.name+' artist:'+art));
+    const sib=(r?.albums?.items||[]).filter(x=>x&&x.id!==a.id&&norm(x.name)===norm(a.name)&&norm(x.artists?.[0]?.name||'')===norm(art));
+    let has=false;for(const x of sib.slice(0,3)){if(await expEnsure(x.id)){has=true;break}}
+    ls.set(k,has?'1':'0');return has?'clean':'';
+  }catch{return ''}
+}
+function verTag(v){
+  const t=document.createElement('span');t.className='ver'+(v==='e'?' e':'');
+  t.textContent=v==='explicit'?'Explicit':v==='clean'?'Clean':'E';
+  t.title=v==='clean'?'Clean version: an explicit release of this record also exists':'Explicit';
+  if(v==='e')t.setAttribute('aria-label','Explicit');return t;
+}
+/* the tracklist, before the record goes on */
+let tpC=null,tpSeq=0;
+async function tlPreview(C){
+  const a=C?.albs?.[C.sel];if(!a)return;tpC=C;const seq=++tpSeq;
+  $('#tpKick').textContent=[a.artist,a.year].filter(Boolean).join(' · ');
+  $('#tpH').textContent=a.name;$('#tpMeta').textContent='Pulling the tracklist…';$('#tpList').innerHTML='';
+  $('#tpPlay').textContent=C.sec.querySelector('.play').textContent;
+  if(!$('#tlPrev').open){$('#tlPrev').showModal();$('#tpPlay').focus()}
+  try{
+    const f=await albFull(a.id);let items=f.tracks.items,next=f.tracks.next;
+    while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
+    if(seq!==tpSeq||!$('#tlPrev').open)return;
+    const tot=items.reduce((n,t)=>n+t.duration_ms/1000,0),m=$('#tpMeta');
+    m.textContent=items.length+' tracks · '+fmt(tot);
+    verOf(a).then(v=>{if(v&&seq===tpSeq)m.append(verTag(v))});
+    const ol=$('#tpList');
+    items.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML='<span class="n"></span><span class="t"></span><span class="d"></span>';
+      li.querySelector('.n').textContent=i+1;li.querySelector('.t').textContent=t.name;if(t.explicit)li.querySelector('.t').append(verTag('e'));
+      li.querySelector('.d').textContent=fmt(t.duration_ms/1000);ol.append(li)});
+  }catch{if(seq===tpSeq)$('#tpMeta').textContent="Couldn't pull the tracklist. Check your connection and try again."}
+}
+$('#tpClose').onclick=()=>$('#tlPrev').close();
+$('#tpPlay').onclick=()=>{$('#tlPrev').close();if(tpC)openFromShelf(tpC)};
+$('#tlPrev').addEventListener('keydown',e=>e.stopPropagation());
+$('#tlPrev').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
 /* ---------- p60: adding records. Visitors add to Your Crate (stored as picks, pinned to the exact album);
    the owner adds to Arnav's Crate, which only this browser sees until the record is added to the site's list ---------- */
 function editable(C){return C&&(C.key==='yours'||(C.key==='mine'&&isOwner()))}
@@ -2542,8 +2627,18 @@ function arPaint(items){
     const mark=()=>{const has=inCrate(arC,a.id);b.setAttribute('aria-disabled',has);b.querySelector('.go').textContent=has?'In the crate ✓':'Add';
       b.setAttribute('aria-label',(has?'Already in the crate: ':'Add ')+a.name+' by '+a.artists.map(x=>x.name).join(', '))};
     mark();b.onclick=()=>{if(inCrate(arC,a.id))return;addAlbum(arC,toAlb(a));mark()};
+    b._a=a;
     li.appendChild(b);ul.appendChild(li);
   }
+  const seq=arSeq,key=a=>norm(a.name)+'|'+norm(a.artists?.[0]?.name||'');
+  Promise.all(items.map(a=>expEnsure(a.id))).then(ex=>{
+    if(seq!==arSeq)return;
+    [...ul.querySelectorAll('button')].forEach((b,i)=>{
+      const a=items[i];let v=ex[i]?'explicit':'';
+      if(ex[i]===false&&items.some((x,k)=>k!==i&&ex[k]&&key(x)===key(a)))v='clean';
+      if(v)b.querySelector('.t span').append(verTag(v));
+    });
+  });
 }
 function addAlbum(C,al){
   if(C.key==='yours'){
@@ -2945,7 +3040,8 @@ async function openAlbum(a,o={}){
     let items=full.tracks.items,next=full.tracks.next;
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
-    tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
+    tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s,e:!!t.explicit,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
+    ls.set('ftb:exp:'+a.id,items.some(t=>t.explicit)?'1':'0');
     total=t0;album=a;try{noteSpin(a)}catch{};cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
     st={pos:0,paused:true,ts:Date.now()};
@@ -2974,13 +3070,14 @@ function renderSleeve(){
   $('#album').textContent=album.name;
   $('#artist').innerHTML='';const who=document.createElement('span');who.className='who';who.textContent=[album.artist,album.year].filter(Boolean).join(' · ');
   const meta=document.createElement('span');meta.className='meta';meta.textContent=`${tracks.length} tracks · ${fmt(total)}`;$('#artist').append(who,meta);
+  {const al=album;verOf(al).then(v=>{if(v&&album===al)meta.append(verTag(v))})}
   const ul=$('#tracklist');ul.innerHTML='';
   sides.forEach((s,si)=>{
     if(sides.length>1){const h=document.createElement('li');h.className='side-h';h.innerHTML=`<span>Side ${'AB'[si]}</span><span class="sd">${fmt(s.dur)}</span>`;ul.appendChild(h)}
     for(let i=s.from;i<=s.to;i++){
       const li=document.createElement('li');li.dataset.i=i;
       li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="d">${fmt(tracks[i].dur)}</span>`;
-      li.querySelector('.t').textContent=tracks[i].title;ul.appendChild(li);
+      li.querySelector('.t').textContent=tracks[i].title;if(tracks[i].e)li.querySelector('.t').append(verTag('e'));ul.appendChild(li);
     }
   });
 }
@@ -3563,22 +3660,31 @@ function lrcParse(txt){
   const L=[];out.forEach((l,i)=>{if(!l.text){if(L.length&&L[L.length-1].gap)return;L.push({t:l.t,text:'',gap:true});return}L.push(l)});
   return L;
 }
+/* which version a lyric sheet is: censored marks (f***, sh-) mean clean, uncensored swears mean explicit, neither means it fits both */
+const PROF=/\b(?:fuck|shit|bitch|nigga|nigger|pussy|motherfuck)\w*/gi,CENS=/\w\*+\w*|\*{2,}|(?:^|\s)(?:f|fu|sh|b|bi|n|ni|m|p|d)-(?=[\s,.!?"')\]]|$)/gim;
+function lyrVer(x){const s=x?.syncedLyrics||x?.plainLyrics||'';if(!s)return '';const c=(s.match(CENS)||[]).length,p=(s.match(PROF)||[]).length;return c>=2&&c>=p?'clean':p?'explicit':''}
+/* the old cache didn't know about versions; clear it once */
+try{const o=jget('ftb:lyrIdx',null);if(o){o.forEach(k=>localStorage.removeItem('ftb:lyrc:'+k));localStorage.removeItem('ftb:lyrIdx')}}catch{}
 async function lyrGet(t){
   const k=t.uri;if(LYR.mem.has(k))return LYR.mem.get(k);
-  const c=jget('ftb:lyrc:'+k);if(c){LYR.mem.set(k,c);return c}
+  const c=jget('ftb:lyrc2:'+k);if(c){LYR.mem.set(k,c);return c}
+  /* explicit tracks want the uncensored words; a clean release wants the edited ones */
+  const want=t.e?'explicit':album&&expOf(album.id)===false?'clean':'';
   const H={},name=lyrClean(t.title),artist=(t.artists?.[0]||album?.artist||'').split(',')[0].trim();
   /* answered: LRCLIB replied (found or not). A network failure is never remembered as "no lyrics" */
   let j=null,answered=0;const has=x=>x&&(x.syncedLyrics||x.plainLyrics||x.instrumental);
-  const pick=(L,tol)=>{L=(L||[]).filter(x=>Math.abs((x.duration||0)-t.dur)<=tol);return L.find(x=>x.syncedLyrics)||L.find(x=>x.plainLyrics)||L.find(x=>x.instrumental)||null};
+  const rank=x=>{const v=lyrVer(x);return (want&&v&&v!==want?10:0)+(x.syncedLyrics?0:x.plainLyrics?1:2)+Math.abs((x.duration||0)-t.dur)/100};
+  const pick=(L,tol,also)=>{L=(L||[]).filter(x=>has(x)&&Math.abs((x.duration||0)-t.dur)<=tol);if(has(also))L.push(also);return L.sort((a,b)=>rank(a)-rank(b))[0]||null};
+  const fits=x=>has(x)&&!(want&&lyrVer(x)&&lyrVer(x)!==want);
   try{const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:name,artist_name:artist,album_name:album?.name||'',duration:Math.round(t.dur)}),{headers:H});if(r.ok||r.status===404)answered++;if(r.ok)j=await r.json()}catch{}
-  if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),4)||j}}catch{}
+  if(!fits(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),4,j)||j}}catch{}
   /* last try: a free-text search, a little looser on length (radio edits, intros) */
   if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:name+' '+artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),7)||j}}catch{}
   const d=j?.syncedLyrics?{kind:'synced',lines:lrcParse(j.syncedLyrics)}:j?.plainLyrics?{kind:'plain',lines:j.plainLyrics.split(/\r?\n/).map(text=>({text:text.trim()}))}:j?.instrumental?{kind:'instr',lines:[]}:{kind:'none',lines:[]};
   if(d.kind==='none'&&!answered)return d; /* offline or blocked: try again next time */
   LYR.mem.set(k,d);
   /* keep the last 60 tracks on disk; lyrics are small and songs repeat */
-  try{const idx=jget('ftb:lyrIdx',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)ls.set('ftb:lyrc:'+idx.shift(),'');ls.set('ftb:lyrIdx',JSON.stringify(idx));ls.set('ftb:lyrc:'+k,JSON.stringify(d))}catch{}
+  try{const idx=jget('ftb:lyrIdx2',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc2:'+idx.shift());ls.set('ftb:lyrIdx2',JSON.stringify(idx));ls.set('ftb:lyrc2:'+k,JSON.stringify(d))}catch{}
   return d;
 }
 function lyrPaint(d,t){
