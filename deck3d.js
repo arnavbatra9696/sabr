@@ -492,13 +492,14 @@ aoPool(PC,3.95*PS,.75);aoPool(PV,.95);aoPool(restP,.15,.8);aoPool(cueP,.34,.85);
 aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
-const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12}},
-             persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22}},
-             /* p152 isometric: 45° round, 35.26° down (the true-iso angle); ~92 units back on a 7° lens, so parallel edges stay parallel */
-             iso:{pos:new THREE.Vector3(-52.8,51.8,53),look:new THREE.Vector3(0,-1,.2),fov:7,lite:{exp:1.04,env:.62,key:2.2,fill:.2}}};
+const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12,kx:-5,ky:11,kz:6}},
+             persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22,kx:-5,ky:11,kz:6}},
+             /* p152 isometric: 45° round, 35.26° down (the true-iso angle); ~92 units back on a 7° lens, so parallel edges stay parallel.
+                p155: its key light swings to the right, away from the camera's side, so faces shade instead of flattening; less environment and exposure keep the blacks black */
+             iso:{pos:new THREE.Vector3(-52.8,51.8,53),look:new THREE.Vector3(0,-1,.2),fov:7,lite:{exp:.94,env:.4,key:2.4,fill:.1,kx:7,ky:10,kz:3}}};
 const rig=()=>view3d?(window.camIso?'iso':'persp'):'top';
 const lite={...views.persp.lite};
-function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill}
+function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill;key.position.set(lite.kx,lite.ky,lite.kz)}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,lite:{...v.lite},to:v};camT=1;setLite(v.lite,v.lite,1)}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,lite:{...lite},to:v};camT=0}}
 applyView(rig(),true);

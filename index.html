@@ -1313,6 +1313,11 @@ body.focus.lyrOn.view3d #player #ambient:not(.edge){translate:0 -10vh;scale:.88}
 /* p153: in the regular 3D view the deck reads wide and low, so the orb spreads into a flat ellipse under it (Iso and Top keep the round orb) */
 body.focus.view3d:not(.iso) #player #ambient:not(.edge){scale:1.18 .86}
 body.focus.lyrOn.view3d:not(.iso) #player #ambient:not(.edge){scale:1.04 .76}
+/* p155: the Iso deck is a compact diamond over a lot of dark, so a full orb floods it. Smaller and quieter there */
+body.focus.iso #player #ambient:not(.edge){scale:.86}
+body.focus.lyrOn.iso #player #ambient:not(.edge){scale:.76}
+body.focus.iso #player #ambient.on:not(.edge){opacity:.2}
+body.focus.iso #player #ambient.on.rest:not(.edge){opacity:.12}
 @media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol,body.focus #player #ambient:not(.edge){transition:none}}
 #lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(18vh,140px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
@@ -4461,10 +4466,15 @@ const orb=(()=>{
         target=Math.exp(-(t-b0)*7)*(.45+.55*cf)*lv}
       else target=.5+.5*Math.sin(performance.now()/1000*Math.PI*2/7);   /* no beat data: a slow breath, not a fake beat */
     }
-    env+=(target-env)*(1-Math.exp(-dt*(target>env?32:9)));   /* time-based: same feel at any frame rate */
+    /* p155: with beat sync on, each hit lands harder and falls away faster, so the music shows in the glow's movement.
+       Swing, not strength: the light dips between hits about as much as it rises on them, so the average stays put */
+    const L=liveOn&&det.ready(performance.now());
+    env+=(target-env)*(1-Math.exp(-dt*(target>env?(L?48:32):(L?13:9))));   /* time-based: same feel at any frame rate */
     if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
+    /* a live beat's envelope averages about .31 at 120 BPM, so brightness .69 + env keeps the mean at 1 */
+    ow.style.filter=L?'brightness('+(.69+env).toFixed(3)+')':'';
     if(mode==='edge'){ow.style.transform='';ow.style.opacity=(.82+env*.18).toFixed(3)}   /* edges breathe in brightness, not size */
-    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*.04).toFixed(4)+')'}
+    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*(L?.09:.04)).toFixed(4)+')'}
   }
   raf=requestAnimationFrame(frame);
   /* which glow: the orb behind the deck, the edges of the screen, or none */
@@ -4479,7 +4489,7 @@ const orb=(()=>{
       period(now){const g=[];for(let i=1;i<ons.length;i++){const d=(ons[i]-ons[i-1])/1000;if(d>=.33&&d<=1)g.push(d)}
         if(g.length<3||now-ons[ons.length-1]>4000)return 0;g.sort((a,b)=>a-b);return g[g.length>>1]},
       ready(now){return this.period(now)>0},
-      target(now){const P=this.period(now);if(!P)return 0;const since=((now-ons[ons.length-1])/1000)%P;return Math.exp(-since*7)*.9},
+      target(now){const P=this.period(now);if(!P)return 0;const since=((now-ons[ons.length-1])/1000)%P;return Math.exp(-since*9)},
       get onsets(){return ons.length}
     };
   }
