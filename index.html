@@ -1977,7 +1977,7 @@ let toasts=[],toastHover=false;
 function toast(msg,ms=4000,act){
   const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
   const tl=$('#toaster'),li=document.createElement('li');li.className='tst';{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
-  if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on()};li.append(b)}
+  if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on();dropToast(t)};li.append(b)}
   const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
   t.h=li.getBoundingClientRect().height;
   void li.offsetWidth;setTimeout(()=>{li.dataset.mounted='true';layoutToasts()},16);
@@ -2001,7 +2001,7 @@ function layoutToasts(){
   $('#toaster').style.height=(toastHover?Math.max(0,off-TOAST.gap):front)+'px';
 }
 function swipeable(t){const li=t.li;let y0=0,t0=0,on=false;
-  li.addEventListener('pointerdown',e=>{if(e.button)return;on=true;y0=e.clientY;t0=performance.now();li.setPointerCapture(e.pointerId);li.dataset.swiping='true'});
+  li.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.tAct'))return; /* p149: the action button keeps its click; capturing here stole it */on=true;y0=e.clientY;t0=performance.now();li.setPointerCapture(e.pointerId);li.dataset.swiping='true'});
   li.addEventListener('pointermove',e=>{if(!on)return;const d=e.clientY-y0;t.dy=d>0?d:-Math.sqrt(-d)*1.5;li.style.setProperty('--dy',t.dy+'px')});
   const end=e=>{if(!on)return;on=false;li.dataset.swiping='false';const v=Math.abs(t.dy)/Math.max(1,performance.now()-t0);
     if(t.dy>TOAST.swipe||(t.dy>8&&v>.11))dropToast(t);else{t.dy=0;li.style.setProperty('--dy','0px')}};
