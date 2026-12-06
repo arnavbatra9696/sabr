@@ -3841,6 +3841,18 @@ async function lyrGet(t){
   try{const idx=jget('ftb:lyrIdx3',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc3:'+idx.shift());ls.set('ftb:lyrIdx3',JSON.stringify(idx));ls.set('ftb:lyrc3:'+k,JSON.stringify(d))}catch{}
   return d;
 }
+/* p143: LRCLIB times lines, almost never words. For a timed line without word times, spread its words over the time it's sung:
+   a sung pace of about 0.4s a word, never past 92% of the gap to the next line, longer words getting a longer share.
+   Real word times always win; untimed (scrolling) sheets are left alone */
+function lyrEst(d){
+  const L=d.lines;
+  L.forEach((l,i)=>{if(l.gap||l.words||!l.text)return;
+    const parts=l.text.match(/\S+\s*/g);if(!parts||!parts.length)return;
+    const next=L.slice(i+1).find(x=>x.t>l.t),gap=Math.max(.5,(next?next.t:l.t+4)-l.t);
+    const span=Math.min(gap*.92,Math.max(.6,parts.length*.42));
+    const wt=parts.map(p=>p.trim().length+2),sum=wt.reduce((a,b)=>a+b,0);
+    let at=l.t;l.words=parts.map((w,k)=>{const o={t:at,w};at+=span*wt[k]/sum;return o});l.est=true});
+}
 function lyrPaint(d,t){
   const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';LYR.idx=-2;
   $('#lyrT').textContent=t?shortTitle(cleanTitle(t.title),40):'';
@@ -3854,7 +3866,7 @@ function lyrPaint(d,t){
 async function lyrLoad(){
   const t=tracks[cur];if(!LYR.on||!t)return;if(t.uri===LYR.key&&LYR.data)return;
   const tk=++LYR.tok;LYR.key=t.uri;LYR.data=null;lyrPaint(null,t);
-  const d=await lyrGet(t);if(tk!==LYR.tok)return;LYR.data=d;lyrPaint(d,t);
+  const d=await lyrGet(t);if(tk!==LYR.tok)return;if(d.kind==='synced')lyrEst(d);LYR.data=d;lyrPaint(d,t);
   const n=tracks[cur+1];if(n)setTimeout(()=>lyrGet(n).catch(()=>{}),1500); /* the next song is ready before it starts */
 }
 function lyrTick(){
