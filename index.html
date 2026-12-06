@@ -530,6 +530,7 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 .arList img{width:52px;height:52px;border-radius:3px;object-fit:cover;background:rgba(29,26,21,.1);box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .arList .t{display:grid;gap:2px;min-width:0}
 .arList .t b{font:500 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arList .t b .ver{margin-left:7px;vertical-align:1px}
 .arList .t span{font:400 12px var(--sans);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arList .go{font:500 12px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid rgba(29,26,21,.3);white-space:nowrap}
 .arList button:hover .go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -1286,15 +1287,16 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 /* p132: live lyrics. The deck steps left, the words take the right; one line lit at a time */
 body[data-view=player] #player>.stage{transition:z-index 0s linear .45s,transform .7s cubic-bezier(.22,1,.36,1)}
 body.focus.lyrOn #player>.stage{transform:translateX(-11vw)}
-#lyrics{position:fixed;z-index:12;right:max(64px,7vw);top:31vh;bottom:27vh;width:min(24vw,360px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
+#lyrics{position:fixed;z-index:12;right:11vw;top:35vh;bottom:31vh;width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
 .lyrKick{margin:0 0 14px;display:flex;align-items:baseline;gap:10px;font:400 12px var(--sans);color:var(--muted);opacity:.8}
 .lyrKick b{font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lyrView{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 66%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 66%,transparent)}
+.lyrView{position:relative;overflow:hidden}
 #lyrList{list-style:none;margin:0;padding:0;transition:transform .85s cubic-bezier(.22,1,.36,1);will-change:transform}
-#lyrList li{font:400 clamp(17px,1.32vw,21px)/1.4 var(--serif);color:var(--fg);opacity:.2;margin:0 0 .75em;transform-origin:0 50%;transition:opacity .55s ease,transform .7s cubic-bezier(.22,1,.36,1);text-wrap:balance}
-#lyrList li.past{opacity:.1}#lyrList li.soon{opacity:.34}
-#lyrList li.now{opacity:.95}
+#lyrList li{font:400 clamp(16px,1.2vw,19px)/1.4 var(--serif);color:var(--fg);opacity:0;filter:blur(4px);margin:0 0 .7em;transition:opacity .6s ease,filter .6s ease;text-wrap:balance}
+#lyrList li[data-d="2"]{opacity:.14;filter:blur(2.6px)}
+#lyrList li[data-d="1"]{opacity:.36;filter:blur(1.1px)}
+#lyrList li.now{opacity:.95;filter:none}
 #lyrics[data-kind=plain] #lyrList li{font-size:clamp(15px,1.1vw,17px);margin-bottom:.4em}
 #lyrList li.gap{display:flex;align-items:center;gap:7px;height:1.3em}
 #lyrList li.gap i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
@@ -1312,11 +1314,16 @@ body.focus.lyrOn #player>.stage{transform:translateX(-11vw)}
 #lyrBtn.on::after{display:none}
 #pTopR{display:flex;align-items:center;gap:10px}
 /* 3D view: the deck reads bottom heavy, so the lyrics sit a little higher to balance it */
-body.view3d #lyrics{top:27vh;bottom:31vh}
+body.view3d #lyrics{top:31vh;bottom:35vh}
+/* centred: the frame, the lines, the label and the source */
+#lyrics{text-align:center}
+#lyrics .lyrKick{justify-content:center}
+#lyrList li.gap{justify-content:center}
+body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
 /* p134: explicit and clean versions, tracklist preview */
-.ver{display:inline-block;margin-left:8px;padding:2px 5px 1px;border:1px solid currentColor;border-radius:3px;font:500 10px/1.2 var(--sans);font-style:normal;letter-spacing:.02em;vertical-align:2px;opacity:.7;white-space:nowrap}
-.ver.e{margin-left:6px;padding:1px 3px 0;font-size:9px;opacity:.55}
+.ver{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:8px;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb,currentColor 14%,transparent);font:600 10px/1 var(--sans);font-style:normal;letter-spacing:0;vertical-align:2px;opacity:.8}
 .capL .ca .ver{vertical-align:1px}
+.tpList .ver,#tracklist .ver{margin-left:7px;opacity:.7}
 #tlPrev{margin:auto;border:0;padding:0;background:none;color:var(--ink);width:min(480px,calc(100vw - 32px));overflow:visible}
 #tlPrev::backdrop{background:rgba(10,8,6,.66)}
 #tlPrev .fcard{width:100%;text-align:left;padding:28px 28px 22px}
@@ -1326,11 +1333,14 @@ body.view3d #lyrics{top:27vh;bottom:31vh}
 .tpList{list-style:none;margin:0 -4px 0 0;padding:0 4px 0 0;max-height:min(48vh,420px);overflow:auto;overscroll-behavior:contain;border-top:1px solid rgba(29,26,21,.14)}
 .tpList li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid rgba(29,26,21,.12);font:400 15px/1.35 var(--serif);color:var(--ink)}
 .tpList .n,.tpList .d{font:400 12px/1.8 var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
-.tpList .ver.e{opacity:.6}
 #tlPrev .row{justify-content:flex-end;gap:10px;margin-top:18px}
-.crateSec .playrow .tlp{background:none;border:0;border-radius:4px;padding:8px 4px;font:500 15px var(--sans);color:var(--muted);cursor:pointer;transition:color .15s ease}
-.crateSec .playrow .tlp:hover{color:var(--fg)}
-.crateSec .playrow .tlp:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tlHint{position:absolute;z-index:5;left:50%;top:0;transform:translate(-50%,-100%) translateY(6px);display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border:1px solid rgba(255,255,255,.12);border-radius:999px;
+  background:rgba(20,18,15,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--fg);font:500 13px var(--sans);white-space:nowrap;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.tlHint.on{opacity:1;pointer-events:auto;transform:translate(-50%,-100%)}
+.tlHint:hover{background:rgba(28,25,21,.9)}
+.tlHint kbd{font:600 10px/1 var(--sans);padding:3px 5px;border-radius:4px;background:rgba(255,255,255,.1)}
+@media(prefers-reduced-motion:reduce){.tlHint{transition:opacity .18s ease}}
 .tpList{scrollbar-width:thin;scrollbar-color:rgba(29,26,21,.28) transparent}
 </style>
 </head>
@@ -2248,7 +2258,7 @@ function buildShelf(){
 <div class="cEmpty" hidden><p>Records you'd play start to finish live here.</p><button type="button" class="btn solid cAddBig">Add a record</button></div>
 <div class="crate"><div class="stage3"></div><div class="board"><span></span></div><div class="cload" hidden></div></div>
 <div class="deckinfo"><button class="arrow prev" aria-label="Previous record">&larr;</button><div class="capStage" aria-live="polite"></div><button class="arrow next" aria-label="Next record">&rarr;</button></div>
-<div class="playrow"><button class="btn solid play">Put it on</button><button type="button" class="btn tlp" aria-haspopup="dialog">Tracklist</button></div><div class="shelfNote"></div>`;
+<div class="playrow"><button class="btn solid play">Put it on</button></div><button type="button" class="tlHint" aria-haspopup="dialog" tabindex="-1">View tracklist <kbd>T</kbd></button><div class="shelfNote"></div>`;
     s.querySelector('h2').textContent=c.title;
     s.querySelector('.board span').textContent=`Crate ${c.no} · ${c.title}`;
     host.appendChild(s);
@@ -2256,7 +2266,16 @@ function buildShelf(){
     s.querySelector('.prev').onclick=()=>select(C,C.sel-1);
     s.querySelector('.next').onclick=()=>select(C,C.sel+1);
     s.querySelector('.play').onclick=()=>openFromShelf(C);
-    s.querySelector('.tlp').onclick=()=>{active=C;tlPreview(C)};
+    {const h=s.querySelector('.tlHint');let ht=0;
+      const place=()=>{const el=C.els[C.sel];if(!el)return;const r=el.querySelector('.sleeve').getBoundingClientRect(),b=s.getBoundingClientRect();
+        h.style.left=(r.left+r.width/2-b.left)+'px';h.style.top=(r.bottom-b.top-16)+'px'};
+      const show=()=>{clearTimeout(ht);if(zooming||drag.on||!C.els[C.sel])return;place();h.classList.add('on')};
+      const hide=()=>{clearTimeout(ht);ht=setTimeout(()=>h.classList.remove('on'),140)};
+      C.hint={show,hide};
+      s.querySelector('.crate').addEventListener('pointerover',e=>{const el=e.target.closest('.rec');if(el&&el===C.els[C.sel])show();else if(el)hide()});
+      s.querySelector('.crate').addEventListener('pointerleave',hide);
+      h.addEventListener('pointerenter',()=>clearTimeout(ht));h.addEventListener('pointerleave',hide);
+      h.onclick=()=>{active=C;h.classList.remove('on');tlPreview(C)}}
     if(editable(C)){
       const ad=document.createElement('button');ad.type='button';ad.className='cAdd';ad.innerHTML='<span aria-hidden="true">+</span> Add a record';
       ad.onclick=()=>openAdd(C);s.querySelector('.crateHead').appendChild(ad);s.querySelector('.cAddBig').onclick=()=>openAdd(C);
@@ -2384,6 +2403,7 @@ function select(C,i){
 }
 /* caption: old line drifts up and blurs away, new one rises in */
 function caption(C,instant){
+  C.sec.querySelector('.tlHint')?.classList.remove('on');
   const a=C.albs[C.sel],host=C.cap;
   host.querySelectorAll('.capL').forEach(o=>{if(instant)o.remove();else{o.classList.add('out');setTimeout(()=>o.remove(),600)}});
   const prev=C.sec.querySelector('.prev'),next=C.sec.querySelector('.next');
@@ -2537,7 +2557,7 @@ $('#mini').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#miniX').onclick=e=>{e.stopPropagation();if(midRecord())return askSwitch({});stopAll();if(!$('#home').hidden)refreshCaptions()};
 
 /* ---------- p134: explicit and clean versions. Spotify flags explicit per track, so a record is explicit when any track is.
-   A record without explicit tracks is called Clean only when an explicit release of the same record exists ---------- */
+   Not explicit means clean, so only explicit gets a mark ---------- */
 const FULL=new Map();
 function albFull(id){
   if(FULL.has(id))return FULL.get(id);
@@ -2546,23 +2566,8 @@ function albFull(id){
 }
 const expOf=id=>{const v=ls.get('ftb:exp:'+id);return v==='1'?true:v==='0'?false:null};
 async function expEnsure(id){const v=expOf(id);if(v!==null)return v;try{await albFull(id)}catch{}return expOf(id)}
-async function verOf(a){
-  if(!a?.id)return '';const e=await expEnsure(a.id);if(e)return 'explicit';if(e===null)return '';
-  const k='ftb:expSib:'+a.id,c=ls.get(k);if(c==='1')return 'clean';if(c==='0')return '';
-  try{
-    const art=(a.artist||'').split(',')[0].trim();
-    const r=await api('/search?type=album&limit=10&q='+encodeURIComponent('album:'+a.name+' artist:'+art));
-    const sib=(r?.albums?.items||[]).filter(x=>x&&x.id!==a.id&&norm(x.name)===norm(a.name)&&norm(x.artists?.[0]?.name||'')===norm(art));
-    let has=false;for(const x of sib.slice(0,3)){if(await expEnsure(x.id)){has=true;break}}
-    ls.set(k,has?'1':'0');return has?'clean':'';
-  }catch{return ''}
-}
-function verTag(v){
-  const t=document.createElement('span');t.className='ver'+(v==='e'?' e':'');
-  t.textContent=v==='explicit'?'Explicit':v==='clean'?'Clean':'E';
-  t.title=v==='clean'?'Clean version: an explicit release of this record also exists':'Explicit';
-  if(v==='e')t.setAttribute('aria-label','Explicit');return t;
-}
+async function verOf(a){if(!a?.id)return '';return await expEnsure(a.id)?'explicit':''}
+function verTag(){const t=document.createElement('span');t.className='ver';t.textContent='E';t.title='Explicit';t.setAttribute('aria-label','Explicit');return t}
 /* the tracklist, before the record goes on */
 let tpC=null,tpSeq=0;
 async function tlPreview(C){
@@ -2630,14 +2635,10 @@ function arPaint(items){
     b._a=a;
     li.appendChild(b);ul.appendChild(li);
   }
-  const seq=arSeq,key=a=>norm(a.name)+'|'+norm(a.artists?.[0]?.name||'');
+  const seq=arSeq;
   Promise.all(items.map(a=>expEnsure(a.id))).then(ex=>{
     if(seq!==arSeq)return;
-    [...ul.querySelectorAll('button')].forEach((b,i)=>{
-      const a=items[i];let v=ex[i]?'explicit':'';
-      if(ex[i]===false&&items.some((x,k)=>k!==i&&ex[k]&&key(x)===key(a)))v='clean';
-      if(v)b.querySelector('.t span').append(verTag(v));
-    });
+    [...ul.querySelectorAll('button')].forEach((b,i)=>{if(ex[i])b.querySelector('.t b').append(verTag())});
   });
 }
 function addAlbum(C,al){
@@ -3710,10 +3711,11 @@ function lyrTick(){
   if(d.kind==='synced'){i=-1;for(let k=0;k<d.lines.length;k++){if(d.lines[k].t<=pos+.18)i=k;else break}}
   else i=Math.floor(Math.max(0,Math.min(.999,pos/(t?.dur||1)))*d.lines.length);
   if(i===LYR.idx)return;LYR.idx=i;
-  [...ol.children].forEach((li,k)=>{li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
+  [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
+  /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
   const li=ol.children[Math.max(0,i)];if(!li)return;
-  const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.42;
-  ol.style.transform=`translateY(${-Math.max(0,y)}px)`;
+  const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.5;
+  ol.style.transform=`translateY(${-y}px)`;
 }
 function lyrOpen(v){
   LYR.on=v;{const bx=$('#lyrics');if(bx.parentNode!==document.body)document.body.appendChild(bx)} /* out of the player's transformed layers, so fixed means the window */
