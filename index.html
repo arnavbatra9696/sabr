@@ -1287,18 +1287,19 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 /* p132: live lyrics. The deck steps left, the words take the right; one line lit at a time */
 body[data-view=player] #player>.stage{transition:z-index 0s linear .45s,transform .7s cubic-bezier(.22,1,.36,1)}
 /* the deck makes room for the lyrics. Moved with translate on the deck column only: a transform on .stage would turn it into the frame for the fixed tracklist panel and pull that panel off the right edge */
-body[data-view=player] .deckcol{transition:translate .7s cubic-bezier(.22,1,.36,1)}
-body.focus.lyrOn .deckcol{translate:-11vw 0}
+body[data-view=player] .deckcol{transition:translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
+body.focus.lyrOn .deckcol{translate:0 -6vh;scale:.93}
+body.focus.lyrOn.view3d .deckcol{translate:0 -7vh}
 @media(prefers-reduced-motion:reduce){body[data-view=player] .deckcol{transition:none}}
-#lyrics{position:fixed;z-index:12;right:11vw;top:35vh;bottom:31vh;width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
+#lyrics{position:fixed;z-index:12;left:50%;translate:-50% 0;bottom:max(16vh,120px);width:min(22vw,330px);transition:opacity .3s ease,visibility 0s;display:grid;grid-template-rows:auto minmax(0,1fr) auto;pointer-events:none;animation:fade .6s .15s both}
 #lyrics[hidden],body:not(.focus) #lyrics,body:not([data-view=player]) #lyrics{display:none}
 .lyrKick{margin:0 0 14px;display:flex;align-items:baseline;gap:10px;font:400 12px var(--sans);color:var(--muted);opacity:.8}
 .lyrKick b{font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lyrView{position:relative;overflow:hidden}
 #lyrList{list-style:none;margin:0;padding:0;transition:transform .85s cubic-bezier(.22,1,.36,1);will-change:transform}
 #lyrList li{font:400 clamp(16px,1.2vw,19px)/1.4 var(--serif);color:var(--fg);opacity:0;filter:blur(4px);margin:0 0 .7em;transition:opacity .6s ease,filter .6s ease;text-wrap:balance}
-#lyrList li[data-d="2"]{opacity:.14;filter:blur(2.6px)}
-#lyrList li[data-d="1"]{opacity:.36;filter:blur(1.1px)}
+#lyrList li[data-d="2"]{opacity:0;filter:blur(4px)}
+#lyrList li[data-d="1"]{opacity:.3;filter:blur(1.4px)}
 #lyrList li.now{opacity:.95;filter:none}
 #lyrics[data-kind=plain] #lyrList li{font-size:clamp(15px,1.1vw,17px);margin-bottom:.4em}
 #lyrList li.gap{display:flex;align-items:center;gap:7px;height:1.3em}
@@ -1317,8 +1318,11 @@ body.focus.lyrOn .deckcol{translate:-11vw 0}
 #lyrBtn.on::after{display:none}
 #pTopR{display:flex;align-items:center;gap:10px}
 /* 3D view: the deck reads bottom heavy, so the lyrics sit a little higher to balance it */
-body.view3d #lyrics{top:31vh;bottom:35vh}
-/* centred: the frame, the lines, the label and the source */
+/* three lines under the deck: the one being sung, and a blurred line either side */
+#lyrics .lyrView{height:116px;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+#lyrics .lyrKick{display:none}
+#lyrics .lyrSrc{margin-top:6px}
+#lyrics #lyrList li{margin-bottom:.5em}
 #lyrics{text-align:center}
 #lyrics .lyrKick{justify-content:center}
 #lyrList li.gap{justify-content:center}
