@@ -1258,6 +1258,28 @@ body.focus #player #ambient.edge.on.rest{opacity:.1}
 #setPanel #beatBtn{flex-wrap:wrap;row-gap:2px}
 #setPanel #beatBtn .bsS{flex-basis:100%;font:400 11px/1.2 var(--sans);color:var(--muted)}
 #setPanel #beatBtn .bsS:empty{display:none}
+/* p160: the GL glow. The canvas overhangs the orb's box so the light falls off softly instead of at a clip line;
+   the shader owns brightness, so the layer opacities go up and the edge mask goes away */
+#ambient .og{position:absolute;inset:-30%;width:160%;height:160%;display:block}
+#ambient.edge .og{inset:0;width:100%;height:100%}
+#ambient.gl .ob{display:none}
+body.focus #player #ambient.gl.on{opacity:.62}
+body.focus #player #ambient.gl.on.rest{opacity:.34}
+body.focus.iso #player #ambient.gl.on:not(.edge){opacity:.4}
+body.focus.iso #player #ambient.gl.on.rest:not(.edge){opacity:.22}
+body.focus #player #ambient.gl.edge{-webkit-mask:none;mask:none}
+body.focus #player #ambient.gl.edge.on{opacity:.4}
+body.focus #player #ambient.gl.edge.on.rest{opacity:.22}
+body.focus #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.72}
+body.focus #player #ambient.gl.live.edge.on:not(.rest){opacity:.46}
+body.focus.iso #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.48}
+#ambient .ow{will-change:auto}
+#setPanel #beatBtn{position:relative}
+#setPanel #beatBtn .bsM{display:none;height:10px;gap:2px;align-items:flex-end;margin-left:-2px}
+#setPanel #beatBtn[aria-pressed=true] .bsM{display:flex}
+#setPanel #beatBtn .bsM b{width:2.5px;height:10px;border-radius:1.5px;background:var(--muted);transform-origin:50% 100%;scale:1 .2}
+#setPanel #beatBtn.sync .bsM b{background:var(--accent)}
+#setPanel #beatBtn.sync .bsS{color:var(--fg)}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
 #gate .gCol{width:min(540px,100%);gap:22px;padding:26px 32px 32px;border-radius:20px;overflow:hidden;
@@ -3889,7 +3911,7 @@ setAutoFlip(autoFlip);
      else{if(gl)setIso(c==='iso');if(!view3d)(gl?setView(true):vt(()=>setView(true)))}});
    paintViewBtn()}
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
-  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['Change the view','V'],['Back to the shelf','Esc']];
+  const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['Change the view','V'],['Beat sync','B'],['Back to the shelf','Esc']];
   sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
     +'');
 })();
@@ -4440,10 +4462,22 @@ addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty
 });
 document.getElementById('heroGo').onclick=()=>{if(scrollLocked())return toast('Hang on, still pulling sleeves.',1800);const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 
-/* ---------- p94: the orb behind the deck ---------- */
+/* ---------- p160: the glow, rebuilt ----------
+   One WebGL layer replaces the four blurred blobs: a slow liquid of the cover's colours (domain-warped noise), dithered so the
+   dark falloff never bands. It answers the music in three ways, each on its own clock:
+     kick  - a light pulse with a ~14 ms attack and a tempo-scaled release; the core heats up and the body swells a few percent
+     energy - overall loudness (auto-gained) lifts the base brightness and pushes the liquid faster, so loud passages churn
+     air   - the highs add a fine shimmer
+   Beat sync predicts the next kick from the tempo and fires a hair early, so the light lands on the beat instead of 40 ms after.
+   With no audio it breathes slowly. No WebGL: the old blobs, driven by the same numbers. */
 const orb=(()=>{
   const el=$('#ambient'),ow=el.querySelector('.ow'),rm=matchMedia('(prefers-reduced-motion: reduce)');
-  let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,env=0,envV=0,lastBeat=-1,raf=0;
+  let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,lastBeat=-1,raf=0;
+  /* live signal, shared by the audio tick and the frame */
+  const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,flow:0,ringA:0,ringG:9,kicks:[],lastRing:0};
+  function pulse(s,now){S.kicks.push([now,s]);if(S.kicks.length>3)S.kicks.shift();
+    if(s>.86&&now-S.lastRing>1700){S.lastRing=now;ring(.38)}}
+  function ring(a){S.ringA=a;S.ringG=0}
   /* four colours from the cover: hue buckets weighted by saturation x brightness, lifted so they glow on black */
   function palette(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
       const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,36,36);
@@ -4453,53 +4487,163 @@ const orb=(()=>{
         const w=.08+sat*mx,k=B[Math.floor(h/30)%12];k.w+=w;k.r+=d[i]*w;k.g+=d[i+1]*w;k.b+=d[i+2]*w}
       const top=B.filter(k=>k.w>0).sort((a,b)=>b.w-a.w).slice(0,4).map(k=>{let r=k.r/k.w,g=k.g/k.w,b=k.b/k.w;const m=Math.max(r,g,b)||1,f=Math.min(2.2,190/m);return[r*f,g*f,b*f].map(v=>Math.round(Math.min(255,v)))});
       while(top.length&&top.length<4)top.push(top[top.length-1]);res(top.length?top:null)}catch{res(null)}};im.onerror=()=>res(null);im.src=url})}
-  async function setCover(url){src=url;const pal=url?await palette(url):null;if(src!==url)return;
-    if(pal)pal.forEach((c,i)=>el.style.setProperty('--oc'+(i+1),'rgb('+c.join(',')+')'));else[1,2,3,4].forEach(i=>el.style.removeProperty('--oc'+i));el.classList.add('on')}
+  const DEF=[[196,112,42],[140,36,20],[201,163,91],[90,58,30]];
+  const pal=DEF.map(c=>c.map(v=>v/255)),palT=DEF.map(c=>c.map(v=>v/255));
+  async function setCover(url){src=url;const p=url?await palette(url):null;if(src!==url)return;const P=p||DEF;
+    P.forEach((c,i)=>{palT[i]=c.map(v=>v/255);el.style.setProperty('--oc'+(i+1),'rgb('+c.join(',')+')')});el.classList.add('on')}
   async function setTrack(id){tid=id;beats=loud=null;bi=0;lastBeat=-1;if(!id||noAna)return;
     try{const a=await api('/audio-analysis/'+id);if(tid!==id)return;
       beats=(a?.beats||[]).map(b=>[b.start,b.confidence]);loud=(a?.segments||[]).map(s=>[s.start,s.loudness_max])}
     catch(e){if(e?.status===403||e?.status===404||e?.status===429){noAna=true;try{ss.set('ftb:noAna','1')}catch{}}}}
+
+  /* ---- the GL layer ---- */
+  const G=(()=>{try{
+    const cv=document.createElement('canvas');cv.className='og';
+    const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
+    const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    const fs=`precision highp float;
+uniform vec2 R;uniform float T,F,K,E,H,RA,RG,MODE,GAIN;uniform vec3 C1,C2,C3,C4;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){v+=a*n(p);p=r*p*2.03+11.7;a*=.5;}return v;}
+float r_(vec2 p){return length(p);}
+void main(){
+  vec2 uv=gl_FragCoord.xy/R,p=(uv-.5)*2.,q=p;
+  if(MODE>.5)q.x*=R.x/R.y;
+  float t=F;
+  /* a slow warp field: the lights are seen through it, so their edges curl like smoke */
+  vec2 w=vec2(fbm(q*1.1+vec2(0.,t*.045)),fbm(q*1.1+vec2(5.2,1.3)-t*.04));
+  vec2 w2=vec2(fbm(q*1.5+2.*w+vec2(1.7,9.2)+t*.03),fbm(q*1.5+2.*w+vec2(8.3,2.8)-t*.034));
+  float f=fbm(q*1.2+2.4*w2);
+  vec2 qw=q+.42*(w2-.5);
+  /* four coloured lights, added together like real light so they never mix to grey */
+  float o1=t*.11,o2=t*.083+2.1,o3=t*.067+4.2,o4=t*.095+5.3;
+  vec3 col=vec3(0.);
+  if(MODE<.5){
+    float sp=.42*(1.+.1*K);
+    col+=C1*exp(-pow(length(qw-sp*vec2(cos(o1),sin(o1*1.3))),2.)*7.);
+    col+=C2*exp(-pow(length(qw-sp*vec2(cos(o2*1.2),sin(o2))),2.)*7.5);
+    col+=C3*exp(-pow(length(qw-sp*vec2(cos(o3),sin(o3*.8))),2.)*8.)*.95;
+    col+=C4*exp(-pow(length(qw-.6*sp*vec2(cos(o4*.9),sin(o4))),2.)*8.)*.8;
+    float rad=.66*(1.+.07*K+.04*E),rr=r_(p)*(1.+.3*(f-.5));
+    float env=exp(-pow(rr/rad,2.2)*1.3);
+    col*=env*(.62+.76*smoothstep(.2,.8,f));
+    float rp=rad*(.45+RG*1.15),rw=.04+.1*RG,rr2=length(p)*(1.+.16*(w.x-.5));
+    col+=(C1+C3)*.5*RA*exp(-RG*2.4)*exp(-pow((rr2-rp)/rw,2.))*.55;
+    col+=(col+.04)*K*exp(-dot(p,p)*3.5)*.9;
+  }else{
+    float ax=R.x/R.y;
+    col+=C1*exp(-pow(length(qw-vec2(-ax,1.)+.12*vec2(sin(o1),cos(o1))),2.)*1.5);
+    col+=C2*exp(-pow(length(qw-vec2(ax,1.)+.12*vec2(cos(o2),sin(o2))),2.)*1.5);
+    col+=C3*exp(-pow(length(qw-vec2(ax,-1.)+.12*vec2(sin(o3),cos(o3))),2.)*1.5);
+    col+=C4*exp(-pow(length(qw-vec2(-ax,-1.)+.12*vec2(cos(o4),sin(o4))),2.)*1.5);
+    float d=length(p*vec2(.92,1.))+.24*(f-.5);
+    float m=smoothstep(.62-.12*K-.05*E,1.45,d);m*=m;
+    col*=m*(.65+.7*smoothstep(.2,.8,f))*1.1;
+    col+=(C1+C2+C3+C4)*.25*RA*exp(-RG*2.4)*exp(-pow((d-(1.3-RG*.55))/(.06+.1*RG),2.))*.5;
+  }
+  float lum=GAIN*(.75+.35*E+.8*K);
+  float g=n(q*34.+vec2(T*3.1,-T*2.3));
+  lum*=1.+H*.32*(g-.5);
+  /* soft shoulder: bright overlaps roll off instead of clipping */
+  vec3 o=1.-exp(-col*lum*1.7);
+  o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.6/255.);
+  o=max(o,0.);
+  gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));
+}`;
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+    const U={};['R','T','F','K','E','H','RA','RG','MODE','GAIN','C1','C2','C3','C4'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+    gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
+    ow.appendChild(cv);el.classList.add('gl');
+    let W=0,H=0;
+    return{draw(now,mode){
+      const s=mode==='edge'?.3:.42,w=Math.max(8,Math.round(cv.clientWidth*s)),h=Math.max(8,Math.round(cv.clientHeight*s));
+      if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
+      gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.F,S.flow);gl.uniform1f(U.K,S.K);gl.uniform1f(U.E,S.E);gl.uniform1f(U.H,S.H);
+      gl.uniform1f(U.RA,S.ringA);gl.uniform1f(U.RG,S.ringG);gl.uniform1f(U.MODE,mode==='edge'?1:0);gl.uniform1f(U.GAIN,mode==='edge'?.95:.9);
+      pal.forEach((c,i)=>gl.uniform3fv(U['C'+(i+1)],c));
+      gl.drawArrays(gl.TRIANGLES,0,3)},
+      lost:()=>gl.isContextLost()};
+  }catch(e){console.warn('glow gl',e);return null}})();
+
+  /* ---- the kick envelope: sum of the last few pulses, each a fast attack and a release scaled to the tempo ---- */
+  function kickEnv(now){const P=liveOn?det.period(now):0,tau=P?Math.min(.24,Math.max(.1,P*.3)):.17;let k=0;
+    for(const[t0,s]of S.kicks){const x=(now-t0)/1000;if(x<0||x>1.5)continue;k=Math.max(k,s*(1-Math.exp(-x/.014))*Math.exp(-x/tau))}return k}
+
+  let wasPlay=false,offered='';
   function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastF)/1000);lastF=now;
-    if(document.hidden||$('#player').hidden||!document.body.classList.contains('focus'))return;
+    if(document.hidden||$('#player').hidden||!document.body.classList.contains('focus')||mode==='off')return;
     if((album?.cover||'')!==src)setCover(album?.cover||'');
     const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
     const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
-    let target=0;const t=playing?est():0;
+    /* p160: if beat sync was on last time, offer it back once the record is playing (the toast's button is the click Chrome needs) */
+    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&offered!==src&&navigator.mediaDevices?.getDisplayMedia){offered=src;
+      setTimeout(()=>{if(!liveOn&&mounted)toast('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()})},1400)}
+    wasPlay=playing;
+    let eT=0,hT=0;
     if(playing&&!rm.matches){
-      if(liveOn&&det.ready(performance.now())){target=det.target(performance.now())}
-      else if(beats&&beats.length){while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
-        const [b0,cf]=beats[bi]||[0,0];let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
-        target=Math.exp(-(t-b0)*7)*(.45+.55*cf)*lv}
-      else target=.5+.5*Math.sin(performance.now()/1000*Math.PI*2/7);   /* no beat data: a slow breath, not a fake beat */
+      if(liveOn){det.predict(now);eT=S.eT;hT=S.hT}
+      else if(beats&&beats.length){const t=est();while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
+        if(bi!==lastBeat&&beats[bi][0]<=t&&t-beats[bi][0]<.15){lastBeat=bi;let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
+          pulse((.45+.55*beats[bi][1])*lv,now)}
+        eT=.45}
+      else eT=.3+.25*(.5+.5*Math.sin(now/1000*Math.PI*2/7));   /* no beat data: a slow breath, not a fake beat */
     }
-    /* p159: the glow moves like a sprung mass, not a meter. Each beat is a force on a spring (stiffness 220, damping ratio .45):
-       the light swells just after the hit, carries through, eases a touch past rest and settles, so one pulse flows into the next.
-       With beat sync on the swing is a middle ground: about 4.7% in size, brightness .75 to 1.35 around an unchanged mean */
-    const L=liveOn&&det.ready(performance.now());
-    {const k=220,c=2*.45*Math.sqrt(k),n=4,h=dt/n;for(let i=0;i<n;i++){envV+=(k*(target-env)-c*envV)*h;env+=envV*h}}
-    if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
-    ow.style.filter=L?'brightness('+Math.max(.6,1+(env-.24)*.9).toFixed(3)+')':'';
-    if(mode==='edge'){ow.style.transform='';ow.style.opacity=Math.min(1,.82+env*.18).toFixed(3)}   /* edges breathe in brightness, not size */
-    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*(L?.075:.04)).toFixed(4)+')'}
+    /* energy rises fast and falls slowly, like a lamp filament */
+    S.E+=(eT-S.E)*(1-Math.exp(-dt/(eT>S.E?.06:.4)));S.H+=(hT-S.H)*(1-Math.exp(-dt/(hT>S.H?.03:.18)));
+    S.K=playing&&!rm.matches?kickEnv(now):S.K*Math.exp(-dt/.2);
+    /* the liquid moves faster when it's loud and surges on each kick */
+    S.flow+=rm.matches?0:dt*(playing?.55+.9*S.E+2.2*S.K:.12);
+    S.ringG+=dt;if(S.ringG>4)S.ringA=0;
+    {const a=1-Math.exp(-dt/.9);for(let i=0;i<4;i++)for(let j=0;j<3;j++)pal[i][j]+=(palT[i][j]-pal[i][j])*a}
+    if(window.__orbLog)__orbLog.push([+(now/1000).toFixed(3),+S.K.toFixed(3),+S.E.toFixed(3)]);
+    if(liveOn&&meter){meter[0].style.scale='1 '+(.2+.8*Math.min(1,S.K+S.B*.3)).toFixed(2);meter[1].style.scale='1 '+(.2+.8*S.M).toFixed(2);meter[2].style.scale='1 '+(.2+.8*S.H).toFixed(2)}
+    if(G&&!G.lost()){G.draw(now,mode);return}
+    /* fallback: the blobs */
+    ow.style.filter='brightness('+(1+S.K*.5+(S.E-.4)*.3).toFixed(3)+')';
+    if(mode==='edge'){ow.style.transform='';ow.style.opacity=Math.min(1,.8+S.K*.2).toFixed(3)}
+    else{ow.style.opacity='';ow.style.transform='scale('+(1+S.K*.06+S.E*.03).toFixed(4)+')'}
   }
   raf=requestAnimationFrame(frame);
   /* which glow: the orb behind the deck, the edges of the screen, or none */
   let mode=['orb','edge','off'].includes(ls.get('ftb:glow'))?ls.get('ftb:glow'):'orb';
-  /* p98: beat sync. The page can't read Spotify's audio, so the user shares this tab's audio once. A bass-band
-     onset detector finds the kicks and their tempo; with no audio or no steady tempo the glow falls back to the breath. */
+
+  /* p160: beat sync. The page can't read Spotify's audio, so the user shares this tab's audio once.
+     Onsets come from spectral flux in the bass band against an adaptive threshold. Once the gaps agree (4+ onsets, low jitter)
+     a phase-locked clock takes over: it fires each beat 45 ms early to cover the analyser's lag, real onsets nudge its phase,
+     and a hit it already fired isn't fired twice. Silence for 3 s drops the lock, so quiet parts stay quiet. */
+  const LEAD=45;
   function beatDet(){
-    let mean=0,vr=0,prev=0,seen=false,last=-1e9;const ons=[];
+    let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false;const gaps=[],prev=new Float32Array(8);
+    const P=()=>{if(gaps.length<4)return 0;const g=gaps.slice().sort((a,b)=>a-b),m=g[g.length>>1];const dev=g.map(x=>Math.abs(x-m)).sort((a,b)=>a-b)[g.length>>1];return dev<m*.07?m:0};
     return{
-      feed(e,now){if(!seen){mean=e;seen=true}const dv=e-mean;mean+=dv*.04;vr+=(dv*dv-vr)*.04;const flux=e-prev;prev=e;
-        if(e>mean+1.3*Math.sqrt(vr)+.006&&flux>.002&&now-last>260){last=now;ons.push(now);if(ons.length>16)ons.shift()}},
-      period(now){const g=[];for(let i=1;i<ons.length;i++){const d=(ons[i]-ons[i-1])/1000;if(d>=.33&&d<=1)g.push(d)}
-        if(g.length<3||now-ons[ons.length-1]>4000)return 0;g.sort((a,b)=>a-b);return g[g.length>>1]},
-      ready(now){return this.period(now)>0},
-      target(now){const P=this.period(now);if(!P)return 0;const since=((now-ons[ons.length-1])/1000)%P;return Math.exp(-since*9)},
-      get onsets(){return ons.length}
+      feed(bins,n,e,now){let flux=0;for(let i=0;i<n;i++){const d=bins[i]-prev[i];if(d>0)flux+=d;prev[i]=bins[i]}
+        if(!seen){mean=flux;seen=true}const dv=flux-mean;mean+=dv*.035;vr+=(dv*dv-vr)*.035;const sd=Math.sqrt(vr);
+        if(!(flux>mean+1.45*sd+.012&&e>.06&&now-last>220))return;
+        const s=Math.min(1,.5+(flux-mean)/(5*sd+.03));last=now;
+        const g=(now-lastReal)/1000;lastReal=now;
+        if(g>=.27&&g<=1.05){gaps.push(g);if(gaps.length>10)gaps.shift()}else if(g>=.54&&g<=2.1){gaps.push(g/2);if(gaps.length>10)gaps.shift()}
+        sAvg+=(s-sAvg)*.25;
+        const p=P();
+        if(p&&locked){const pm=p*1000,k=Math.round((now-ph)/pm),bt=ph+k*pm,err=now-bt;
+          if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){pulse(s,now);fired=bt-LEAD}}
+          else pulse(s*.6,now)}
+        else{pulse(s,now);ph=now;fired=now}
+        if(p&&!locked){locked=true;ph=now;fired=now;if(!everLocked){everLocked=true;ring(1)}}},
+      predict(now){const p=P();if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
+        const pm=p*1000;let next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;
+        if(now>=next-LEAD&&now<next+pm*.3){pulse(sAvg*.92,now);fired=next-LEAD}},
+      period(now){return now-lastReal<3000?P():0},
+      ready(now){return locked&&this.period(now)>0},
+      get locked(){return locked}
     };
   }
-  let tickT=0,liveOn=false,ctx=null,stream=null,an=null,buf=null,det=beatDet();
+  let tickT=0,liveOn=false,ctx=null,stream=null,an=null,buf=null,det=beatDet(),meter=null;
+  const bass=new Float32Array(8),agc={e:.05,h:.03,m:.04,b:.05};
   async function startLive(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();   /* created inside the click, so it isn't left suspended */
     if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('unsupported');
@@ -4514,35 +4658,51 @@ const orb=(()=>{
     stream.getVideoTracks().forEach(t=>t.stop());
     const at=stream.getAudioTracks();
     if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;throw new Error('noaudio')}
-    at[0].addEventListener('ended',stopLive);
+    at[0].addEventListener('ended',()=>{stopLive();ls.set('ftb:beat','')});   /* Chrome's own "Stop sharing" counts as turning it off */
     try{await ctx.resume()}catch{}
-    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;buf=new Uint8Array(an.frequencyBinCount);
+    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.minDecibels=-90;an.maxDecibels=-20;buf=new Uint8Array(an.frequencyBinCount);
     ctx.createMediaStreamSource(new MediaStream(at)).connect(an);   /* analyse only: no connection to the speakers, so no echo */
-    det=beatDet();liveOn=true;liveT0=performance.now();clearInterval(tickT);tickT=setInterval(()=>liveTick(performance.now()),10);   /* sampled on its own clock, not the frame rate */peak=0;liveSay('Listening');
+    det=beatDet();liveOn=true;liveT0=performance.now();Object.assign(agc,{e:.05,h:.03,m:.04,b:.05});
+    clearInterval(tickT);tickT=setInterval(()=>liveTick(performance.now()),10);   /* sampled on its own clock, not the frame rate */
+    peak=0;ring(.75);liveSay('Listening');el.classList.add('live');
   }
   function stopLive(){liveOn=false;clearInterval(tickT);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch{}try{ctx&&ctx.close()}catch{}
-    stream=ctx=an=null;det=beatDet();const b=$('#beatBtn');if(b)b.setAttribute('aria-pressed','false');liveSay('')}
+    stream=ctx=an=null;det=beatDet();S.eT=S.hT=S.B=S.M=0;el.classList.remove('live');
+    const b=$('#beatBtn');if(b)b.setAttribute('aria-pressed','false');liveSay('')}
+  const band=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=buf[i];return s/((b-a)*255)};
+  /* each band is divided by its own slowly falling peak, so a quiet record moves the light as much as a loud one */
+  const norm=(v,k,fl)=>{agc[k]=Math.max(v,agc[k]*.9988,fl);return Math.min(1,v/agc[k])};
   let peak=0,peakT=0,stT=0;
-  function liveTick(now){if(!an)return;an.getByteFrequencyData(buf);let s=0;for(let i=1;i<=6;i++)s+=buf[i];const e=s/(6*255);det.feed(e,now);
+  function liveTick(now){if(!an)return;an.getByteFrequencyData(buf);
+    for(let i=0;i<6;i++)bass[i]=buf[i+1]/255;
+    const b=band(1,6),m=band(8,90),h=band(90,300),e=band(1,200);
+    det.feed(bass,6,e,now);
+    S.B=norm(b,'b',.06);S.M=norm(m,'m',.04);S.eT=Math.pow(norm(e,'e',.05),1.4);S.hT=Math.pow(norm(h,'h',.02),1.6);
     if(e>peak||now-peakT>3000){peak=e;peakT=now}
     if(now-stT>500){stT=now;const P=det.period(now);
-      liveSay(peak<.01&&now-liveT0>2500?'No sound from the tab':P?Math.round(60/P)+' BPM':'Listening')}}
-  let liveT0=0;function liveSay(t){const x=$('#beatBtn .bsS');if(x&&x.textContent!==t)x.textContent=t}
+      liveSay(peak<.01&&now-liveT0>2500?'No sound from the tab':det.locked&&P?'In sync · '+Math.round(60/P)+' BPM':'Listening')}}
+  let liveT0=0;function liveSay(t){const x=$('#beatBtn .bsS');if(!x)return;const v=t||'Share this tab’s sound once';if(x.textContent!==v)x.textContent=v;
+    $('#beatBtn')?.classList.toggle('sync',/^In sync/.test(t))}
   function setMode(m){mode=m;ls.set('ftb:glow',m);el.classList.toggle('edge',m==='edge');el.classList.toggle('off',m==='off');
     document.querySelectorAll('#glowSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));window.segKnob?.(document.getElementById('glowSeg'))}
   const sp=$('#setPanel');if(sp){const row=document.createElement('div');row.className='spSeg';
     row.innerHTML='<span id="glowLbl">Glow</span><div class="sg" id="glowSeg" role="group" aria-labelledby="glowLbl">'+[['orb','Orb'],['edge','Edges'],['off','Off']].map(([m,t])=>'<button type="button" data-m="'+m+'">'+t+'</button>').join('')+'</div>';
     const sep=sp.querySelector('.spSep');sp.insertBefore(row,sep);
     const bb=document.createElement('button');bb.type='button';bb.className='btn';bb.id='beatBtn';bb.setAttribute('aria-pressed','false');
-    bb.title="Lets the glow hear this tab's music. Nothing is recorded";bb.innerHTML='<span>Beat sync</span><span class="bsS" aria-live="polite"></span>';sp.insertBefore(bb,sep);
-    bb.addEventListener('click',async e=>{e.stopPropagation();if(liveOn){stopLive();return}
-      bb.disabled=true;try{await startLive();bb.setAttribute('aria-pressed','true')}catch(err){stopLive();
+    bb.title="Lets the glow hear this tab's music. Nothing is recorded";
+    bb.innerHTML='<span>Beat sync</span><i class="bsM" aria-hidden="true"><b></b><b></b><b></b></i><span class="bsS" aria-live="polite"></span>';sp.insertBefore(bb,sep);
+    meter=[...bb.querySelectorAll('.bsM b')];liveSay('');
+    bb.addEventListener('click',async e=>{e.stopPropagation();if(liveOn){stopLive();ls.set('ftb:beat','');return}
+      bb.disabled=true;liveSay('Pick “This tab” and keep audio on');
+      try{await startLive();bb.setAttribute('aria-pressed','true');ls.set('ftb:beat','1');if(mode==='off')setMode('orb')}catch(err){stopLive();
         /* p147: say what went wrong and how to fix it, in one line */
         if(err?.message==='noaudio')toast('Beat sync needs the sound. Turn on "Also share tab audio" when Chrome asks.',6000,{label:'Try again',on:()=>bb.click()});
         else if(err?.message==='unsupported')toast('Beat sync needs Chrome or Edge on a desktop.',5000);
         else if(err&&err.name!=='NotAllowedError')console.warn('beat sync',err)}finally{bb.disabled=false}});row.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setMode(b.dataset.m);try{hwSnd('detent',.3,.8)}catch{}}})}
+  /* B toggles beat sync from anywhere on the deck */
+  addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&mounted&&!docked&&!$('#player').hidden&&!e.target.matches?.('textarea,input'))$('#beatBtn')?.click()});
   setMode(mode);
-  return{setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return env}};
+  return{setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,pulse,ring,gl:!!G};
 })();
 </script>
 </body>
