@@ -484,7 +484,7 @@ let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
-window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
+window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
@@ -495,8 +495,8 @@ aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12,kx:-5,ky:11,kz:6}},
              persp:{pos:new THREE.Vector3(0,12.35,12.6),look:new THREE.Vector3(0,-1.05,.22),fov:31.5,lite:{exp:1.06,env:.66,key:2.15,fill:.22,kx:-5,ky:11,kz:6}},
              /* p152 isometric: 45° round, 35.26° down (the true-iso angle); ~92 units back on a 7° lens, so parallel edges stay parallel.
-                p155: its key light swings to the right, away from the camera's side, so faces shade instead of flattening; less environment and exposure keep the blacks black */
-             iso:{pos:new THREE.Vector3(-52.8,51.8,53),look:new THREE.Vector3(0,-1,.2),fov:7,lite:{exp:.94,env:.4,key:2.4,fill:.1,kx:7,ky:10,kz:3}}};
+                p155: same key light as 3D (the shadows are tuned to it), but far less environment and exposure: from this high angle the plinth mostly mirrors the studio, which washed it out */
+             iso:{pos:new THREE.Vector3(-52.8,51.8,53),look:new THREE.Vector3(0,-1,.2),fov:7,lite:{exp:.9,env:.34,key:2.3,fill:.08,kx:-5,ky:11,kz:6}}};
 const rig=()=>view3d?(window.camIso?'iso':'persp'):'top';
 const lite={...views.persp.lite};
 function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill;key.position.set(lite.kx,lite.ky,lite.kz)}
