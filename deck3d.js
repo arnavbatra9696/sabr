@@ -144,7 +144,7 @@ const logo=new Image();logo.src='assets/at-logo.svg';
 /* p156: the legends are drawn once in svg units by paintLegends(). The big decal covers the deck at ~2 px a unit; the three dense
    clusters (speed, logo + model, the right column) get their own patches at 6-10 px a unit, so small type stays sharp up close.
    The big decal leaves those rectangles empty so nothing is printed twice */
-const PATCHES=[{u0:8,v0:572,u1:152,v1:742,ppu:10},{u0:548,v0:700,u1:962,v1:760,ppu:10},{u0:858,v0:176,u1:962,v1:700,ppu:7}];
+const PATCHES=[{u0:8,v0:572,u1:152,v1:742,ppu:8},{u0:548,v0:700,u1:962,v1:760,ppu:8},{u0:858,v0:176,u1:962,v1:700,ppu:6}];
 const decal=canvasTex(2048,1585,()=>{});
 PATCHES.forEach(p=>{p.tex=canvasTex(Math.round((p.u1-p.u0)*p.ppu),Math.round((p.v1-p.v0)*p.ppu),()=>{})});
 decal.userData.draw=()=>{
@@ -188,29 +188,17 @@ const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
 const prof=[[0,.02],[3.50,.02],[3.555,.06],[3.555,.08],[3.352,.283],[3.34,.30],[3.33,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
-/* p156: the strobe band up close. Lathe-turned metal (fine rings running round the band), the dots pressed in as small square pits:
-   each pit's top wall falls into shade and its lower lip catches light, the pits are matt, the band between them is polished.
-   Three maps at twice the old density: colour, a softened bump (pits sink), and roughness (pits rough, band smooth) */
-const SDW=8192,SDH=128,SROWS=[[16,150],[52,156],[88,162]],SDS=16;
-const dotAt=(fn)=>SROWS.forEach(([y,n])=>{for(let i=0;i<n;i++)fn((i+.5)*SDW/n-SDS/2,y)});
-const dots=canvasTex(SDW,SDH,(x,w,h)=>{x.fillStyle='#c7c4bd';x.fillRect(0,0,w,h);
-  for(let i=0;i<700;i++){const y=Math.random()*h,a=.03+Math.random()*.06;x.fillStyle=Math.random()<.5?`rgba(255,255,255,${a})`:`rgba(60,55,48,${a})`;x.fillRect(0,y,w,.7+Math.random())}
-  dotAt((px,y)=>{x.fillStyle='#1c1a17';x.fillRect(px,y,SDS,SDS);
-    x.fillStyle='rgba(0,0,0,.55)';x.fillRect(px,y,SDS,3);                       /* top wall in shade */
-    x.fillStyle='rgba(255,250,240,.22)';x.fillRect(px+1,y+SDS-2,SDS-2,2);       /* lower lip catching the light */
-    x.fillStyle='rgba(255,250,240,.10)';x.fillRect(px+1,y+SDS,SDS-2,1.5)});      /* the polished edge just below each pit */
-  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,w,h)});
-const dotsBump=canvasTex(SDW,SDH,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.filter='blur(1.2px)';x.fillStyle='#000';dotAt((px,y)=>x.fillRect(px+1,y+1,SDS-2,SDS-2))},{srgb:false});
-const dotsRough=canvasTex(SDW,SDH,(x,w,h)=>{x.fillStyle='#3a3a3a';x.fillRect(0,0,w,h);
-  for(let i=0;i<400;i++){x.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.05)`;x.fillRect(0,Math.random()*h,w,1)}
-  x.fillStyle='#c8c8c8';dotAt((px,y)=>x.fillRect(px,y,SDS,SDS))},{srgb:false});
+const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
+  [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
+{const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
 /* p123 strobe: the lamp's red light on the band, in world space (the band turns, the light doesn't). Metal shows light only as
    reflection, so a real light source gave a hot spot; this tints the bright band where the lamp reaches, the dot holes stay dark */
 const strobeU={value:0},lampW={value:new THREE.Vector3(99,0,99)};
 function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/.45)*uStrobe*7.;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
-const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:1,roughnessMap:dotsRough,anisotropy:.6,bumpMap:dotsBump,bumpScale:1.6,envMapIntensity:.8})));rim.position.y=.18;platter.add(rim);
+const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.75})));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
 const chamferGeo=new THREE.LatheGeometry([[3.315,.335],[3.373,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
@@ -321,11 +309,11 @@ const armYaw=new THREE.Group();armYaw.position.set(PV.x,.569,PV.z);deck.add(armY
 const armPitch=new THREE.Group();armYaw.add(armPitch);
 /* p156: the gimbal as a real bearing. A flat turned ring round the pivot, two slotted pivot screws across it, and a bearing block
    the tube passes through, with a turned collar either side */
-const gimbal=mesh(new THREE.TorusGeometry(.2,.034,20,72),M.chrome);gimbal.rotation.x=Math.PI/2;gimbal.scale.z=.68;gimbal.position.y=.03;armPitch.add(gimbal);
-[-1,1].forEach(s=>{const sc=mesh(bevCyl(.042,.042,.07,32,.008),M.screw);sc.rotation.x=Math.PI/2;sc.position.set(0,.03,s*.235);armPitch.add(sc);
-  const sl=mesh(new THREE.BoxGeometry(.066,.011,.012),M.well);sl.position.set(0,.03,s*.27);armPitch.add(sl)});
-armPitch.add(mesh(new RoundedBoxGeometry(.2,.12,.15,3,.03),M.hsPlate).translateY(.055));
-[-1,1].forEach(s=>{const c=mesh(bevCyl(.052,.052,.05,32,.01),M.chrome);c.rotation.z=Math.PI/2;c.position.set(s*.125,.055,0);armPitch.add(c)});
+const gimbal=mesh(new THREE.TorusGeometry(.2,.034,20,72),M.chrome);gimbal.rotation.x=Math.PI/2;gimbal.scale.z=.68;gimbal.position.y=.03;gimbal.name='decor';armPitch.add(gimbal);
+[-1,1].forEach(s=>{const sc=mesh(bevCyl(.042,.042,.07,32,.008),M.screw);sc.rotation.x=Math.PI/2;sc.position.set(0,.03,s*.235);sc.name='decor';armPitch.add(sc);
+  const sl=mesh(new THREE.BoxGeometry(.066,.011,.012),M.well);sl.position.set(0,.03,s*.27);sl.name='decor';armPitch.add(sl)});
+{const b=mesh(new RoundedBoxGeometry(.2,.12,.15,3,.03),M.hsPlate);b.position.y=.055;b.name='decor';armPitch.add(b)}
+[-1,1].forEach(s=>{const c=mesh(bevCyl(.052,.052,.05,32,.01),M.chrome);c.rotation.z=Math.PI/2;c.position.set(s*.125,.055,0);c.name='decor';armPitch.add(c)});
 // the S-shaped tube, sampled from the same path the SVG deck draws
 function bez(p0,p1,p2,p3,t){const u=1-t;return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3}
 const pts=[];
@@ -361,10 +349,10 @@ const ext=(pts,depth,bev=.006,holes=[])=>{const s=new THREE.Shape(pts.map(([a,b]
 const slotPath=(x0,x1,z,w)=>{const p=[];for(let i=0;i<=8;i++){const a=Math.PI/2+i/8*Math.PI;p.push([x0+w/2*Math.cos(a),z+w/2*Math.sin(a)])}for(let i=0;i<=8;i++){const a=-Math.PI/2+i/8*Math.PI;p.push([x1+w/2*Math.cos(a),z+w/2*Math.sin(a)])}return p};
 {const plate=mesh(ext([[-.29,-.1],[.2,-.15],[.28,-.13],[.3,-.08],[.3,.08],[.28,.13],[.2,.15],[-.29,.1]],.036,.007,[slotPath(-.04,.1,-.075,.026),slotPath(-.04,.1,.075,.026)]),M.hsPlate);
  plate.rotation.x=-Math.PI/2;hs.add(plate);
- [-.075,.075].forEach(z=>{const s=mesh(bevCyl(.019,.019,.018,20,.004),M.screw);s.position.set(.03,.026,z);hs.add(s)});
- const col=mesh(bevCyl(.06,.06,.11,40,.012),M.chrome);col.rotation.z=Math.PI/2;col.position.set(-.33,0,0);hs.add(col);
+ [-.075,.075].forEach(z=>{const s=mesh(bevCyl(.019,.019,.018,20,.004),M.screw);s.position.set(.03,.026,z);s.name='decor';hs.add(s)});
+ const col=mesh(bevCyl(.06,.06,.11,40,.012),M.chrome);col.rotation.z=Math.PI/2;col.position.set(-.33,0,0);col.name='decor';hs.add(col);
  const kn=canvasTex(512,32,(x,w,h)=>{x.fillStyle='#5a5853';x.fillRect(0,0,w,h);x.fillStyle='#151413';for(let i=0;i<w;i+=6)x.fillRect(i,0,3,h)});
- const ring=mesh(new THREE.CylinderGeometry(.078,.078,.05,64,1,false),[new THREE.MeshPhysicalMaterial({map:kn,bumpMap:kn,bumpScale:1.2,metalness:.85,roughness:.38}),M.hsPlate,M.hsPlate]);ring.rotation.z=Math.PI/2;ring.position.set(-.41,0,0);hs.add(ring)}
+ const ring=mesh(new THREE.CylinderGeometry(.078,.078,.05,64,1,false),[new THREE.MeshPhysicalMaterial({map:kn,bumpMap:kn,bumpScale:1.2,metalness:.85,roughness:.38}),M.hsPlate,M.hsPlate]);ring.rotation.z=Math.PI/2;ring.position.set(-.41,0,0);ring.name='decor';hs.add(ring)}
 const lift_=new THREE.CatmullRomCurve3([new THREE.Vector3(-.18,0,-.11),new THREE.Vector3(-.25,.03,-.22),new THREE.Vector3(-.3,.075,-.32)]);
 hs.add(mesh(new THREE.TubeGeometry(lift_,24,.017,10),M.hsPlate));
 {const pad=mesh(new RoundedBoxGeometry(.07,.016,.1,2,.007),M.hsPlate);pad.position.set(-.3,.08,-.34);pad.rotation.y=.5;hs.add(pad)}
@@ -485,7 +473,9 @@ const S={as:{a:0,v:0,drag:false,t:0,min:0,max:12,step:.25,kf:120,kd:300,c:22,px:
 for(const k of ['as','cw','speed']){const d=S[k];d.a=d.t=d.val()/d.step}
 const pan=p=>Math.max(-1,Math.min(1,p.x/4.6));
 const snd=(k,p,v=1)=>window.hwSnd?.(k,p?pan(p):0,v);
-const haptic=(ms,s=.4)=>{window.buzz?.(ms);try{const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.vibrationActuator);gp?.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s*.6})}catch{}};
+/* p157: what the last input was. Haptics only reach hands holding a touch screen, a pen or a gamepad; a mouse gets sound and motion */
+let inputType='mouse';
+const haptic=(ms,s=.4)=>{if(inputType==='touch'||inputType==='pen')window.buzz?.(ms);try{const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.vibrationActuator);gp?.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s*.6})}catch{}};
 
 /* push-switch: pre-travel against the spring, a snap at the actuation point, a soft bottom-out */
 function keyDown(name,e){const k=keys[name];k.held=true;k.letGo=false;k.pressure=e.pressure&&e.pointerType!=='mouse'?e.pressure:.5;k.phase='pre'}
@@ -510,41 +500,55 @@ function stepDial(d,dt,onTurn){
   const n=8;const h=dt/n;
   for(let i=0;i<n;i++){
     let f=-d.kd*Math.sin(2*Math.PI*d.a)/(2*Math.PI)-d.c*d.v;
-    if(d.drag)f+=d.kf*(d.t-d.a);else if(d.home!=null)f+=-45*(d.a-d.home);
+    if(d.drag)f+=d.kf*(d.t-d.a);else if(d.wt!=null)f+=d.kf*(d.wt-d.a);else if(d.home!=null)f+=-45*(d.a-d.home);
     d.v+=f*h;d.a+=d.v*h;
-    if(d.a<d.min){d.a=d.min;if(d.v<-1.5){snd('stop',onTurn.p,.6);haptic(10,.5)}d.v=0}
-    if(d.a>d.max){d.a=d.max;if(d.v>1.5){snd('stop',onTurn.p,.6);haptic(10,.5)}d.v=0}
+    /* p157: the end stop clicks once, when the dial arrives. Held past the end it rests against the stop in silence
+       (it used to re-hit the stop every frame, a rattling loop of clicks) */
+    const edge=d.a<=d.min?-1:d.a>=d.max?1:0;
+    if(edge){d.a=edge<0?d.min:d.max;if(d.edge!==edge&&d.edge!=null){snd('stop',onTurn.p,Math.min(.6,.25+Math.abs(d.v)*.05));haptic(10,.5)}d.edge=edge;d.v=0}
+    else if(d.a>d.min+.08&&d.a<d.max-.08)d.edge=0;else if(d.edge==null)d.edge=0;
   }
-  const notch=Math.round(d.a);
+  if(d.wt!=null&&!d.drag&&performance.now()-d.wtT>700)d.wt=null;
+  /* hysteresis: a notch only changes once the dial is well past halfway, so it can't chatter between two */
+  const notch=d.notch==null||Math.abs(d.a-d.notch)>.62?Math.round(d.a):d.notch;
   if(notch!==d.notch){if(d.notch!=null){snd('detent',onTurn.p,Math.min(1,.5+Math.abs(d.v)*.08));haptic(5,.3)}d.notch=notch;d.set(+(notch*d.step).toFixed(2))}
 }
-/* slider: static friction until you push past breakaway, gentle lag while moving, a centre notch, hard end stops */
+/* p157: the volume fader has weight. It trails your hand through a heavy, well-damped spring and needs a push to break away.
+   Three detents (bottom, halfway, top) pull it in magnetically over a short range, hold it, and take a firmer push to leave */
+const SL_DET=[0,.5,1],SL_R=.07;
+const slNear=p=>SL_DET.reduce((b,d)=>Math.abs(p-d)<Math.abs(p-b)?d:b,0);
 function stepSlider(s,dt){
+  const near=slNear(s.p),dd=s.p-near,seated=Math.abs(dd)<.01;
   if(s.drag){
     const gap=s.t-s.p;
-    if(s.stuck&&Math.abs(gap)<.018){/* holding still */}
-    else{s.stuck=false;s.v+=(gap*520-s.v*34)*dt}
-  }else{
-    const gap=vol-s.p;s.v+=(gap*260-s.v*26)*dt;
-  }
-  if(Math.abs(s.p-.5)<.03)s.v+=-(s.p-.5)*(s.drag?90:160)*dt;
+    const pulled=!seated&&Math.abs(dd)<SL_R*.7;   /* inside a magnet's reach friction gives way: the notch finishes the move */
+    if(s.stuck&&!pulled&&Math.abs(gap)<(seated?.065:.022)){s.v=0}   /* holding: friction, or a detent holding on, stops it dead */
+    else{s.stuck=false;s.v+=(gap*300-s.v*30)*dt}
+    /* the magnet: strongest right at the notch, gone at SL_R */
+    if(Math.abs(dd)<SL_R&&Math.abs(dd)>.0005){const k=1-Math.abs(dd)/SL_R;s.v+=-Math.sign(dd)*k*k*9*dt}
+  }else{const gap=vol-s.p;s.v+=(gap*200-s.v*24)*dt}
+  if(Math.abs(dd)<.02)s.v*=Math.max(0,1-dt*14);   /* settles into a notch without ringing */
   s.p+=s.v*dt;
-  if(s.p<=0||s.p>=1){const edge=s.p<=0?-1:1;s.p=Math.min(1,Math.max(0,s.p));if(Math.abs(s.v)>.4&&s.wasEdge!==edge){snd('stop',slTop,.7);haptic(12,.6)}s.wasEdge=edge;s.v=0}else s.wasEdge=0;
-  const tick=Math.round(s.p*20);if(tick!==s.lastTick){s.lastTick=tick;snd(tick===10?'detent':'tick',slTop,.6);haptic(3,.15)}
-  if(s.drag&&!s.stuck){window.setVol?.(s.p)}
+  if(s.p<=0||s.p>=1){const edge=s.p<=0?-1:1;s.p=Math.min(1,Math.max(0,s.p));if(Math.abs(s.v)>.3&&s.wasEdge!==edge){snd('stop',slTop,.7);haptic(12,.6)}s.wasEdge=edge;s.v=0}else if(s.p>.02&&s.p<.98)s.wasEdge=0;
+  /* seating into the halfway notch is felt: a firmer click than the ticks */
+  const inMid=Math.abs(s.p-.5)<.006;if(inMid&&!s.inMid&&s.drag){snd('detent',slTop,.9);haptic(10,.45)}s.inMid=inMid;
+  const tick=Math.round(s.p*20);if(tick!==s.lastTick){s.lastTick=tick;if(tick!==10&&tick!==0&&tick!==20&&s.drag){snd('tick',slTop,.35);haptic(3,.15)}}
+  if(s.drag){const v=Math.abs(s.p-slNear(s.p))<.01?slNear(s.p):s.p;if(Math.abs(v-vol)>.0005)window.setVol?.(v)}   /* seated means exactly 0, half or full */
   if(Math.abs(s.v)<.02&&s.drag)s.stuck=true;
 }
 
 /* ---------- picking + input ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-const pickables=[];deck.traverse(o=>{if(o.isMesh&&o.userData.ctrl)pickables.push(o)});
+/* p157: decorative hardware (screws, collars, the bearing block) is not a control: no pointer, no press. Clicks fall through to what is behind */
+const pickables=[];deck.traverse(o=>{if(o.isMesh&&o.userData.ctrl&&o.name!=='decor')pickables.push(o)});
 function pick(e){const r=cv.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(pickables,false)[0];return h?h.object.userData.ctrl:null}
 const toScreen=v=>{const p=v.clone().project(cam),r=cv.getBoundingClientRect();return{x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height}};
 let act=null;
 cv.addEventListener('pointerdown',e=>{
   const c=pick(e);if(!c)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
-  if(window.lastPtr!==undefined)window.lastPtr=e.pointerType;
-  act={c,y0:e.clientY,x0:e.clientX,t0:performance.now()};
+  if(window.lastPtr!==undefined)window.lastPtr=e.pointerType;inputType=e.pointerType||'mouse';
+  /* a fingertip is coarse and a pen is between: they travel further per notch than a mouse */
+  act={c,y0:e.clientY,x0:e.clientX,t0:performance.now(),k:inputType==='touch'?1.8:inputType==='pen'?1.3:1};
   if(keys[c])keyDown(c,e);
   else if(c==='as'||c==='cw'||c==='speed'){const d=S[c];d.drag=true;d.t0=d.a;d.t=d.a;snd('grab',c==='as'?asP:c==='speed'?spP:PV,.6)}
   else if(c==='slider'){const s=S.sl;s.drag=true;s.stuck=true;s.t=s.p;snd('grab',slTop,.6);sliderFrom(e)}
@@ -556,17 +560,24 @@ function sliderFrom(e){const a=toScreen(new THREE.Vector3(slBot.x,.15,slBot.z)),
 let hoverE=null,hoverQ=false;
 cv.addEventListener('pointermove',e=>{
   if(!act){hoverE=e;if(!hoverQ){hoverQ=true;requestAnimationFrame(()=>{hoverQ=false;if(act)return;const c=pick(hoverE);cv.style.cursor=c?(c==='slider'?'grab':c==='as'||c==='cw'||c==='speed'?'ns-resize':'pointer'):'default'})}return}
-  if(act.c==='as'||act.c==='cw'||act.c==='speed'){const d=S[act.c];d.t=d.t0+(act.y0-e.clientY)/d.px}
+  if(act.c==='as'||act.c==='cw'||act.c==='speed'){const d=S[act.c];d.t=Math.max(d.min-.35,Math.min(d.max+.35,d.t0+(act.y0-e.clientY)/(d.px*act.k)))}
   else if(act.c==='slider'){cv.style.cursor='grabbing';sliderFrom(e)}
 });
 const end=e=>{if(!act)return;const c=act.c;
   if(keys[c])keyUp(c);
   else if(c==='as'||c==='cw'||c==='speed'){S[c].drag=false}
-  else if(c==='slider'){S.sl.drag=false;S.sl.stuck=true}
+  else if(c==='slider'){const sl=S.sl;sl.drag=false;sl.stuck=true;const n=slNear(sl.p);if(Math.abs(sl.p-n)<SL_R*.6)window.setVol?.(n)}   /* let go near a detent and it pulls in */
   act=null;cv.style.cursor='default'};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+/* p157: wheel and trackpad. Scroll is gathered and spent one notch per step (a mouse wheel click, or a trackpad's worth of
+   travel), so a trackpad's stream of tiny deltas can't spin a dial or flood it with clicks */
+let wheelAcc=0,wheelC='',wheelT=0;
 cv.addEventListener('wheel',e=>{const c=pick(e);if(c!=='as'&&c!=='cw'&&c!=='slider')return;e.preventDefault();
-  if(c==='slider'){window.setVol?.(vol-Math.sign(e.deltaY)*.05)}else{const d=S[c];d.v+=-Math.sign(e.deltaY)*6}},{passive:false});
+  const now=performance.now();if(c!==wheelC||now-wheelT>400)wheelAcc=0;wheelC=c;wheelT=now;inputType='mouse';
+  wheelAcc+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+  while(Math.abs(wheelAcc)>=60){const dir=-Math.sign(wheelAcc);wheelAcc+=dir*60;
+    if(c==='slider')window.setVol?.(Math.max(0,Math.min(1,Math.round((vol+dir*.05)*20)/20)));
+    else{const d=S[c];d.wt=Math.max(d.min,Math.min(d.max,Math.round(d.wt??d.a)+dir));d.wtT=now}}},{passive:false});
 let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */

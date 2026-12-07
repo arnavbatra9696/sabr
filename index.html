@@ -3699,12 +3699,18 @@ $('#adapter').addEventListener('pointerup',()=>hwSnd('pop'));
 function dial(el,{get,set,step,min,max,px=6,onEnd}){
   let y0=0,v0=0,on=false;
   el.addEventListener('pointerdown',e=>{e.stopPropagation();on=true;y0=e.clientY;v0=get();el.setPointerCapture(e.pointerId);el.classList.add('down');hwSnd('grab')});
+  /* p157: the end stop clicks once on arrival, never again while held there; touch and pen travel further per notch */
+  let edge=0,k=1,acc=0,accT=0;
+  el.addEventListener('pointerdown',e=>{k=e.pointerType==='touch'?1.8:e.pointerType==='pen'?1.3:1},true);
   el.addEventListener('pointermove',e=>{if(!on)return;
-    const v=Math.min(max,Math.max(min,v0+Math.round((y0-e.clientY)/px)*step));
-    if(Math.abs(v-get())>1e-9){set(v);hwSnd('detent');buzz(5)}});
-  const end=()=>{if(!on)return;on=false;el.classList.remove('down');onEnd?.()};
+    const raw=v0+Math.round((y0-e.clientY)/(px*k))*step,v=Math.min(max,Math.max(min,raw));
+    if(Math.abs(v-get())>1e-9){set(v);hwSnd('detent');buzz(5)}
+    const ed=raw>max?1:raw<min?-1:0;if(ed&&ed!==edge){hwSnd('stop',0,.6);buzz(10)}edge=ed});
+  const end=()=>{if(!on)return;on=false;edge=0;el.classList.remove('down');onEnd?.()};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-  el.addEventListener('wheel',e=>{e.preventDefault();const v=Math.min(max,Math.max(min,get()-Math.sign(e.deltaY)*step));if(v!==get()){set(v);hwSnd('detent')}},{passive:false});
+  /* wheel and trackpad: scroll is gathered and spent one notch per step, so a trackpad can't flood it with clicks */
+  el.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-accT>400)acc=0;accT=now;acc+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+    while(Math.abs(acc)>=60){const dir=-Math.sign(acc);acc+=dir*60;const v=Math.min(max,Math.max(min,get()+dir*step));if(v!==get()){set(v);hwSnd('detent')}}},{passive:false});
 }
 /* anti-skate: 0 to 3, in quarter steps */
 let antiSkate=+(ls.get('ftb:as')||2);
