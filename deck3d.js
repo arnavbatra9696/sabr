@@ -195,14 +195,16 @@ const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h)
 /* p123 strobe: the lamp's red light on the band, in world space (the band turns, the light doesn't). Metal shows light only as
    reflection, so a real light source gave a hot spot; this tints the bright band where the lamp reaches, the dot holes stay dark */
 const strobeU={value:0},lampW={value:new THREE.Vector3(99,0,99)};
-function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;
+/* p160: the top view looks straight down the band, so the tint read as a copper wash there; it's softer and tighter in top only */
+const strobeG={value:7},strobeR={value:.45};
+function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;sh.uniforms.uSG=strobeG;sh.uniforms.uSR=strobeR;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/.34)*uStrobe*3.;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe,uSG,uSR;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/uSR)*uStrobe*uSG;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
 const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.36,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.75})));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
 const chamferGeo=new THREE.LatheGeometry([[3.315,.335],[3.373,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
-const lip=mesh(chamferGeo,strobeLit(new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}),.45));platter.add(lip);
+const lip=mesh(chamferGeo,strobeLit(new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}),.6));platter.add(lip);
 const mat=mesh(new THREE.CylinderGeometry(3.32,3.32,.02,512),M.rubber);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
@@ -667,7 +669,8 @@ function frame(now){
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
   lens.material.emissiveIntensity+=((on?1.15:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
-  strobeU.value=lens.material.emissiveIntensity/1.15*.85;spill.material.opacity=strobeU.value*.38;lamp.getWorldPosition(lampW.value);
+  strobeU.value=lens.material.emissiveIntensity/1.15*.85;{const tp=rig()==='top',e=Math.min(1,dt*6);strobeG.value+=((tp?2.2:7)-strobeG.value)*e;strobeR.value+=((tp?.28:.45)-strobeR.value)*e;
+   spill.material.opacity=strobeU.value*(tp?.38:.5)}lamp.getWorldPosition(lampW.value);
   leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
