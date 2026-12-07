@@ -363,6 +363,21 @@ const cant=mesh(new THREE.CylinderGeometry(.005,.008,.08,10),M.chrome);cant.posi
 const tip=mesh(new THREE.ConeGeometry(.008,.024,8),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.6,ior:2.4,thickness:.01}));tip.position.set(.175,-.228,0);tip.rotation.z=Math.PI;hs.add(tip);
 tag(armPitch,'arm');tag(cwGroup,'cw');
 shadowy(armPitch);
+/* p158: needle state, shown where you're already looking, in the album's accent.
+   Down: a small lit contact point where the stylus meets the groove, its halo breathing while the record turns.
+   Up: the point opens into a dashed ring on the record under the stylus (where it will land), joined to the stylus by a hairline,
+   so the gap reads as a gap. Only over the record; hidden when parked or mid-flip */
+const mkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{c:{value:new THREE.Color('#c4702a')},down:{value:0},pulse:{value:0}},
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform vec3 c;uniform float down,pulse;varying vec2 vU;void main(){vec2 q=(vU-.5)*2.;float r=length(q);
+    float dot_=1.-smoothstep(.028,.05,r),halo=exp(-r*r*7.)*(.26+.12*pulse);
+    float seg=step(.38,fract(atan(q.y,q.x)/6.2832*12.)),ring=(1.-smoothstep(.008,.036,abs(r-.235)))*seg;
+    vec3 col=c*((dot_*1.7+halo)*down+ring*.95*(1.-down));if(max(col.r,max(col.g,col.b))<.002)discard;gl_FragColor=vec4(col,1.);}`});
+const needleMk=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),mkMat);needleMk.rotation.x=-Math.PI/2;needleMk.renderOrder=3;needleMk.visible=false;scene.add(needleMk);
+const needleLine=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,1,8),new THREE.MeshBasicMaterial({color:0xc4702a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+needleLine.renderOrder=3;needleLine.visible=false;scene.add(needleLine);
+const tipW=new THREE.Vector3(),rcW=new THREE.Vector3();
 // arm rest with its clip
 /* p124: under the tube, which runs .30 to the outside of the arm line at this point of the S */
 const restP=new THREE.Vector3(PV.x+2.75*Math.cos(REST*deg)+.30*Math.sin(REST*deg),0,PV.z+2.75*Math.sin(REST*deg)-.30*Math.cos(REST*deg));
@@ -673,7 +688,17 @@ function frame(now){
   // tonearm
   const wob=(1-lift)*sp*.16*Math.sin(recAngle*deg);
   armYaw.rotation.y=-(armPhi+wob)*deg;
-  armPitch.rotation.z=lift*.043+(1-lift)*sp*.0008*Math.sin(recAngle*deg*2);
+  /* p158: a clearer lift over the record (.056, was .043); at the rest it stays at .043 so the tube still lies in the cradle */
+  const awayRest=Math.max(0,Math.min(1,(Math.abs(armPhi-REST)-1)/6));
+  armPitch.rotation.z=lift*(.043+.013*awayRest)+(1-lift)*sp*.0008*Math.sin(recAngle*deg*2);
+  /* p158: needle-state marker follows the stylus */
+  {armYaw.updateMatrixWorld(true);tip.getWorldPosition(tipW);recGroup.getWorldPosition(rcW);
+   const over=flipT<0&&Math.hypot(tipW.x-rcW.x,tipW.z-rcW.z)<3.28*PS;needleMk.visible=over;needleLine.visible=false;
+   if(over){const sy=rcW.y+.0125,dn=Math.max(0,Math.min(1,1-lift)),gap=Math.max(0,tipW.y-sy);
+     mkMat.uniforms.c.value.copy(playedMat.uniforms.c.value);mkMat.uniforms.down.value=dn;
+     mkMat.uniforms.pulse.value=sp>.5?.5+.5*Math.sin(performance.now()/1000*Math.PI*1.2):0;
+     needleMk.position.set(tipW.x,sy,tipW.z);
+     if(gap>.02&&dn<.95){needleLine.visible=true;needleLine.scale.y=gap;needleLine.position.set(tipW.x,sy+gap/2,tipW.z);needleLine.material.color.copy(playedMat.uniforms.c.value);needleLine.material.opacity=(1-dn)*.55}}}
   cwRing.rotation.x=(cwG||0)*Math.PI*.5;
   // arm-rest clip swings shut when the arm is parked
   const parked=lift>.9&&Math.abs(armPhi-REST)<1.5;clipA+=((parked?1:0)-clipA)*Math.min(1,dt*6);clip.rotation.x=(1-clipA)*-1.2;
