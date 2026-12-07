@@ -4443,7 +4443,7 @@ document.getElementById('heroGo').onclick=()=>{if(scrollLocked())return toast('H
 /* ---------- p94: the orb behind the deck ---------- */
 const orb=(()=>{
   const el=$('#ambient'),ow=el.querySelector('.ow'),rm=matchMedia('(prefers-reduced-motion: reduce)');
-  let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,env=0,lastBeat=-1,raf=0;
+  let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,env=0,envV=0,lastBeat=-1,raf=0;
   /* four colours from the cover: hue buckets weighted by saturation x brightness, lifted so they glow on black */
   function palette(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
       const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,36,36);
@@ -4472,15 +4472,15 @@ const orb=(()=>{
         target=Math.exp(-(t-b0)*7)*(.45+.55*cf)*lv}
       else target=.5+.5*Math.sin(performance.now()/1000*Math.PI*2/7);   /* no beat data: a slow breath, not a fake beat */
     }
-    /* p155: with beat sync on, each hit lands harder and falls away faster, so the music shows in the glow's movement.
-       Swing, not strength: the light dips between hits about as much as it rises on them, so the average stays put */
+    /* p159: the glow moves like a sprung mass, not a meter. Each beat is a force on a spring (stiffness 220, damping ratio .45):
+       the light swells just after the hit, carries through, eases a touch past rest and settles, so one pulse flows into the next.
+       With beat sync on the swing is a middle ground: about 4.7% in size, brightness .75 to 1.35 around an unchanged mean */
     const L=liveOn&&det.ready(performance.now());
-    env+=(target-env)*(1-Math.exp(-dt*(target>env?(L?48:32):(L?13:9))));   /* time-based: same feel at any frame rate */
+    {const k=220,c=2*.45*Math.sqrt(k),n=4,h=dt/n;for(let i=0;i<n;i++){envV+=(k*(target-env)-c*envV)*h;env+=envV*h}}
     if(window.__orbLog)__orbLog.push([+(t%.5).toFixed(3),+target.toFixed(3),+env.toFixed(3)]);
-    /* a live beat's envelope averages about .31 at 120 BPM, so brightness .69 + env keeps the mean at 1 */
-    ow.style.filter=L?'brightness('+(.69+env).toFixed(3)+')':'';
-    if(mode==='edge'){ow.style.transform='';ow.style.opacity=(.82+env*.18).toFixed(3)}   /* edges breathe in brightness, not size */
-    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*(L?.09:.04)).toFixed(4)+')'}
+    ow.style.filter=L?'brightness('+Math.max(.6,1+(env-.24)*.9).toFixed(3)+')':'';
+    if(mode==='edge'){ow.style.transform='';ow.style.opacity=Math.min(1,.82+env*.18).toFixed(3)}   /* edges breathe in brightness, not size */
+    else{ow.style.opacity='';ow.style.transform='scale('+(1+env*(L?.075:.04)).toFixed(4)+')'}
   }
   raf=requestAnimationFrame(frame);
   /* which glow: the orb behind the deck, the edges of the screen, or none */
