@@ -4477,7 +4477,7 @@ const orb=(()=>{
   const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,flow:0,ringA:0,ringG:9,kicks:[],lastRing:0};
   function pulse(s,now){S.kicks.push([now,s]);if(S.kicks.length>3)S.kicks.shift();
     if(s>.86&&now-S.lastRing>1700){S.lastRing=now;ring(.38)}}
-  function ring(a){S.ringA=a;S.ringG=0}
+  function ring(a){S.ringA=a*.6;S.ringG=0}
   /* four colours from the cover: hue buckets weighted by saturation x brightness, lifted so they glow on black */
   function palette(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
       const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,36,36);
@@ -4520,17 +4520,17 @@ void main(){
   float o1=t*.11,o2=t*.083+2.1,o3=t*.067+4.2,o4=t*.095+5.3;
   vec3 col=vec3(0.);
   if(MODE<.5){
-    float sp=.42*(1.+.1*K);
+    float sp=.36*(1.+.05*K);
     col+=C1*exp(-pow(length(qw-sp*vec2(cos(o1),sin(o1*1.3))),2.)*7.);
     col+=C2*exp(-pow(length(qw-sp*vec2(cos(o2*1.2),sin(o2))),2.)*7.5);
     col+=C3*exp(-pow(length(qw-sp*vec2(cos(o3),sin(o3*.8))),2.)*8.)*.95;
     col+=C4*exp(-pow(length(qw-.6*sp*vec2(cos(o4*.9),sin(o4))),2.)*8.)*.8;
-    float rad=.66*(1.+.07*K+.04*E),rr=r_(p)*(1.+.3*(f-.5));
+    float rad=.62*(1.+.04*K+.02*E),rr=r_(p)*(1.+.3*(f-.5));
     float env=exp(-pow(rr/rad,2.2)*1.3);
-    col*=env*(.62+.76*smoothstep(.2,.8,f));
+    col*=env*(.7+.5*smoothstep(.2,.8,f))*smoothstep(.98,.42,length(p));
     float rp=rad*(.45+RG*1.15),rw=.04+.1*RG,rr2=length(p)*(1.+.16*(w.x-.5));
-    col+=(C1+C3)*.5*RA*exp(-RG*2.4)*exp(-pow((rr2-rp)/rw,2.))*.55;
-    col+=(col+.04)*K*exp(-dot(p,p)*3.5)*.9;
+    col+=(C1+C3)*.5*RA*exp(-RG*2.4)*exp(-pow((rr2-rp)/rw,2.))*.22*smoothstep(.95,.5,length(p));
+    col+=col*K*.55;
   }else{
     float ax=R.x/R.y;
     col+=C1*exp(-pow(length(qw-vec2(-ax,1.)+.12*vec2(sin(o1),cos(o1))),2.)*1.5);
@@ -4540,11 +4540,11 @@ void main(){
     float d=length(p*vec2(.92,1.))+.24*(f-.5);
     float m=smoothstep(.62-.12*K-.05*E,1.45,d);m*=m;
     col*=m*(.65+.7*smoothstep(.2,.8,f))*1.1;
-    col+=(C1+C2+C3+C4)*.25*RA*exp(-RG*2.4)*exp(-pow((d-(1.3-RG*.55))/(.06+.1*RG),2.))*.5;
+    col+=(C1+C2+C3+C4)*.25*RA*exp(-RG*2.4)*exp(-pow((d-(1.3-RG*.55))/(.06+.1*RG),2.))*.2;
   }
-  float lum=GAIN*(.75+.35*E+.8*K);
+  float lum=GAIN*(.8+.25*E+.45*K);
   float g=n(q*34.+vec2(T*3.1,-T*2.3));
-  lum*=1.+H*.32*(g-.5);
+  lum*=1.+H*.15*(g-.5);
   /* soft shoulder: bright overlaps roll off instead of clipping */
   vec3 o=1.-exp(-col*lum*1.7);
   o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.6/255.);
