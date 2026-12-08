@@ -58,14 +58,19 @@ const rimL=new THREE.DirectionalLight(0xdfe7ff,.55);rimL.position.set(3,4,-10);s
 /* p113: a pool of light on the floor, like a product shot on a dark sweep. Without it the floor is as dark as the shadows and the deck looks pasted on */
 const pool=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256);
   g.addColorStop(0,'rgba(60,53,44,.42)');g.addColorStop(.45,'rgba(44,39,33,.24)');g.addColorStop(.8,'rgba(28,25,22,.06)');g.addColorStop(1,'rgba(20,18,16,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  /* p177: additive, so it only ever adds light. As a normal blend it laid a grey-brown film over the glow behind the canvas */
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   m.rotation.x=-Math.PI/2;m.position.set(-.3,-.985,.2);m.renderOrder=-2;return m})();scene.add(pool);
 /* a wide, very soft drop shadow, thrown away from the key light (which sits front-left, high) */
-const drop=(()=>{const c=document.createElement('canvas');c.width=512;c.height=420;const x=c.getContext('2d');x.filter='blur(42px)';x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.roundRect(80,70,352,280,60);x.fill();
-  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(11.9,10.2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.6,depthWrite:false,color:0}));
-  m.rotation.x=-Math.PI/2;m.position.set(.55,-.98,-.45);m.renderOrder=-1;return m})();scene.add(drop);
+/* p177: pulled in under the deck and feathered wider. Offset .55/.45 it showed as a dark band down the right and back edges over the glow */
+const drop=(()=>{const c=document.createElement('canvas');c.width=640;c.height=540;const x=c.getContext('2d');x.filter='blur(64px)';x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.roundRect(144,130,352,280,70);x.fill();
+  const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(14.9,13.1),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.5,depthWrite:false,color:0}));
+  m.rotation.x=-Math.PI/2;m.position.set(.22,-.98,-.15);m.renderOrder=-1;return m})();scene.add(drop);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.42}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.98;ground.receiveShadow=true;scene.add(ground);
+/* p177: the key light's own shadow on the floor has a crisp edge that read as a hard dark band beside the deck over the glow; the
+   feathered drop and the contact shadow ground the deck on their own, so the floor no longer takes the shadow map */
+ground.visible=false;
 /* a baked contact shadow: the dark band right under the plinth that a shadow map is too soft to draw */
 const contact=(()=>{const c=document.createElement('canvas');c.width=512;c.height=400;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,40,420,320,30);x.fill();
   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(11.7,9.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,color:0}));
