@@ -4488,14 +4488,16 @@ const orb=(()=>{
   const el=$('#ambient'),ow=el.querySelector('.ow'),rm=matchMedia('(prefers-reduced-motion: reduce)');
   let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,lastBeat=-1,raf=0;
   /* live signal, shared by the audio tick and the frame. x/v: the spring that is the light's swell */
-  const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,x:0,v:0,n:0,ringA:0,ringG:9,kicks:[],A:0,F:0,fv:0,P:0,st:0};   /* A: the inhale before a strike; F, P: smoke and dust answering the strike late (follow-through); st: smoke time */
-  /* p163: half time. Only every second beat strikes the light, so it moves at half the song's pace.
-     The strike is an impulse on a damped spring (damping ratio .5) tuned to the half-time period: the glow swells,
-     overshoots a touch below rest and settles before the next strike, like a mass on a spring rather than a meter */
-  function pulse(s,now){S.kicks.push([now,s]);if(S.kicks.length>4)S.kicks.shift();S.n++;if(S.n%2)return;
-    const w=spring().w;S.v+=s*w/.6}
+  const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,x:0,v:0,n:0,ringA:0,ringG:9,kicks:[],A:0,F:0,fv:0,P:0,st:0,T:0};   /* A: the inhale before a strike; F, P: smoke and dust answering the strike late (follow-through); st: smoke time */
+  /* p171: half time, with the timing of a struck thing. Only every second beat strikes the light (with beat sync, the one
+     carrying the kick, so it lands on 1 and 3, not 2 and 4). A strike sets a target the light springs up to fast (about
+     100 ms, a 4% overshoot) and then lets go slowly, the release lasting about 40% of the half-time beat: quick attack,
+     long decay, the way a drum or a lamp behaves. Nothing dips below rest after a strike, so there's no dark flicker */
+  function pulse(s,now,strike){S.kicks.push([now,s]);if(S.kicks.length>4)S.kicks.shift();S.n++;
+    if(strike===undefined?S.n%2:!strike)return;
+    S.T=Math.min(1.15,Math.max(S.T,s*1.05))}
   function ring(a){S.ringA=a*.5;S.ringG=0}
-  function spring(){const P=liveOn?det.period(performance.now()):0,Ph=P?2*P:1.1;return{w:2*Math.PI/(.8*Ph),z:.5}}
+  function release(){const P=liveOn?det.period(performance.now()):0;return .42*(P?2*P:1.1)}
 
   /* p163: one colour, the page accent (the record ring and the lyric highlight), read from --accent so they always match.
      The shader grades it by light intensity: a pale tint at the brightest core, the accent through the body, a deep shade
@@ -4518,8 +4520,10 @@ const orb=(()=>{
   function layout(m,ax){
     /* five numbers an orb: x, y, radius, and its stretch along x and y (1,1 is round) */
     if(m!=='edge')return[-.2,.12,.46,1,1, .22,.08,.44,1,1, -.1,-.2,.4,1,1, .14,-.2,.36,1,1];
-    const ox=ax+.08,oy=1.08,r=.78;
-    return[-ox,oy,r,1,1, ox,oy,r,1,1, ox,-oy,r,1,1, -ox,-oy,r,1,1]}
+    /* p171: the corner clouds are ellipses in the screen's own proportions, so the light reaches as far along the long
+       edges as the short ones and the frame glows evenly */
+    const ox=ax+.08,oy=1.08,r=.78,ex=1.36,ey=.88;
+    return[-ox,oy,r,ex,ey, ox,oy,r,ex,ey, ox,-oy,r,ex,ey, -ox,-oy,r,ex,ey]}
 
   /* p164: variety round the accent. Each orb takes the accent turned a little round the colour wheel (up to ~20 degrees either
      way) and a touch lighter or deeper, in a fixed pattern so neighbours differ; the shader blends them where they overlap */
@@ -4625,7 +4629,7 @@ void main(){
       lost:()=>gl.isContextLost(),cv};
   }catch(e){console.warn('glow gl',e);return null}})();
 
-  let wasPlay=false,offered='';
+  let wasPlay=false,offered='',dkT=0;const FIT=3.82;   /* box size over record radius, matched to the flat view */
   function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastF)/1000);lastF=now;
     if(document.hidden||$('#player').hidden||!document.body.classList.contains('focus')||mode==='off')return;
     if((album?.cover||'')!==src)setCover(album?.cover||'');
@@ -4647,9 +4651,10 @@ void main(){
     }
     /* energy rises and falls slowly, so loud passages lift the glow without flicker */
     S.E+=(eT-S.E)*(1-Math.exp(-dt/(eT>S.E?.25:.9)));S.H+=(hT-S.H)*(1-Math.exp(-dt/(hT>S.H?.03:.18)));
-    /* the spring, integrated in small steps (semi-implicit Euler stays stable at any frame rate) */
-    if(rm.matches){S.x=S.v=0}else{const{w,z}=spring(),n=6,h=dt/n;for(let i=0;i<n;i++){S.v+=(-w*w*S.x-2*z*w*S.v)*h;S.x+=S.v*h}}
-    if(!playing)S.v*=Math.exp(-dt*3);
+    /* the strike envelope: the target lets go slowly, the light follows it on a stiff, nearly critically damped spring
+       (semi-implicit Euler in small steps stays stable at any frame rate) */
+    if(rm.matches){S.x=S.v=S.T=0}else{S.T*=Math.exp(-dt/release());if(!playing)S.T*=Math.exp(-dt*3);
+      const w=2*Math.PI/.34,z=.72,n=6,h=dt/n;for(let i=0;i<n;i++){S.v+=(w*w*(S.T-S.x)-2*z*w*S.v)*h;S.x+=S.v*h}}
     S.K=Math.max(-.3,Math.min(1.2,S.x));if(Math.abs(S.K)<.0005&&Math.abs(S.v)<.001)S.K=0;
     S.ringG+=dt;if(S.ringG>4)S.ringA=0;
     {const a=1-Math.exp(-dt/.8);for(let i=0;i<3;i++)acc[i]+=(accTo[i]-acc[i])*a}
@@ -4664,7 +4669,14 @@ void main(){
     /* anticipation: about 150 ms before a beat that will strike, the light draws in a touch, then the strike lands */
     {let u=-1;if(playing&&!rm.matches){if(liveOn)u=det.until(performance.now());
         else if(beats&&beats[bi+1])u=(beats[bi+1][0]-est())*1000}
-      const strikes=(S.n+1)%2===0,aT=u>0&&u<150&&strikes?-.07*(1-u/150):0;S.A+=(aT-S.A)*(1-Math.exp(-dt/.04))}
+      const strikes=liveOn&&det.locked?det.nextStrike():(S.n+1)%2===0,aT=u>0&&u<150&&strikes?-.07*(1-u/150):0;S.A+=(aT-S.A)*(1-Math.exp(-dt/.04))}
+    /* p171: orb mode sits behind the record in every view (flat, 3D, iso, with lyrics open): the deck reports where its
+       record is on screen and how tilted it looks, and the glow takes that centre and a matching size and squash. The
+       CSS transition on translate and scale eases it there */
+    if(mode!=='edge'&&now-dkT>120){dkT=now;const d=window.deckRect?.();
+      if(d&&d.r>20&&d.r<innerWidth*.6&&d.ry>10&&d.cx>0&&d.cx<innerWidth&&d.cy>0&&d.cy<innerHeight){const os=el.offsetWidth||1,sx=d.r*FIT/os,sy=(d.r*.35+d.ry*.65)*FIT/os;
+        el.style.translate=(d.cx-innerWidth/2).toFixed(1)+'px '+(d.cy-innerHeight/2).toFixed(1)+'px';el.style.scale=sx.toFixed(3)+' '+sy.toFixed(3)}}
+    else if(mode==='edge'&&el.style.scale){el.style.translate=el.style.scale=''}
     if(G&&!G.lost()){G.draw(now,mode,playing);return}
     /* fallback: the blobs */
     ow.style.filter='brightness('+(1+S.K*.4+(S.E-.4)*.3).toFixed(3)+')';
@@ -4687,10 +4699,12 @@ void main(){
                  and a beat it already fired isn't fired twice. 3 s without a hit drops the lock, so quiet parts stay quiet */
   let LEAD=38;
   function beatDet(){
-    let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false;
+    let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false,bk=0;
+    /* which of each pair of beats carries the kick: bass flux heard on each, slowly forgotten; the stronger one strikes */
+    let kpar=0;const kA=[0,0],kp=()=>kpar;   /* it only switches when the other beat is clearly stronger, so near-equal kick and snare can't make it flip every beat */
     const prevB=new Float32Array(8),prevM=new Float32Array(64),NE=600,env=new Float32Array(NE),xs=new Float32Array(NE);
     let wi=0,filled=0,acT=0,slot0=-1,Pq=0,cand=0,candN=0,conf=0;const dtAvg=10;
-    function tempo(){const n=Math.min(filled,NE);if(n<250)return;let m=0;
+    function tempo(){const n=Math.min(filled,NE);if(n<200)return;let m=0;
       for(let i=0;i<n;i++){const v=env[(wi-n+i+NE)%NE];xs[i]=v;m+=v}m/=n;for(let i=0;i<n;i++)xs[i]-=m;
       const ac=l=>{let s=0;for(let i=l;i<n;i++)s+=xs[i]*xs[i-l];return s/(n-l)};
       const r0=ac(0);if(r0<=1e-9)return;
@@ -4705,7 +4719,7 @@ void main(){
       else{cand=P;candN=1}}
     return{
       feed(bass,nb,mid,nm,e,now){
-        let fb=0,fm=0;for(let i=0;i<nb;i++){const d=bass[i]-prevB[i];if(d>0)fb+=d;prevB[i]=bass[i]}
+        let fb=0,fm=0,fk=0;for(let i=0;i<nb;i++){const d=bass[i]-prevB[i];if(d>0){fb+=d;if(i<2)fk+=d}prevB[i]=bass[i]}   /* fk: the lowest two bins (~47-140 Hz), where a kick lives and a snare mostly doesn't */
         for(let i=0;i<nm;i++){const d=mid[i]-prevM[i];if(d>0)fm+=d;prevM[i]=mid[i]}
         const flux=fb/nb*4+fm/nm*1.5;
         /* the tempo curve sits on an exact 10 ms grid by timestamp, so timer jitter can't stretch the measured tempo */
@@ -4718,13 +4732,15 @@ void main(){
         sAvg+=(s-sAvg)*.25;
         const p=now-lastReal<3000?Pq:0;
         if(p&&locked){const pm=p*1000,k=Math.round((now-ph)/pm),bt=ph+k*pm,err=now-bt;
-          if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){pulse(s,now);fired=bt-LEAD}}
-          else pulse(s*.6,now)}
+          if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){bk++;pulse(s,now,(bk&1)===kp());fired=bt-LEAD}
+            kA[0]*=.9;kA[1]*=.9;kA[bk&1]+=fk;if(kA[1-kpar]>kA[kpar]*1.3+.02)kpar=1-kpar}
+          else pulse(s*.6,now,false)}
         else{pulse(s,now);ph=now;fired=now}
-        if(p&&!locked){locked=true;ph=now;fired=now;if(!everLocked){everLocked=true;ring(1)}}},
+        if(p&&!locked){locked=true;ph=now;fired=now;bk=0;kA[0]=kA[1]=0;kpar=0;if(!everLocked){everLocked=true;ring(1)}}},
       predict(now){const p=Pq;if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
         const pm=p*1000;let next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;
-        if(now>=next-LEAD&&now<next+pm*.3){pulse(sAvg*.92,now);fired=next-LEAD}},
+        if(now>=next-LEAD&&now<next+pm*.3){bk++;pulse(sAvg*.92,now,(bk&1)===kp());fired=next-LEAD}},
+      nextStrike(){return ((bk+1)&1)===kp()},
       until(now){if(!locked||!Pq)return -1;const pm=Pq*1000;const next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;return next-LEAD-now},   /* ms until the next predicted beat fires */
       period(now){return now-lastReal<3000?Pq:0},
       ready(now){return locked&&this.period(now)>0},
