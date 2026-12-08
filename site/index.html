@@ -4067,16 +4067,25 @@ addEventListener('keydown',e=>{
 
 /* ---------- accent color from the cover ---------- */
 function accentFrom(src){
+  /* p168: the accent is the cover's most present real colour, not the average of every pixel (an average of red and blue is a
+     muddy purple, and the hue of a near-grey average is noise). Pixels vote into 15-degree hue buckets, weighted by how
+     saturated and how lit they are; the heaviest bucket wins. A cover with almost no colour keeps the house amber */
   if(!src)return;
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{try{
-    const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,16,16);
-    const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,n=0;
-    for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);const w=1+(mx-mn)/40;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
-    r/=n;g/=n;b/=n;
-    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);const l=(mx+mn)/510,s=mx===mn?0:(mx-mn)/(255-Math.abs(mx+mn-255));
-    let h=0;if(mx!==mn){const dd=mx-mn;h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360}
-    document.documentElement.style.setProperty('--accent',`hsl(${h|0},${Math.round(Math.min(1,Math.max(.45,s))*100)}%,${Math.round(Math.min(.66,Math.max(.52,l+.2))*100)}%)`);
+    const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,N,N);
+    const d=x.getImageData(0,0,N,N).data,B=Array.from({length:24},()=>({w:0,r:0,g:0,b:0}));let tot=0;
+    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,sat=mx?(mx-mn)/mx:0;
+      if(v<.12||sat<.12)continue;
+      let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;
+      const w=sat*sat*sat*(.35+v),k=B[Math.floor(h/15)%24];k.w+=w;k.r+=r*w;k.g+=g*w;k.b+=b*w;tot+=w}
+    let best=null;B.forEach((k,i)=>{const n=k.w+.5*(B[(i+23)%24].w+B[(i+1)%24].w);if(k.w&&(!best||n>best.n))best={n,k}});   /* a bucket's neighbours count half, so a colour split across a boundary still wins */
+    let col='#c4702a';
+    if(best&&tot>N*N*.012){const k=best.k,r=k.r/k.w,g=k.g/k.w,b=k.b/k.w,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;
+      let h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360;
+      const l=(mx+mn)/510,s=dd/(255-Math.abs(mx+mn-255));
+      col='hsl('+Math.round(h)+','+Math.round(Math.min(.85,Math.max(.5,s))*100)+'%,'+Math.round(Math.min(.68,Math.max(.56,l+.12))*100)+'%)'}
+    document.documentElement.style.setProperty('--accent',col);
   }catch{}};
   img.src=src;
 }
@@ -4477,7 +4486,7 @@ const orb=(()=>{
   const el=$('#ambient'),ow=el.querySelector('.ow'),rm=matchMedia('(prefers-reduced-motion: reduce)');
   let lastF=performance.now(),src='',tid='',beats=null,loud=null,noAna=ss.get?.('ftb:noAna')==='1',bi=0,lastBeat=-1,raf=0;
   /* live signal, shared by the audio tick and the frame. x/v: the spring that is the light's swell */
-  const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,x:0,v:0,n:0,ringA:0,ringG:9,kicks:[]};
+  const S={E:0,eT:0,H:0,hT:0,B:0,M:0,K:0,x:0,v:0,n:0,ringA:0,ringG:9,kicks:[],A:0,F:0,fv:0,P:0,st:0};   /* A: the inhale before a strike; F, P: smoke and dust answering the strike late (follow-through); st: smoke time */
   /* p163: half time. Only every second beat strikes the light, so it moves at half the song's pace.
      The strike is an impulse on a damped spring (damping ratio .5) tuned to the half-time period: the glow swells,
      overshoots a touch below rest and settles before the next strike, like a mass on a spring rather than a meter */
@@ -4518,32 +4527,72 @@ const orb=(()=>{
     const H=HUE[m]||HUE.orb,Lt=LIT[m]||LIT.orb;
     for(let i=0;i<n;i++){const hh=(h+H[i%H.length]+360)%360,ll=Math.min(.8,Math.max(.25,l+Lt[i%Lt.length])),c=(1-Math.abs(2*ll-1))*s,x=c*(1-Math.abs((hh/60)%2-1)),m0=ll-c/2;
       const k=Math.floor(hh/60),[R,G,B]=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][k%6];out[i*3]=R+m0;out[i*3+1]=G+m0;out[i*3+2]=B+m0}}
-  /* ---- the GL layer. Gradients only, no noise: a dozen soft radial falloffs is nearly free, and it skips frames that
-     wouldn't change (paused and settled) ---- */
+  /* ---- the GL layer (p169). The orbs are light seen through drifting smoke:
+       smoke     - fbm, domain-warped twice, so it folds and curls like smoke in still air; it thins and thickens the light
+       liquid    - the same warp displaces the orbs' edges a little, so their rims ripple like light through water
+       particles - two layers of dust hanging in the light, lit only where the glow reaches; the near layer is larger,
+                   softer and drifts faster than the far one (parallax gives depth)
+       bloom     - a wide, faint halo of the pale tint round every orb, brightest on the strike
+       aberration- red and blue pulled a hair apart toward the rim, a little more on the strike, like a real lens
+     Disney's principles, applied to light: slow in and slow out and the overshoot are the strike spring; anticipation is a
+     small inhale just before a predicted beat; follow-through and overlapping action are the three layers answering the
+     same strike late and at their own pace (core 0 ms, smoke ~0.35 s, dust ~0.9 s); arcs are the dust riding the smoke's
+     curls, not straight lines; squash and stretch is the swell; secondary action is the dust and the fringes.
+     Reduced motion: the smoke stops, the dust stands still, no swell or fringes; the coloured light stays */
   const G=(()=>{try{
     const cv=document.createElement('canvas');cv.className='og';
     const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
     const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const fs=`precision mediump float;
-uniform vec2 R;uniform float T,K,E,RA,RG,MODE,GAIN,NO;uniform vec3 O[16];uniform vec3 OC[16];uniform vec2 OE[16];
+uniform vec2 R;uniform float T,K,E,RA,RG,MODE,GAIN,NO,ST,SF,PE,CA;uniform vec3 O[16];uniform vec3 OC[16];uniform vec2 OE[16];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*vn(p);p=m*p;a*=.5;}return v/.9375;}
+/* the orbs' light at a point: s is the summed field, c the shade-weighted colour sum, w the wide (bloom) field */
+float F(vec2 q,float sw){float s=0.;for(int i=0;i<16;i++){if(float(i)>=NO)break;vec2 d=(q-O[i].xy)/OE[i];float r=O[i].z*sw;s+=exp(-dot(d,d)/(r*r)*1.6);}return s;}
+float dust(vec2 q,float sc,vec2 drift,vec2 flow,float rad,float dens){
+  vec2 pp=q*sc+drift+flow*sc*.12,id=floor(pp),f=fract(pp)-.5;float r=h(id);if(r>dens)return 0.;
+  vec2 o=(vec2(h(id+1.7),h(id+9.3))-.5)*.6;float d=length(f-o);
+  float tw=.55+.45*sin(ST*2.2+r*40.);
+  return smoothstep(rad,0.,d)*tw;}
 void main(){
   vec2 uv=gl_FragCoord.xy/R,p=(uv-.5)*2.,q=p;q.x*=R.x/R.y;
-  float s=0.,sw=1.+.1*K;
-  vec3 cs=vec3(0.);
-  for(int i=0;i<16;i++){if(float(i)>=NO)break;vec2 d=(q-O[i].xy)/OE[i];float r=O[i].z*sw,g=exp(-dot(d,d)/(r*r)*1.6);s+=g;cs+=OC[i]*g;}
-  vec3 A=cs/max(s,1e-5);   /* each orb carries its own shade of the accent; where they overlap the shades blend */
-  float I=1.-exp(-s*1.1);
-  if(MODE<.5){float lp=length(p);I*=smoothstep(1.,.4,lp);
-    I+=RA*exp(-RG*2.4)*exp(-pow((lp-.62*(.45+RG*1.1))/(.05+.1*RG),2.))*.25*smoothstep(.95,.5,lp);}
-  else I*=1.+.4*RA*exp(-RG*2.4);
-  I=clamp(I*GAIN*(.8+.15*E+.3*K),0.,1.);
+  /* smoke: two passes of domain warping. ST is smoke time; it runs faster for a moment after each strike */
+  vec2 w1=vec2(fbm(q*1.1+vec2(0.,ST*.5)),fbm(q*1.1+vec2(5.2,1.3)-vec2(ST*.4,0.)));
+  vec2 w2=vec2(fbm(q*1.4+1.8*w1+vec2(1.7,9.2)+ST*.3),fbm(q*1.4+1.8*w1+vec2(8.3,2.8)-ST*.25));
+  float sm=fbm(q*1.6+2.2*w2-vec2(0.,ST*.2));
+  /* liquid: the warp nudges where each point samples the orbs, so rims ripple; more just after a strike */
+  vec2 qw=q+(w2-.5)*(.12+.1*SF);
+  float sw=1.+.1*K;
+  vec2 ca=q*CA;   /* aberration grows toward the rim */
+  float sG=F(qw,sw),sR=F(qw+ca,sw),sB=F(qw-ca,sw);
+  vec3 cs=vec3(0.);float sc=0.,wb=0.;
+  for(int i=0;i<16;i++){if(float(i)>=NO)break;vec2 d=(qw-O[i].xy)/OE[i];float r=O[i].z*sw,g=exp(-dot(d,d)/(r*r)*1.6);cs+=OC[i]*g;sc+=g;
+    float rb=r*1.9;wb+=exp(-dot(d,d)/(rb*rb)*1.6);}
+  vec3 A=cs/max(sc,1e-5);   /* each orb carries its own shade of the accent; where they overlap the shades blend */
+  /* smoke thins and thickens the light around its mean, so the average brightness is unchanged */
+  float dn=.55+.9*sm;
+  vec3 I3=1.-exp(-vec3(sR,sG,sB)*1.1*dn);
+  float lp=length(p),vig=1.;
+  if(MODE<.5){vig=smoothstep(1.,.4,lp);I3*=vig;
+    I3+=RA*exp(-RG*2.4)*exp(-pow((lp-.62*(.45+RG*1.1))/(.05+.1*RG),2.))*.25*smoothstep(.95,.5,lp);}
+  else I3*=1.+.4*RA*exp(-RG*2.4);
+  float gk=GAIN*(.8+.15*E+.3*K);
+  I3=clamp(I3*gk,0.,1.);float I=I3.g;
   /* the accent is a light pastel (it has to read as text); dimmed over a dark page a pastel goes grey, so the body uses the
      same hue pushed richer, and only the core gets the pale tint */
   float lA=dot(A,vec3(.2126,.7152,.0722));vec3 As=clamp(mix(vec3(lA),A,1.7),0.,1.);
   vec3 L=mix(A,vec3(1.),.3),D=As*.3;
   vec3 col=mix(D,As,smoothstep(0.,.5,I));col=mix(col,L,smoothstep(.82,1.,I)*.6);
-  vec3 o=col*I+(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.5/255.);
+  vec3 o=col*I3;
+  /* bloom: a faint wide halo of the pale tint, a touch stronger on the strike */
+  o+=L*(1.-exp(-wb*.45))*.07*(.7+.6*max(K,0.))*vig*GAIN;
+  /* dust hanging in the light: only visible where the glow reaches, brighter as the strike's energy reaches it */
+  vec2 fl=w1-.5;
+  float dp=dust(q,15.,vec2(ST*.07,-ST*.16),fl,.16,.5)*.55+dust(q,7.,vec2(-ST*.12,-ST*.3),fl*1.6,.2,.35);
+  o+=L*dp*smoothstep(.04,.5,I)*(.22+.35*PE)*GAIN;
+  o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.5/255.);
   o=max(o,0.);gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));
 }`;
     const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
@@ -4551,18 +4600,24 @@ void main(){
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-    const U={};['R','T','K','E','RA','RG','MODE','GAIN','NO','O','OC','OE'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+    const U={};['R','T','K','E','RA','RG','MODE','GAIN','NO','O','OC','OE','ST','SF','PE','CA'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
     gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
     ow.appendChild(cv);el.classList.add('gl');
-    let W=0,H=0,last='';const O=new Float32Array(48),OCa=new Float32Array(48),OEa=new Float32Array(32);
-    return{draw(now,mode){
-      const s=mode==='edge'?.25:.35,w=Math.max(8,Math.round(cv.clientWidth*s)),h=Math.max(8,Math.round(cv.clientHeight*s));
-      const P=layout(mode,w/h),key=[w,h,mode,S.K.toFixed(3),S.E.toFixed(3),S.ringA?S.ringG.toFixed(2):0,acc.map(v=>v.toFixed(3))].join();
-      if(key===last)return;last=key;   /* nothing moved: keep the last frame */
+    let W=0,H=0,last='',odd=false;const O=new Float32Array(48),OCa=new Float32Array(48),OEa=new Float32Array(32);
+    return{draw(now,mode,playing){
+      /* the smoke is always moving, so every frame is new; when the record is stopped it drifts at a third of the pace
+         and is drawn every other frame to save power. Reduced motion holds a still frame and redraws only on change */
+      const still=rm.matches;
+      if(!playing&&!still){odd=!odd;if(odd)return}
+      const s=mode==='edge'?.32:.42,w=Math.max(8,Math.round(cv.clientWidth*s)),h=Math.max(8,Math.round(cv.clientHeight*s));
+      if(still){const key=[w,h,mode,S.E.toFixed(2),acc.map(v=>v.toFixed(3))].join();if(key===last)return;last=key}else last='';
+      const P=layout(mode,w/h);
       if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
       const n=P.length/5;O.fill(0);OEa.fill(1);for(let i=0;i<n;i++){O[i*3]=P[i*5];O[i*3+1]=P[i*5+1];O[i*3+2]=P[i*5+2];OEa[i*2]=P[i*5+3];OEa[i*2+1]=P[i*5+4]}
-      gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.K,S.K);gl.uniform1f(U.E,S.E);
+      const K=S.K+S.A;
+      gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.K,K);gl.uniform1f(U.E,S.E);
       gl.uniform1f(U.RA,S.ringA);gl.uniform1f(U.RG,S.ringG);gl.uniform1f(U.MODE,mode==='edge'?1:0);gl.uniform1f(U.GAIN,mode==='edge'?.85:1);
+      gl.uniform1f(U.ST,S.st%600);gl.uniform1f(U.SF,S.F);gl.uniform1f(U.PE,S.P);gl.uniform1f(U.CA,still?0:.006+.012*Math.max(0,S.K));
       gl.uniform1f(U.NO,n);shades(mode,n,OCa);gl.uniform3fv(U.OC,OCa);gl.uniform3fv(U.O,O);gl.uniform2fv(U.OE,OEa);
       gl.drawArrays(gl.TRIANGLES,0,3)},
       lost:()=>gl.isContextLost(),cv};
@@ -4598,7 +4653,17 @@ void main(){
     {const a=1-Math.exp(-dt/.8);for(let i=0;i<3;i++)acc[i]+=(accTo[i]-acc[i])*a}
     if(window.__orbLog)__orbLog.push([+(now/1000).toFixed(3),+S.K.toFixed(3),+S.E.toFixed(3)]);
     if(liveOn&&meter){meter[0].style.scale='1 '+(.2+.8*Math.min(1,Math.max(0,S.K)+S.B*.3)).toFixed(2);meter[1].style.scale='1 '+(.2+.8*S.M).toFixed(2);meter[2].style.scale='1 '+(.2+.8*S.H).toFixed(2)}
-    if(G&&!G.lost()){G.draw(now,mode);return}
+    /* p169: follow-through. The smoke is a slower spring chasing the swell (~0.35 s, a little overshoot), the dust a plain
+       lag (~0.9 s), so one strike runs through the core, then the smoke, then the dust */
+    {const tg=Math.max(0,S.K),w=2*Math.PI/.9,n=4,h=dt/n;for(let i=0;i<n;i++){S.fv+=(w*w*(tg-S.F)-2*.7*w*S.fv)*h;S.F+=S.fv*h}
+     S.P+=(tg-S.P)*(1-Math.exp(-dt/.9))}
+    /* smoke time: still air drifts slowly, a strike stirs it, a stopped record lets it settle to a third of the pace */
+    if(!rm.matches)S.st+=dt*(playing?1:.33)*(.035+.16*Math.max(0,S.F)+.03*S.E);
+    /* anticipation: about 150 ms before a beat that will strike, the light draws in a touch, then the strike lands */
+    {let u=-1;if(playing&&!rm.matches){if(liveOn)u=det.until(performance.now());
+        else if(beats&&beats[bi+1])u=(beats[bi+1][0]-est())*1000}
+      const strikes=(S.n+1)%2===0,aT=u>0&&u<150&&strikes?-.07*(1-u/150):0;S.A+=(aT-S.A)*(1-Math.exp(-dt/.04))}
+    if(G&&!G.lost()){G.draw(now,mode,playing);return}
     /* fallback: the blobs */
     ow.style.filter='brightness('+(1+S.K*.4+(S.E-.4)*.3).toFixed(3)+')';
     if(mode==='edge'){ow.style.transform='';ow.style.opacity=Math.min(1,.8+S.K*.2).toFixed(3)}
@@ -4658,6 +4723,7 @@ void main(){
       predict(now){const p=Pq;if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
         const pm=p*1000;let next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;
         if(now>=next-LEAD&&now<next+pm*.3){pulse(sAvg*.92,now);fired=next-LEAD}},
+      until(now){if(!locked||!Pq)return -1;const pm=Pq*1000;const next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;return next-LEAD-now},   /* ms until the next predicted beat fires */
       period(now){return now-lastReal<3000?Pq:0},
       ready(now){return locked&&this.period(now)>0},
       get locked(){return locked},get conf(){return conf}
