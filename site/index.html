@@ -1510,6 +1510,23 @@ body:not([data-view=home]) #prof{display:none}
   filter:drop-shadow(0 0 7px var(--glow));transition:--hi .5s ease,--glow .6s ease,transform .35s cubic-bezier(.22,1,.36,1)}
 #lyrList li.hasW.now .w.on{--hi:var(--accent);--glow:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-1.5px);transition:--hi .12s ease,--glow .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){#lyrList li.hasW.now .w,#lyrList li.hasW.now .w.on{transition:none;transform:none}}
+/* p180: one quiet scrollbar everywhere. A thin pill in the text's own colour (so it reads on paper, ink and the dark room alike),
+   inset from the edge by a clear border and kept off the ends of its track, so it never crowds the content or the corners.
+   It firms up under the pointer. Chromium and Safari draw it; Firefox gets the nearest it has (thin, same colour) */
+@supports selector(::-webkit-scrollbar){
+  *{scrollbar-width:auto!important;scrollbar-color:auto!important} /* either one set would switch the drawn bar off in Chromium */
+  ::-webkit-scrollbar{width:14px;height:14px;background:transparent}
+  ::-webkit-scrollbar-track{background:transparent;margin:10px}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);background-clip:padding-box;border:5px solid transparent;border-radius:999px;min-height:36px}
+  ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,currentColor 42%,transparent);border-width:4px}
+  ::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,currentColor 55%,transparent);border-width:4px}
+  ::-webkit-scrollbar-corner,::-webkit-scrollbar-button{display:none;background:transparent}
+  html::-webkit-scrollbar-track{margin:12px 0}
+}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 26%,transparent) transparent}
+}
+html:has(body.dark){color:#efe8da}
 </style>
 </head>
 <body class="dark">
@@ -2085,8 +2102,26 @@ function swipeable(t){const li=t.li;let y0=0,t0=0,on=false;
   tl.addEventListener('mouseenter',()=>{toastHover=true;pauseToasts();layoutToasts()});
   tl.addEventListener('mouseleave',()=>{toastHover=false;resumeToasts();layoutToasts()});
   document.addEventListener('visibilitychange',()=>document.hidden?pauseToasts():resumeToasts());}
-function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w);document.body.dataset.view=w;if(w==='player'&&!document.body.classList.contains('focus'))setFocus(true);if(w==='home')requestAnimationFrame(()=>railSpy?.())}
+function show(w){['gate','home','player'].forEach(x=>$('#'+x).hidden=x!==w);document.body.dataset.view=w;if(w==='player')navPush();if(w==='player'&&!document.body.classList.contains('focus'))setFocus(true);if(w==='home')requestAnimationFrame(()=>railSpy?.())}
 
+/* p180: the browser's Back and Forward move between the shelf and the deck, the way people expect, instead of leaving analog.
+   Putting a record on adds one history entry; Back (or Eject, or Escape) puts it back and takes that entry away again,
+   so the shelf never piles up entries. Forward while the mini record spins grows it back into the deck */
+try{history.scrollRestoration='manual'}catch{}
+let navSkip=false;
+const navHere=()=>location.pathname+location.search;
+function navPush(){if(history.state?.ftb!=='player')try{history.pushState({ftb:'player'},'',navHere())}catch{}}
+function navPop(){if(history.state?.ftb==='player'){navSkip=true;history.back()}}
+addEventListener('popstate',e=>{
+  if(navSkip){navSkip=false;return}
+  const want=e.state?.ftb,onDeck=!$('#player').hidden;
+  if(want!=='player'&&onDeck){
+    if(zooming){try{history.pushState({ftb:'player'},'',navHere())}catch{}return} /* mid-flight: stay put */
+    if(!$('#finale').hidden)$('#closeFinale').click();else leave();
+  }else if(want==='player'&&!onDeck){
+    if(docked&&mounted&&!zooming)undock();else try{history.replaceState(null,'',navHere())}catch{}
+  }
+});
 /* tiny tactile "thunk" so lowering the needle and flipping feel physical */
 let actx,thunkBuf=null;
 function thunk(v=1){try{
@@ -2967,6 +3002,7 @@ $('#swNext').onclick=()=>{const r=swReq;if(!r)return;closeSwitch();upNext={C:r.C
 function openMark(o){const v=jget('ftb:open');if(v&&mounted&&album&&v.id===album.id)ls.set('ftb:open',JSON.stringify({...v,...o}))}
 async function leave(){
   if(zooming)return;
+  navPop();
   try{orb.stop()}catch{} /* p148: off the deck, beat sync stops sharing, so Chrome's "sharing this tab" bar goes with it */ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
@@ -2994,7 +3030,7 @@ async function leave(){
       anim(svg,[{opacity:1},{opacity:0}],350,{delay:100}),
       anim(bd,[{opacity:1},{opacity:0}],700,{delay:200})
     ]);
-    $('#mini').style.visibility='';Z.hidden=true;zooming=false;return;
+    $('#mini').style.visibility='';Z.hidden=true;zooming=false;shelfFocus(C);return;
   }
   const el=C.els[C.sel],vin=el.querySelector('.vinyl');vin.style.visibility='hidden';
   await sleep(150);
@@ -3005,8 +3041,10 @@ async function leave(){
     anim(svg,[{opacity:1},{opacity:0}],400,{delay:200}),
     anim(bd,[{opacity:1},{opacity:0}],700,{delay:250})
   ]);
-  vin.style.visibility='';Z.hidden=true;zooming=false;sealPop();
+  vin.style.visibility='';Z.hidden=true;zooming=false;sealPop();shelfFocus(C);
 }
+/* p180: back on the shelf, keyboard focus lands on the record you just put back, not on the page top */
+function shelfFocus(C){const el=C?.els?.[C.sel],ae=document.activeElement;if(el&&(!ae||ae===document.body||ae.closest('#player,#finale')))el.focus({preventScroll:true})}
 
 function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:theme',dark?'dark':'light');$('#themeBtn').textContent=dark?'Lights on':'Lights off';if(typeof accentFrom==='function'&&accentFrom.last)accentFrom(accentFrom.last)}
 setTheme(true); // dark mode only
