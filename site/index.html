@@ -4496,28 +4496,18 @@ const orb=(()=>{
       beats=(a?.beats||[]).map(b=>[b.start,b.confidence]);loud=(a?.segments||[]).map(s=>[s.start,s.loudness_max])}
     catch(e){if(e?.status===403||e?.status===404||e?.status===429){noAna=true;try{ss.set('ftb:noAna','1')}catch{}}}}
 
-  /* p163: where the orbs sit, in screen units (height = 2, width = 2 x aspect). They never move.
-     Orb: three overlapping orbs behind the deck, one large and two smaller, so the glow has a shape rather than a disc.
-     Edges: evenly round the frame at one pitch (corners, along the top and bottom, up each side), centred just past the edge
-     so each shows as a half-orb glowing inward, and the text along the edges stays readable */
+  /* p166: where the orbs sit, in screen units (height = 2, width = 2 x aspect). They never move; only the beat swells them.
+     The layout is the Dec 7 one, rebuilt on the accent: orb mode is four orbs overlapping behind the deck, each a different
+     shade, so the colours mix into one cloud; edge mode is a large soft cloud in each corner, centred just past it */
   function layout(m,ax){
     /* five numbers an orb: x, y, radius, and its stretch along x and y (1,1 is round) */
-    if(m!=='edge')return[0,.03,.6,1,1, -.3,-.2,.44,1,1, .32,.2,.42,1,1];
-    const ox=ax+.22,oy=1.22,r=.46,P=[];
-    /* the same spacing on every edge, so the top and bottom read like the sides: the side gap sets the pitch, and the
-       top and bottom get as many orbs as fit at that pitch */
-    const nV=3,gap=2*oy/nV,nH=Math.min(5,Math.max(2,Math.round(2*ox/gap)));   /* 5 gaps = 6 a side keeps the total within the shader's 16 */
-    /* p165: edge orbs are ellipses, long along their edge and thin across it, so they run together into an even band
-       without reaching in towards the text; the corners stay round and sit a little further out, since the
-       buttons and the artist line live there */
-    const L=1.7,N=.85;
-    for(let i=0;i<=nH;i++){const c=i===0||i===nH,k=c?.2:0,x=(-ox+i*2*ox/nH)*(1+k/ox),ex=c?1.1:L,ey=c?1.1:N;P.push(x,oy+k,r,ex,ey,x,-oy-k,r,ex,ey)}
-    for(let i=1;i<nV;i++){const y=-oy+i*gap;P.push(-ox,y,r,N,L,ox,y,r,N,L)}
-    return P.slice(0,80)}
+    if(m!=='edge')return[-.2,.12,.46,1,1, .22,.08,.44,1,1, -.1,-.2,.4,1,1, .14,-.2,.36,1,1];
+    const ox=ax+.08,oy=1.08,r=.78;
+    return[-ox,oy,r,1,1, ox,oy,r,1,1, ox,-oy,r,1,1, -ox,-oy,r,1,1]}
 
   /* p164: variety round the accent. Each orb takes the accent turned a little round the colour wheel (up to ~20 degrees either
      way) and a touch lighter or deeper, in a fixed pattern so neighbours differ; the shader blends them where they overlap */
-  const HUE={orb:[0,-16,15],edge:[-18,10,-6,20,14,-12,4,-20,-10,18,8,-4,16,-14,6,-8]},LIT={orb:[0,.05,-.04],edge:[0,.05,-.04,.03,-.02,.06,-.05,.02,.04,-.03,.05,-.02,.03,-.04,.02,.05]};
+  const HUE={orb:[-20,20,-8,10],edge:[-18,16,-6,20]},LIT={orb:[0,.05,-.04,.03],edge:[.04,-.02,.05,-.04]};
   function shades(m,n,out){const[r,g,b]=acc,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
     const s=d?d/(1-Math.abs(2*l-1)):0;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
     const H=HUE[m]||HUE.orb,Lt=LIT[m]||LIT.orb;
