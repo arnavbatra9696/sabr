@@ -1278,6 +1278,11 @@ body.focus #player #ambient.gl.edge{-webkit-mask:none;mask:none}
 #setPanel #beatBtn.sync .bsS{color:var(--fg)}
 /* p162: the artist line sits on the glow, so it gets a lighter grey than the house muted tone */
 body.focus #pBar .fHi span{color:color-mix(in srgb,var(--fg) 90%,var(--bg))}
+/* p167: edge mode only. The corner clouds sit behind the controls, so the controls carry their own dark backing rather than the glow
+   moving or dimming. Pills get a tinted glass fill that blurs and darkens the light under them; bare text gets a soft halo
+   in the page colour, which pushes the glow back only right round the letters */
+body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
+body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .fHi span,#pBar #fProg b){text-shadow:0 0 6px color-mix(in srgb,var(--bg) 85%,transparent),0 0 14px color-mix(in srgb,var(--bg) 70%,transparent),0 0 28px color-mix(in srgb,var(--bg) 55%,transparent)}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
 #gate .gCol{width:min(540px,100%);gap:22px;padding:26px 32px 32px;border-radius:20px;overflow:hidden;
