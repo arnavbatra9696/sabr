@@ -76,8 +76,8 @@ function canvasTex(w,h,draw,{srgb=true,repeat}={}){
 }
 /* p156: ink printed on a part (no paper behind it). Redrawn once the brand font has loaded */
 const inkTexs=[];
-function inkTex(t,w,h,fs,col='rgba(34,32,28,.92)'){const tx=canvasTex(w,h,()=>{});tx.userData.draw=()=>{const x=tx.userData.canvas.getContext('2d');x.clearRect(0,0,w,h);
-    x.fillStyle=col;x.font=`600 ${fs}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+fs*.06);tx.needsUpdate=true;dirty=true};
+function inkTex(t,w,h,fs,col='rgba(34,32,28,.92)'){const tx=canvasTex(w,h,()=>{});tx.userData.col=col;tx.userData.draw=()=>{const x=tx.userData.canvas.getContext('2d');x.clearRect(0,0,w,h);
+    x.fillStyle=tx.userData.col;x.font=`600 ${fs}px "Space Grotesk",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+fs*.06);tx.needsUpdate=true;dirty=true};
   tx.userData.draw();inkTexs.push(tx);return tx}
 document.fonts?.ready.then(()=>inkTexs.forEach(t=>t.userData.draw()));
 /* plinth: a fine powder-coat grain (two scales of noise, softened) used for both bump and roughness */
@@ -144,6 +144,8 @@ const logo=new Image();logo.src='assets/at-logo.svg';
 /* p156: the legends are drawn once in svg units by paintLegends(). The big decal covers the deck at ~2 px a unit; the three dense
    clusters (speed, logo + model, the right column) get their own patches at 6-10 px a unit, so small type stays sharp up close.
    The big decal leaves those rectangles empty so nothing is printed twice */
+/* printed ink: light on the black plinth, dark grey on the white one (applyFinish swaps these) */
+const INK={legend:'#bdb8ad',logo:'#dcd9d2'};
 const PATCHES=[{u0:8,v0:572,u1:152,v1:742,ppu:8},{u0:548,v0:700,u1:962,v1:760,ppu:8},{u0:858,v0:176,u1:962,v1:700,ppu:6}];
 const decal=canvasTex(2048,1585,()=>{});
 PATCHES.forEach(p=>{p.tex=canvasTex(Math.round((p.u1-p.u0)*p.ppu),Math.round((p.v1-p.v0)*p.ppu),()=>{})});
@@ -154,7 +156,7 @@ decal.userData.draw=()=>{
   dirty=true;
 };
 function paintLegends(x){
-  x.save();x.fillStyle='#bdb8ad';x.textBaseline='alphabetic';
+  x.save();x.fillStyle=INK.legend;x.textBaseline='alphabetic';
   x.font='500 10px "Space Grotesk",Arial,sans-serif';x.textAlign='right';x.globalAlpha=.85;x.fillText('AT-LP120XBT-USB',880+RX,748);
   x.textAlign='center';x.font='500 8px "Space Grotesk",Arial,sans-serif';
   [['LIFT',868+RX,732],['VOLUME',948+RX,726],['ANTI-SKATE',944+RX,270],['SPEED',64,664],['TEMPO RANGE',936+RX,356]].forEach(([t,a,b])=>x.fillText(t,a,b));
@@ -163,7 +165,7 @@ function paintLegends(x){
   for(let v=0;v<=3;v++){const a=(-135+v*90-90)*deg;x.fillText(v,944+RX+33*Math.cos(a)-2.5,224+33*Math.sin(a)+3)}
   [['33',-40],['45',0],['78',40]].forEach(([t,d])=>{const a=(d-90)*deg;x.fillText(t,64+40*Math.cos(a)-5,620+40*Math.sin(a)+3)});
   [['33',694],['45',710],['78',726]].forEach(([t,y])=>x.fillText(t,119,y+2.5));[['8',322],['16',335]].forEach(([t,y])=>x.fillText(t,966+RX,y+2.5));
-  if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=1824;t.height=336;const tx=t.getContext('2d');tx.drawImage(logo,0,0,1824,336);tx.globalCompositeOperation='source-in';tx.fillStyle='#dcd9d2';tx.fillRect(0,0,1824,336);x.globalAlpha=.9;x.drawImage(t,560,724-14,170,31)}
+  if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=1824;t.height=336;const tx=t.getContext('2d');tx.drawImage(logo,0,0,1824,336);tx.globalCompositeOperation='source-in';tx.fillStyle=INK.logo;tx.fillRect(0,0,1824,336);x.globalAlpha=.9;x.drawImage(t,560,724-14,170,31)}
   x.restore();
 }
 logo.onload=()=>decal.userData.draw();document.fonts?.ready.then(()=>decal.userData.draw());decal.userData.draw();
@@ -481,6 +483,48 @@ for(let i=-2;i<=2;i++){if(!i)continue;const r=mesh(new THREE.BoxGeometry(.4,.015
 const slIdx=mesh(new THREE.BoxGeometry(.46,.01,.025),new THREE.MeshStandardMaterial({color:0xefece4}));slIdx.position.y=.163;slCap.add(slIdx);
 tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
+
+/* ---------- finish: black (default) or white ----------
+   White follows the AT-LP120XBT-USB WH product photos: a gloss white plinth, everything you touch in black or near-black
+   (tonearm, arm base, rest, cue, anti-skate dial, 45 adapter, START/STOP key), legends and logo printed in dark grey.
+   The platter, its strobe dots, the spindle and the feet are the same on both. Switching is live: materials change in place,
+   the printed layers are redrawn, nothing is rebuilt. */
+const FIN={
+  black:{plinth:{lift:0x000000,env:1,color:0x141312,roughness:.78,clearcoat:.08,clearcoatRoughness:.6,bumpScale:.62,sheen:.25,sheenColor:0x3a3632},
+    ink:{legend:'#bdb8ad',logo:'#dcd9d2'},capInk:'rgba(34,32,28,.92)',cap:0xd3cfc6,shadow:.5,ao:1},
+  white:{plinth:{lift:0x454441,env:1.35,color:0xf1f0ec,roughness:.42,clearcoat:.55,clearcoatRoughness:.18,bumpScale:.12,sheen:0,sheenColor:0xffffff},
+    ink:{legend:'#3b3a37',logo:'#2a2927'},capInk:'rgba(226,222,214,.94)',cap:0x161616,shadow:.34,ao:.62},
+};
+/* the dark parts the white finish uses in place of bright metal */
+M.armDark=new THREE.MeshPhysicalMaterial({color:0x121212,metalness:.4,roughness:.36,clearcoat:.35,clearcoatRoughness:.25});
+M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.4,roughness:.42,clearcoat:.2,clearcoatRoughness:.35});
+const asTexDark=asTexOf();
+const asSide=asKnob.children[0].material[0],asTop=asKnob.children.find(m=>m.geometry?.type==='CircleGeometry')?.material;
+/* swap rules per group: [from material, to material] while white */
+const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
+function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;
+  if(o.userData.mat0===undefined)o.userData.mat0=o.material;
+  const sw=m=>{for(const [a,b] of pairs)if(m===a)return b;return m};
+  o.material=white?(Array.isArray(o.userData.mat0)?o.userData.mat0.map(sw):sw(o.userData.mat0)):o.userData.mat0}))}
+let finish='black';
+function applyFinish(f){f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=f==='white';
+  const p=F.plinth;M.plinth.color.setHex(p.color);M.plinth.sheenColor.setHex(p.sheenColor);M.plinth.emissive.setHex(p.lift);
+  Object.assign(M.plinth,{envMapIntensity:p.env,roughness:p.roughness,clearcoat:p.clearcoat,clearcoatRoughness:p.clearcoatRoughness,bumpScale:p.bumpScale,sheen:p.sheen});
+  SWAPS.forEach(([g,pairs])=>swapMats(g,pairs,w));
+  /* the anti-skate dial: knurl and turned top go dark too */
+  asSide.map=w?asTexDark:asTex;asSide.bumpMap=asSide.map;asSide.metalness=w?.55:.9;asSide.needsUpdate=true;
+  if(asTop)asTop.color.setHex(w?0x2a2826:0xcfcbc3);
+  /* START/STOP and the tempo key: black caps with light ink */
+  M.cap.color.setHex(F.cap);M.cap.metalness=w?.3:.55;
+  Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=o.material.map;t.userData.col=F.capInk;t.userData.draw()}}));
+  Object.assign(INK,F.ink);decal.userData.draw();
+  /* the shadow layers were tuned for a near-black top; on white they read heavier, so they back off */
+  shCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;
+  document.body.classList.toggle('deckWhite',w);
+  dirty=true;renderer.shadowMap.needsUpdate=true}
+window.deckFinish=f=>{applyFinish(f);ls.set('ftb:finish',finish);return finish};
+Object.defineProperty(window.deckFinish,'current',{get:()=>finish});
+{const q=new URLSearchParams(location.search).get('finish');applyFinish(q||ls.get('ftb:finish')||'black')}
 
 /* ---------- physical models ---------- */
 const S={as:{a:0,v:0,drag:false,t:0,min:0,max:12,step:.25,kf:120,kd:300,c:22,px:7,val:()=>antiSkate,set:v=>{antiSkate=v;ls.set('ftb:as',v)}},

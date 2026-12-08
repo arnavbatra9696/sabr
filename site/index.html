@@ -1193,6 +1193,16 @@ body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{padding-inline:
 #pBar .readout{width:auto;max-width:var(--nw);flex:none;box-sizing:border-box;transition:width .45s cubic-bezier(.22,1,.36,1)}
 body.focus.idle:not(.setOpen):not(.tlOpen) #pBar .pbC #needleBtn{width:44px;padding-inline:0}
 @media(prefers-reduced-motion:reduce){#pBar .pbC #needleBtn{transition:opacity .2s ease}}
+/* p161: the needle button fits its label with the same 16px sides as Shelf, Lyrics and Settings, instead of a fixed 284px slab.
+   Balance moves to the bar: two equal halves, so the hairline before the song stays on the screen's centre line however long
+   either side is. With no song yet, the button alone sits on the centre line. Width still glides to the 44px circle when idle. */
+#pBar .pbC{interpolate-size:allow-keywords}
+#pBar .needlebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#pBar .pbC #needleBtn{width:auto;padding-inline:16px;justify-self:end}
+#pBar .needlebar .readout{justify-self:start}
+#pBar .needlebar:has(#readout:empty){grid-template-columns:auto}
+#pBar .needlebar:has(#readout:empty) #readout{display:none}
+#pBar .needlebar:has(#readout:empty) #needleBtn{justify-self:center;margin-right:0}
 /* p93: no box around the album block; keyboard focus underlines the title, like hover */
 #pBar #fProg:focus-visible{outline:none}
 #pBar #fProg:focus-visible b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -3913,6 +3923,13 @@ setAutoFlip(autoFlip);
      if(c==='top'){if(view3d)(gl?setView(false):vt(()=>setView(false)))}
      else{if(gl)setIso(c==='iso');if(!view3d)(gl?setView(true):vt(()=>setView(true)))}});
    paintViewBtn()}
+  /* the deck finish: black or white (the AT-LP120XBT-USB comes in both). 3D only; deck3d.js swaps the materials in place */
+  {const row=document.createElement("div");row.className="spSeg";row.id="finRow";
+   row.innerHTML='<span id="finLbl">Finish</span><div class="sg" id="finSeg" role="group" aria-labelledby="finLbl">'+[["black","Black"],["white","White"]].map(([c,t])=>'<button type="button" data-f="'+c+'">'+t+'</button>').join("")+'</div>';
+   $("#camSeg").closest(".spSeg").after(row);
+   const paint=()=>{const f=window.deckFinish?.current||ls.get("ftb:finish")||"black";row.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===f)});row.hidden=!document.body.classList.contains("webgl");window.segKnob?.(row.querySelector(".sg"))};
+   row.querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();window.deckFinish?.(b.dataset.f);paint()});
+   paint();$("#setBtn").addEventListener("click",paint)}
   $('#fxBtn').textContent='Surface noise';$('#focusBtn').hidden=true;
   const K=[['Lift or drop the needle','Space'],['Start or stop the platter','S'],['Tracklist','T'],['Lyrics','L'],['Change the view','V'],['Beat sync','B'],['Back to the shelf','Esc']];
   sp.insertAdjacentHTML('beforeend','<div class="spSep"></div><p class="spH">Keys</p><div class="spKeys">'+K.map(([a,k])=>'<span>'+a+'</span><kbd>'+k+'</kbd>').join('')+'</div>'
