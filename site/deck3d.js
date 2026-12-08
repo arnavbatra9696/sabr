@@ -633,6 +633,10 @@ const origSetup=window.setupRecord;window.setupRecord=function(){origSetup.apply
 const origDeckRect=window.deckRect;window.deckRect=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=PC.clone();c.y=.345;
   for(let i=0;i<32;i++){const a=i/32*Math.PI*2,p=toScreen(new THREE.Vector3(c.x+3.31*PS*Math.cos(a),c.y,c.z+3.31*PS*Math.sin(a)));x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
   return{cx:(x0+x1)/2,cy:(y0+y1)/2,r:(x1-x0)/2,ry:(y1-y0)/2}};
+/* p172: the whole turntable on screen (the plinth's eight corners), so the orb glow sits behind the player, not just the record */
+window.deckBodyRect=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const x of[-4.66,4.66])for(const z of[-3.76,3.76])for(const y of[-.45,.45]){const p=toScreen(plinth.localToWorld(new THREE.Vector3(x,y,z)));x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+  return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:(x1-x0)/2,h:(y1-y0)/2}};
 
 /* ---------- frame ---------- */
 function resize(){const r=wrap.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();dirty=true}

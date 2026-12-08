@@ -2998,7 +2998,7 @@ async function leave(){
   vin.style.visibility='';Z.hidden=true;zooming=false;sealPop();
 }
 
-function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:theme',dark?'dark':'light');$('#themeBtn').textContent=dark?'Lights on':'Lights off'}
+function setTheme(dark){document.body.classList.toggle('dark',dark);ls.set('ftb:theme',dark?'dark':'light');$('#themeBtn').textContent=dark?'Lights on':'Lights off';if(typeof accentFrom==='function'&&accentFrom.last)accentFrom(accentFrom.last)}
 setTheme(true); // dark mode only
 $('#themeBtn').onclick=()=>setTheme(!document.body.classList.contains('dark'));
 setFx(fxOn);$('#fxBtn').onclick=()=>setFx(!fxOn);
@@ -4070,7 +4070,7 @@ function accentFrom(src){
   /* p168: the accent is the cover's most present real colour, not the average of every pixel (an average of red and blue is a
      muddy purple, and the hue of a near-grey average is noise). Pixels vote into 15-degree hue buckets, weighted by how
      saturated and how lit they are; the heaviest bucket wins. A cover with almost no colour keeps the house amber */
-  if(!src)return;
+  if(!src)return;accentFrom.last=src;
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{try{
     const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,N,N);
@@ -4081,8 +4081,10 @@ function accentFrom(src){
       const skin=h>8&&h<45&&sat>.15&&sat<.62&&v>.3;   /* faces on portrait covers would outvote the colour the sleeve is known for */
       const w=sat*sat*(.35+v)*(skin?.3:1),k=B[Math.floor(h/15)%24];k.w+=w;k.r+=r*w;k.g+=g*w;k.b+=b*w;if(sat>.18&&v>.18)cn++}
     let best=null;B.forEach((k,i)=>{const n=k.w+.5*(B[(i+23)%24].w+B[(i+1)%24].w);if(k.w&&(!best||n>best.n))best={n,k}});   /* a bucket's neighbours count half, so a colour split across a boundary still wins */
-    let col='#c4702a';
-    if(best&&cn>N*N*.02){   /* colour on at least 2% of the cover; below that it is black-and-white and keeps the amber */
+    /* p172: a black-and-white cover gets white light (a soft warm white); on the light page, where white text would vanish,
+       its mirror, a warm graphite */
+    let col=document.body.classList.contains('dark')?'#efebe4':'#57514a';
+    if(best&&cn>N*N*.02){   /* colour on at least 2% of the cover; below that it is black-and-white */
       const k=best.k,r=k.r/k.w,g=k.g/k.w,b=k.b/k.w,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;
       let h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360;
       const l=(mx+mn)/510,s=dd/(255-Math.abs(mx+mn-255));
@@ -4527,9 +4529,11 @@ const orb=(()=>{
 
   /* p164: variety round the accent. Each orb takes the accent turned a little round the colour wheel (up to ~20 degrees either
      way) and a touch lighter or deeper, in a fixed pattern so neighbours differ; the shader blends them where they overlap */
+  /* p172: how close the accent is to white (0 colour, 1 white). White light shows the lens fringes more, so they get a little wider */
+  const wht=()=>{const mx=Math.max(...acc),mn=Math.min(...acc);return mx>.5?Math.max(0,(mn/mx-.6)/.4):0};
   const HUE={orb:[-20,20,-8,10],edge:[-18,16,-6,20]},LIT={orb:[0,.05,-.04,.03],edge:[.04,-.02,.05,-.04]};
   function shades(m,n,out){const[r,g,b]=acc,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
-    const s=d?d/(1-Math.abs(2*l-1)):0;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+    const s=(d?d/(1-Math.abs(2*l-1)):0)*(1-.9*wht());let h=0;   /* white stays white: the shader's richer body would turn a warm white olive */if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
     const H=HUE[m]||HUE.orb,Lt=LIT[m]||LIT.orb;
     for(let i=0;i<n;i++){const hh=(h+H[i%H.length]+360)%360,ll=Math.min(.8,Math.max(.25,l+Lt[i%Lt.length])),c=(1-Math.abs(2*ll-1))*s,x=c*(1-Math.abs((hh/60)%2-1)),m0=ll-c/2;
       const k=Math.floor(hh/60),[R,G,B]=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][k%6];out[i*3]=R+m0;out[i*3+1]=G+m0;out[i*3+2]=B+m0}}
@@ -4623,7 +4627,7 @@ void main(){
       const K=S.K+S.A;
       gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.K,K);gl.uniform1f(U.E,S.E);
       gl.uniform1f(U.RA,S.ringA);gl.uniform1f(U.RG,S.ringG);gl.uniform1f(U.MODE,mode==='edge'?1:0);gl.uniform1f(U.GAIN,mode==='edge'?.85:1);
-      gl.uniform1f(U.ST,S.st%600);gl.uniform1f(U.SF,S.F);gl.uniform1f(U.PE,S.P);gl.uniform1f(U.CA,still?0:.006+.012*Math.max(0,S.K));
+      gl.uniform1f(U.ST,S.st%600);gl.uniform1f(U.SF,S.F);gl.uniform1f(U.PE,S.P);gl.uniform1f(U.CA,still?0:(.006+.012*Math.max(0,S.K))*(1+.5*wht()));
       gl.uniform1f(U.NO,n);shades(mode,n,OCa);gl.uniform3fv(U.OC,OCa);gl.uniform3fv(U.O,O);gl.uniform2fv(U.OE,OEa);
       gl.drawArrays(gl.TRIANGLES,0,3)},
       lost:()=>gl.isContextLost(),cv};
@@ -4673,8 +4677,9 @@ void main(){
     /* p171: orb mode sits behind the record in every view (flat, 3D, iso, with lyrics open): the deck reports where its
        record is on screen and how tilted it looks, and the glow takes that centre and a matching size and squash. The
        CSS transition on translate and scale eases it there */
-    if(mode!=='edge'&&now-dkT>120){dkT=now;const d=window.deckRect?.();
-      if(d&&d.r>20&&d.r<innerWidth*.6&&d.ry>10&&d.cx>0&&d.cx<innerWidth&&d.cy>0&&d.cy<innerHeight){const os=el.offsetWidth||1,sx=d.r*FIT/os,sy=(d.r*.35+d.ry*.65)*FIT/os;
+    /* p172: centred on the whole turntable (the plinth), not the record, which sits left of the deck's middle */
+    if(mode!=='edge'&&now-dkT>120){dkT=now;const b=window.deckBodyRect?.(),d=b?{cx:b.cx,cy:b.cy,r:b.w*2.5/FIT,ry:b.h*2.85/FIT}:window.deckRect?.();
+      if(d&&d.r>20&&d.r<innerWidth*.6&&d.ry>10&&d.cx>0&&d.cx<innerWidth&&d.cy>0&&d.cy<innerHeight){const os=el.offsetWidth||1,sx=d.r*FIT/os,sy=(b?d.ry:d.r*.35+d.ry*.65)*FIT/os;
         el.style.translate=(d.cx-innerWidth/2).toFixed(1)+'px '+(d.cy-innerHeight/2).toFixed(1)+'px';el.style.scale=sx.toFixed(3)+' '+sy.toFixed(3)}}
     else if(mode==='edge'&&el.style.scale){el.style.translate=el.style.scale=''}
     if(G&&!G.lost()){G.draw(now,mode,playing);return}

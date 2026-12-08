@@ -19,7 +19,7 @@ window.TG=[['clock','#fInfo .fClock'],['album title','#pBar .fHi b'],['artist (m
 window.c2=document.createElement('canvas');window.x2=c2.getContext('2d',{willReadFrequently:true});
 /* samples the GL canvas in the frame right after a draw (no preserveDrawingBuffer), composites pill fill and an estimated
    text halo (alpha .5 of the page colour), and returns the worst contrast per element */
-window.sampleOnce=()=>new Promise(res=>{requestAnimationFrame(()=>{orb.S.x=1.1;orb.S.v=0;orb.ring(1);requestAnimationFrame(()=>{
+window.sampleOnce=()=>new Promise(res=>{requestAnimationFrame(()=>{orb.S.x=1.1;orb.S.v=0;orb.S.T=1.1;orb.ring(1);requestAnimationFrame(()=>{
   const am=$('#ambient'),cv=orb.cv;c2.width=cv.width;c2.height=cv.height;x2.drawImage(cv,0,0);const op=parseFloat(getComputedStyle(am).opacity),cb=cv.getBoundingClientRect(),out={};
   const rgba=v=>{const k=document.createElement('canvas').getContext('2d',{willReadFrequently:true});k.fillStyle=v;k.fillRect(0,0,1,1);return [...k.getImageData(0,0,1,1).data]};
   for(const[n,s]of TG){const e=document.querySelector(s);if(!e)continue;const r=e.getBoundingClientRect();if(!r.width)continue;const cs=getComputedStyle(e);
@@ -34,3 +34,17 @@ window.sampleOnce=()=>new Promise(res=>{requestAnimationFrame(()=>{orb.S.x=1.1;o
 window.runCase=async(mode,cover,samples=3)=>{album={cover:__covers[cover],name:'t'};accentFrom(__covers[cover]);orb.setMode(mode);$('#ambient').classList.add('live');await wait(2000);const w={};
   for(let k=0;k<samples;k++){const o=await sampleOnce();for(const n in o)if(!w[n]||o[n]<w[n])w[n]=o[n];await wait(150)}return w};
 window.worst=async(mode,covers=['green','warm','blue','white'])=>{await runCase(mode,covers[0],1);const R={};for(const c of covers){const o=await runCase(mode,c,5);R[c]=Object.entries(o).sort((a,b)=>a[1]-b[1]).slice(0,4).map(e=>e.join(' ')).join(', ')}return R};
+/* beat-sync test: a 120 BPM loop (kick 1 and 3, snare 2 and 4, hats), optionally starting on the snare and with the snare as
+   loud as the kick. Returns the tempo, lock and each strike's phase in the 2 s bar after 6 s; kicks are at 0 and 1.0 */
+window.__T={};
+window.runLoop=async(snareOff,snareGain,secs=16)=>{const bpm=120,bar=4*60/bpm,sr=48000;
+const build=ctx=>{const len=Math.round(bar*sr),buf=ctx.createBuffer(1,len,sr),d=buf.getChannelData(0);
+ const add=(t,f)=>{const i0=Math.round(t*sr);for(let i=0;i<sr*.3&&i0+i<len;i++)d[i0+i]+=f(i/sr)};
+ for(let b=0;b<4;b++){const t=b*60/bpm;
+   if(b%2===0)add(t,x=>Math.sin(2*Math.PI*(50+90*Math.exp(-x*30))*x)*Math.exp(-x*9)*.9);
+   else add(t,x=>(Math.random()*2-1)*Math.exp(-x*18)*snareGain+Math.sin(2*Math.PI*190*x)*Math.exp(-x*20)*snareGain*.5);
+   for(const o of [0,.25])add(t+o*60/bpm*2,x=>(Math.random()*2-1)*Math.exp(-x*60)*.08)}
+ const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.start(ctx.currentTime+.2,snareOff?60/bpm:0);__T.t0=performance.now()+200-(snareOff?500:0);return src};
+await orb._test(build);const strikes=[];let prevT=0;const iv=setInterval(()=>{const T=orb.S.T;if(T>prevT+.05)strikes.push(performance.now());prevT=T},5);
+await wait(secs*1000);const bpmNow=Math.round(60/orb.det.period(performance.now())),lk=orb.det.locked;clearInterval(iv);orb.stop();
+const ph=strikes.filter(t=>t-__T.t0>6000).map(t=>+(((t-__T.t0)/1000)%bar).toFixed(2));return JSON.stringify({bpm:bpmNow,locked:lk,phases:ph})};
