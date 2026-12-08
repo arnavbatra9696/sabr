@@ -265,7 +265,7 @@ const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpi
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
 const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,24,512),new THREE.MeshPhysicalMaterial({color:0x0d0d0e,roughness:.34,clearcoat:.5,clearcoatRoughness:.22,envMapIntensity:.9}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
-const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.028},r0:{value:1},r1:{value:1}},
+const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.028},r0:{value:1},r1:{value:1}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 c;uniform float a,r0,r1;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float m=smoothstep(r0-.003,r0+.002,r)*(1.-smoothstep(r1-.002,r1+.002,r));float ln=1.-smoothstep(.0012,.0042,abs(r-r0));float al=a*m+ln*.42;if(al<=.001)discard;gl_FragColor=vec4(c,al);'+'\n#include <colorspace_fragment>\n}'});
 const played=new THREE.Mesh(new THREE.PlaneGeometry(6.62,6.62),playedMat);played.rotation.x=-Math.PI/2;played.position.y=.0118;played.renderOrder=2;played.visible=false;recGroup.add(played);
@@ -402,7 +402,7 @@ shadowy(armPitch);
    Down: a small lit contact point where the stylus meets the groove, its halo breathing while the record turns.
    Up: the point opens into a dashed ring on the record under the stylus (where it will land), joined to the stylus by a hairline,
    so the gap reads as a gap. Only over the record; hidden when parked or mid-flip */
-const mkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+const mkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,blending:THREE.AdditiveBlending,
   uniforms:{c:{value:new THREE.Color('#c4702a')},down:{value:0},pulse:{value:0}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 c;uniform float down,pulse;varying vec2 vU;void main(){vec2 q=(vU-.5)*2.;float r=length(q);
@@ -739,6 +739,9 @@ function frame(now){
     camCur.pos.lerpVectors(camFrom.pos,camFrom.to.pos,e);camCur.look.lerpVectors(camFrom.look,camFrom.to.look,e);{/* p152: hold the framed size steady while distance and lens trade off (a dolly-zoom), so 3D↔Iso doesn't shrink mid-glide */
       const hh=(p,l,f)=>Math.tan(f*Math.PI/360)*p.distanceTo(l),h=hh(camFrom.pos,camFrom.look,camFrom.fov)+(hh(camFrom.to.pos,camFrom.to.look,camFrom.to.fov)-hh(camFrom.pos,camFrom.look,camFrom.fov))*e;
       camCur.fov=Math.atan(h/camCur.pos.distanceTo(camCur.look))*360/Math.PI}setLite(camFrom.lite,camFrom.to.lite,e)}
+  /* p176: the depth range follows the camera. Iso sits ~92 units back, and with the near plane left at .1 the depth buffer could not
+     separate the played overlay from the record .0008 below it, so the two fought as the record turned */
+  {const dd=camCur.pos.distanceTo(camCur.look);cam.near=Math.max(.1,dd-16);cam.far=dd+40}
   cam.position.copy(camCur.pos);cam.fov=camCur.fov+fk*((camCur.fov<25?camCur.fov*1.37:Math.max(camCur.fov,43))-camCur.fov);cam.updateProjectionMatrix();cam.lookAt(fk?fkLook.copy(camCur.look).setY(camCur.look.y+fk*2.1):camCur.look);
   // platter + record: same angle as the logic, plus a hair of warp
   const ra=-recAngle*deg;platter.rotation.y=ra;recSpin.rotation.y=ra;
