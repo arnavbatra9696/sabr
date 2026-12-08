@@ -1273,6 +1273,9 @@ body.focus #player #ambient.gl.edge.on.rest{opacity:.36}
 body.focus #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.72}
 body.focus #player #ambient.gl.live.edge.on:not(.rest){opacity:.7}
 body.focus.iso #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.48}
+/* p162: with lyrics up the orb sits right behind the words, so it steps down */
+body.focus.lyrOn #player #ambient.gl.on:not(.edge){opacity:.5}
+body.focus.lyrOn #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.56}
 #ambient .ow{will-change:auto}
 #setPanel #beatBtn{position:relative}
 #setPanel #beatBtn .bsM{display:none;height:10px;gap:2px;align-items:flex-end;margin-left:-2px}
@@ -1280,6 +1283,8 @@ body.focus.iso #player #ambient.gl.live.on:not(.rest):not(.edge){opacity:.48}
 #setPanel #beatBtn .bsM b{width:2.5px;height:10px;border-radius:1.5px;background:var(--muted);transform-origin:50% 100%;scale:1 .2}
 #setPanel #beatBtn.sync .bsM b{background:var(--accent)}
 #setPanel #beatBtn.sync .bsS{color:var(--fg)}
+/* p162: the artist line sits on the glow, so it gets a lighter grey than the house muted tone */
+body.focus #pBar .fHi span{color:color-mix(in srgb,var(--fg) 82%,var(--bg))}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
 #gate .gCol{width:min(540px,100%);gap:22px;padding:26px 32px 32px;border-radius:20px;overflow:hidden;
@@ -4487,12 +4492,34 @@ const orb=(()=>{
       for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);const w=1+(mx-mn)/40;r+=d[i]*w;g+=d[i+1]*w;b+=d[i+2]*w;n+=w}
       r/=n;g/=n;b/=n;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510,s=mx===mn?0:(mx-mn)/(255-Math.abs(mx+mn-255));
       let h=0;if(mx!==mn){const dd=mx-mn;h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;if(h<0)h+=360}
-      const S=Math.min(.92,Math.max(.7,s+.2)),L=Math.min(.56,Math.max(.46,l+.16));
+      if(s<.08){h=32}const S=s<.08?.55:Math.min(.92,Math.max(.7,s+.2)),L=Math.min(.56,Math.max(.46,l+.16));
       res([hsl2rgb(h,S,L),hsl2rgb(h,S,L+.08),hsl2rgb(h,S*.95,L+.14),hsl2rgb(h,S*.92,L+.2)])}catch{res(null)}};im.onerror=()=>res(null);im.src=url})}
   const DEF=[[196,112,42],[140,36,20],[201,163,91],[90,58,30]];
   const pal=DEF.map(c=>c.map(v=>v/255)),palT=DEF.map(c=>c.map(v=>v/255));
   async function setCover(url){src=url;const p=url?await palette(url):null;if(src!==url)return;const P=p||DEF;
-    P.forEach((c,i)=>{palT[i]=c.map(v=>v/255);el.style.setProperty('--oc'+(i+1),'rgb('+c.join(',')+')')});el.classList.add('on')}
+    P.forEach((c,i)=>{palT[i]=c.map(v=>v/255);el.style.setProperty('--oc'+(i+1),'rgb('+c.join(',')+')')});el.classList.add('on');sim.shuffle()}
+
+  /* ---- p162: eight orbs on fixed spots. They never move; they swell on the beat, and what interacts is the light between them:
+     each takes a random spot on the accent gradient (light tint to full colour) and drifts along it, and the shader stirs the
+     colours through a smoke field, so where orbs meet their colours swirl into each other.
+     Orb mode: a ring behind the deck. Edges: two on each side edge and four tucked into the corners, clear of the text. ---- */
+  const sim=(()=>{
+    const N=8,B=[...Array(N)].map(()=>({x:0,y:0,hx:0,hy:0,r:.3,t:Math.random(),ph:Math.random()*6.283}));
+    const pos=new Float32Array(N*3),col=new Float32Array(N*3);let key='';
+    const grad=t=>{const u=Math.min(.999,Math.max(0,t))*3,i=Math.floor(u),f=u-i,a=pal[i],b=pal[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
+    function layout(m,ax){const k=m+ax.toFixed(2);if(k===key)return;const first=!key;key=k;
+      /* edges: the side edges carry no text, so two orbs ride each side; the corners hold buttons and titles, so their orbs sit
+         mostly off-screen and only their halo reaches in. Top and bottom centre (clock, needle) are left clear */
+      const H=m==='edge'?[[-ax-.02,.07,.48],[-ax-.02,-.07,.48],[ax+.02,.07,.48],[ax+.02,-.07,.48],[-ax-.5,1.44,.52],[ax+.5,-1.44,.52],[ax+.5,1.44,.52],[-ax-.5,-1.44,.52]]
+        :[...Array(N)].map((_,i)=>{const a=i/N*6.283+.4;return[Math.cos(a)*.27,Math.sin(a)*.27,.3]});
+      B.forEach((o,i)=>{[o.hx,o.hy,o.r]=H[i];if(first){o.x=o.hx;o.y=o.hy}})}
+    function step(dt,m,ax,still){layout(m,ax);const sp=S.flow,a=still?1:1-Math.exp(-dt/.35);
+      B.forEach((o,i)=>{
+        o.x+=(o.hx-o.x)*a;o.y+=(o.hy-o.y)*a;   /* fixed spots; this only glides them over when the mode changes */
+        const t=Math.min(1,Math.max(0,o.t+(still?0:.32*Math.sin(sp*.07+o.ph))));   /* each orb drifts along the gradient on its own clock */
+        const g=grad(t),r=o.r*(1+.16*S.K+.05*S.E);pos[i*3]=o.x;pos[i*3+1]=o.y;pos[i*3+2]=r;col[i*3]=g[0];col[i*3+1]=g[1];col[i*3+2]=g[2]})}
+    return{step,pos,col,B,shuffle(){B.forEach(o=>o.t=Math.random())}};
+  })();
   async function setTrack(id){tid=id;beats=loud=null;bi=0;lastBeat=-1;if(!id||noAna)return;
     try{const a=await api('/audio-analysis/'+id);if(tid!==id)return;
       beats=(a?.beats||[]).map(b=>[b.start,b.confidence]);loud=(a?.segments||[]).map(s=>[s.start,s.loudness_max])}
@@ -4504,46 +4531,37 @@ const orb=(()=>{
     const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
     const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const fs=`precision highp float;
-uniform vec2 R;uniform float T,F,K,E,H,RA,RG,MODE,GAIN;uniform vec3 C1,C2,C3,C4;
+uniform vec2 R;uniform float T,F,K,E,H,RA,RG,MODE,GAIN;uniform vec3 O[8];uniform vec3 OC[8];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){v+=a*n(p);p=r*p*2.03+11.7;a*=.5;}return v;}
 float r_(vec2 p){return length(p);}
 void main(){
   vec2 uv=gl_FragCoord.xy/R,p=(uv-.5)*2.,q=p;
-  if(MODE>.5)q.x*=R.x/R.y;
+  q.x*=R.x/R.y;
   float t=F;
   /* a slow warp field: the lights are seen through it, so their edges curl like smoke */
   vec2 w=vec2(fbm(q*1.1+vec2(0.,t*.045)),fbm(q*1.1+vec2(5.2,1.3)-t*.04));
   vec2 w2=vec2(fbm(q*1.5+2.*w+vec2(1.7,9.2)+t*.03),fbm(q*1.5+2.*w+vec2(8.3,2.8)-t*.034));
   float f=fbm(q*1.2+2.4*w2);
-  vec2 qw=q+.42*(w2-.5);
-  /* four coloured lights, added together like real light so they never mix to grey */
-  float o1=t*.11,o2=t*.083+2.1,o3=t*.067+4.2,o4=t*.095+5.3;
-  vec3 col=vec3(0.);
+  vec2 qw=q+.16*(w2-.5);
+  /* p162: eight orbs, placed and moved by a small physics sim in JS. They blend like metaballs: the field adds up so touching orbs
+     merge into one body, and the colour is the field-weighted mix, so two orbs meeting make a blend, never white */
+  /* the shape comes from the lightly warped field; the colour weights from a much more strongly stirred one, so colour
+     smokes across orb boundaries and the mix keeps moving while the orbs stay put */
+  vec2 qc=q+.55*(w2-.5)+.2*(w-.5);
+  float sum=0.;vec3 cs=vec3(0.);float cw=0.;
+  for(int i=0;i<8;i++){vec2 d=qw-O[i].xy;float x2=dot(d,d)/(O[i].z*O[i].z),g=exp(-x2*sqrt(x2));   /* a firmer edge than a plain gaussian: same core, shorter halo */
+    vec2 dc=qc-O[i].xy;float gc=exp(-dot(dc,dc)/(O[i].z*O[i].z*1.6));sum+=g;cs+=OC[i]*gc;cw+=gc;}
+  vec3 col=cs/max(cw,1e-4);
+  float I=(1.-exp(-sum*1.5))*(.8+.4*smoothstep(.25,.75,f));
   if(MODE<.5){
-    float sp=.36*(1.+.05*K);
-    col+=C1*exp(-pow(length(qw-sp*vec2(cos(o1),sin(o1*1.3))),2.)*7.);
-    col+=C2*exp(-pow(length(qw-sp*vec2(cos(o2*1.2),sin(o2))),2.)*7.5);
-    col+=C3*exp(-pow(length(qw-sp*vec2(cos(o3),sin(o3*.8))),2.)*8.)*.95;
-    col+=C4*exp(-pow(length(qw-.6*sp*vec2(cos(o4*.9),sin(o4))),2.)*8.)*.8;
-    float rad=.62*(1.+.04*K+.02*E),rr=r_(p)*(1.+.3*(f-.5));
-    float env=exp(-pow(rr/rad,2.2)*1.3);
-    col*=env*(.7+.5*smoothstep(.2,.8,f))*smoothstep(.98,.42,length(p));
-    float rp=rad*(.45+RG*1.15),rw=.04+.1*RG,rr2=length(p)*(1.+.16*(w.x-.5));
-    col+=(C1+C3)*.5*RA*exp(-RG*2.4)*exp(-pow((rr2-rp)/rw,2.))*.22*smoothstep(.95,.5,length(p));
-    col+=col*K*.55;
-  }else{
-    /* p161: four small orbs, one at the middle of each edge, half off-screen. Opposite edges share a colour */
-    float ax=R.x/R.y,sz=1.+.12*K+.05*E;
-    vec2 qe=q+.12*(w2-.5);
-    float gT=exp(-pow(length(qe-vec2(.18*sin(o1),1.02)),2.)*9./sz);
-    float gB=exp(-pow(length(qe-vec2(.18*sin(o3),-1.02)),2.)*9./sz);
-    float gL=exp(-pow(length(qe-vec2(-ax-.02,.14*sin(o2))),2.)*8./sz);
-    float gR=exp(-pow(length(qe-vec2(ax+.02,.14*sin(o4))),2.)*8./sz);
-    col=C1*(gT+gB)*.7+C2*(gL+gR);
-    col*=(.75+.5*smoothstep(.25,.75,f))*(1.+.6*RA*exp(-RG*2.4));
-  }
+    float lp=length(p);
+    I*=smoothstep(.98,.45,lp);
+    float rp=.62*(.45+RG*1.15),rw=.04+.1*RG,rr2=lp*(1.+.16*(w.x-.5));
+    I+=RA*exp(-RG*2.4)*exp(-pow((rr2-rp)/rw,2.))*.25*smoothstep(.95,.5,lp);
+  }else I*=1.+.5*RA*exp(-RG*2.4);
+  col*=I;
   float lum=GAIN*(.8+.25*E+.45*K);
   float g=n(q*34.+vec2(T*3.1,-T*2.3));
   lum*=1.+H*.15*(g-.5);
@@ -4559,7 +4577,7 @@ void main(){
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-    const U={};['R','T','F','K','E','H','RA','RG','MODE','GAIN','C1','C2','C3','C4'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+    const U={};['R','T','F','K','E','H','RA','RG','MODE','GAIN','O','OC'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
     gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
     ow.appendChild(cv);el.classList.add('gl');
     let W=0,H=0;
@@ -4568,7 +4586,7 @@ void main(){
       if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
       gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.F,S.flow);gl.uniform1f(U.K,S.K);gl.uniform1f(U.E,S.E);gl.uniform1f(U.H,S.H);
       gl.uniform1f(U.RA,S.ringA);gl.uniform1f(U.RG,S.ringG);gl.uniform1f(U.MODE,mode==='edge'?1:0);gl.uniform1f(U.GAIN,mode==='edge'?.95:.9);
-      pal.forEach((c,i)=>gl.uniform3fv(U['C'+(i+1)],c));
+      gl.uniform3fv(U.O,sim.pos);gl.uniform3fv(U.OC,sim.col);
       gl.drawArrays(gl.TRIANGLES,0,3)},
       lost:()=>gl.isContextLost(),cv};
   }catch(e){console.warn('glow gl',e);return null}})();
@@ -4589,7 +4607,7 @@ void main(){
     wasPlay=playing;
     let eT=0,hT=0;
     if(playing&&!rm.matches){
-      if(liveOn){det.predict(now);eT=S.eT;hT=S.hT}
+      if(liveOn){eT=S.eT;hT=S.hT}
       else if(beats&&beats.length){const t=est();while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
         if(bi!==lastBeat&&beats[bi][0]<=t&&t-beats[bi][0]<.15){lastBeat=bi;let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
           pulse((.45+.55*beats[bi][1])*lv,now)}
@@ -4605,7 +4623,7 @@ void main(){
     {const a=1-Math.exp(-dt/.9);for(let i=0;i<4;i++)for(let j=0;j<3;j++)pal[i][j]+=(palT[i][j]-pal[i][j])*a}
     if(window.__orbLog)__orbLog.push([+(now/1000).toFixed(3),+S.K.toFixed(3),+S.E.toFixed(3)]);
     if(liveOn&&meter){meter[0].style.scale='1 '+(.2+.8*Math.min(1,S.K+S.B*.3)).toFixed(2);meter[1].style.scale='1 '+(.2+.8*S.M).toFixed(2);meter[2].style.scale='1 '+(.2+.8*S.H).toFixed(2)}
-    if(G&&!G.lost()){G.draw(now,mode);return}
+    if(G&&!G.lost()){const cv=G.cv;sim.step(dt,mode,(cv.clientWidth||1)/(cv.clientHeight||1),rm.matches);G.draw(now,mode);return}
     /* fallback: the blobs */
     ow.style.filter='brightness('+(1+S.K*.5+(S.E-.4)*.3).toFixed(3)+')';
     if(mode==='edge'){ow.style.transform='';ow.style.opacity=Math.min(1,.8+S.K*.2).toFixed(3)}
@@ -4615,38 +4633,63 @@ void main(){
   /* which glow: the orb behind the deck, the edges of the screen, or none */
   let mode=['orb','edge','off'].includes(ls.get('ftb:glow'))?ls.get('ftb:glow'):'orb';
 
-  /* p160: beat sync. The page can't read Spotify's audio, so the user shares this tab's audio once.
-     Onsets come from spectral flux in the bass band against an adaptive threshold. Once the gaps agree (4+ onsets, low jitter)
-     a phase-locked clock takes over: it fires each beat 45 ms early to cover the analyser's lag, real onsets nudge its phase,
-     and a hit it already fired isn't fired twice. Silence for 3 s drops the lock, so quiet parts stay quiet. */
-  const LEAD=45;
+  /* p162: beat sync. The page can't read Spotify's audio, so the user shares this tab's audio once.
+     Hearing, in three layers:
+       onsets  - log-spectral flux (rises only) in the bass band, plus a lighter mid band so snares and claps count too,
+                 against an adaptive threshold; a hit fires the light at once, before any tempo is known
+       tempo   - the onset-strength curve (100 per second, last 6 s) is autocorrelated every 250 ms. Lags 68-185 BPM, weighted
+                 toward ~120 and checked against the double lag, so missed kicks, syncopation and fills don't throw it.
+                 A new tempo has to show up twice before it replaces the old one
+       phase   - a phase-locked clock fires each beat so the light starts ~25 ms before the kick is heard: the analyser hears the tab
+                 before the speakers do (by the output latency), so the lead is worked out from the measured latency; real hits nudge its phase,
+                 and a beat it already fired isn't fired twice. 3 s without a hit drops the lock, so quiet parts stay quiet */
+  let LEAD=38;
   function beatDet(){
-    let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false;const gaps=[],prev=new Float32Array(8);
-    const P=()=>{if(gaps.length<4)return 0;const g=gaps.slice().sort((a,b)=>a-b),m=g[g.length>>1];const dev=g.map(x=>Math.abs(x-m)).sort((a,b)=>a-b)[g.length>>1];return dev<m*.07?m:0};
+    let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false;
+    const prevB=new Float32Array(8),prevM=new Float32Array(64),NE=600,env=new Float32Array(NE),xs=new Float32Array(NE);
+    let wi=0,filled=0,acT=0,slot0=-1,Pq=0,cand=0,candN=0,conf=0;const dtAvg=10;
+    function tempo(){const n=Math.min(filled,NE);if(n<250)return;let m=0;
+      for(let i=0;i<n;i++){const v=env[(wi-n+i+NE)%NE];xs[i]=v;m+=v}m/=n;for(let i=0;i<n;i++)xs[i]-=m;
+      const ac=l=>{let s=0;for(let i=l;i<n;i++)s+=xs[i]*xs[i-l];return s/(n-l)};
+      const r0=ac(0);if(r0<=1e-9)return;
+      const L0=Math.max(2,Math.round(32*10/dtAvg)),L1=Math.min((n>>1)-2,Math.round(88*10/dtAvg));
+      const sc=[];let best=-1,bl=0;
+      for(let l=L0-1;l<=L1+1;l++){const bpm=60000/(l*dtAvg),w=Math.exp(-.5*Math.pow(Math.log2(bpm/120)/.9,2));
+        const v=(ac(l)+(2*l<n-50?.5*ac(2*l):0))*w;sc[l]=v;if(l>=L0&&l<=L1&&v>best){best=v;bl=l}}
+      if(!bl)return;const a=sc[bl-1],b=sc[bl],c=sc[bl+1],dd=a-2*b+c,off=dd<0?.5*(a-c)/dd:0;
+      const P=(bl+Math.max(-.5,Math.min(.5,off)))*dtAvg/1000;conf=ac(bl)/r0;if(conf<.08)return;
+      if(Pq&&Math.abs(P-Pq)/Pq<.04)Pq=Pq*.7+P*.3;
+      else if(cand&&Math.abs(P-cand)/cand<.04){if(++candN>=2){Pq=P;cand=0;candN=0}}
+      else{cand=P;candN=1}}
     return{
-      feed(bins,n,e,now){let flux=0;for(let i=0;i<n;i++){const d=bins[i]-prev[i];if(d>0)flux+=d;prev[i]=bins[i]}
+      feed(bass,nb,mid,nm,e,now){
+        let fb=0,fm=0;for(let i=0;i<nb;i++){const d=bass[i]-prevB[i];if(d>0)fb+=d;prevB[i]=bass[i]}
+        for(let i=0;i<nm;i++){const d=mid[i]-prevM[i];if(d>0)fm+=d;prevM[i]=mid[i]}
+        const flux=fb/nb*4+fm/nm*1.5;
+        /* the tempo curve sits on an exact 10 ms grid by timestamp, so timer jitter can't stretch the measured tempo */
+        const sl=Math.floor(now/10);if(slot0<0)slot0=sl-1;let gap=sl-slot0;
+        if(gap<=0){const j=(wi-1+NE)%NE;env[j]=Math.max(env[j],flux)}else{if(gap>50)gap=50;for(let k=0;k<gap;k++){env[wi]=k===gap-1?flux:0;wi=(wi+1)%NE;filled++}}slot0=sl;
+        if(now-acT>250){acT=now;tempo()}
         if(!seen){mean=flux;seen=true}const dv=flux-mean;mean+=dv*.035;vr+=(dv*dv-vr)*.035;const sd=Math.sqrt(vr);
-        if(!(flux>mean+1.45*sd+.012&&e>.06&&now-last>220))return;
-        const s=Math.min(1,.5+(flux-mean)/(5*sd+.03));last=now;
-        const g=(now-lastReal)/1000;lastReal=now;
-        if(g>=.27&&g<=1.05){gaps.push(g);if(gaps.length>10)gaps.shift()}else if(g>=.54&&g<=2.1){gaps.push(g/2);if(gaps.length>10)gaps.shift()}
+        if(!(flux>mean+1.5*sd+.01&&e>.06&&now-last>200))return;
+        const s=Math.min(1,.5+(flux-mean)/(5*sd+.03));last=now;lastReal=now;
         sAvg+=(s-sAvg)*.25;
-        const p=P();
+        const p=now-lastReal<3000?Pq:0;
         if(p&&locked){const pm=p*1000,k=Math.round((now-ph)/pm),bt=ph+k*pm,err=now-bt;
           if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){pulse(s,now);fired=bt-LEAD}}
           else pulse(s*.6,now)}
         else{pulse(s,now);ph=now;fired=now}
         if(p&&!locked){locked=true;ph=now;fired=now;if(!everLocked){everLocked=true;ring(1)}}},
-      predict(now){const p=P();if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
+      predict(now){const p=Pq;if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
         const pm=p*1000;let next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;
         if(now>=next-LEAD&&now<next+pm*.3){pulse(sAvg*.92,now);fired=next-LEAD}},
-      period(now){return now-lastReal<3000?P():0},
+      period(now){return now-lastReal<3000?Pq:0},
       ready(now){return locked&&this.period(now)>0},
-      get locked(){return locked}
+      get locked(){return locked},get conf(){return conf}
     };
   }
   let tickT=0,liveOn=false,ctx=null,stream=null,an=null,buf=null,det=beatDet(),meter=null;
-  const bass=new Float32Array(8),agc={e:.05,h:.03,m:.04,b:.05};
+  const bass=new Float32Array(8),mid=new Float32Array(64),agc={e:.05,h:.03,m:.04,b:.05};
   async function startLive(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();   /* created inside the click, so it isn't left suspended */
     if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('unsupported');
@@ -4663,8 +4706,14 @@ void main(){
     if(!at.length){stream.getTracks().forEach(t=>t.stop());stream=null;throw new Error('noaudio')}
     at[0].addEventListener('ended',()=>{stopLive();ls.set('ftb:beat','')});   /* Chrome's own "Stop sharing" counts as turning it off */
     try{await ctx.resume()}catch{}
-    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.minDecibels=-90;an.maxDecibels=-20;buf=new Uint8Array(an.frequencyBinCount);
-    ctx.createMediaStreamSource(new MediaStream(at)).connect(an);   /* analyse only: no connection to the speakers, so no echo */
+    attach(ctx.createMediaStreamSource(new MediaStream(at)));
+  }
+  /* the analyser side, shared by the real tab audio and the built-in test signal */
+  function attach(node){
+    an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.minDecibels=-90;an.maxDecibels=-20;buf=new Float32Array(an.frequencyBinCount);
+    node.connect(an);   /* analyse only: no connection to the speakers, so no echo */
+    const sink=ctx.createGain();sink.gain.value=0;an.connect(sink);sink.connect(ctx.destination);   /* a silent pull keeps the analyser running */
+    {const lat=((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000;LEAD=Math.max(-80,Math.min(45,10-lat))}   /* calibrated on a test loop: in-page audio fired ~45 ms early at 10-lat; tab capture adds its own delay (~20 ms), which lands it ~25 ms ahead of the kick */
     det=beatDet();liveOn=true;liveT0=performance.now();Object.assign(agc,{e:.05,h:.03,m:.04,b:.05});
     clearInterval(tickT);tickT=setInterval(()=>liveTick(performance.now()),10);   /* sampled on its own clock, not the frame rate */
     peak=0;ring(.75);liveSay('Listening');el.classList.add('live');
@@ -4672,14 +4721,16 @@ void main(){
   function stopLive(){liveOn=false;clearInterval(tickT);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch{}try{ctx&&ctx.close()}catch{}
     stream=ctx=an=null;det=beatDet();S.eT=S.hT=S.B=S.M=0;el.classList.remove('live');
     const b=$('#beatBtn');if(b)b.setAttribute('aria-pressed','false');liveSay('')}
-  const band=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=buf[i];return s/((b-a)*255)};
+  /* bins are ~47 Hz wide at 48 kHz: 1-5 is the kick (47-280 Hz), 6-69 the snare and voice body (280 Hz-3.2 kHz) */
+  const lv=db=>Math.min(1,Math.max(0,(db+90)/70));   /* dB to 0..1, i.e. log magnitude: flux on this is log-spectral flux */
+  const band=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=lv(buf[i]);return s/(b-a)};
   /* each band is divided by its own slowly falling peak, so a quiet record moves the light as much as a loud one */
   const norm=(v,k,fl)=>{agc[k]=Math.max(v,agc[k]*.9988,fl);return Math.min(1,v/agc[k])};
   let peak=0,peakT=0,stT=0;
-  function liveTick(now){if(!an)return;an.getByteFrequencyData(buf);
-    for(let i=0;i<6;i++)bass[i]=buf[i+1]/255;
+  function liveTick(now){if(!an)return;an.getFloatFrequencyData(buf);
+    for(let i=0;i<5;i++)bass[i]=lv(buf[i+1]);for(let i=0;i<64;i++)mid[i]=lv(buf[i+6]);
     const b=band(1,6),m=band(8,90),h=band(90,300),e=band(1,200);
-    det.feed(bass,6,e,now);
+    det.feed(bass,5,mid,64,e,now);if(mounted&&!st.paused&&!pendingFlip)det.predict(now);   /* the beat clock runs on the audio tick, not the frame rate */
     S.B=norm(b,'b',.06);S.M=norm(m,'m',.04);S.eT=Math.pow(norm(e,'e',.05),1.4);S.hT=Math.pow(norm(h,'h',.02),1.6);
     if(e>peak||now-peakT>3000){peak=e;peakT=now}
     if(now-stT>500){stT=now;const P=det.period(now);
@@ -4705,8 +4756,10 @@ void main(){
   /* B toggles beat sync from anywhere on the deck */
   addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&mounted&&!docked&&!$('#player').hidden&&!e.target.matches?.('textarea,input'))$('#beatBtn')?.click()});
   setMode(mode);
-  return{setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,pulse,ring,gl:!!G,cv:G&&G.cv};
-})();
+  /* test hook: run a built-in audio node through the same hearing path, no tab sharing involved */
+  function _test(build){if(liveOn)stopLive();ctx=new (window.AudioContext||window.webkitAudioContext)();return ctx.resume().then(()=>{const n=build(ctx);attach(n);return ctx})}
+  return{_test,sim,setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,pulse,ring,gl:!!G,cv:G&&G.cv};
+})();;
 </script>
 </body>
 </html>
