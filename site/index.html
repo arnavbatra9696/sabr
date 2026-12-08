@@ -4501,14 +4501,19 @@ const orb=(()=>{
      Edges: evenly round the frame at one pitch (corners, along the top and bottom, up each side), centred just past the edge
      so each shows as a half-orb glowing inward, and the text along the edges stays readable */
   function layout(m,ax){
-    if(m!=='edge')return[0,.03,.6, -.3,-.2,.44, .32,.2,.42];
-    const ox=ax+.24,oy=1.24,r=.46,P=[];
+    /* five numbers an orb: x, y, radius, and its stretch along x and y (1,1 is round) */
+    if(m!=='edge')return[0,.03,.6,1,1, -.3,-.2,.44,1,1, .32,.2,.42,1,1];
+    const ox=ax+.22,oy=1.22,r=.46,P=[];
     /* the same spacing on every edge, so the top and bottom read like the sides: the side gap sets the pitch, and the
        top and bottom get as many orbs as fit at that pitch */
     const nV=3,gap=2*oy/nV,nH=Math.min(5,Math.max(2,Math.round(2*ox/gap)));   /* 5 gaps = 6 a side keeps the total within the shader's 16 */
-    for(let i=0;i<=nH;i++){const x=-ox+i*2*ox/nH;P.push(x,oy,r,x,-oy,r)}
-    for(let i=1;i<nV;i++){const y=-oy+i*gap;P.push(-ox,y,r,ox,y,r)}
-    return P.slice(0,48)}
+    /* p165: edge orbs are ellipses, long along their edge and thin across it, so they run together into an even band
+       without reaching in towards the text; the corners stay round and sit a little further out, since the
+       buttons and the artist line live there */
+    const L=1.7,N=.85;
+    for(let i=0;i<=nH;i++){const c=i===0||i===nH,k=c?.2:0,x=(-ox+i*2*ox/nH)*(1+k/ox),ex=c?1.1:L,ey=c?1.1:N;P.push(x,oy+k,r,ex,ey,x,-oy-k,r,ex,ey)}
+    for(let i=1;i<nV;i++){const y=-oy+i*gap;P.push(-ox,y,r,N,L,ox,y,r,N,L)}
+    return P.slice(0,80)}
 
   /* p164: variety round the accent. Each orb takes the accent turned a little round the colour wheel (up to ~20 degrees either
      way) and a touch lighter or deeper, in a fixed pattern so neighbours differ; the shader blends them where they overlap */
@@ -4525,13 +4530,13 @@ const orb=(()=>{
     const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
     const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const fs=`precision mediump float;
-uniform vec2 R;uniform float T,K,E,RA,RG,MODE,GAIN,NO;uniform vec3 O[16];uniform vec3 OC[16];
+uniform vec2 R;uniform float T,K,E,RA,RG,MODE,GAIN,NO;uniform vec3 O[16];uniform vec3 OC[16];uniform vec2 OE[16];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   vec2 uv=gl_FragCoord.xy/R,p=(uv-.5)*2.,q=p;q.x*=R.x/R.y;
   float s=0.,sw=1.+.1*K;
   vec3 cs=vec3(0.);
-  for(int i=0;i<16;i++){if(float(i)>=NO)break;vec2 d=q-O[i].xy;float r=O[i].z*sw,g=exp(-dot(d,d)/(r*r)*1.6);s+=g;cs+=OC[i]*g;}
+  for(int i=0;i<16;i++){if(float(i)>=NO)break;vec2 d=(q-O[i].xy)/OE[i];float r=O[i].z*sw,g=exp(-dot(d,d)/(r*r)*1.6);s+=g;cs+=OC[i]*g;}
   vec3 A=cs/max(s,1e-5);   /* each orb carries its own shade of the accent; where they overlap the shades blend */
   float I=1.-exp(-s*1.1);
   if(MODE<.5){float lp=length(p);I*=smoothstep(1.,.4,lp);
@@ -4551,19 +4556,19 @@ void main(){
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-    const U={};['R','T','K','E','RA','RG','MODE','GAIN','NO','O','OC'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+    const U={};['R','T','K','E','RA','RG','MODE','GAIN','NO','O','OC','OE'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
     gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);
     ow.appendChild(cv);el.classList.add('gl');
-    let W=0,H=0,last='';const O=new Float32Array(48),OCa=new Float32Array(48);
+    let W=0,H=0,last='';const O=new Float32Array(48),OCa=new Float32Array(48),OEa=new Float32Array(32);
     return{draw(now,mode){
       const s=mode==='edge'?.25:.35,w=Math.max(8,Math.round(cv.clientWidth*s)),h=Math.max(8,Math.round(cv.clientHeight*s));
       const P=layout(mode,w/h),key=[w,h,mode,S.K.toFixed(3),S.E.toFixed(3),S.ringA?S.ringG.toFixed(2):0,acc.map(v=>v.toFixed(3))].join();
       if(key===last)return;last=key;   /* nothing moved: keep the last frame */
       if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
-      O.fill(0);O.set(P);
+      const n=P.length/5;O.fill(0);OEa.fill(1);for(let i=0;i<n;i++){O[i*3]=P[i*5];O[i*3+1]=P[i*5+1];O[i*3+2]=P[i*5+2];OEa[i*2]=P[i*5+3];OEa[i*2+1]=P[i*5+4]}
       gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,now/1000%1000);gl.uniform1f(U.K,S.K);gl.uniform1f(U.E,S.E);
       gl.uniform1f(U.RA,S.ringA);gl.uniform1f(U.RG,S.ringG);gl.uniform1f(U.MODE,mode==='edge'?1:0);gl.uniform1f(U.GAIN,mode==='edge'?.85:1);
-      gl.uniform1f(U.NO,P.length/3);shades(mode,P.length/3,OCa);gl.uniform3fv(U.OC,OCa);gl.uniform3fv(U.O,O);
+      gl.uniform1f(U.NO,n);shades(mode,n,OCa);gl.uniform3fv(U.OC,OCa);gl.uniform3fv(U.O,O);gl.uniform2fv(U.OE,OEa);
       gl.drawArrays(gl.TRIANGLES,0,3)},
       lost:()=>gl.isContextLost(),cv};
   }catch(e){console.warn('glow gl',e);return null}})();
