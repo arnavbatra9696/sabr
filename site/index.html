@@ -4074,14 +4074,16 @@ function accentFrom(src){
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{try{
     const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,N,N);
-    const d=x.getImageData(0,0,N,N).data,B=Array.from({length:24},()=>({w:0,r:0,g:0,b:0}));let tot=0;
+    const d=x.getImageData(0,0,N,N).data,B=Array.from({length:24},()=>({w:0,r:0,g:0,b:0}));let cn=0;
     for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,sat=mx?(mx-mn)/mx:0;
       if(v<.12||sat<.12)continue;
       let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;
-      const w=sat*sat*sat*(.35+v),k=B[Math.floor(h/15)%24];k.w+=w;k.r+=r*w;k.g+=g*w;k.b+=b*w;tot+=w}
+      const skin=h>8&&h<45&&sat>.15&&sat<.62&&v>.3;   /* faces on portrait covers would outvote the colour the sleeve is known for */
+      const w=sat*sat*(.35+v)*(skin?.3:1),k=B[Math.floor(h/15)%24];k.w+=w;k.r+=r*w;k.g+=g*w;k.b+=b*w;if(sat>.18&&v>.18)cn++}
     let best=null;B.forEach((k,i)=>{const n=k.w+.5*(B[(i+23)%24].w+B[(i+1)%24].w);if(k.w&&(!best||n>best.n))best={n,k}});   /* a bucket's neighbours count half, so a colour split across a boundary still wins */
     let col='#c4702a';
-    if(best&&tot>N*N*.012){const k=best.k,r=k.r/k.w,g=k.g/k.w,b=k.b/k.w,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;
+    if(best&&cn>N*N*.02){   /* colour on at least 2% of the cover; below that it is black-and-white and keeps the amber */
+      const k=best.k,r=k.r/k.w,g=k.g/k.w,b=k.b/k.w,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;
       let h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360;
       const l=(mx+mn)/510,s=dd/(255-Math.abs(mx+mn-255));
       col='hsl('+Math.round(h)+','+Math.round(Math.min(.85,Math.max(.5,s))*100)+'%,'+Math.round(Math.min(.68,Math.max(.56,l+.12))*100)+'%)'}
@@ -4530,8 +4532,7 @@ const orb=(()=>{
   /* ---- the GL layer (p169). The orbs are light seen through drifting smoke:
        smoke     - fbm, domain-warped twice, so it folds and curls like smoke in still air; it thins and thickens the light
        liquid    - the same warp displaces the orbs' edges a little, so their rims ripple like light through water
-       particles - two layers of dust hanging in the light, lit only where the glow reaches; the near layer is larger,
-                   softer and drifts faster than the far one (parallax gives depth)
+       particles - fine motes hanging in the light, lit only where the glow reaches, riding the smoke
        bloom     - a wide, faint halo of the pale tint round every orb, brightest on the strike
        aberration- red and blue pulled a hair apart toward the rim, a little more on the strike, like a real lens
      Disney's principles, applied to light: slow in and slow out and the overshoot are the strike spring; anticipation is a
@@ -4590,8 +4591,9 @@ void main(){
   o+=L*(1.-exp(-wb*.45))*.07*(.7+.6*max(K,0.))*vig*GAIN;
   /* dust hanging in the light: only visible where the glow reaches, brighter as the strike's energy reaches it */
   vec2 fl=w1-.5;
-  float dp=dust(q,15.,vec2(ST*.07,-ST*.16),fl,.16,.5)*.55+dust(q,7.,vec2(-ST*.12,-ST*.3),fl*1.6,.2,.35);
-  o+=L*dp*smoothstep(.04,.5,I)*(.22+.35*PE)*GAIN;
+  /* p170: fine motes only. The larger near layer read as spots on the smoke, so it is gone; what is left is small, sparse and faint */
+  float dp=dust(q,22.,vec2(ST*.07,-ST*.16),fl,.09,.28);
+  o+=L*dp*smoothstep(.08,.6,I)*(.12+.2*PE)*GAIN;
   o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.5/255.);
   o=max(o,0.);gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));
 }`;
