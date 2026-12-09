@@ -595,15 +595,16 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
 /* ---------- finish: black (default) or white ----------
    White follows the AT-LP120XBT-USB WH product photos: a gloss white plinth, everything you touch in black or near-black
    (tonearm, arm base, rest, cue, anti-skate dial, 45 adapter, START/STOP key), legends and logo printed in dark grey.
-   Since 2026-12-09 both plinths are a satin metallic paint (the black one a dark graphite) (metalness .45, a light clear coat; the Cycles plate adds a fine
-   flake, render_plate.py PLINTH=...:metal), a step darker than the old gloss white, so the top reads shaded rather than flat.
+   Since 2026-12-09 both plinths are a satin metallic paint (the black one a dark graphite): metalness .45, a light clear coat;
+   the Cycles plate adds a fine flake (render_plate.py PLINTH=...:metal). Rougher and a step darker than the old gloss white, so
+   the top reads shaded rather than flat.
    Per the 3d-model checklist: near-white paint at or below #e0e0e0 (no self-glow), roughness .45+ on the big gloss top, and the black
    parts are paint (metalness .05), not half-metal. The platter, its strobe dots, the spindle and the feet are the same on both. Switching is live: materials change in place,
    the printed layers are redrawn, nothing is rebuilt. */
 const FIN={
-  black:{plinth:{lift:0x000000,env:1,metal:.45,color:0x2b2a28,roughness:.44,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.12,sheen:0,sheenColor:0x3a3632},
+  black:{plinth:{lift:0x000000,env:1,metal:.45,color:0x22211f,roughness:.44,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.22,sheen:0,sheenColor:0x3a3632},
     ink:{legend:'#bdb8ad',logo:'#dcd9d2',a:.85,w:500},capInk:'rgba(34,32,28,.92)',cap:0xd3cfc6,shadow:.5,ao:1},
-  white:{plinth:{lift:0x000000,env:1.3,metal:.45,color:0xd2d0ca,roughness:.42,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.12,sheen:0,sheenColor:0xffffff},
+  white:{plinth:{lift:0x000000,env:1.15,metal:.45,color:0xc5c3bd,roughness:.42,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.16,sheen:0,sheenColor:0xffffff},
     ink:{legend:'#121211',logo:'#0d0d0d',a:1,w:600},capInk:'rgba(226,222,214,.94)',cap:0x161616,shadow:.34,ao:.62},
 };
 /* the dark parts the white finish uses in place of bright metal */
