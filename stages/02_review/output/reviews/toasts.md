@@ -17,6 +17,8 @@ There are 30 toast calls in `site/index.html`. Most are status or error messages
 | 7 | **Layout bug:** in the player the stack sat 12px into the bottom bar and behind it, so it looked faded (`before-under-bar.jpg`) | Placed 16px above the bar's real top edge, which grows with two-line text (`after.jpg`) |
 | 8 | 8px corners, a hard-coded colour and 13px type, unlike everything else | Same surface, hairline, 14px radius and shadow as the Settings panel. 14px type. The action is a pill |
 
+| 9 | (p163) "Pick up / Start over" was a separate cream slab with its own position and 6px corners | It's now a toast in the same stack, the asking kind. It stays until answered, has a brass ring and a brass record mark, and its two pills are Pick up (cream) and Start over (outline). The stack widens to 464px while it shows, so the question stays on one line (`toasts/resume-ask.png`). Dropping the needle or leaving the deck dismisses it. Swiping it away keeps the saved spot for next time |
+
 ## Kept as is
 
 - Errors and connection messages (Spotify dropped, Premium needed, blocked autoplay). They only show when something fails, and they say what to do.
