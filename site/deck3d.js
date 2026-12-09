@@ -797,7 +797,9 @@ const CTL=[
 /* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
    while a view change glides, the whole deck is drawn live as before */
 const plateEl=new Image();plateEl.className='deckplate';plateEl.alt='';plateEl.decoding='async';wrap.insertBefore(plateEl,cv);
-const plates={},plateURL=k=>'assets/plates/'+k+'.webp';
+/* the plates are cached for a day (vercel.json): bump PLATE_V whenever they are re-rendered, so browsers fetch the new ones */
+const PLATE_V='?v=satin1';
+const plates={},plateURL=k=>'assets/plates/'+k+'.webp'+PLATE_V;
 const getPlate=k=>plates[k]||(plates[k]=(()=>{const i=new Image();i.src=plateURL(k);return i.decode().then(()=>i,()=>null)})());
 const under=(o,l)=>{for(let p=o;p;p=p.parent)if(l.includes(p))return true;return false};
 const depthOnly=new THREE.MeshBasicMaterial({colorWrite:false});
@@ -818,9 +820,9 @@ function setPlate(on){if(on===plateOn)return;plateOn=on;plateParts??=collectPlat
   for(const c of CTL)c.meshes.forEach(o=>o.castShadow=!on);
   plateEl.classList.toggle('on',on);renderer.shadowMap.needsUpdate=true;dirty=true}
 /* control frames: one atlas per view and finish, a row per control with frames; controls.json says where each crop sits in the plate */
-let ctlMeta=null;fetch('assets/plates/controls.json').then(r=>r.ok?r.json():null).then(j=>{ctlMeta=j;dirty=true},()=>{});
+let ctlMeta=null;fetch('assets/plates/controls.json'+PLATE_V).then(r=>r.ok?r.json():null).then(j=>{ctlMeta=j;dirty=true},()=>{});
 for(const c of CTL){if(c.n<2)continue;c.el=document.createElement('div');c.el.className='deckctl';wrap.insertBefore(c.el,cv)}
-const atlases={},getAtlas=u=>atlases[u]||(atlases[u]=(()=>{const i=new Image();i.src='assets/plates/'+u;return i.decode().then(()=>u,()=>null)})());
+const atlases={},getAtlas=u=>atlases[u]||(atlases[u]=(()=>{const i=new Image();i.src='assets/plates/'+u+PLATE_V;return i.decode().then(()=>u,()=>null)})());
 let atlasReady='';
 function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
   if(m&&atlasReady!==m.atlas)getAtlas(m.atlas).then(u=>{if(u&&ctlMeta.views[plateKey]?.atlas===u){atlasReady=u;dirty=true}});
@@ -828,7 +830,7 @@ function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
     if(plateOn&&still){if(c.n<2)shown=true;else if(m&&m.ctl[c.k]&&atlasReady===m.atlas){const r=m.ctl[c.k],i=Math.max(0,Math.min(c.n-1,Math.round(c.at())));
         if(c.el.dataset.k!==k){const st=c.el.style,PW=ctlMeta.W,PH=ctlMeta.H;   /* the crop's place in the plate box (108% x 110% of the wrap, offset -4%, -6%) */
           st.left=(-4+r.x/PW*108)+'%';st.top=(-6+r.y/PH*110)+'%';st.width=r.w/PW*108+'%';st.height=r.h/PH*110+'%';
-          st.backgroundImage='url(assets/plates/'+m.atlas+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k}
+          st.backgroundImage='url(assets/plates/'+m.atlas+PLATE_V+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k}
         c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
     if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
     if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
