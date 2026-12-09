@@ -585,8 +585,7 @@ for(const z of [-.112,-.081,-.05,.05,.081,.112]){const r=mesh(new RoundedBoxGeom
 const slIdx=mesh(new RoundedBoxGeometry(.4,.008,.014,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.024;slCap.add(slIdx);
 {const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
 /* p185: a flat black escutcheon round the cut, like the keys' frames, so the slot reads as a fitted part rather than a hole */
-const slFrame=(()=>{const L=FH/100+.26,f=mesh(slab(.38,L+.11,.185,.016,.005,3,[.274,L+.004,.136]),M.bezel);f.position.set(slTop.x,-.004,(slTop.z+slBot.z)/2);deck.add(f);return f})();
-tag(slCap,'slider');tag(slot,'slider');tag(slFrame,'slider');shadowy(slCap);shadowy(slFrame);
+tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
 /* ---------- finish: black (default) or white ----------
@@ -606,7 +605,7 @@ M.armDark=new THREE.MeshPhysicalMaterial({color:0x121212,metalness:.05,roughness
 M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.05,roughness:.45,clearcoat:.2,clearcoatRoughness:.35});
 const asSide=asParts.k.material[1],asTop=asParts.tm;
 /* swap rules per group: [from material, to material] while white */
-const SWAPS=[[[slFrame],[[M.bezel,M.plinth]]],[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
+const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
 /* p183: set by the plate code: leaves plate mode (every mesh back on its own material) before a finish swaps them */
 let preFinish=()=>{};
 function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;
@@ -778,13 +777,11 @@ const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'
    MOVERS travel, so they stay out of the plate and keep live shadows. SPINNERS turn or light up in place: drawn live,
    but in the plate as invisible shadow casters, so their contact shadows are Cycles' */
 const MOVERS=[armYaw,cueArm,slCap,clip];
-const SPINNERS=[platter,recGroup,lens,spill,...Object.values(leds)];
+const SPINNERS=[platter,recGroup,lens,spill,...Object.values(leds),keys.start.cap,keys.tempo.cap];   /* the keys are live too: the plate has only their shadows */
 /* p183: the controls are in the Cycles render too. At rest each shows as rendered: the keys and the speed knob spring
    back, so their rest state is baked into the plate; the anti-skate dial holds any of 13 positions, so it has a strip of
    13 rendered frames laid over the plate. While one is being turned or pressed it is drawn live, then hands back */
 const CTL=[
-  {k:'start',g:keys.start.cap,n:1,at:()=>keys.start.x,still:()=>keys.start.x===0},
-  {k:'tempo',g:keys.tempo.cap,n:1,at:()=>keys.tempo.x,still:()=>keys.tempo.x===0},
   {k:'speed',g:spKnob,n:1,at:()=>S.speed.a,still:()=>!S.speed.drag&&Math.abs(S.speed.a)<.004&&Math.abs(S.speed.v)<.02},
   {k:'as',g:asKnob,n:13,at:()=>S.as.a,still:()=>!S.as.drag&&Math.abs(S.as.a-Math.round(S.as.a))<.004&&Math.abs(S.as.v)<.02}];
 /* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
