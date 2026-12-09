@@ -19,10 +19,12 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreferenc
 renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,1)*1.75)); /* p175: a frame costs ~1.5 ms, so there is room to supersample a little more */ // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
+/* p181: reading each shader's error log on first use made the driver finish linking on the main thread (1.3 s of the stall). The shaders are fixed and known good; ?gldebug turns the check back on */
+renderer.debug.checkShaderErrors=/[?&]gldebug/.test(location.search);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 let dirty=true; // set when a texture or the canvas size changes
-const cv=renderer.domElement;cv.className='deckgl';wrap.prepend(cv);
-document.body.classList.add('webgl');
+const cv=renderer.domElement;cv.className='deckgl';cv.style.opacity=0;wrap.prepend(cv);
+/* p181: the CSS deck stays up until every shader has compiled in the background (see reveal), so nothing freezes and nothing flashes */
 
 const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(renderer);
@@ -52,10 +54,12 @@ function studioEnv(hdr){
 }
 /* tuning for the photographed studio: rotation (radians), the two kept panels, and an overall scale on each view's env level */
 const HDR_ROT=Math.PI,HDR_KEY=3.2,HDR_SCRIM=.3;let ENVK=1;
-scene.environment=studioEnv();scene.environmentIntensity=.85;
-let hdrTex=null;
-const useHdr=()=>{if(!hdrTex)return;const old=scene.environment;scene.environment=studioEnv(hdrTex);old?.dispose?.();ENVK=.7;scene.environmentIntensity=lite.env*ENVK;dirty=true};
-new RGBELoader().load('assets/env/studio_small_09_1k.hdr',t=>{hdrTex=t;useHdr()});
+scene.environmentIntensity=.85;
+/* p181: one environment, built once: the photographed studio, or the drawn one if the HDRI fails or is slow (4 s). Building both cost a second PMREM pass */
+let hdrTex=null,envDone;const envReady=new Promise(r=>envDone=r);
+const useHdr=()=>{if(!hdrTex)return;const old=scene.environment;scene.environment=studioEnv(hdrTex);old?.dispose?.();ENVK=.7;scene.environmentIntensity=lite.env*ENVK;dirty=true;envDone()};
+const useDrawn=()=>{if(scene.environment)return;scene.environment=studioEnv();envDone()};
+new RGBELoader().load('assets/env/studio_small_09_1k.hdr',t=>{hdrTex=t;useHdr()},undefined,useDrawn);setTimeout(useDrawn,4000);
 const cam=new THREE.PerspectiveCamera(28,1,.1,240);
 
 
@@ -66,25 +70,27 @@ const fill=new THREE.DirectionalLight(0xdfe8ff,.35);fill.position.set(6,5,-4);sc
 /* p175: a cool rim light low behind the deck traces the back edges of the plinth, the arm and the knobs, so they separate from the dark ground */
 const rimL=new THREE.DirectionalLight(0xdfe7ff,.55);rimL.position.set(3,4,-10);scene.add(rimL);
 /* p113: a pool of light on the floor, like a product shot on a dark sweep. Without it the floor is as dark as the shadows and the deck looks pasted on */
+/* p179: the floor. Real LP120 feet are tall turned cylinders (~25 mm, about half the plinth); they were 4 mm here, so the floor moves down */
+const FLOOR=-1.36;
 const pool=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256);
   g.addColorStop(0,'rgba(60,53,44,.42)');g.addColorStop(.45,'rgba(44,39,33,.24)');g.addColorStop(.8,'rgba(28,25,22,.06)');g.addColorStop(1,'rgba(20,18,16,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
   /* p177: additive, so it only ever adds light. As a normal blend it laid a grey-brown film over the glow behind the canvas */
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-  m.rotation.x=-Math.PI/2;m.position.set(-.3,-.985,.2);m.renderOrder=-2;return m})();scene.add(pool);
+  m.rotation.x=-Math.PI/2;m.position.set(-.3,FLOOR-.005,.2);m.renderOrder=-2;return m})();scene.add(pool);
 /* a wide, very soft drop shadow, thrown away from the key light (which sits front-left, high) */
 /* p177: pulled in under the deck and feathered wider. Offset .55/.45 it showed as a dark band down the right and back edges over the glow */
 const drop=(()=>{const c=document.createElement('canvas');c.width=640;c.height=540;const x=c.getContext('2d');x.filter='blur(64px)';x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.roundRect(144,130,352,280,70);x.fill();
   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(14.9,13.1),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.5,depthWrite:false,color:0}));
-  m.rotation.x=-Math.PI/2;m.position.set(.22,-.98,-.15);m.renderOrder=-1;return m})();scene.add(drop);
+  m.rotation.x=-Math.PI/2;m.position.set(.22,FLOOR,-.15);m.renderOrder=-1;return m})();scene.add(drop);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.42}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-.98;ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;ground.position.y=FLOOR;ground.receiveShadow=true;scene.add(ground);
 /* p177: the key light's own shadow on the floor has a crisp edge that read as a hard dark band beside the deck over the glow; the
    feathered drop and the contact shadow ground the deck on their own, so the floor no longer takes the shadow map */
 ground.visible=false;
 /* a baked contact shadow: the dark band right under the plinth that a shadow map is too soft to draw */
 const contact=(()=>{const c=document.createElement('canvas');c.width=512;c.height=400;const x=c.getContext('2d');x.filter='blur(18px)';x.fillStyle='#000';x.beginPath();x.roundRect(46,40,420,320,30);x.fill();
   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(11.7,9.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.75,depthWrite:false,color:0}));
-  m.rotation.x=-Math.PI/2;m.position.y=-.975;return m})();scene.add(contact);
+  m.rotation.x=-Math.PI/2;m.position.y=FLOOR+.005;return m})();scene.add(contact);
 
 /* svg units -> world: 100 svg units = 1 world unit, deck centred */
 const W=(x,y)=>new THREE.Vector3((x-500)/100,0,(y-390)/100);
@@ -174,8 +180,10 @@ M.plinth.clearcoatNormalMap=plinthPeel;
 const plinth=mesh(plinthGeo,M.plinth);plinth.position.set(-.2,-.45,0);deck.add(plinth);
 /* p156: isolation feet: a rubber pad on the floor, a turned metal collar above it with two cut grooves, rounded where they meet */
 M.foot=new THREE.MeshPhysicalMaterial({color:0x2a2826,metalness:.85,roughness:.36,anisotropy:.6});
-const footRub=new THREE.LatheGeometry([[0,-.98],[.5,-.98],[.535,-.976],[.548,-.966],[.55,-.957],[0,-.957]].map(([r,y])=>new THREE.Vector2(r,y)),64);
-const footCol=new THREE.LatheGeometry([[0,-.957],[.556,-.957],[.578,-.951],[.584,-.94],[.584,-.936],[.572,-.933],[.572,-.927],[.584,-.924],[.584,-.918],[.572,-.915],[.572,-.909],[.582,-.905],[.575,-.9],[0,-.9]].map(([r,y])=>new THREE.Vector2(r,y)),96);
+/* p179: each foot a turned cylinder the full height to the floor: a rubber pad, a body with a slight taper and a cut ring near the top, rounded where it meets the plinth */
+const FT=-.9,F0=FLOOR;
+const footRub=new THREE.LatheGeometry([[0,F0],[.54,F0],[.565,F0+.008],[.575,F0+.025],[.575,F0+.05],[0,F0+.05]].map(([r,y])=>new THREE.Vector2(r,y)),64);
+const footCol=new THREE.LatheGeometry([[0,F0+.05],[.6,F0+.05],[.61,F0+.06],[.6,FT-.08],[.586,FT-.075],[.586,FT-.06],[.598,FT-.055],[.598,FT-.018],[.588,FT-.006],[.575,FT],[0,FT]].map(([r,y])=>new THREE.Vector2(r,y)),96);
 [[-4.3,-3.2],[3.9,-3.2],[-4.3,3.2],[3.9,3.2]].forEach(([x,z])=>{const f=new THREE.Group();f.add(mesh(footRub,M.rubber),mesh(footCol,M.foot));f.position.set(x,0,z);deck.add(f)});
 /* p156: dust-cover hinges: a moulded block with a turned barrel along its back edge and two screw heads on top */
 [[150,14],[600,14]].forEach(([x,y])=>{const p=W(x+32,y+4);const hg=new THREE.Group();hg.position.set(p.x,.03,p.z-.02);deck.add(hg);
@@ -228,6 +236,14 @@ const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;
   g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(.45,'rgba(0,0,0,.42)');g.addColorStop(.72,'rgba(0,0,0,.1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const aoMat=new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,color:0});
 function aoPool(p,r,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),op===1?aoMat:aoMat.clone());if(op!==1)m.material.opacity=op;m.rotation.x=-Math.PI/2;m.position.set(p.x,.003,p.z);m.renderOrder=2;deck.add(m);return m}
+/* p180: baked occlusion, rendered in Blender (Cycles AO, 256 samples) from the deck's own fixed geometry and stored inverted, so it
+   drives the alpha of a black layer. One over the plinth top (every fixed part's contact darkening, masked to the plinth outline),
+   one on the floor (the plinth and the four feet). They replace the blurred pools under fixed parts and the drawn contact shadow */
+const aoL=new THREE.TextureLoader();
+const bakedAO=(url,w,h,parent,pos,op)=>{const t=aoL.load(url,()=>{dirty=true});t.anisotropy=MAXANI;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0,alphaMap:t,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(...pos);m.renderOrder=2;parent.add(m);return m};
+const aoTop=bakedAO('assets/bake/ao_top.webp',10,7.74,deck,[0,.0024,0],.9);
+const aoFloor=bakedAO('assets/bake/ao_floor.webp',16,14,scene,[.2,FLOOR+.004,0],.85);aoFloor.renderOrder=-1;
+contact.visible=false;
 
 /* ---------- platter: die-cast aluminium with strobe dots on the rim ---------- */
 const PC=W(400,400);
@@ -388,7 +404,8 @@ const cwBody=mesh(bevCyl(.21,.21,.5,64,.03),M.hsPlate);cwBody.rotation.z=Math.PI
 {const cap=mesh(bevCyl(.15,.17,.035,64,.012),M.chrome);cap.rotation.z=Math.PI/2;cap.position.x=-.345;cwGroup.add(cap)}
 const scaleTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#dedad1';x.fillRect(0,0,w,h);x.fillStyle='#1d1c1a';x.font='bold 30px "Space Grotesk",Arial,sans-serif';x.textAlign='center';
   for(let i=0;i<40;i++){const px=i*w/40;x.fillRect(px,i%5?80:60,2,h);if(i%10===0)x.fillText(String((i/10)|0),px+2,44)}});
-const cwRing=mesh(new THREE.CylinderGeometry(.215,.215,.14,48,1,true),new THREE.MeshPhysicalMaterial({map:scaleTex,roughness:.5,metalness:.05}));cwRing.rotation.z=Math.PI/2;cwRing.position.x=.24;cwGroup.add(cwRing);
+/* p179: a solid turned collar (it was an open sleeve you could see into), a hair under the body so it reads as its own part */
+const cwRing=mesh(new THREE.CylinderGeometry(.205,.205,.14,64,1,false),[new THREE.MeshPhysicalMaterial({map:scaleTex,roughness:.5,metalness:.05}),M.foot,M.foot]);cwRing.rotation.z=Math.PI/2;cwRing.position.x=.24;cwGroup.add(cwRing);
 const cwIdx=mesh(new THREE.BoxGeometry(.04,.02,.02),M.red);cwIdx.position.set(.32,.0,.22);armPitch.add(cwIdx);cwIdx.position.set(-.6,.06,.225);
 const stub=mesh(new THREE.CylinderGeometry(.06,.06,.4,24),M.chrome);stub.rotation.z=Math.PI/2;stub.position.set(-.5,.06,0);armPitch.add(stub);
 tag(cwGroup,'cw');
@@ -414,7 +431,7 @@ const cart=mesh(ext([[-.15,0],[.12,0],[.155,-.04],[.13,-.12],[-.15,-.12]],.17,.0
 {const pr=mesh(new THREE.PlaneGeometry(.16,.04),new THREE.MeshStandardMaterial({map:inkTex('AT-VM95E',512,128,64,'rgba(222,216,204,.9)'),transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}));pr.position.set(-.02,-.08,.0862);hs.add(pr)}
 const guard=mesh(ext([[0,0],[.07,0],[.08,-.035],[.035,-.06],[0,-.06]],.11,.006),new THREE.MeshPhysicalMaterial({color:0x8c1d12,roughness:.32,clearcoat:.6,clearcoatRoughness:.2}));guard.position.set(.12,-.17,0);hs.add(guard);
 const cant=mesh(new THREE.CylinderGeometry(.005,.008,.08,10),M.chrome);cant.position.set(.15,-.212,0);cant.rotation.z=.95;hs.add(cant);
-const tip=mesh(new THREE.ConeGeometry(.008,.024,8),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.6,ior:2.4,thickness:.01}));tip.position.set(.175,-.228,0);tip.rotation.z=Math.PI;hs.add(tip);
+const tip=mesh(new THREE.ConeGeometry(.008,.024,8),new THREE.MeshPhysicalMaterial({color:0xe8ecf0,roughness:.05,clearcoat:1,ior:2.4})/* p181: no transmission; on a part this small it bought nothing and made every frame render the whole deck twice */);tip.position.set(.175,-.228,0);tip.rotation.z=Math.PI;hs.add(tip);
 tag(armPitch,'arm');tag(cwGroup,'cw');
 shadowy(armPitch);
 /* p158: needle state, shown where you're already looking, in the album's accent.
@@ -575,7 +592,7 @@ function applyFinish(f){f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=
   Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=o.material.map;t.userData.col=F.capInk;t.userData.draw()}}));
   Object.assign(INK,F.ink);decal.userData.draw();
   /* the shadow layers were tuned for a near-black top; on white they read heavier, so they back off */
-  shCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;
+  shCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;aoTop.material.opacity=w?.75:.9;
   document.body.classList.toggle('deckWhite',w);
   dirty=true;renderer.shadowMap.needsUpdate=true}
 window.deckFinish=f=>{applyFinish(f);ls.set('ftb:finish',finish);return finish};
@@ -703,8 +720,8 @@ window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
-aoPool(PC,3.95*PS,.75);aoPool(PV,.95);aoPool(restP,.15,.8);aoPool(cueP,.34,.85);aoPool(adP,.44,.7);aoPool(spP,.38);aoPool(lampP,.25);aoPool(asP,.37);const slAo=aoPool(slCap.position,.3,.6);
-aoPool(keys.start.g.position,.5,.85);aoPool(keys.tempo.g.position,.3,.8);
+/* the fixed parts' occlusion is baked (aoTop); only the slider cap, which moves, keeps a live pool */
+const slAo=aoPool(slCap.position,.3,.6);
 
 /* ---------- camera rigs: a fixed three-quarter view, or straight down ---------- */
 const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,.05),fov:28,lite:{exp:.92,env:.36,key:2.2,fill:.12,kx:-5,ky:11,kz:6}},
@@ -719,7 +736,19 @@ let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vec
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,lite:{...v.lite},to:v};camT=1;setLite(v.lite,v.lite,1)}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,lite:{...lite},to:v};camT=0}}
 applyView(rig(),true);
 const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'':'none';if(!v){try{paintAS();paintCW()}catch{}}else{for(const k of ['as','cw']){const d=S[k];d.a=d.t=d.val()/d.step;d.v=0}S.sl.p=vol;S.sl.v=0}};
-use3d(true);
+/* p181: reveal. Compiling ~40 shaders one by one froze the page for ~2.7 s; compileAsync hands them to the driver in parallel
+   (KHR_parallel_shader_compile) and resolves when all are linked. Then one render (shadow programs), then the canvas fades
+   in over the CSS deck, which fades out under it; only when that is done does body.webgl hide the CSS deck for good */
+let ready=false;
+const reveal=()=>{if(ready)return;ready=true;dirty=true;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.body.classList.add('glin');
+  const a=cv.animate([{opacity:0,transform:'translateY(14px) scale(.985)'},{opacity:1,transform:'none'}],{duration:calm?1:760,easing:'cubic-bezier(.16,.84,.24,1)',fill:'forwards'});
+  a.finished.then(()=>{cv.style.opacity='';a.cancel();use3d(true);document.body.classList.remove('glin')})};
+/* textures upload in ~10 ms slices per frame (the 4096 decal alone is ~100 ms and goes in a frame of its own), so no frame carries them all */
+const uploads=()=>{const ts=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture)ts.add(v)}});return [...ts]};
+const drip=q=>new Promise(r=>{const step=()=>{const t0=performance.now();while(q.length&&performance.now()-t0<10){try{renderer.initTexture(q.shift())}catch{}}q.length?requestAnimationFrame(step):r()};step()});
+envReady.then(()=>renderer.compileAsync(scene,cam)).catch(()=>{}).then(()=>drip(uploads())).then(()=>requestAnimationFrame(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);requestAnimationFrame(reveal)}));
+setTimeout(reveal,9000);
 /* both views render the model; switching glides the camera between the three-quarter rig and straight down */
 const origSetView=window.setView;window.setView=v=>{const was=view3d;origSetView(v);if(was!==v)applyView(rig());dirty=true};
 const origSetIso=window.setIso;window.setIso=v=>{const was=window.camIso;origSetIso(v);if(was!==v&&view3d)applyView(rig());dirty=true};
@@ -751,7 +780,7 @@ const differs=(a,b,eps)=>{if(a.length!==b.length)return true;for(let i=0;i<a.len
 const flipBtn=document.querySelector('#flipBtn');
 function frame(now){
   requestAnimationFrame(frame);
-  const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now; /* rdt: real time, so the flip keeps its length on a slow machine */
+  const rdt=Math.min(.25,(now-last)/1000),dt=Math.min(.05,rdt);last=now;if(!ready)return; /* rdt: real time, so the flip keeps its length on a slow machine */
   window.D3&&D3.stats.frames++;
   if(document.hidden||playerEl.hidden){dirty=true;return}
   if(album&&album.cover!==coverSrc)loadCover();

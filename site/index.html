@@ -214,6 +214,8 @@ body.dark #ambient{opacity:.2}
 canvas.deckgl{position:absolute;inset:-6% -4% -4%;width:108%;height:110%;display:block;touch-action:none;z-index:2}
 body.webgl .deck3d{visibility:hidden;transform:none!important}
 body.webgl .deckwrap{filter:none;perspective:none}
+/* p181: while the WebGL deck fades in, the CSS deck fades out under it (deck3d.js reveal) */
+body.glin .deckwrap{filter:none}body.glin .deck3d{opacity:0;transition:opacity .5s ease-out}
 body.webgl #flipBtn{z-index:4}
 #armHit,#startBtn,#cue{cursor:pointer}
 #startBtn:active .face{transform:none}
@@ -4391,10 +4393,13 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
 </script>
 <script>/* p48: three.js and the 3D deck load after login, not on the onboarding gate */
 (()=>{let go=0;const want=()=>{const v=document.body.dataset.view;return v==='home'||v==='player'};
-const hint=(rel,href,co)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(co)l.crossOrigin='';document.head.appendChild(l)};
+const hint=(rel,href,co,as)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(co)l.crossOrigin='';if(as)l.as=as;document.head.appendChild(l)};
 const load=()=>{if(go)return;go=1;
   /* p55: open the connections the home view is about to need, and fetch three.js alongside the deck that imports it */
   hint('preconnect','https://i.scdn.co');hint('preconnect','https://api.spotify.com',1);hint('modulepreload','https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+  /* p181: and everything the deck fetches once it runs, so nothing waits on a second round trip: the loader, the studio HDRI, the scanned and baked maps */
+  hint('modulepreload','https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/RGBELoader.js');hint('preload','assets/env/studio_small_09_1k.hdr',1,'fetch');
+  for(const u of ['tex/plastic_h','tex/rubber_n','tex/brush_r','bake/ao_top','bake/ao_floor'])hint('preload','assets/'+u+'.webp',1,'image');
   const s=document.createElement('script');s.type='module';s.src='deck3d.js';document.body.appendChild(s);
   if(!document.getElementById('spSdk')){window.onSpotifyWebPlaybackSDKReady=window.onSpotifyWebPlaybackSDKReady||(()=>{});const k=document.createElement('script');k.id='spSdk';k.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(k)}};
 const soon=()=>document.body.dataset.view==='player'?load():(window.requestIdleCallback||setTimeout)(load,{timeout:1200});
