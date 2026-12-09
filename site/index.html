@@ -212,6 +212,8 @@ body.dark #ambient{opacity:.2}
 .deckwrap{position:relative;width:min(100%,calc((100vh - 190px) * 1000 / 780));aspect-ratio:1000/780;filter:drop-shadow(0 34px 40px var(--shadow)) drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 #deck{width:100%;height:100%;display:block;touch-action:none}
 canvas.deckgl{position:absolute;inset:-6% -4% -4%;width:108%;height:110%;display:block;touch-action:none;z-index:2}
+/* p182: the Cycles render of the fixed deck, in exactly the canvas box, under it; deck3d.js shows it with the camera at rest */
+img.deckplate{position:absolute;inset:-6% -4% -4%;width:108%;height:110%;display:block;z-index:1;pointer-events:none;visibility:hidden}img.deckplate.on{visibility:visible}body:not(.webgl):not(.glin) img.deckplate{display:none}
 body.webgl .deck3d{visibility:hidden;transform:none!important}
 body.webgl .deckwrap{filter:none;perspective:none}
 /* p181: while the WebGL deck fades in, the CSS deck fades out under it (deck3d.js reveal) */

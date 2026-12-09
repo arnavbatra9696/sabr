@@ -739,15 +739,46 @@ const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'
 /* p181: reveal. Compiling ~40 shaders one by one froze the page for ~2.7 s; compileAsync hands them to the driver in parallel
    (KHR_parallel_shader_compile) and resolves when all are linked. Then one render (shadow programs), then the canvas fades
    in over the CSS deck, which fades out under it; only when that is done does body.webgl hide the CSS deck for good */
+/* p182 hybrid: the fixed deck is a Cycles render (a plate per view and finish); three.js draws only what moves, over it.
+   MOVERS travel, so they stay out of the plate and keep live shadows. SPINNERS turn or light up in place: drawn live,
+   but in the plate as invisible shadow casters, so their contact shadows are Cycles' */
+const MOVERS=[armYaw,cueArm,slCap,clip];
+const SPINNERS=[platter,recGroup,spKnob,asKnob,lens,spill,...Object.values(leds),...Object.values(keys).map(k=>k.cap)];
+/* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
+   while a view change glides, the whole deck is drawn live as before */
+const plateEl=new Image();plateEl.className='deckplate';plateEl.alt='';plateEl.decoding='async';wrap.insertBefore(plateEl,cv);
+const plates={},plateURL=k=>'assets/plates/'+k+'.webp';
+const getPlate=k=>plates[k]||(plates[k]=(()=>{const i=new Image();i.src=plateURL(k);return i.decode().then(()=>i,()=>null)})());
+const under=(o,l)=>{for(let p=o;p;p=p.parent)if(l.includes(p))return true;return false};
+const depthOnly=new THREE.MeshBasicMaterial({colorWrite:false});
+let plateParts=null;
+const collectPlate=()=>{const P={fixed:[],spin:[],hide:[platShadow,aoTop,drop]}; /* the baked floor AO stays: it grounds the deck harder than the Cycles catcher alone */
+  deck.traverse(o=>{if(!o.isMesh||under(o,MOVERS)||P.hide.includes(o))return;const ms=[].concat(o.material);
+    if(ms.some(m=>m.isShadowMaterial)||o===slAo)return;                        /* live shadows of the movers; the slider cap's own pool */
+    if(under(o,SPINNERS)){if(!ms.some(m=>m.isMeshBasicMaterial))P.spin.push(o);return}
+    if(ms.some(m=>m.isMeshBasicMaterial||m.transparent)){P.hide.push(o);return} /* baked AO, decals: all in the plate */
+    P.fixed.push(o)});
+  P.fixed.forEach(o=>o.userData.mat=o.material);return P};
+let plateOn=false,plateKey='';
+function setPlate(on){if(on===plateOn)return;plateOn=on;plateParts??=collectPlate();const P=plateParts;
+  P.fixed.forEach(o=>{o.material=on?depthOnly:o.userData.mat;o.castShadow=!on});P.spin.forEach(o=>o.castShadow=!on);P.hide.forEach(o=>o.visible=!on);
+  plateEl.classList.toggle('on',on);renderer.shadowMap.needsUpdate=true;dirty=true}
+function syncPlate(){const k=rig()+'_'+finish;
+  if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
+  const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
+  if(want!==plateOn)setPlate(want)}
 let ready=false;
 const reveal=()=>{if(ready)return;ready=true;dirty=true;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.body.classList.add('glin');
-  const a=cv.animate([{opacity:0,transform:'translateY(14px) scale(.985)'},{opacity:1,transform:'none'}],{duration:calm?1:760,easing:'cubic-bezier(.16,.84,.24,1)',fill:'forwards'});
-  a.finished.then(()=>{cv.style.opacity='';a.cancel();use3d(true);document.body.classList.remove('glin')})};
+  const kf=[{opacity:0,transform:'translateY(14px) scale(.985)'},{opacity:1,transform:'none'}],o={duration:calm?1:760,easing:'cubic-bezier(.16,.84,.24,1)',fill:'forwards'};
+  const a=cv.animate(kf,o),pa=plateEl.animate(kf,o); /* the plate rises with the canvas, so the two stay locked together */
+  a.finished.then(()=>{cv.style.opacity='';a.cancel();pa.cancel();
+    /* the other plates (~120 KB each) come down in the background, so a view or finish change finds its plate ready */
+    (window.requestIdleCallback||setTimeout)(()=>{for(const v of ['persp','iso','top'])for(const f of ['black','white'])getPlate(v+'_'+f)});use3d(true);document.body.classList.remove('glin')})};
 /* textures upload in ~10 ms slices per frame (the 4096 decal alone is ~100 ms and goes in a frame of its own), so no frame carries them all */
 const uploads=()=>{const ts=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture)ts.add(v)}});return [...ts]};
 const drip=q=>new Promise(r=>{const step=()=>{const t0=performance.now();while(q.length&&performance.now()-t0<10){try{renderer.initTexture(q.shift())}catch{}}q.length?requestAnimationFrame(step):r()};step()});
-envReady.then(()=>renderer.compileAsync(scene,cam)).catch(()=>{}).then(()=>drip(uploads())).then(()=>requestAnimationFrame(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);requestAnimationFrame(reveal)}));
+envReady.then(()=>renderer.compileAsync(scene,cam)).catch(()=>{}).then(()=>Promise.race([getPlate(rig()+'_'+finish),new Promise(r=>setTimeout(r,3000))])).then(()=>drip(uploads())).then(()=>requestAnimationFrame(()=>{syncPlate();renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);requestAnimationFrame(reveal)}));
 setTimeout(reveal,9000);
 /* both views render the model; switching glides the camera between the three-quarter rig and straight down */
 const origSetView=window.setView;window.setView=v=>{const was=view3d;origSetView(v);if(was!==v)applyView(rig());dirty=true};
@@ -858,6 +889,7 @@ function frame(now){
     kx=op.offsetWidth?r.width/op.offsetWidth:1,ky=op.offsetHeight?r.height/op.offsetHeight:1;
     flipBtn.style.left=((p.x-r.left)/kx).toFixed(1)+'px';flipBtn.style.top=((p.y-r.top)/ky).toFixed(1)+'px'}
   const sig=sigOf(),spun=!(Math.abs(platter.rotation.y-lastRot)<1e-5),moved=differs(sig,lastSig,1e-5);
+  syncPlate();
   if(!(moved||spun||dirty||now-lastDraw>2000))return;
   // the platter and record are round, so spinning them never changes the shadow map; the arm's tiny warp sway is ignored too
   if(dirty||differs(sig,shadowSig,.004)){renderer.shadowMap.needsUpdate=true;shadowSig=sig}
