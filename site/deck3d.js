@@ -583,9 +583,7 @@ for(const z of [-.112,-.081,-.05,.05,.081,.112]){const r=mesh(new RoundedBoxGeom
 {const ch=mesh(new RoundedBoxGeometry(.41,.012,.04,2,.005),M.well);ch.position.y=dish(0)+.021;slCap.add(ch)}
 const slIdx=mesh(new RoundedBoxGeometry(.4,.008,.014,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.024;slCap.add(slIdx);
 {const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
-/* p185: a flat black escutcheon round the cut, like the keys' frames, so the slot reads as a fitted part rather than a hole */
-const slFrame=(()=>{const L=FH/100+.26,f=mesh(slab(.38,L+.11,.185,.016,.005,3,[.274,L+.004,.136]),M.bezel);f.position.set(slTop.x,-.004,(slTop.z+slBot.z)/2);deck.add(f);return f})();
-tag(slCap,'slider');tag(slot,'slider');tag(slFrame,'slider');shadowy(slCap);shadowy(slFrame);
+tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
 /* ---------- finish: black (default) or white ----------
@@ -605,7 +603,7 @@ M.armDark=new THREE.MeshPhysicalMaterial({color:0x121212,metalness:.05,roughness
 M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.05,roughness:.45,clearcoat:.2,clearcoatRoughness:.35});
 const asSide=asParts.k.material[1],asTop=asParts.tm;
 /* swap rules per group: [from material, to material] while white */
-const SWAPS=[[[slFrame],[[M.bezel,M.plinth]]],[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
+const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
 /* p183: set by the plate code: leaves plate mode (every mesh back on its own material) before a finish swaps them */
 let preFinish=()=>{};
 function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;
@@ -782,8 +780,9 @@ const SPINNERS=[platter,recGroup,lens,spill,...Object.values(leds)];
    back, so their rest state is baked into the plate; the anti-skate dial holds any of 13 positions, so it has a strip of
    13 rendered frames laid over the plate. While one is being turned or pressed it is drawn live, then hands back */
 const CTL=[
-  {k:'start',g:keys.start.cap,n:1,at:()=>keys.start.x,still:()=>keys.start.x===0},
-  {k:'tempo',g:keys.tempo.cap,n:1,at:()=>keys.tempo.x,still:()=>keys.tempo.x===0},
+  /* p187: the keys are out of the plate; Cycles frames for up (0) and held down (1), live only while travelling */
+  {k:'start',g:keys.start.cap,n:2,key:1,at:()=>keys.start.x,still:()=>keys.start.x===0||keys.start.x===1},
+  {k:'tempo',g:keys.tempo.cap,n:2,key:1,at:()=>keys.tempo.x,still:()=>keys.tempo.x===0||keys.tempo.x===1},
   {k:'speed',g:spKnob,n:1,at:()=>S.speed.a,still:()=>!S.speed.drag&&Math.abs(S.speed.a)<.004&&Math.abs(S.speed.v)<.02},
   {k:'as',g:asKnob,n:13,at:()=>S.as.a,still:()=>!S.as.drag&&Math.abs(S.as.a-Math.round(S.as.a))<.004&&Math.abs(S.as.v)<.02}];
 /* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
@@ -811,7 +810,7 @@ function setPlate(on){if(on===plateOn)return;plateOn=on;plateParts??=collectPlat
   plateEl.classList.toggle('on',on);renderer.shadowMap.needsUpdate=true;dirty=true}
 /* control frames: one atlas per view and finish, a row per control with frames; controls.json says where each crop sits in the plate */
 let ctlMeta=null;fetch('assets/plates/controls.json').then(r=>r.ok?r.json():null).then(j=>{ctlMeta=j;dirty=true},()=>{});
-for(const c of CTL){if(c.n<2)continue;c.el=document.createElement('div');c.el.className='deckctl';wrap.insertBefore(c.el,cv)}
+for(const c of CTL){if(c.n<2)continue;c.el=document.createElement('div');c.el.className='deckctl'+(c.key?' key':'');wrap.insertBefore(c.el,cv)}
 const atlases={},getAtlas=u=>atlases[u]||(atlases[u]=(()=>{const i=new Image();i.src='assets/plates/'+u;return i.decode().then(()=>u,()=>null)})());
 let atlasReady='';
 function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
@@ -822,13 +821,14 @@ function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
           st.left=(-4+r.x/PW*108)+'%';st.top=(-6+r.y/PH*110)+'%';st.width=r.w/PW*108+'%';st.height=r.h/PH*110+'%';
           st.backgroundImage='url(assets/plates/'+m.atlas+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k}
         c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
-    if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
+    if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas)&&(!c.key||still));   /* a key frame would show a second cap round the moving one */          /* the strip stays under a live knob, so its edges never pop */
     if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
 function syncPlate(){const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);
   if(plateParts)syncCtl()}
+window.__DBG={tick:t=>frame(t??performance.now()),THREE,CTL,setPlate,scene,deck,cam,renderer,views,lite,key,fill,rimL,MOVERS,SPINNERS,FLOOR,HDR_ROT,HDR_KEY,HDR_SCRIM,get ENVK(){return ENVK},applyView,M,wrap,get finish(){return finish},armYaw,slCap,cueArm,clip,plinth,recGroup,keys,spKnob,asKnob,S,set dirty(v){dirty=v}};/*DBG*/
 let ready=false;
 const reveal=()=>{if(ready)return;ready=true;dirty=true;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.body.classList.add('glin');

@@ -25,12 +25,17 @@ for (const c of D.CTL) rest[c.k](c.g);
 D.deck.updateMatrixWorld(true);
 D.deck.traverse(o => { if (!o.isMesh || !visible(o) || under(o, D.MOVERS) || skip(o)) return;
   const c = D.CTL.find(c => under(o, [c.g]));
-  if (c) { add(o, c.n > 1 ? 'D_' + c.k + '_' + nk++ : 'S_' + ns++); return }
+  // keys (c.key) leave the plate: E_ parts only cast shadows there; dials keep a visible rest copy (D_)
+  if (c) { add(o, c.n > 1 ? (c.key ? 'E_' : 'D_') + c.k + '_' + nk++ : 'S_' + ns++); return }
   const caster = under(o, D.SPINNERS); add(o, (caster ? 'C_' : 'S_') + (caster ? nc++ : ns++)) });
 // the anti-skate dial at each of its 13 positions (0 to 3 in quarters; the page turns it -(-135 + a*.25*90) degrees)
 const asc = D.CTL.find(c => c.k === 'as');
 for (let i = 0; i < asc.n; i++) { asc.g.rotation.y = -(-135 + i * .25 * 90) * deg; asc.g.updateMatrixWorld(true); let n = 0;
   asc.g.traverse(o => { if (o.isMesh && !skip(o)) add(o, 'K_as_' + i + '_' + n++) }) }
+asc.g.rotation.y = 135 * deg;
+// p187: each key up (0) and held fully down (1); the page sinks the cap .05 at full travel
+for (const c of D.CTL.filter(c => c.key)) { for (let i = 0; i < c.n; i++) { c.g.position.y = -.05 * i; c.g.updateMatrixWorld(true); let n = 0;
+  c.g.traverse(o => { if (o.isMesh && !skip(o)) add(o, 'K_' + c.k + '_' + i + '_' + n++) }) } c.g.position.y = 0 }
 const glb = new Uint8Array(await new GLTFExporter().parseAsync(out, { binary: true, maxTextureSize: 4096 }));
 let s = ''; for (let i = 0; i < glb.length; i += 0x8000) s += String.fromCharCode.apply(null, glb.subarray(i, i + 0x8000));
 await post('deck' + sfx + '.glb', 'data:model/gltf-binary;base64,' + btoa(s)); for (const [img, f] of bumps) await post(f, imgURL(img));

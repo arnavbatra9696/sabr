@@ -42,7 +42,7 @@ sc.view_settings.exposure = math.log2(L['exp'] * .92)  # Blender's AgX lands a t
 
 # ---- live parts: cast shadows and show in reflections, never seen directly
 for o in sc.objects:
-    if o.name.startswith('C_'): o.visible_camera = False
+    if o.name.startswith(('C_', 'E_')): o.visible_camera = False   # E_: a key cap, out of the plate, its shadow kept
 # control states (K_<ctl>_<i>_<n>) only appear in their own crop renders; D_<ctl>_* is the control at rest, in the plate
 for o in sc.objects:
     if o.name.startswith('K_'): o.hide_render = True
@@ -121,7 +121,7 @@ for o in sc.objects:
 W, H = sc.render.resolution_x, sc.render.resolution_y
 fin = D.get('finish', 'black'); meta = {'ctl': {}}; rows = []
 for ctl, states in sorted(groups.items()):
-    rest = [o for o in sc.objects if o.name.startswith('D_%s_' % ctl)]
+    rest = [o for o in sc.objects if o.name.startswith(('D_%s_' % ctl, 'E_%s_' % ctl))]
     pts = [world_to_camera_view(sc, co, o.matrix_world @ Vector(c)) for st in states.values() for o in st for c in o.bound_box]
     x0, x1 = min(p.x for p in pts), max(p.x for p in pts); y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
     pad = .55 * max(x1 - x0, (y1 - y0) * H / W)          # room for the shadow and the collar round it
