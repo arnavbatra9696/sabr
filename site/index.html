@@ -1341,6 +1341,9 @@ body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .
 #gate .gCol{gap:24px;padding:28px 32px 32px}
 #gate .gStep{gap:20px}
 #gate .gStep[data-step="1"] .gAct{justify-content:flex-end}
+#gate .gDemoFine{text-align:right;margin-top:-8px}
+/* the no-Premium demo: lyrics follow full tracks, so they stay off while only 30 seconds of each plays */
+body.demo #lyrBtn{display:none}
 #gate .gHow li::before{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 #gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 #gate .gHow li.done>div>b{color:var(--muted)}
@@ -1597,7 +1600,8 @@ html:has(body.dark){color:#efe8da}
           <li><span class="gDot"></span><div><b>Spotify Premium</b><span>Browser playback is Premium only.</span></div></li>
           <li><span class="gDot"></span><div><b>A free Spotify app</b><span>About two minutes. I'll walk you through it.</span></div></li>
         </ul>
-        <div class="gAct"><button class="gBtn" data-go="2">Set it up</button></div>
+        <div class="gAct"><button class="gBtn gGhost" id="gDemo">No Premium? Try the demo</button><button class="gBtn" data-go="2">Set it up</button></div>
+        <p class="gFine gDemoFine">The demo needs no login. It plays 30 seconds of each track, in order.</p>
       </section>
 
       <!-- step 2: three records of their own, picked before any Spotify setup -->
@@ -2328,6 +2332,7 @@ async function getToken(){
   return tok().access;
 }
 async function api(path,{method='GET',body}={},retry=true,waited=0){
+  if(DEMO)return demoApi(path,{method,body});
   const r=await fetch('https://api.spotify.com/v1'+path,{method,signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+await getToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   if(r.status===401&&retry){const t=tok();ls.set('ftb:tok',JSON.stringify({...t,exp:0}));return api(path,{method,body},false,waited)}
   /* rate limited: wait as long as Spotify asks (capped), at most twice, then let the caller handle the 429 */
@@ -2336,6 +2341,63 @@ async function api(path,{method='GET',body}={},retry=true,waited=0){
   if(!r.ok)throw Object.assign(new Error('api '+r.status),{status:r.status});
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
+
+/* ---------- the no-Premium demo ----------
+   No login and no Spotify app. The crates come from assets/demo.json (baked from Spotify's public embed pages by
+   _tools/bake_demo.js), and the record plays Spotify's own 30-second preview of each track, in order, through one
+   <audio>. demoApi stands in for the Web API and demoPlayer for the Web Playback SDK, so the rest of the app is unchanged */
+const DEMO=(()=>{const u=new URL(location.href);if(u.searchParams.has('demo')){ls.set('ftb:demo',u.searchParams.get('demo')==='0'?'':'1');u.searchParams.delete('demo');history.replaceState(null,'',u.pathname+u.search+u.hash)}return ls.get('ftb:demo')==='1'})();
+const DEMO_S=30; /* seconds of each track the demo plays: Spotify's previews are about this long */
+if(DEMO)document.body.classList.add('demo');
+let demoData=null;
+const demoLoad=()=>demoData||(demoData=fetch('assets/demo.json').then(r=>{if(!r.ok)throw new Error('demo '+r.status);return r.json()}).then(j=>j.albums).catch(e=>{demoData=null;throw e}));
+const demoAlb=(id,a)=>({id,name:a.name,artists:[{name:a.artist}],release_date:a.date,album_type:'album',images:[{url:a.cover}],
+  tracks:{next:null,items:a.t.map(([name,tid,ms,e,who,pv])=>({name,uri:'spotify:track:'+tid,duration_ms:ms,explicit:!!e,artists:who?[{name:who}]:[],preview:pv}))}});
+async function demoApi(path,{body}={}){
+  const no=()=>{throw Object.assign(new Error('api 404'),{status:404})};
+  if(path==='/me')return {id:'demo',display_name:'Demo',images:[]};
+  if(path.startsWith('/me/player/play'))return demoPlayer.play(body||{});
+  if(path.startsWith('/me/player/'))return null;
+  if(path.startsWith('/search'))return {albums:{items:[]}};
+  const m=path.match(/^\/albums\/([A-Za-z0-9]+)/);if(!m)no();
+  const a=(await demoLoad())[m[1]];if(!a)no();return demoAlb(m[1],a);
+}
+const demoPlayer=(()=>{
+  const au=new Audio();au.preload='auto';au.volume=Math.min(1,vol0());
+  let q=[],i=0,single=false;
+  function vol0(){return +(ls.get('ftb:vol')||.8)}
+  const emit=()=>{if(!q[i])return;try{onState({paused:au.paused,position:Math.round(au.currentTime*1000),track_window:{current_track:{uri:q[i].uri}}})}catch(e){console.warn('demo state',e)}};
+  async function load(sec){
+    const t=q[i];if(!t)return;
+    if(!t.pv){return next()} /* no preview for this one: move on as if it had played */
+    au.src='https://p.scdn.co/mp3-preview/'+t.pv;
+    au.currentTime=Math.max(0,Math.min(sec||0,DEMO_S-2));
+    await au.play();
+  }
+  /* the end of a track: the next one in order, or the record stops at 0:00 on its last track, which the app reads as the end */
+  function next(){
+    if(!single&&i<q.length-1){i++;load(0).catch(e=>console.warn('demo play',e));return}
+    au.pause();try{au.currentTime=0}catch{};
+    if(q[i])try{onState({paused:true,position:0,track_window:{current_track:{uri:q[i].uri}}})}catch{}
+  }
+  au.addEventListener('playing',emit);
+  au.addEventListener('pause',()=>{if(!au.ended&&au.currentTime<DEMO_S)emit()});
+  au.addEventListener('ended',next);
+  au.addEventListener('timeupdate',()=>{if(!au.paused&&au.currentTime>=DEMO_S){au.pause();next()}});
+  au.addEventListener('error',()=>{if(au.src)console.warn('demo audio',au.error?.code)});
+  return {
+    /* body is what startAt and the review bed send to /me/player/play: an album with an offset, or one track */
+    async play(b){
+      if(b.uris){single=true;q=tracks.filter(t=>b.uris.includes(t.uri));i=0}
+      else{single=false;q=tracks.slice();i=b.offset?.position||0}
+      await load((b.position_ms||0)/1000);return null;
+    },
+    pause(){au.pause();return Promise.resolve()},
+    resume(){return au.src?au.play():Promise.resolve()},
+    setVolume(v){au.volume=Math.max(0,Math.min(1,v));return Promise.resolve()},
+    activateElement(){},connect(){},disconnect(){au.pause()},addListener(){}
+  };
+})();
 
 /* ---------- the shelf ---------- */
 let shelf=[],hlT=null,hlStall=null;

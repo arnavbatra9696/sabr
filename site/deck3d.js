@@ -24,6 +24,10 @@ renderer.debug.checkShaderErrors=/[?&]gldebug/.test(location.search);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 let dirty=true; // set when a texture or the canvas size changes
 const cv=renderer.domElement;cv.className='deckgl';cv.style.opacity=0;wrap.prepend(cv);
+/* stress-test fix: if the GPU resets (sleep, driver update), fall back to the SVG deck instead of a blank box,
+   and come back to 3D when the browser restores the context (three.js rebuilds its own state) */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{use3d(false)}catch{}});
+cv.addEventListener('webglcontextrestored',()=>{dirty=true;renderer.shadowMap.needsUpdate=true;try{use3d(true)}catch{}});
 /* p181: the CSS deck stays up until every shader has compiled in the background (see reveal), so nothing freezes and nothing flashes */
 
 const scene=new THREE.Scene();
@@ -751,7 +755,7 @@ let adapterPop=0;
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
 window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
-addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
+addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,textarea,select,[contenteditable],dialog[open]')){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
 /* the fixed parts' occlusion is baked (aoTop); only the slider cap, which moves, keeps a live pool */
