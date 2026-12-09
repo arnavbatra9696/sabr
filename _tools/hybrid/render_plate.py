@@ -59,6 +59,8 @@ for m in bpy.data.materials:
     mp.inputs['Scale'].default_value = (rep[0], -rep[1], 1); mp.inputs['Location'].default_value = (off[0], rep[1] + off[1], 0)
     tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(base, f)); tx.image.colorspace_settings.name = 'Non-Color'
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = min(1, .7 * float(m.get('bumpScale', .1))); bp.inputs['Distance'].default_value = .02
+    bx = dict(x.split(':') for x in os.environ.get('BUMPX', '').split(',') if x)   # file:mult, a deeper relief for one map (the white plinth's grain)
+    if f in bx: bp.inputs['Distance'].default_value = .02 * float(bx[f]); bp.inputs['Strength'].default_value = 1
     nt.links.new(uv.outputs['UV'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], tx.inputs['Vector'])
     nt.links.new(tx.outputs['Color'], bp.inputs['Height'])
     if bsdf.inputs['Normal'].is_linked: nt.links.new(bsdf.inputs['Normal'].links[0].from_socket, bp.inputs['Normal'])
@@ -158,6 +160,7 @@ def box(a_, r=2):
     return k / (2 * r + 1) ** 2
 for ctl, states in sorted(groups.items()):
     if ONLY and ctl != ONLY: continue
+    if os.environ.get('CTLS') and ctl not in os.environ['CTLS'].split(','): continue   # only these controls' frames
     rest = [o for o in sc.objects if o.name.startswith(('D_%s_' % ctl, 'E_%s_' % ctl))]
     bgk = [o for b in BG if b != ctl for o in groups.get(b, {}).get(0, [])]
     pts = [world_to_camera_view(sc, co, o.matrix_world @ Vector(c)) for st in states.values() for o in st for c in o.bound_box]
