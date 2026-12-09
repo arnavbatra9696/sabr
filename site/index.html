@@ -1361,6 +1361,10 @@ body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .
 #gate .gDemo .gBtn{flex:none}
 /* the no-Premium demo: lyrics follow full tracks, so they stay off while only 30 seconds of each plays */
 body.demo #lyrBtn{display:none}
+#finale .finDemo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+#finale .finDemo[hidden]{display:none}
+#finale .finDemo p{margin:0;font:400 13px/1.45 var(--sans);color:var(--muted);text-align:left}
+#finale .finDemo .btn{flex:none}
 #gate .gHow li::before{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 #gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 #gate .gHow li.done>div>b{color:var(--muted)}
@@ -2004,6 +2008,7 @@ html:has(body.dark){color:#efe8da}
     <div class="xp"><p class="xpN"><span id="xpN">+0</span><small>XP</small></p><ul class="xpList" id="xpList"></ul>
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
+    <div class="finDemo" id="finDemo" hidden><p>Previews don't count as plays. With Spotify Premium the whole record plays, and it earns its stamp and XP.</p><button type="button" class="btn" id="finFull">Set up the full version</button></div>
     <div id="stars" role="radiogroup" aria-label="Your rating"></div>
     <textarea id="note" placeholder="One line for the sleeve" aria-label="A note for the sleeve" maxlength="280"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
@@ -2075,7 +2080,11 @@ const ALBUMS=[
 /* ====================================================================== */
 
 const $=s=>document.querySelector(s);
-const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+/* the demo keeps its own listening state (finished records, XP, places, reviews, spins) under ftb:demo:, so a preview
+   never shows up as, or overwrites, a real listen in the same browser */
+const DEMO_KEYS=/^ftb:(done:|xp$|total$|pos:|prog:|lift:|rev:|spins$)/;
+const lsKey=k=>{try{return localStorage.getItem('ftb:demo')==='1'&&DEMO_KEYS.test(k)?'ftb:demo:'+k.slice(4):k}catch{return k}};
+const ls={get(k){try{return localStorage.getItem(lsKey(k))}catch{return null}},set(k,v){try{localStorage.setItem(lsKey(k),v)}catch{}}};
 const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
 const jget=(k,d=null)=>{try{return JSON.parse(ls.get(k)||'null')??d}catch{return d}};
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`};
@@ -2576,13 +2585,14 @@ async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
    Spotify asks again on the next login, so the whole flow can be walked through */
 function logout(){
-  if(DEMO){try{player?.disconnect()}catch{};['ftb:demo','ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));return location.replace(REDIRECT)}
+  if(DEMO){try{player?.disconnect()}catch{};['ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));ls.set('ftb:demo','');return location.replace(REDIRECT)}
   try{player?.disconnect()}catch{}
   ['ftb:tok','ftb:verifier','ftb:me'].forEach(k=>ls.set(k,''));
   ss.set('ftb:failed','');ss.set('ftb:dialog','1');
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;$('#logout2').onclick=logout;
+$('#finFull').onclick=()=>{ss.set('ftb:toApp','1');logout()};
 if(DEMO){$('#logout').textContent=$('#logout2').textContent='Leave the demo';$('#pfCidCopy').hidden=true}
 /* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
@@ -3713,7 +3723,7 @@ const STAMPS={
 };
 let finTok=0,finNext=null;
 const ord=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
-function doneIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:done:')&&jget(k,{}).n>0).map(k=>k.slice(9))}catch{return[]}}
+function doneIds(){const pre=lsKey('ftb:done:');try{return Object.keys(localStorage).filter(k=>k.startsWith(pre)&&JSON.parse(localStorage.getItem(k)||'{}')?.n>0).map(k=>k.slice(pre.length))}catch{return[]}}
 function crateOf(id){return openedFrom&&openedFrom.all?.some(x=>x.id===id)?openedFrom:Object.values(crates).find(c=>c.all?.some(x=>x.id===id))}
 function pickStamp(d,T,C){
   const h=new Date().getHours(),lifted=ls.get('ftb:lift:'+album.id)==='1',live=C?C.all.filter(x=>!x.missing):[];
@@ -3725,14 +3735,16 @@ function pickStamp(d,T,C){
   return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
 }
 async function finish(){
-  if(finished)return;finished=true;try{noteFull(album)}catch{}
+  if(finished)return;finished=true;if(!DEMO)try{noteFull(album)}catch{}
   const xp0=xpTotal();
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
-  const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
+  /* a demo run is a preview of each track, not the record: it earns no stamp, no XP and no count */
+  let d,X,C;if(DEMO){d=doneInfo(album.id)||{n:0};C=crateOf(album.id);X={lines:[],gain:0,from:xp0};ls.set('ftb:lift:'+album.id,'');lastGain=0}else{
+  d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
   let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
-  const C=crateOf(album.id),X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
-  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;
+  C=crateOf(album.id);X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
+  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;}
   const tok=++finTok;
   /* p145: the record plays out. The needle rides the run-out groove with the crackle under it for a beat and a half,
      then the platter brakes (the same brake as START·STOP) and the arm goes home. Away from the tab, a chime says it's done.
@@ -3751,15 +3763,18 @@ async function finish(){
 function finAlert(){
   if(!document.hidden&&document.hasFocus())return;
   chime();clearInterval(tbT);if(!tb0)tb0=document.title;let k=0;
-  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:'● Played front to back'},1200);
-  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
+  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:(DEMO?'● Previewed front to back':'● Played front to back')},1200);
+  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(DEMO?'Previewed front to back':'Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
 }
 addEventListener('focus',()=>{if(tb0&&!pendingFlip){clearInterval(tbT);document.title=tb0;tb0=''}});
 function showFinale(d,X,C){
   
-  $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finaleTitle').textContent=DEMO?'Previewed front to back':'Played front to back';
+  $('#finaleSub').textContent=DEMO?`${album.name}, a preview of each of its ${tracks.length} tracks`:`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finDemo').hidden=!DEMO;$('#finale .xp').hidden=DEMO;
   xpPaint(X);$('#finBed').hidden=true;$('#finBed').classList.remove('on');
   {const fp=$('#finProg'),L=C?C.all.filter(x=>!x.missing):[];fp.hidden=!C||L.length<2;
+    if(DEMO)fp.hidden=true;
     if(!fp.hidden){const k=L.filter(x=>doneInfo(x.id)?.n).length,was=d.n===1?k-1:k,i=fp.querySelector('i');
       fp.querySelector('span').textContent=k===L.length?`All ${L.length} in ${C.title}`:`${k} of ${L.length} in ${C.title}`;
       i.classList.add('nt');i.style.setProperty('--p',(was/L.length*100)+'%');void i.offsetWidth;i.classList.remove('nt');
@@ -3993,8 +4008,8 @@ function wxMood(){
 }
 /* p101: personal greeting and caption. Built from what the page knows: name, hour, weekday, weather,
    how long since the last visit, and this visitor's own history with the record. Picked once per hour per record, so it doesn't flicker */
-function spinsGet(){try{return JSON.parse(localStorage.getItem('ftb:spins')||'{}')||{}}catch{return{}}}
-function spinsSet(m){try{localStorage.setItem('ftb:spins',JSON.stringify(m))}catch{}}
+function spinsGet(){try{return JSON.parse(localStorage.getItem(lsKey('ftb:spins'))||'{}')||{}}catch{return{}}}
+function spinsSet(m){try{localStorage.setItem(lsKey('ftb:spins'),JSON.stringify(m))}catch{}}
 let spinPrev=null;
 function noteSpin(a){if(!a?.id)return;const m=spinsGet(),r=m[a.id]||{opens:0,full:0,last:0,prev:0},now=Date.now();
   if(r.last&&now-r.last<30*60e3){spinPrev={opens:r.opens-1,last:r.prev,full:r.full};r.last=now}   /* a reload, not a new listen */
@@ -4507,6 +4522,7 @@ function boot(reason){
     const n=+(ss.get('ftb:retry')||0),again=()=>location.reload();ss.set('ftb:retry',n+1);addEventListener('online',again,{once:true});
     if(n<4){const s=Math.min(30,5*2**n);gNote(`Can't reach Spotify right now. You're still logged in, so nothing is lost. Trying again in ${s} seconds.`);setTimeout(again,s*1000)}
     else gNote("Still can't reach Spotify. You're still logged in. Reload the page once your connection is back.")}
+  if(ss.get('ftb:toApp')){ss.set('ftb:toApp','');step=3}
   show('gate');gStep(step,{focus:false});
 }
 
