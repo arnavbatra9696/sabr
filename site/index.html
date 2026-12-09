@@ -1601,7 +1601,7 @@ html:has(body.dark){color:#efe8da}
           <li><span class="gDot"></span><div><b>A free Spotify app</b><span>About two minutes. I'll walk you through it.</span></div></li>
         </ul>
         <div class="gAct"><button class="gBtn gGhost" id="gDemo">No Premium? Try the demo</button><button class="gBtn" data-go="2">Set it up</button></div>
-        <p class="gFine gDemoFine">The demo needs no login. It plays 30 seconds of each track, in order.</p>
+        <p class="gFine gDemoFine">The demo needs no login. It plays a preview of each track, up to 30 seconds, in order.</p>
       </section>
 
       <!-- step 2: three records of their own, picked before any Spotify setup -->
@@ -2347,12 +2347,12 @@ async function api(path,{method='GET',body}={},retry=true,waited=0){
    _tools/bake_demo.js), and the record plays Spotify's own 30-second preview of each track, in order, through one
    <audio>. demoApi stands in for the Web API and demoPlayer for the Web Playback SDK, so the rest of the app is unchanged */
 const DEMO=(()=>{const u=new URL(location.href);if(u.searchParams.has('demo')){ls.set('ftb:demo',u.searchParams.get('demo')==='0'?'':'1');u.searchParams.delete('demo');history.replaceState(null,'',u.pathname+u.search+u.hash)}return ls.get('ftb:demo')==='1'})();
-const DEMO_S=30; /* seconds of each track the demo plays: Spotify's previews are about this long */
+const DEMO_S=30; /* the most of each track the demo plays. Spotify's previews run up to this; many are shorter, and demo.json has each one's length */
 if(DEMO)document.body.classList.add('demo');
 let demoData=null;
 const demoLoad=()=>demoData||(demoData=fetch('assets/demo.json').then(r=>{if(!r.ok)throw new Error('demo '+r.status);return r.json()}).then(j=>j.albums).catch(e=>{demoData=null;throw e}));
 const demoAlb=(id,a)=>({id,name:a.name,artists:[{name:a.artist}],release_date:a.date,album_type:'album',images:[{url:a.cover}],
-  tracks:{next:null,items:a.t.map(([name,tid,ms,e,who,pv])=>({name,uri:'spotify:track:'+tid,duration_ms:ms,explicit:!!e,artists:who?[{name:who}]:[],preview:pv}))}});
+  tracks:{next:null,items:a.t.map(([name,tid,ms,e,who,pv,plen])=>({name,uri:'spotify:track:'+tid,duration_ms:ms,explicit:!!e,artists:who?[{name:who}]:[],preview:pv,plen}))}});
 async function demoApi(path,{body}={}){
   const no=()=>{throw Object.assign(new Error('api 404'),{status:404})};
   if(path==='/me')return {id:'demo',display_name:'Demo',images:[]};
@@ -2364,26 +2364,30 @@ async function demoApi(path,{body}={}){
 }
 const demoPlayer=(()=>{
   const au=new Audio();au.preload='auto';au.volume=Math.min(1,vol0());
-  let q=[],i=0,single=false;
+  let q=[],i=0,single=false,quiet=false;
   function vol0(){return +(ls.get('ftb:vol')||.8)}
-  const emit=()=>{if(!q[i])return;try{onState({paused:au.paused,position:Math.round(au.currentTime*1000),track_window:{current_track:{uri:q[i].uri}}})}catch(e){console.warn('demo state',e)}};
+  /* quiet: a pause the app didn't ask for (a track change, the end of a side) is not news to it */
+  const emit=()=>{if(!q[i]||quiet)return;try{onState({paused:au.paused,position:Math.round(au.currentTime*1000),track_window:{current_track:{uri:q[i].uri}}})}catch(e){console.warn('demo state',e)}};
   async function load(sec){
     const t=q[i];if(!t)return;
     if(!t.pv){return next()} /* no preview for this one: move on as if it had played */
-    au.src='https://p.scdn.co/mp3-preview/'+t.pv;
-    au.currentTime=Math.max(0,Math.min(sec||0,DEMO_S-2));
-    await au.play();
+    quiet=true;au.src='https://p.scdn.co/mp3-preview/'+t.pv;
+    au.currentTime=Math.max(0,Math.min(sec||0,t.dur-1));
+    try{await au.play()}finally{quiet=false}
+    emit();
   }
-  /* the end of a track: the next one in order, or the record stops at 0:00 on its last track, which the app reads as the end */
+  /* the end of a track: the next one in order, or the record stops at 0:00 on its last track, which the app reads as the end.
+     At the end of a side it just goes quiet: the app's clock runs on, sees the side is done and asks for the flip */
   function next(){
+    if(!single&&i<q.length-1&&q[i+1].side!==q[i].side){quiet=true;au.pause();quiet=false;return}
     if(!single&&i<q.length-1){i++;load(0).catch(e=>console.warn('demo play',e));return}
     au.pause();try{au.currentTime=0}catch{};
     if(q[i])try{onState({paused:true,position:0,track_window:{current_track:{uri:q[i].uri}}})}catch{}
   }
-  au.addEventListener('playing',emit);
-  au.addEventListener('pause',()=>{if(!au.ended&&au.currentTime<DEMO_S)emit()});
+  au.addEventListener('playing',()=>{if(!quiet)emit()});
+  au.addEventListener('pause',()=>{if(!au.ended&&au.currentTime<(q[i]?.dur||DEMO_S))emit()});
   au.addEventListener('ended',next);
-  au.addEventListener('timeupdate',()=>{if(!au.paused&&au.currentTime>=DEMO_S){au.pause();next()}});
+  au.addEventListener('timeupdate',()=>{if(!au.paused&&q[i]&&au.currentTime>=q[i].dur){au.pause();next()}});
   au.addEventListener('error',()=>{if(au.src)console.warn('demo audio',au.error?.code)});
   return {
     /* body is what startAt and the review bed send to /me/player/play: an album with an offset, or one track */
@@ -2415,7 +2419,7 @@ function heroLoad(f){
 }
 const FIRST_OUT={'Night Song':'1996-02-27','The Miseducation of Lauryn Hill':'1998-08-25','First Love':'1999-03-10','Madvillainy':'2004-03-23','So Far Gone':'2009-02-13','Take Care (Deluxe)':'2011-11-15','Nothing Was The Same (Deluxe)':'2013-09-24','2014 Forest Hills Drive':'2014-12-09','4 Your Eyez Only':'2016-12-09'};
 async function resolveAlbums(){
-  const key='ftb:shelf:v2:'+ALBUMS.join('|');
+  const key=(DEMO?'ftb:shelf:demo:':'ftb:shelf:v2:')+ALBUMS.join('|');
   const c=jget(key);if(c)return c;
   const out=[];
   let n=0;heroLoad(0);
@@ -2438,7 +2442,8 @@ async function resolveAlbums(){
   }
   /* first release dates, for records where Spotify may list a reissue or a later streaming date */
   out.forEach((o,i)=>{const d=FIRST_OUT[ALBUMS[i].split('|')[0]];if(d&&!o.missing){o.date=d;o.year=d.slice(0,4)}});
-  ls.set(key,JSON.stringify(out));return out;
+  /* a run where nothing was found (offline, Spotify down) is not worth remembering */
+  if(out.some(o=>!o.missing))ls.set(key,JSON.stringify(out));return out;
 }
 /* the owner's crate in this browser: the built-in list, minus what they took out, plus what they added */
 function mineList(){const rm=new Set(jget('ftb:mineRm',[]));return shelf.filter(x=>x.missing||!rm.has(x.id)).concat(jget('ftb:mineAdd',[]).filter(x=>!rm.has(x.id)&&!shelf.some(y=>y.id===x.id)))}
@@ -2466,7 +2471,7 @@ const OWNER_IDS=['312inyigbqu2ktktv67bbiu7yrki']; /* your Spotify username(s), f
 const OWNER_OFF=false; /* true pauses the owner exception, so the owner sees the visitor flow */
 const isOwner=()=>!OWNER_OFF&&(ls.get('ftb:owner')==='1'||OWNER_IDS.includes(jget('ftb:me')?.id));
 const CRATES=[
-  ...(!isOwner()?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
+  ...(!isOwner()&&!DEMO?[{key:'yours',no:'',title:'Your Crate',blurb:'The records you picked'}]:[]),
   {key:'mine',no:'01',title:"Arnav's Crate",blurb:''},
   {key:'classic',no:'02',title:'Classics Crate',blurb:'Records critics keep coming back to'},
   {key:'new',no:'03',title:'Acclaimed Crate',blurb:'Recent albums critics loved'}
@@ -2531,12 +2536,14 @@ async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
    Spotify asks again on the next login, so the whole flow can be walked through */
 function logout(){
+  if(DEMO){try{player?.disconnect()}catch{};['ftb:demo','ftb:me','ftb:open'].forEach(k=>ls.set(k,''));return location.replace(REDIRECT)}
   try{player?.disconnect()}catch{}
   ['ftb:tok','ftb:verifier','ftb:me'].forEach(k=>ls.set(k,''));
   ss.set('ftb:failed','');ss.set('ftb:dialog','1');
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;$('#logout2').onclick=logout;
+if(DEMO){$('#logout').textContent=$('#logout2').textContent='Leave the demo';$('#pfCidCopy').hidden=true}
 /* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
@@ -2590,7 +2597,7 @@ async function resolveSet(key,onProg){
     }catch(e){if(e.status===429)await sleep(1500)}
     onProg?.(++n,tot)}};
   await Promise.all([work(),work(),work()]);
-  ls.set('ftb:disc2',JSON.stringify(cache));
+  if(!DEMO)ls.set('ftb:disc2',JSON.stringify(cache)); /* the demo can't search, so its misses aren't real */
   return items.map(x=>{const c=x.id?x:cache[ck(x)]; /* x.id: pinned in discover.json to a checked album and sleeve */return c?.id?{id:c.id,cover:c.cover,name:x.title,artist:x.artist,year:x.year,note:x.note,tags:x.tags}:{missing:`${x.title} (${x.artist})`,tags:x.tags}});
 }
 function buildShelf(){
@@ -2692,7 +2699,7 @@ function paintCrate(C,opts={}){
   layoutCrate(C);caption(C,true);rmPaint(C);
   const ys=C.albs.map(a=>+a.year).filter(Boolean);
   s.querySelector('.cmeta').textContent=[C.blurb,`${C.albs.length} records`,ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:''].filter(Boolean).join(', ');
-  s.querySelector('.shelfNote').textContent=miss.length?'Not found on Spotify: '+miss.join(', '):'';
+  s.querySelector('.shelfNote').textContent=miss.length&&!DEMO?'Not found on Spotify: '+miss.join(', '):'';
   updateStat();
 }
 function updateStat(){
@@ -3231,6 +3238,7 @@ void main(){
 let player,deviceId,ready;
 function initPlayer(){
   if(ready)return ready;
+  if(DEMO){player=demoPlayer;deviceId='demo';return ready=Promise.resolve()}
   return ready=new Promise((res,rej)=>{
     const mk=()=>{
       player=new Spotify.Player({name:'Front to Back',getOAuthToken:async cb=>cb(await getToken()),volume:vol});
@@ -3410,7 +3418,8 @@ async function openAlbum(a,o={}){
     let items=full.tracks.items,next=full.tracks.next;
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
-    tracks=items.map(t=>{const s=t0,d=t.duration_ms/1000;t0+=d;return{title:t.name,uri:t.uri,dur:d,start:s,e:!!t.explicit,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
+    /* the demo plays Spotify's preview of each track, so the record is timed to each preview's length; fd keeps the real length for the tracklist */
+    tracks=items.map(t=>{const s=t0,f=t.duration_ms/1000,d=DEMO?Math.min(t.plen||DEMO_S,DEMO_S,f):f;t0+=d;return{title:t.name,uri:t.uri,dur:d,fd:f,pv:t.preview,start:s,e:!!t.explicit,artists:(t.artists||[]).map(a=>a.name).filter(Boolean)}});
     ls.set('ftb:exp:'+a.id,items.some(t=>t.explicit)?'1':'0');
     total=t0;album=a;try{noteSpin(a)}catch{};cur=0;side=0;finished=false;pendingFlip=false;needleBusy=false;motor=false;stopRunout();
     computeSides();
@@ -3441,14 +3450,14 @@ function renderSleeve(){
   $('#kicker').textContent='';
   $('#album').textContent=album.name;
   $('#artist').innerHTML='';const who=document.createElement('span');who.className='who';who.textContent=[album.artist,album.year].filter(Boolean).join(', ');
-  const meta=document.createElement('span');meta.className='meta';meta.textContent=`${tracks.length} tracks, ${fmt(total)}`;$('#artist').append(who,meta);
+  const meta=document.createElement('span');meta.className='meta';meta.textContent=DEMO?`${tracks.length} tracks, ${fmt(tracks.reduce((n,t)=>n+t.fd,0))}. The demo plays a preview of each, up to ${DEMO_S} seconds`:`${tracks.length} tracks, ${fmt(total)}`;$('#artist').append(who,meta);
   {const al=album;verOf(al).then(v=>{if(v&&album===al)meta.append(verTag(v))})}
   const ul=$('#tracklist');ul.innerHTML='';
   sides.forEach((s,si)=>{
-    if(sides.length>1){const h=document.createElement('li');h.className='side-h';h.innerHTML=`<span>Side ${'AB'[si]}</span><span class="sd">${fmt(s.dur)}</span>`;ul.appendChild(h)}
+    if(sides.length>1){const h=document.createElement('li');h.className='side-h';h.innerHTML=`<span>Side ${'AB'[si]}</span><span class="sd">${fmt(DEMO?tracks.slice(s.from,s.to+1).reduce((n,t)=>n+t.fd,0):s.dur)}</span>`;ul.appendChild(h)}
     for(let i=s.from;i<=s.to;i++){
       const li=document.createElement('li');li.dataset.i=i;
-      li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="d">${fmt(tracks[i].dur)}</span>`;
+      li.innerHTML=`<span class="n">${i+1}</span><span class="t"></span><span class="d">${fmt(DEMO?tracks[i].fd:tracks[i].dur)}</span>`;
       li.querySelector('.t').textContent=tracks[i].title;if(tracks[i].e)li.querySelector('.t').append(verTag('e'));ul.appendChild(li);
     }
   });
@@ -4003,7 +4012,7 @@ function fInfoTick(){
   const t=new Date(),h=t.getHours(),pad=n=>String(n).padStart(2,'0');
   rollDigits($('#fTime'),pad(h)+':'+pad(t.getMinutes()));
   $('#fDate').textContent=t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  const nm=(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
+  const nm=DEMO?'':(jget('ftb:me')?.name||'').trim().split(/\s+/)[0],part=h<5?'Up late':h<12?'Morning':h<17?'Afternoon':h<22?'Evening':'Up late';
   swapText($('#fHi'),greeting(nm));swapText($('#fLine'),wxLine());
   const w=$('#fWx');w.hidden=!wx;if(wx)w.textContent=[Math.round(wx.temp)+'°C',WX[wx.code],wx.city].filter(Boolean).join(', ');
 }
@@ -4162,6 +4171,7 @@ function lyrTick(){
   }
 }
 function lyrOpen(v){
+  if(DEMO&&v)return;
   LYR.on=v;{const bx=$('#lyrics');if(bx.parentNode!==document.body)document.body.appendChild(bx)} /* out of the player's transformed layers, so fixed means the window */
   document.body.classList.toggle('lyrOn',v);$('#lyrics').hidden=!v;
   const b=$('#lyrBtn');if(b){b.setAttribute('aria-pressed',v);b.classList.toggle('on',v)}
@@ -4359,6 +4369,8 @@ function gStep(n,{focus=true}={}){
 }
 function gNote(html){const n=$('#gNote');n.hidden=!html;n.innerHTML=html||''}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>gStep(+b.dataset.go));
+/* the fork for people without Premium: straight to the crates, no login, no app */
+$('#gDemo').onclick=()=>{ls.set('ftb:demo','1');ss.set('ftb:demoNew','1');if(!tourGet().off)ls.set('ftb:tour',JSON.stringify({...tourGet(),on:1}));location.replace(REDIRECT)};
 $('#gCopyUri').onclick=async()=>{try{await navigator.clipboard.writeText(REDIRECT);$('#gCopyUri').textContent='Copied';setTimeout(()=>$('#gCopyUri').textContent='Copy',1600)}catch{toast(REDIRECT,8000)}};
 $('#cid').addEventListener('input',()=>{$('#err').textContent='';howPaint()});
 /* p106: progress inside step 3. Opening the dashboard ticks 1, copying the URI ticks 2, a valid Client ID ticks 3 and 4 */
@@ -4447,7 +4459,7 @@ function tourGet(){return jget('ftb:tour',{})}
 function tourPaint(){
   const t=tourGet(),el=$('#tour');if(!el)return;
   if(!t.on||t.off){el.hidden=true;return}
-  el.hidden=false;const first=(jget('ftb:me')?.name||'').split(' ')[0];
+  el.hidden=false;const first=DEMO?'':(jget('ftb:me')?.name||'').split(' ')[0];
   el.querySelector('.tHd b').textContent=first?`You're in, ${first}. Here's the whole thing:`:"You're in. Here's the whole thing:";
   let next=true;el.querySelectorAll('li').forEach(li=>{const k=li.dataset.k,d=!!t[k];li.classList.toggle('done',d);li.classList.toggle('now',!d&&next);if(!d)next=false});
 }
@@ -4474,7 +4486,7 @@ function transient(e){return !navigator.onLine||e?.status===429||e?.status>=500|
     clean();
   }
   /* first visit: never bounce a stranger straight to Spotify; explain first */
-  if(!tok())return boot();
+  if(!tok()&&!DEMO)return boot();
   try{await loadMe()}
   catch(e){
     if(e.status===403){ls.set('ftb:tok','');return boot('guest')}
@@ -4493,6 +4505,7 @@ function transient(e){return !navigator.onLine||e?.status===429||e?.status>=500|
       if(C&&!C.loaded)await loadCrate(C).catch(()=>{});
       const a=C?.all?.find(x=>x.id===o.id&&!x.missing);
       if(a){back=true;openedFrom=C;active=C;await openAlbum(a,{quiet:true});if(mounted&&o.f)setFocus(true)}else ls.set('ftb:open','')}
+    if(DEMO&&ss.get('ftb:demoNew')){ss.set('ftb:demoNew','');setTimeout(()=>toast(`This is the demo. Each track plays a preview of up to ${DEMO_S} seconds, side A, then side B.`,6000),1200)}
     if(!back)initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} in the top crate.`:`Connected. ${crates.mine?.albs.length||'The'} records are in my crate.`,5000)}
   catch(e){if(transient(e))return boot('offline');ls.set('ftb:tok','');boot('expired')}
 })();

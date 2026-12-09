@@ -15,7 +15,7 @@ if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(
 
 function init(){
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('cap=1')/*TMP*/});
 renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,1)*1.75)); /* p175: a frame costs ~1.5 ms, so there is room to supersample a little more */ // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
@@ -601,7 +601,7 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
 const FIN={
   black:{plinth:{lift:0x000000,env:1,color:0x141312,roughness:.78,clearcoat:.08,clearcoatRoughness:.6,bumpScale:.42,sheen:.25,sheenColor:0x3a3632},
     ink:{legend:'#bdb8ad',logo:'#dcd9d2',a:.85,w:500},capInk:'rgba(34,32,28,.92)',cap:0xd3cfc6,shadow:.5,ao:1},
-  white:{plinth:{lift:0x000000,env:1.35,color:0xe0e0e0,roughness:.45,clearcoat:.55,clearcoatRoughness:.18,bumpScale:.12,sheen:0,sheenColor:0xffffff},
+  white:{plinth:{lift:0x000000,env:1.15,color:0xcdcbc6,roughness:.58,clearcoat:.3,clearcoatRoughness:.3,bumpScale:.34,sheen:0,sheenColor:0xffffff},
     ink:{legend:'#121211',logo:'#0d0d0d',a:1,w:600},capInk:'rgba(226,222,214,.94)',cap:0x161616,shadow:.34,ao:.62},
 };
 /* the dark parts the white finish uses in place of bright metal */
@@ -826,7 +826,8 @@ function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
         c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
     if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
     if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
-function syncPlate(){const k=rig()+'_'+finish;
+const NOPLATE=new URLSearchParams(location.search).get('plate')==='0';/*TMP*/
+function syncPlate(){if(NOPLATE)return;const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);
