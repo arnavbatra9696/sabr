@@ -15,7 +15,7 @@ if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(
 
 function init(){
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('cap=1')/*TMP*/});
 renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,1)*1.75)); /* p175: a frame costs ~1.5 ms, so there is room to supersample a little more */ // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
@@ -595,15 +595,13 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
 /* ---------- finish: black (default) or white ----------
    White follows the AT-LP120XBT-USB WH product photos: a gloss white plinth, everything you touch in black or near-black
    (tonearm, arm base, rest, cue, anti-skate dial, 45 adapter, START/STOP key), legends and logo printed in dark grey.
-   Since 2026-12-09 both plinths are a satin metallic paint (the black one a dark graphite) (metalness .45, a light clear coat; the Cycles plate adds a fine
-   flake, render_plate.py PLINTH=...:metal), a step darker than the old gloss white, so the top reads shaded rather than flat.
    Per the 3d-model checklist: near-white paint at or below #e0e0e0 (no self-glow), roughness .45+ on the big gloss top, and the black
    parts are paint (metalness .05), not half-metal. The platter, its strobe dots, the spindle and the feet are the same on both. Switching is live: materials change in place,
    the printed layers are redrawn, nothing is rebuilt. */
 const FIN={
-  black:{plinth:{lift:0x000000,env:1,metal:.45,color:0x22211f,roughness:.44,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.22,sheen:0,sheenColor:0x3a3632},
+  black:{plinth:{lift:0x000000,env:1,color:0x141312,roughness:.78,clearcoat:.08,clearcoatRoughness:.6,bumpScale:.42,sheen:.25,sheenColor:0x3a3632},
     ink:{legend:'#bdb8ad',logo:'#dcd9d2',a:.85,w:500},capInk:'rgba(34,32,28,.92)',cap:0xd3cfc6,shadow:.5,ao:1},
-  white:{plinth:{lift:0x000000,env:1.15,metal:.45,color:0xc5c3bd,roughness:.42,clearcoat:.3,clearcoatRoughness:.22,bumpScale:.16,sheen:0,sheenColor:0xffffff},
+  white:{plinth:{lift:0x000000,env:1.15,color:0xcdcbc6,roughness:.58,clearcoat:.3,clearcoatRoughness:.3,bumpScale:.34,sheen:0,sheenColor:0xffffff},
     ink:{legend:'#121211',logo:'#0d0d0d',a:1,w:600},capInk:'rgba(226,222,214,.94)',cap:0x161616,shadow:.34,ao:.62},
 };
 /* the dark parts the white finish uses in place of bright metal */
@@ -621,7 +619,7 @@ function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isM
 let finish='black';
 function applyFinish(f){preFinish();f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=f==='white';
   const p=F.plinth;M.plinth.color.setHex(p.color);M.plinth.sheenColor.setHex(p.sheenColor);M.plinth.emissive.setHex(p.lift);
-  Object.assign(M.plinth,{metalness:p.metal,envMapIntensity:p.env,roughness:p.roughness,clearcoat:p.clearcoat,clearcoatRoughness:p.clearcoatRoughness,bumpScale:p.bumpScale,sheen:p.sheen});
+  Object.assign(M.plinth,{envMapIntensity:p.env,roughness:p.roughness,clearcoat:p.clearcoat,clearcoatRoughness:p.clearcoatRoughness,bumpScale:p.bumpScale,sheen:p.sheen});
   SWAPS.forEach(([g,pairs])=>swapMats(g,pairs,w));
   /* the anti-skate dial: knurl and turned top go dark too */
   asSide.color.setHex(w?0x1c1c1b:0xbdb9b0);asSide.metalness=w?.05:.9;asSide.roughness=w?.45:.36;
@@ -757,7 +755,7 @@ let adapterPop=0;
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
 window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),/* guide: where a named part sits on screen, for the labels drawn over the deck */
-  spot(n){const v=new THREE.Vector3(),o={needle:hs,cue,start:keys.start.g,speed:spG,volume:slCap,arm:armPitch}[n];
+  spot(n){const v=new THREE.Vector3(),o={needle:hs,cue,start:keys.start.g,speed:spG,volume:slCap,arm:armPitch,tempo:keys.tempo.g,as:asG,cw:cwGroup,adapter:ad}[n];
     if(o)return toScreen(o.getWorldPosition(v));if(n==='record'){v.copy(PC);v.y=.4;v.x-=1.55*PS;v.z+=1.1*PS;deck.localToWorld(v);return toScreen(v)}
     if(n==='spindle'){v.copy(PC);v.y=.4;deck.localToWorld(v);return toScreen(v)}return null},pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,textarea,select,[contenteditable],dialog[open]')){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
@@ -831,7 +829,8 @@ function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
         c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
     if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
     if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
-function syncPlate(){const k=rig()+'_'+finish;
+const NOPLATE=new URLSearchParams(location.search).get('plate')==='0';/*TMP*/
+function syncPlate(){if(NOPLATE)return;const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);

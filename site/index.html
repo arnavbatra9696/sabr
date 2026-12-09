@@ -1318,7 +1318,9 @@ body.focus #pBar .fHi span{color:color-mix(in srgb,var(--fg) 90%,var(--bg))}
 /* p167: edge mode only. The corner clouds sit behind the controls, so the controls carry their own dark backing rather than the glow
    moving or dimming. Pills get a tinted glass fill that blurs and darkens the light under them; bare text gets a soft halo
    in the page colour, which pushes the glow back only right round the letters */
-body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
+/* p164: every pill in the top and bottom bars gets the frosted backing over the edge glow, matched by kind, not by id, so a new
+   one (Guide was missed) picks it up. New chrome pills should use .pSetBtn or .btn */
+body.focus #player:has(#ambient.edge.on) :is(#pTop,#pBar) :is(.pSetBtn,.btn,#needleBtn):not(.tlX),body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
 body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .fHi span,#pBar #fProg b){text-shadow:0 0 6px color-mix(in srgb,var(--bg) 85%,transparent),0 0 14px color-mix(in srgb,var(--bg) 70%,transparent),0 0 28px color-mix(in srgb,var(--bg) 55%,transparent)}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
@@ -5117,176 +5119,277 @@ void main(){
 })();;
 </script>
 <style>
-/* p190: the tour. For people who have never used a record player. One part at a time: the room dims, a soft spotlight
-   finds the part, and the part shows what it does (the record's ring turns, the lever's arrows push down, a side view of
-   the needle sits above or in the groove). A few words per step at most. The middle step is done, not read: they drop
-   the needle themselves and watch it land. Opens by itself the first time a record goes on; the Guide button or G replays it */
+/* p190: the tour. For people who have never used a record player. The room dims, a spotlight finds one part, and the part
+   shows what it does: a side view of the needle above or in the groove, the lever's arrows, two small decks that show the
+   two ways to stop. A few words per step, named with the labels printed on the deck. Two of the steps are done, not read.
+   It comes in pieces, each when it's needed (stages/02_review/output/reviews/tour-audit.md):
+   - Basics: starts by itself the first time a record goes on, only for someone who hasn't played anything yet
+   - The rest: offered at the end of Basics, and from the Guide button
+   - Flip: a single step, the first time a side actually ends */
 #tm{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .4s ease}
 #tm.on{opacity:1}#tm[hidden]{display:none}
 #tm>svg{position:absolute;inset:0;width:100%;height:100%}
 #tm .dim{fill:rgba(6,5,4,.74)}
-#tm .ring{fill:none;stroke:#efe8da;stroke-width:1.5;opacity:.9}
 #tm .spinR{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:10 14;animation:tmSpin 1.6s linear infinite}
 @keyframes tmSpin{to{stroke-dashoffset:-48}}
-#tm .pulse{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:tmPulse 1.6s ease-out infinite}
-@keyframes tmPulse{0%{transform:scale(.9);opacity:.95}100%{transform:scale(1.45);opacity:0}}
+/* a target gets a still ring, and a pulse that runs three times and stops */
+#tm .ring{fill:none;stroke:var(--accent);stroke-width:2}
+#tm .pulse{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:tmPulse 1.4s ease-out 3}
+@keyframes tmPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+#tm .mark{fill:none;stroke:rgba(239,232,218,.7);stroke-width:1.5}
 #tm .chev{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #tm .chev.dn{animation:tmDn 1.3s ease-in-out infinite}#tm .chev.up{animation:tmUp 1.3s ease-in-out infinite}
 #tm .chev.b{animation-delay:.22s}
 @keyframes tmDn{0%{transform:translateY(-12px);opacity:0}40%{opacity:1}100%{transform:translateY(12px);opacity:0}}
 @keyframes tmUp{0%{transform:translateY(12px);opacity:0}40%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
-#tmCard{position:absolute;width:248px;box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:rgba(24,22,19,.92);
+/* name tags, only where a step shows several parts at once */
+#tmTags span{position:absolute;transform:translate(-50%,-100%);margin-top:-16px;padding:4px 8px;border-radius:999px;white-space:nowrap;
+  background:rgba(24,22,19,.92);border:1px solid rgba(255,255,255,.14);color:#efe8da;font:500 12px var(--sans)}
+#tmTags span.l{transform:translate(-100%,-50%);margin:0}
+#tmCard{position:absolute;width:256px;box-sizing:border-box;padding:16px;border-radius:16px;background:rgba(24,22,19,.92);
   border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#efe8da;pointer-events:auto;
   transition:left .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
-#tmCard .tx{margin:0;font:500 17px/1.3 var(--sans);min-height:22px}
-#tmCard .tx kbd{font:600 12px/1 var(--sans);padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.12);vertical-align:2px}
-#tmCard .ft{display:flex;align-items:center;gap:10px;margin-top:12px}
-#tmCard .dots{display:flex;gap:5px;flex:1}
-#tmCard .dots i{width:6px;height:6px;border-radius:50%;background:rgba(239,232,218,.25);transition:background .3s,width .3s}
-#tmCard .dots i.on{width:16px;border-radius:3px;background:#efe8da}
-#tmCard button{font:600 13px var(--sans);border-radius:999px;cursor:pointer;padding:7px 14px;border:0}
-#tmCard .sk{background:none;color:rgba(239,232,218,.6);padding-inline:6px}#tmCard .sk:hover{color:#efe8da}
+#tmCard.wide{width:376px}
+#tmCard .tx{margin:0;padding-right:28px;font:500 17px/1.32 var(--sans);text-wrap:pretty}
+#tmCard kbd{font:600 12px/1 var(--sans);padding:3px 6px;border-radius:4px;background:rgba(255,255,255,.12);vertical-align:2px;color:#efe8da}
+#tmCard .x{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:rgba(239,232,218,.55);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+#tmCard .x:hover{color:#efe8da;background:rgba(255,255,255,.08)}
+#tmCard .x svg{width:16px;height:16px}
+#tmCard .ft{display:flex;align-items:center;gap:8px;margin-top:16px}
+#tmCard .ct{flex:1;font:500 12px var(--sans);font-variant-numeric:tabular-nums;color:rgba(239,232,218,.5)}
+#tmCard .ft button{height:36px;padding:0 14px;border:0;border-radius:999px;font:600 13px var(--sans);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .12s ease-out}
+#tmCard .ft button:active{transform:scale(.97)}
+#tmCard .bk{background:none;color:rgba(239,232,218,.65)}#tmCard .bk:hover{color:#efe8da;background:rgba(255,255,255,.08)}
 #tmCard .nx{background:#efe8da;color:#1a1410}#tmCard .nx:hover{background:#fff}
 #tmCard button:focus-visible{outline:2px solid #efe8da;outline-offset:2px}
-#tmCard .nx[hidden]{display:none}
+#tmCard [hidden]{display:none!important}
+#tmCard .vis{margin:0 0 12px}#tmCard .vis:empty{display:none}
+#tmCard .vis svg{display:block;width:100%;height:auto}
 /* the side view of the needle over the groove: it hovers when up, sits in the groove and makes sound when down */
-#tmCard .nd{display:block;width:100%;height:auto;margin:-2px 0 10px}
-#tmCard .nd[hidden]{display:none}
-#tmCard .nd .cart{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform:translateY(-4px)}
-#tmCard .nd.down .cart{transform:translateY(11px)}
-#tmCard .nd .grv{stroke:#3a3733;stroke-width:1.4;stroke-dasharray:7 5}
-#tmCard .nd.spin .grv{animation:tmGrv .5s linear infinite}
+.tmN .cart{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform:translateY(-4px)}
+.tmN.down .cart{transform:translateY(11px)}
+.tmN .grv{stroke:#3a3733;stroke-width:1.4;stroke-dasharray:7 5}
+.tmN.spin .grv{animation:tmGrv .5s linear infinite}
 @keyframes tmGrv{to{stroke-dashoffset:-12}}
-#tmCard .nd .gap{stroke:rgba(239,232,218,.55);stroke-width:1.2;stroke-dasharray:2 3;transition:opacity .3s}
-#tmCard .nd.down .gap{opacity:0}
-#tmCard .nd .wv{fill:none;stroke:#efe8da;stroke-width:1.8;stroke-linecap:round;opacity:0}
-#tmCard .nd.down.spin .wv{animation:tmWv 1s ease-in-out infinite}#tmCard .nd.down.spin .wv.b{animation-delay:.25s}
+.tmN .gap{stroke:rgba(239,232,218,.55);stroke-width:1.2;stroke-dasharray:2 3;transition:opacity .3s}
+.tmN.down .gap{opacity:0}
+.tmN .wv{fill:none;stroke:#efe8da;stroke-width:1.8;stroke-linecap:round;opacity:0;transition:opacity .3s}
+.tmN.down.spin .wv{animation:tmWv 1s ease-in-out infinite}.tmN.down.spin .wv.b{animation-delay:.25s}
 @keyframes tmWv{0%,100%{opacity:.15}50%{opacity:1}}
-#tmCard .nd .mu{stroke:#efe8da;stroke-width:1.8;stroke-linecap:round;transition:opacity .3s}
-#tmCard .nd.down.spin .mu{opacity:0}
+.tmN .mu{stroke:#efe8da;stroke-width:1.8;stroke-linecap:round;transition:opacity .3s}
+.tmN.down.spin .mu{opacity:0}
+/* two ways to stop, side by side, on a loop. Left: the needle lifts, the sound cuts at once, the record keeps turning.
+   Right: the motor stops, the record slows to a halt and the sound winds down with it */
+.tmCmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tmCmp figure{margin:0;padding:8px;border-radius:10px;background:rgba(255,255,255,.05)}
+.tmCmp figcaption{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:8px;font:600 12px/1.25 var(--sans)}
+.tmCmp figcaption small{display:block;font:400 12px var(--sans);color:rgba(239,232,218,.6);margin-top:2px}
+.tmCmp .gap,.tmCmp .mu{display:none}
+.tmCmp .lift .grv{animation:tmGrv .5s linear infinite}
+.tmCmp .lift .cart{animation:tmLiftC 3.6s cubic-bezier(.3,1.2,.5,1) infinite}
+@keyframes tmLiftC{0%,35%{transform:translateY(11px)}45%,90%{transform:translateY(-4px)}100%{transform:translateY(11px)}}
+.tmCmp .lift .wv{animation:tmLiftW 3.6s steps(1) infinite}
+@keyframes tmLiftW{0%{opacity:1}38%{opacity:0}97%{opacity:1}}
+.tmCmp .stop .cart{transform:translateY(11px)}
+.tmCmp .stop .grv{animation:tmBrake 3.6s infinite}
+@keyframes tmBrake{0%{stroke-dashoffset:0;animation-timing-function:linear}30%{stroke-dashoffset:-36;animation-timing-function:cubic-bezier(.2,.6,.4,1)}62%,100%{stroke-dashoffset:-60}}
+.tmCmp .stop .wv{animation:tmFade 3.6s infinite}
+@keyframes tmFade{0%,28%{opacity:1}60%,92%{opacity:0}100%{opacity:1}}
+.tmCmp .stop .wv.b{animation-name:tmFadeB}
+@keyframes tmFadeB{0%,20%{opacity:1}45%,92%{opacity:0}100%{opacity:1}}
+/* the record turning over, A to B and back */
+.tmFlip{height:92px;perspective:500px;display:flex;justify-content:center;align-items:center}
+.tmFlip .d{width:80px;height:80px;position:relative;transform-style:preserve-3d;animation:tmTurn 3.4s cubic-bezier(.6,0,.3,1) infinite}
+.tmFlip .f{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;
+  background:repeating-radial-gradient(circle,#141312 0 2px,#1f1d1b 2px 3px);box-shadow:inset 0 0 0 1px #3a3733}
+.tmFlip .f b{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:700 14px var(--sans);color:#1a1410}
+.tmFlip .f.b{transform:rotateY(180deg)}
+@keyframes tmTurn{0%,30%{transform:rotateY(0)}50%,80%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+/* where the tour lives: after it closes, or after someone plays without it, the Guide button pulses twice */
+#guideBtn.ping{animation:tmPing 1.2s ease-out 2}
+@keyframes tmPing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 /* the needle tag: on its own (tour closed) for someone's first few plays, so a raised needle reads as raised */
-#nTag{position:fixed;z-index:6;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;border-radius:999px;
+#nTag{position:fixed;z-index:6;pointer-events:none;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:999px;
   background:rgba(24,22,19,.86);border:1px solid rgba(255,255,255,.14);color:#efe8da;font:500 12px var(--sans);white-space:nowrap;
-  transform:translate(-50%,calc(-100% - 22px));opacity:0;transition:opacity .3s ease}
+  transform:translate(-50%,calc(-100% - 20px));opacity:0;transition:opacity .3s ease}
 #nTag.on{opacity:1}
-#nTag::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid #efe8da;box-sizing:border-box}
+#nTag::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid #efe8da;box-sizing:border-box}
 #nTag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:rgba(239,232,218,.5)}
 body.focus.idle #nTag{opacity:0}
 #guideBtn .gq{width:17px;height:17px;flex:none}
-@media(prefers-reduced-motion:reduce){#tm,#tmCard,#tmCard .nd .cart{transition:none}#tm .spinR,#tm .pulse,#tm .chev,#tmCard .nd .grv,#tmCard .nd .wv{animation:none}#tm .chev{opacity:1}}
+@media(prefers-reduced-motion:reduce){#tm,#tmCard,.tmN .cart{transition:none}#tm .spinR,#tm .pulse,#tm .chev,.tmN .grv,.tmN .wv,.tmCmp *,.tmFlip .d,#guideBtn.ping{animation:none!important}#tm .chev{opacity:1}}
 </style>
 <script>
 /* p190: the tour (see the style block above) */
 (()=>{
-  const $q=s=>document.querySelector(s);
-  const M=document.createElement('div');M.id='tm';M.hidden=true;M.setAttribute('role','dialog');M.setAttribute('aria-label','How the turntable works');
+  const $q=s=>document.querySelector(s),body=document.body;
+  const M=document.createElement('div');M.id='tm';M.hidden=true;M.setAttribute('role','dialog');M.setAttribute('aria-modal','false');M.setAttribute('aria-label','How the turntable works');
   M.innerHTML='<svg aria-hidden="true"><defs><filter id="tmBl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'
    +'<mask id="tmMk"><rect width="100%" height="100%" fill="#fff"/><g id="tmHo" fill="#000" filter="url(#tmBl)"></g></mask></defs>'
-   +'<rect class="dim" width="100%" height="100%" mask="url(#tmMk)"/><g id="tmFx"></g></svg>'
-   +'<div id="tmCard" aria-live="polite"><svg class="nd" viewBox="0 0 216 84" hidden>'
-     +'<rect x="0" y="62" width="216" height="16" rx="3" fill="#0e0d0c"/><path class="grv" d="M0 67H216M0 72H216"/>'
-     +'<path class="gap" d="M95 50V61"/>'
-     +'<g class="cart"><path d="M0 12H58" stroke="#c9c5bd" stroke-width="5" stroke-linecap="round"/><path d="M56 4h46l-4 18-10 10H64l-8-10z" fill="#1b1a18" stroke="#5e5a52"/>'
-       +'<rect x="92" y="6" width="8" height="15" fill="#9c2f1f"/><path d="M86 32 95 47" stroke="#bcb8af" stroke-width="2"/><circle cx="95" cy="48" r="3" fill="var(--accent)"/></g>'
-     +'<g transform="translate(160 20)"><path d="M0 7h7l8-7v24l-8-7H0z" fill="#efe8da"/><path class="wv" d="M20 6a9 9 0 0 1 0 12"/><path class="wv b" d="M25 2a15 15 0 0 1 0 20"/>'
-       +'<path class="mu" d="M20 7l9 10M29 7l-9 10"/></g></svg>'
-   +'<p class="tx"></p><div class="ft"><span class="dots"></span><button type="button" class="sk">Skip</button><button type="button" class="nx">Next</button></div></div>';
+   +'<rect class="dim" width="100%" height="100%" mask="url(#tmMk)"/><g id="tmFx"></g></svg><div id="tmTags"></div>'
+   +'<div id="tmCard"><button type="button" class="x" aria-label="Close the tour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>'
+   +'<div class="vis"></div><p class="tx" aria-live="polite"></p><div class="ft"><span class="ct"></span><button type="button" class="bk">Back</button><button type="button" class="nx">Next</button></div></div>';
   document.body.appendChild(M);
-  const ho=M.querySelector('#tmHo'),fx=M.querySelector('#tmFx'),card=M.querySelector('#tmCard'),tx=card.querySelector('.tx'),nd=card.querySelector('.nd'),
-        nx=card.querySelector('.nx'),sk=card.querySelector('.sk'),dots=card.querySelector('.dots');
+  const ho=M.querySelector('#tmHo'),fx=M.querySelector('#tmFx'),tags=M.querySelector('#tmTags'),card=M.querySelector('#tmCard'),tx=card.querySelector('.tx'),
+        vis=card.querySelector('.vis'),nx=card.querySelector('.nx'),bk=card.querySelector('.bk'),xb=card.querySelector('.x'),ct=card.querySelector('.ct');
   const T=document.createElement('div');T.id='nTag';T.setAttribute('aria-hidden','true');T.textContent='Needle up · not playing';document.body.appendChild(T);
 
+  /* the drawings */
+  const needleSvg=(cls='')=>`<svg class="tmN ${cls}" viewBox="0 0 216 84" aria-hidden="true">
+    <rect x="0" y="62" width="216" height="16" rx="3" fill="#0e0d0c"/><path class="grv" d="M0 67H216M0 72H216"/><path class="gap" d="M95 50V61"/>
+    <g class="cart"><path d="M0 12H58" stroke="#c9c5bd" stroke-width="5" stroke-linecap="round"/><path d="M56 4h46l-4 18-10 10H64l-8-10z" fill="#1b1a18" stroke="#5e5a52"/>
+      <rect x="92" y="6" width="8" height="15" fill="#9c2f1f"/><path d="M86 32 95 47" stroke="#bcb8af" stroke-width="2"/><circle cx="95" cy="48" r="3" fill="var(--accent)"/></g>
+    <g transform="translate(160 20)"><path d="M0 7h7l8-7v24l-8-7H0z" fill="#efe8da"/><path class="wv" d="M20 6a9 9 0 0 1 0 12"/><path class="wv b" d="M25 2a15 15 0 0 1 0 20"/><path class="mu" d="M20 7l9 10M29 7l-9 10"/></g></svg>`;
+  const VIS={
+    needle:()=>needleSvg(),
+    compare:()=>`<div class="tmCmp"><figure class="lift">${needleSvg()}<figcaption><span>Lift needle<small>Stops at once</small></span><kbd>Space</kbd></figcaption></figure>`
+      +`<figure class="stop">${needleSvg()}<figcaption><span>START/STOP<small>Winds down</small></span><kbd>S</kbd></figcaption></figure></div>`,
+    flip:()=>'<div class="tmFlip" aria-hidden="true"><div class="d"><div class="f"><b>A</b></div><div class="f b"><b>B</b></div></div></div>'};
+
   /* where a part is on screen: the WebGL deck projects it; the flat SVG deck uses the element's own box */
-  const SVGQ={needle:'#stylus',cue:'#cue',volume:'#faderCap'};
+  const SVGQ={needle:'#stylus',cue:'#cue',volume:'#faderCap',start:'#startBtn',speed:'#speedKnob',tempo:'#tempoBtn',as:'#antiskate',cw:'#cw',adapter:'#adapter'};
   function spot(n){
-    if(document.body.classList.contains('webgl')&&window.D3?.spot)return D3.spot(n);
-    const el=$q(SVGQ[n]);if(!el)return null;const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
-  const boxOf=el=>{const r=el&&el.getBoundingClientRect();return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2,rx:r.width/2+26,ry:r.height/2+20,r}:null};
-  const isDown=()=>liftTarget===0&&!needleBusy,spinning=()=>!!motor;
+    if(body.classList.contains('webgl')&&window.D3?.spot)return D3.spot(n);
+    const el=$q(SVGQ[n]);if(!el)return null;const r=el.getBoundingClientRect();return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null}
+  const ell=(p,rx,ry=rx)=>p&&{x:p.x,y:p.y,rx,ry};
+  const boxOf=(el,px=26,py=20)=>{const r=el&&el.getBoundingClientRect();return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2,rx:r.width/2+px,ry:r.height/2+py,r}:null};
+  const btn=(s,px,py)=>boxOf($q(s),px,py);
+  /* a target: a still ring, plus a pulse that runs three times */
+  const hit=(x,y,r)=>`<circle class="ring" cx="${x}" cy="${y}" r="${r}"/><circle class="pulse" cx="${x}" cy="${y}" r="${r}"/>`;
+  const pill=b=>{if(!b)return'';const x=b.r.left-4,y=b.r.top-4,w=b.r.width+8,h=b.r.height+8,rr=Math.min(22,h/2);
+    return`<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rr}"/><rect class="pulse" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rr}"/>`};
   const chev=(x,y,dir)=>`<g transform="translate(${x} ${y})"><path class="chev ${dir}" d="${dir==='dn'?'M-9 -4 0 5 9 -4':'M-9 4 0 -5 9 4'}"/><path class="chev ${dir} b" d="${dir==='dn'?'M-9 6 0 15 9 6':'M-9 -6 0 -15 9 -6'}"/></g>`;
+  const isDown=()=>liftTarget===0&&!needleBusy,spinning=()=>!!motor;
+  const setOpen=v=>{try{if(typeof setPanel==='function'&&$q('#setPanel').hidden===v)setPanel(v)}catch{}};
 
-  /* the steps. Each says as little as it can and lets the part show the rest */
-  let dropped=false,dropAt=0;
-  const STEPS=[
-    {at:'L',holes(){const d=window.deckRect?.();return d?[{x:d.cx,y:d.cy,rx:d.r*1.08,ry:d.ry*1.08}]:[]},
-     fx(h){return h[0]?`<ellipse class="spinR" cx="${h[0].x}" cy="${h[0].y}" rx="${h[0].rx*.97}" ry="${h[0].ry*.97}"/>`:''},
-     text:()=>'Your record.'},
-    {at:'R',diag:1,holes(){const p=spot('needle');return p?[{x:p.x,y:p.y,rx:88,ry:78}]:[]},
-     fx(h){return h[0]?`<circle class="pulse" cx="${h[0].x}" cy="${h[0].y}" r="18"/>`:''},
-     text:()=>isDown()?'The needle. It’s down.':'The needle. It’s up.'},
-    {at:'T',diag:1,drop:1,holes(){const p=spot('needle'),b=boxOf($q('#needleBtn'));return[p&&{x:p.x,y:p.y,rx:88,ry:78},b].filter(Boolean)},
-     fx(h){const b=boxOf($q('#needleBtn'));return b&&!dropped?`<rect class="pulse" x="${b.r.left-4}" y="${b.r.top-4}" width="${b.r.width+8}" height="${b.r.height+8}" rx="${(b.r.height+8)/2}"/>`:''},
-     text:()=>dropped?'Hear it? Down plays.':'Drop it. <kbd>Space</kbd>',
-     anchor(){return boxOf($q('#needleBtn'))}},
-    {at:'R',holes(){const p=spot('cue');return p?[{x:p.x,y:p.y,rx:58,ry:58}]:[]},
-     fx(h){return h[0]?chev(h[0].x+64,h[0].y-4,isDown()?'up':'dn'):''},
-     text:()=>isDown()?'Lift by hand.':'Or lower it by hand.'},
-    {at:'R',holes(){const p=spot('volume');return p?[{x:p.x,y:p.y,rx:52,ry:96}]:[]},
-     fx(h){return h[0]?chev(h[0].x+58,h[0].y,'up'):''},
-     text:()=>'Louder.'},
-    {at:'B',last:1,holes(){const b=boxOf($q('#guideBtn'));return b?[b]:[]},
-     fx(h){return h[0]?`<ellipse class="pulse" cx="${h[0].x}" cy="${h[0].y}" rx="${h[0].rx*.7}" ry="${h[0].ry*.7}"/>`:''},
-     text:()=>'Again, any time.'},
-  ];
-  dots.innerHTML=STEPS.map(()=>'<i></i>').join('');
+  /* the steps. need: the step invites an action and Next waits for it (or for 10 s, so a failed action is never a dead end) */
+  let did=false,didAt=0,stepAt=0,motorWas=null;
+  const S={
+    needle:{at:'R',vis:'needle',holes:()=>[ell(spot('needle'),88,78)],fx:h=>h[0]?hit(h[0].x,h[0].y,18):'',
+      text:()=>isDown()?'The needle is down, so it’s playing':'The needle is up, so nothing plays'},
+    drop:{at:'T',vis:'needle',need:()=>isDown(),holes:()=>[ell(spot('needle'),88,78),btn('#needleBtn')],anchor:()=>btn('#needleBtn'),
+      fx:()=>did?'':pill(btn('#needleBtn')),text:()=>did?'Needle down, music on':'Drop the needle <kbd>Space</kbd>'},
+    lever:{at:'R',holes:()=>[ell(spot('cue'),58)],fx:h=>h[0]?chev(h[0].x+64,h[0].y-4,isDown()?'up':'dn'):'',
+      text:()=>'Or use the LIFT lever'},
+    motor:{at:'L',vis:'needle',holes:()=>[ell(spot('start'),62,56)],enter(){motorWas=spinning()},need:()=>motorWas!==null&&spinning()!==motorWas,
+      fx:h=>h[0]?hit(h[0].x,h[0].y,26):'',
+      text:()=>did?(spinning()?'Back up to speed':'Stopped. Press it again'):'START/STOP runs the motor. Try it <kbd>S</kbd>'},
+    compare:{at:'T',wide:1,vis:'compare',holes:()=>[ell(spot('start'),62,56),btn('#needleBtn')],anchor:()=>btn('#needleBtn'),
+      text:()=>'Two ways to stop'},
+    volume:{at:'R',holes:()=>[ell(spot('volume'),52,96)],fx:h=>h[0]?chev(h[0].x+58,h[0].y,'up'):'',
+      text:()=>'Slide up for louder'},
+    basicsEnd:{at:'B',end:'more',holes:()=>[btn('#guideBtn')],fx:()=>pill(btn('#guideBtn',0,0)),
+      text:()=>'That’s the basics. Replay any time here'},
+    /* the hardware that is there because a real deck has it: named, lit, and marked as not changing the sound */
+    show:{at:'L',parts:[['speed','Speed'],['tempo','Tempo'],['as','Anti-skate'],['cw','Counterweight'],['adapter','45 adapter']],
+      holes(){return this.parts.map(([k])=>ell(spot(k),46)).filter(Boolean)},
+      anchor(){const h=this.holes();if(!h.length)return null;const a=h.reduce((m,o)=>o.x<m.x?o:m,h[0]);return{...a,y:h.reduce((s,o)=>s+o.y,0)/h.length}},
+      tags(){return this.parts.map(([k,n])=>{const p=spot(k);return p?`<span style="left:${Math.round(p.x)}px;top:${Math.round(p.y-14)}px">${n}</span>`:''}).join('')},
+      fx(h){return h.map(o=>`<circle class="mark" cx="${o.x}" cy="${o.y}" r="17"/>`).join('')},
+      text:()=>'For show. They don’t change the sound'},
+    flip:{at:'T',vis:'flip',holes:()=>[btn('#needleBtn')],anchor:()=>btn('#needleBtn'),fx:()=>pill(btn('#needleBtn')),
+      text:()=>'When a side ends, flip it here'},
+    flipNow:{at:'T',vis:'flip',holes:()=>[btn('#needleBtn')],anchor:()=>btn('#needleBtn'),fx:()=>pill(btn('#needleBtn')),
+      text:()=>'This side is over. Flip it here <kbd>Space</kbd>',end:'done'},
+    tracks:{at:'T',holes:()=>[btn('#fProg',18,14)],anchor:()=>btn('#fProg',18,14),fx:()=>pill(btn('#fProg',0,0)),
+      text:()=>'Every track, in order'},
+    lyrics:{at:'B',holes:()=>[btn('#lyrBtn')],fx:()=>pill(btn('#lyrBtn',0,0)),text:()=>'Lyrics, in time with the song'},
+    settings:{at:'L',enter(){setOpen(true)},leave(){setOpen(false)},holes:()=>[btn('#setPanel',14,14)],
+      tags(){return[['#fxBtn','Real vinyl crackle'],['#autoFlipBtn','Flips sides for you']].map(([s,n])=>{const r=$q(s)?.getBoundingClientRect();return r&&r.width?`<span class="l" style="left:${Math.round(r.left-12)}px;top:${Math.round(r.top+r.height/2)}px">${n}</span>`:''}).join('')},
+      text:()=>'Crackle, auto-flip and views',end:'done'},
+  };
+  const TOURS={basics:['needle','drop','lever','motor','compare','volume','basicsEnd'],more:['show','flip','tracks','lyrics','settings'],flip:['flipNow']};
 
-  let on=false,i=0,raf=0,cur=[],lastT=0,lastTx='';
-  function go(n){i=n;const s=STEPS[i];if(s.drop){dropped=isDown();dropAt=dropped?performance.now()-2000:0}
-    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));nd.toggleAttribute('hidden',!s.diag);nx.textContent=s.last?'Done':'Next';sk.hidden=!!s.last;lastTx='';frame(true)}
+  let on=false,list=[],i=0,raf=0,cur=[],lastT=0,lastTx='',lastFx='',lastHo='',lastTags='',which='';
+  const st=()=>S[list[i]];
+  /* a control that isn't on screen here (Lyrics in the demo, say) is skipped, never pointed at */
+  const shows=k=>{const t=S[k];t.enter?.();const ok=t.end||t.holes.call(t).some(o=>o&&Number.isFinite(o.x));if(!ok)t.leave?.();return ok};
+  function go(n,dir=1){
+    st()?.leave?.();
+    while(n>0&&n<list.length-1&&!shows(list[n]))n+=dir;
+    i=n;const s=st();did=false;didAt=0;stepAt=performance.now();motorWas=null;s.enter?.();
+    if(s.need&&s.need()){did=true;didAt=stepAt-2000}
+    /* the count only includes steps that will show here, and leaves out the closing card of Basics */
+    const counts=k=>S[k].end!=='more'&&(S[k].enter||S[k].end||S[k].holes.call(S[k]).some(o=>o&&Number.isFinite(o.x)));
+    const real=list.filter(counts),pos=list.slice(0,i+1).filter(counts).length;
+    ct.textContent=real.length>1&&s.end!=='more'?`${pos} of ${real.length}`:'';
+    bk.hidden=s.end==='more'?false:(i===0||!!s.end);bk.textContent=s.end==='more'?'Done':'Back';
+    nx.textContent=s.end==='more'?'Show the rest':s.end==='done'?'Done':'Next';
+    vis.innerHTML=s.vis?VIS[s.vis]():'';card.classList.toggle('wide',!!s.wide);
+    lastTx=lastFx=lastHo=lastTags='';frame(true)}
   function place(s,h){
-    const W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight,a=(s.anchor&&s.anchor())||h[0];if(!a)return;let x,y;
+    const W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight,a=(s.anchor&&s.anchor.call(s))||h[0];if(!a)return;let x,y;
     if(s.at==='L'){x=a.x-a.rx-cw-24;y=a.y-ch/2}else if(s.at==='R'){x=a.x+a.rx+24;y=a.y-ch/2}
-    else if(s.at==='T'){x=a.x-cw/2;y=a.y-a.ry-ch-14}else{x=a.x+a.rx-cw;y=a.y+a.ry+14}
+    else if(s.at==='T'){x=a.x-cw/2;y=a.y-a.ry-ch-16}else{x=a.x+a.rx-cw;y=a.y+a.ry+16}
     card.style.left=Math.round(Math.max(16,Math.min(W-cw-16,x)))+'px';card.style.top=Math.round(Math.max(16,Math.min(H-ch-16,y)))+'px'}
+  const r2=v=>Math.round(v*2)/2;
   function frame(snap){
-    const s=STEPS[i],now=performance.now(),dt=Math.min(.1,(now-(lastT||now))/1000);lastT=now;
-    if(s.drop&&!dropped&&isDown()){dropped=true;dropAt=now}
-    nx.hidden=!!(s.drop&&(!dropped||now-dropAt<1400));
-    nd.classList.toggle('down',isDown());nd.classList.toggle('spin',spinning());
+    const s=st(),now=performance.now(),dt=Math.min(.1,(now-(lastT||now))/1000);lastT=now;
+    if(s.need&&!did&&s.need()){did=true;didAt=now}
+    nx.hidden=!!(s.need&&!(did&&now-didAt>1400)&&now-stepAt<10000);
+    const n=vis.querySelector(':scope>.tmN');if(n){n.classList.toggle('down',isDown());n.classList.toggle('spin',spinning())}
     const t=s.text();if(t!==lastTx){lastTx=t;tx.innerHTML=t}
-    const h=s.holes().filter(o=>[o.x,o.y,o.rx,o.ry].every(Number.isFinite));
+    const h=s.holes.call(s).filter(o=>o&&[o.x,o.y,o.rx,o.ry].every(Number.isFinite)).map(o=>({...o,x:r2(o.x),y:r2(o.y),rx:r2(o.rx),ry:r2(o.ry)}));
     /* the spotlight glides from part to part */
-    if(snap||cur.length!==h.length)cur=h.map((o,k)=>cur[k]?{...cur[k]}:{...o});
-    const k=snap&&!cur.length?1:1-Math.exp(-dt/.12);
-    cur.forEach((c,j)=>{for(const p of['x','y','rx','ry'])c[p]+=(h[j][p]-c[p])*(snap&&on?k:k)});
-    ho.innerHTML=cur.map(c=>`<ellipse cx="${c.x}" cy="${c.y}" rx="${c.rx}" ry="${c.ry}"/>`).join('');
-    fx.innerHTML=s.fx(h);
+    if(snap||cur.length!==h.length)cur=h.map((o,k)=>cur[k]?{x:cur[k].x,y:cur[k].y,rx:cur[k].rx,ry:cur[k].ry}:{x:o.x,y:o.y,rx:o.rx,ry:o.ry});
+    const k=1-Math.exp(-dt/.12);
+    cur.forEach((c,j)=>{for(const p of['x','y','rx','ry'])c[p]=r2(c[p]+(h[j][p]-c[p])*k)});
+    /* only touch the markup when it changes, so the rings, arrows and dashes keep animating instead of restarting every frame */
+    const hoS=cur.map(c=>`<ellipse cx="${c.x}" cy="${c.y}" rx="${c.rx}" ry="${c.ry}"/>`).join('');if(hoS!==lastHo){lastHo=hoS;ho.innerHTML=hoS}
+    const fxS=s.fx?s.fx.call(s,h):'';if(fxS!==lastFx){lastFx=fxS;fx.innerHTML=fxS}
+    const tgS=s.tags?s.tags.call(s):'';if(tgS!==lastTags){lastTags=tgS;tags.innerHTML=tgS}
     place(s,h)}
-  function loop(){if(!on)return;if(document.body.classList.contains('idle'))document.body.classList.remove('idle'); /* Focus mode must not fade the controls mid-tour */
+  function loop(){if(!on)return;if(body.classList.contains('idle'))body.classList.remove('idle'); /* Focus mode must not fade the controls mid-tour */
     frame(false);raf=requestAnimationFrame(loop)}
-  function open(v){
-    v=!!v&&mounted&&!docked&&!$q('#player').hidden;if(v===on&&!v)return;
+  const ping=()=>{const b=$q('#guideBtn');if(!b)return;b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')};
+  function open(v,name='basics'){
+    v=!!v&&mounted&&!docked&&!$q('#player').hidden;if(!v&&!on)return;
     const b=$q('#guideBtn');b&&b.setAttribute('aria-pressed',v);
-    if(v){const was=on;on=true;M.hidden=false;cur=[];lastT=0;go(0);if(!was){requestAnimationFrame(()=>M.classList.add('on'));loop()}nx.focus({preventScroll:true});document.body.classList.remove('idle')}
-    else{on=false;cancelAnimationFrame(raf);M.classList.remove('on');setTimeout(()=>{if(!on)M.hidden=true},420);ls.set('ftb:guide','1')}}
+    if(v){const was=on;on=true;which=name;list=TOURS[name];M.hidden=false;cur=[];lastT=0;i=0;go(0);
+      if(!was){requestAnimationFrame(()=>M.classList.add('on'));loop()}nx.focus({preventScroll:true});body.classList.remove('idle')}
+    else{st()?.leave?.();on=false;cancelAnimationFrame(raf);M.classList.remove('on');setTimeout(()=>{if(!on)M.hidden=true},420);
+      if(which!=='flip'){ls.set('ftb:guide','1');ping()}}}
   window.guideOpen=open;
-  nx.onclick=e=>{e.stopPropagation();i<STEPS.length-1?go(i+1):open(false)};
-  sk.onclick=e=>{e.stopPropagation();open(false)};
+  nx.onclick=e=>{e.stopPropagation();const s=st();if(s.end==='more')return open(true,'more');i<list.length-1?go(i+1):open(false)};
+  bk.onclick=e=>{e.stopPropagation();if(st().end==='more')return open(false);if(i>0)go(i-1,-1)};
+  xb.onclick=e=>{e.stopPropagation();open(false)};
+  card.addEventListener('pointerdown',e=>e.stopPropagation()); /* a click on the card must not close the settings panel it is pointing at */
 
   /* the Guide button sits with Lyrics and Settings */
   {const b=document.createElement('button');b.type='button';b.id='guideBtn';b.className='pSetBtn';b.title='How the turntable works (G)';b.setAttribute('aria-pressed','false');
    b.innerHTML='<svg class="gq" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.9 8a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.5v.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.4" r=".95" fill="currentColor"/></svg><span class="cl">Guide</span>';
-   b.onclick=e=>{e.stopPropagation();open(!on)};const R=$q('#pTopR');R&&R.insertBefore(b,R.firstChild)}
+   b.onclick=e=>{e.stopPropagation();open(!on)};b.addEventListener('animationend',()=>b.classList.remove('ping'));const R=$q('#pTopR');R&&R.insertBefore(b,R.firstChild)}
   addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target.matches?.('textarea,input,select,[contenteditable]'))return;
     if(on&&e.key==='Escape'){e.preventDefault();e.stopPropagation();open(false);return}
     if(on&&e.key==='ArrowRight'&&!nx.hidden){e.preventDefault();e.stopPropagation();nx.click();return}
-    if(on&&e.key==='ArrowLeft'&&i>0){e.preventDefault();e.stopPropagation();go(i-1);return}
-    /* Space is the needle, even with Next focused: the tour asks for it */
-    if(on&&e.key===' '&&e.target===nx){e.preventDefault();e.stopPropagation();pendingFlip?doFlip():toggleNeedle();return}
+    if(on&&e.key==='ArrowLeft'&&!bk.hidden&&st().end!=='more'){e.preventDefault();e.stopPropagation();bk.click();return}
+    /* Space is the needle and S the motor, even with a tour button focused: the tour asks for them */
+    const inCard=card.contains(e.target);
+    if(on&&e.key===' '&&inCard){e.preventDefault();e.stopPropagation();pendingFlip?doFlip():toggleNeedle();return}
+    if(on&&(e.key==='s'||e.key==='S')&&inCard){e.preventDefault();e.stopPropagation();startStop();return}
     if((e.key==='g'||e.key==='G'||e.key==='?')&&mounted&&!docked&&!$q('#player').hidden&&!$q('dialog[open]')){e.preventDefault();open(!on)}},true);
 
-  /* first time a record goes on: start by itself once the deck has settled. After that only when asked */
-  let seen=!!ls.get('ftb:guide'),t0=0;
-  const drops=()=>+(ls.get('ftb:drops')||0);let wasDown=false;
+  /* when it starts by itself */
+  let seen=!!ls.get('ftb:guide'),t0=0,pinged=false,wasDown=false,flipSeen=!!ls.get('ftb:tipFlip');
+  const drops=()=>+(ls.get('ftb:drops')||0);
+  const calm=()=>!document.hidden&&!$q('dialog[open]')&&!($q('#resume')&&!$q('#resume').hidden)&&$q('#finale').hidden&&!body.classList.contains('tlOpen')&&!body.classList.contains('setOpen')&&!(typeof needleBusy!=='undefined'&&needleBusy);
   setInterval(()=>{
-    const vis=mounted&&!docked&&!$q('#player').hidden;
-    if(on&&!vis)open(false);
-    /* wait for the deck itself: the 3D one, or the flat one when there is no WebGL */
-    const ready=document.body.classList.contains('webgl')||!window.WebGL2RenderingContext||ls.get('ftb:deck')==='svg'||(vis&&(t0=t0||Date.now())&&Date.now()-t0>9000);
-    if(vis&&ready&&!seen&&!on&&!needleBusy&&liftTarget!==0){seen=true;setTimeout(()=>{if(!ls.get('ftb:guide'))open(true)},1600)}
-    const down=isDown();if(down&&!wasDown&&vis)ls.set('ftb:drops',String(drops()+1));wasDown=down;
-    const show=vis&&!on&&!pendingFlip&&liftTarget===1&&!needleBusy&&drops()<3&&!document.body.classList.contains('tlOpen');
+    const vis_=mounted&&!docked&&!$q('#player').hidden;
+    if(on&&!vis_)open(false);
+    const down=isDown();
+    if(down&&!wasDown&&vis_){ls.set('ftb:drops',String(drops()+1));
+      /* they found the needle without the tour: they know enough. Show once where the tour lives, then stay out of the way */
+      if(!seen&&!on){seen=true;ls.set('ftb:guide','1')}}
+    if(!down&&wasDown&&vis_&&!pinged&&drops()===1&&!on){pinged=true;setTimeout(ping,600)}
+    wasDown=down;
+    /* Basics: a first record, nothing played yet, the deck itself ready (3D, or the flat one when there is no WebGL), nothing else open */
+    const ready=body.classList.contains('webgl')||!window.WebGL2RenderingContext||ls.get('ftb:deck')==='svg'||(vis_&&(t0=t0||Date.now())&&Date.now()-t0>9000);
+    if(vis_&&ready&&!seen&&!on&&!down&&drops()===0&&calm()){seen=true;setTimeout(()=>{if(!ls.get('ftb:guide')&&calm()&&!isDown())open(true,'basics');else seen=!!ls.get('ftb:guide')},1200)}
+    /* Flip: the first time a side really ends (and Auto-flip isn't doing it for them) */
+    if(vis_&&!on&&!flipSeen&&pendingFlip&&typeof flipReady!=='undefined'&&flipReady&&!(typeof autoFlip!=='undefined'&&autoFlip)&&calm()){flipSeen=true;ls.set('ftb:tipFlip','1');open(true,'flip')}
+    if(on&&which==='flip'&&!pendingFlip)open(false);
+    const show=vis_&&!on&&!pendingFlip&&liftTarget===1&&!needleBusy&&drops()<3&&!body.classList.contains('tlOpen');
     if(show){const p=spot('needle');if(p){T.style.left=p.x+'px';T.style.top=p.y+'px'}}
     T.classList.toggle('on',show);
   },200);
