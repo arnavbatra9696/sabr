@@ -15,7 +15,7 @@ if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(
 
 function init(){
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('cap=1')});
 renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,1)*1.75)); /* p175: a frame costs ~1.5 ms, so there is room to supersample a little more */ // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
@@ -253,7 +253,12 @@ const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
 const prof=[[0,.02],[3.50,.02],[3.555,.06],[3.555,.08],[3.352,.283],[3.34,.30],[3.33,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
-const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#d9d6cf';x.fillRect(0,0,w,h);x.fillStyle='#24221e';
+/* rim options under review: ?rim=brushed (machined aluminium, dark dots) or ?rim=dark (dark band, white dots) */
+const RIM=new URLSearchParams(location.search).get('rim')||'plain';
+const dots=canvasTex(4096,64,(x,w,h)=>{const dark=RIM==='dark';x.fillStyle=dark?'#1d1c1a':'#d9d6cf';x.fillRect(0,0,w,h);
+  if(RIM==='brushed'){let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;   /* fine streaks along the band, the way a lathe cuts it */
+    for(let i=0;i<3200;i++){const v=rnd();x.fillStyle=v<.5?'rgba(255,255,255,'+(.08+v*.2)+')':'rgba(70,66,60,'+(.06+(v-.5)*.2)+')';x.fillRect(rnd()*w,rnd()*h,40+rnd()*900,1+(rnd()<.2))}}
+  x.fillStyle=dark?'#ece9e2':'#24221e';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 {const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
@@ -265,24 +270,12 @@ const strobeG={value:7},strobeR={value:.45};
 function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;sh.uniforms.uSG=strobeG;sh.uniforms.uSR=strobeR;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe,uSG,uSR;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/uSR)*uStrobe*uSG;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
-const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:1,roughness:.45,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.5})));rim.position.y=.18;platter.add(rim);
+const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial(RIM==='dark'?{map:dots,metalness:.35,roughness:.5,bumpMap:dots,bumpScale:-1.2,envMapIntensity:.6}
+  :RIM==='brushed'?{map:dots,metalness:1,roughness:.38,anisotropy:.95,anisotropyRotation:0,bumpMap:dots,bumpScale:1.2,envMapIntensity:.8}:{map:dots,metalness:1,roughness:.45,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.5})));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
 const chamferGeo=new THREE.LatheGeometry([[3.315,.335],[3.373,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
 const lip=mesh(chamferGeo,strobeLit(new THREE.MeshPhysicalMaterial({color:0xe2dfd8,metalness:1,roughness:.32,anisotropy:.5,envMapIntensity:1.15}),.6));platter.add(lip);
-/* p188: the platter body, band, chamfer and spindle look the same at every angle, so they are in the Cycles plate (the band
-   without its dots: plateMat). Over the plate only the dots turn, on a thin layer of their own, and the strobe's red tint
-   is drawn live there whenever the lamp's Cycles frame isn't showing */
-platBody.userData.plateFixed=lip.userData.plateFixed=rim.userData.plateFixed=true;
-rim.userData.plateMat=new THREE.MeshPhysicalMaterial({color:0xd9d6cf,metalness:1,roughness:.45,anisotropy:.6,envMapIntensity:.5});
-const dotsOnly=canvasTex(4096,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#24221e';[[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}})});
-const rimDots=mesh(new THREE.CylinderGeometry(3.3695,3.5695,.2,256,1,true),new THREE.MeshStandardMaterial({map:dotsOnly,transparent:true,alphaTest:.5,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-rimDots.position.y=.18;rimDots.userData.plateOnly=true;rimDots.visible=false;platter.add(rimDots);
-const rimTint=mesh(rim.geometry,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
-  uniforms:{map:{value:dots},uStrobe:strobeU,uLamp:lampW,uSG:strobeG,uSR:strobeR},
-  vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform sampler2D map;uniform float uStrobe,uSG,uSR;uniform vec3 uLamp;varying vec2 vU;varying vec3 vW;void main(){float d=distance(vW.xz,uLamp.xz);float f=exp(-d*d/uSR)*uStrobe*uSG*.35;float lum=dot(texture2D(map,vU).rgb,vec3(.3333));gl_FragColor=vec4(vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum),1.);}'}));
-rimTint.position.y=.18;rimTint.userData.plateOnly=rimTint.userData.manual=true;rimTint.visible=false;platter.add(rimTint);
 const matGrain=canvasTex(1024,1024,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<w*h;i++){const v=118+Math.random()*30;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0)},{srgb:false,repeat:[3,3]});
 const matTop=canvasTex(2048,2048,()=>{});matTop.userData.draw=()=>{const x=matTop.userData.canvas.getContext('2d');x.fillStyle='#111111';x.fillRect(0,0,2048,2048);
   if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=1824;t.height=336;const tx=t.getContext('2d');tx.drawImage(logo,0,0,1824,336);tx.globalCompositeOperation='source-in';tx.fillStyle='#8f8b84';tx.fillRect(0,0,1824,336);
@@ -292,7 +285,6 @@ M.mat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:matTop,roughness:.9,rou
 const mat=mesh(new THREE.CylinderGeometry(3.32,3.32,.02,512),[M.rubber,M.mat,M.rubber]);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
-spindle.userData.plateFixed=spinCap.userData.plateFixed=true;
 /* p113: the platter's shadow on the plinth fades out softly, darkest right at its foot, offset a touch away from the key light */
 const platShTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),g=x.createRadialGradient(256,256,0,256,256,256),f=r=>r/4.1;
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f(3.26),'rgba(0,0,0,0)');g.addColorStop(f(3.34),'rgba(0,0,0,.62)');g.addColorStop(f(3.48),'rgba(0,0,0,.3)');g.addColorStop(f(3.73),'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');
@@ -303,7 +295,7 @@ const platShadow=mesh(new THREE.PlaneGeometry(8.2,8.2),new THREE.MeshBasicMateri
 const recGroup=new THREE.Group();recGroup.position.copy(PC);recGroup.position.y=.333;recGroup.scale.set(PS,1,PS);deck.add(recGroup);
 const recSpin=new THREE.Group();recGroup.add(recSpin);
 const RS=1024;
-const faceA=canvasTex(RS*2,RS*2,()=>{}),faceB=canvasTex(RS*2,RS*2,()=>{}),recOver=canvasTex(RS*2,RS*2,()=>{});
+const faceA=canvasTex(RS*2,RS*2,()=>{}),faceB=canvasTex(RS*2,RS*2,()=>{});
 const roughA=canvasTex(1024,1024,()=>{},{srgb:false}),roughB=canvasTex(1024,1024,()=>{},{srgb:false});faceA.userData.rough=roughA;faceB.userData.rough=roughB;
 const aniso=canvasTex(512,512,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=i-w/2+.5,dy=j-h/2+.5,l=Math.hypot(dx,dy)||1,k=(j*w+i)*4;
   d.data[k]=(-dy/l*.5+.5)*255;d.data[k+1]=(dx/l*.5+.5)*255;d.data[k+2]=l>w*.16&&l<w*.49?255:30;d.data[k+3]=255}x.putImageData(d,0,0)},{srgb:false});
@@ -317,12 +309,6 @@ const record=mesh(new THREE.CylinderGeometry(3.31,3.31,.022,512),recMats);recSpi
 /* a rounded lip around the rim, like real vinyl: hides the knife edge of the disc so the bevel reads smooth, not stair-stepped */
 const recLip=mesh(new THREE.TorusGeometry(3.302,.0115,24,512),new THREE.MeshPhysicalMaterial({color:0x0d0d0e,roughness:.34,clearcoat:.5,clearcoatRoughness:.22,envMapIntensity:.9}));
 recLip.rotation.x=Math.PI/2;recSpin.add(recLip);
-const recBase=canvasTex(RS*2,RS*2,()=>{}),recBaseR=canvasTex(1024,1024,()=>{},{srgb:false});recBase.userData.rough=recBaseR;
-record.userData.plateMat=[recMats[0],vinyl(recBase),recMats[2]];
-const hidM=new THREE.MeshBasicMaterial({visible:false});
-const recTop=mesh(new THREE.CylinderGeometry(3.31,3.31,.0001,512),[hidM,new THREE.MeshPhysicalMaterial({map:recOver,transparent:true,roughness:.55,metalness:0,clearcoat:.06,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),hidM]);
-recTop.position.y=.0112;recTop.visible=false;recTop.userData.plateOnly=true;recSpin.add(recTop);
-const recCatch=mesh(new THREE.PlaneGeometry(6.62,6.62),new THREE.ShadowMaterial({opacity:.5,depthWrite:false}));recCatch.rotation.x=-Math.PI/2;recCatch.position.y=.0114;recCatch.receiveShadow=true;recCatch.renderOrder=2;recCatch.visible=false;recCatch.userData.plateOnly=true;recGroup.add(recCatch);
 const playedMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{c:{value:new THREE.Color('#c4702a')},a:{value:.028},r0:{value:1},r1:{value:1}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 c;uniform float a,r0,r1;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float m=smoothstep(r0-.003,r0+.002,r)*(1.-smoothstep(r1-.002,r1+.002,r));float ln=1.-smoothstep(.0012,.0042,abs(r-r0));float al=a*m+ln*.42;if(al<=.001)discard;gl_FragColor=vec4(c,al);'+'\n#include <colorspace_fragment>\n}'});
@@ -338,31 +324,28 @@ function loadCover(){const src=album?.cover||'';if(src===coverSrc)return;coverSr
     const step=now=>{const t=Math.min(1,(now-t0)/D);coverA=1-Math.pow(1-t,3);relabel();if(t<1)coverFade=requestAnimationFrame(step)};
     coverFade=requestAnimationFrame(step)};
   im.onerror=()=>drawFaces();im.src=src}
-/* p188 modes: 'base' is the bare vinyl Cycles renders (the same for every album: no gaps, dust or label); 'over' is everything
-   else on a clear sheet, drawn live over that frame and turning with the record */
-function drawFace(tex,sideIdx,mode){
-  if(tex===faceA&&!mode)drawFace(recOver,sideIdx,'over');
-  const c=tex.userData.canvas,x=c.getContext('2d'),R=RS,k=R/331,over=mode==='over',base=mode==='base';
+function drawFace(tex,sideIdx){
+  const c=tex.userData.canvas,x=c.getContext('2d'),R=RS,k=R/331;
   x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);
-  if(!over){x.fillStyle='#0b0b0c';x.beginPath();x.arc(0,0,R,0,7);x.fill();
+  x.fillStyle='#0b0b0c';x.beginPath();x.arc(0,0,R,0,7);x.fill();
   // grooves: hundreds of fine rings with slightly varying sheen
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let r=(R_IN-6)*k;r<=329*k;r+=1.6){x.strokeStyle=`rgba(255,255,255,${(.02+rnd()*.035).toFixed(3)})`;x.lineWidth=.8;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
   x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;x.beginPath();x.arc(0,0,329.6*k,0,7);x.stroke();
-  x.strokeStyle='rgba(255,255,255,.1)';x.lineWidth=7;x.beginPath();x.arc(0,0,(R_IN-10)*k,0,7);x.stroke()}
+  x.strokeStyle='rgba(255,255,255,.1)';x.lineWidth=7;x.beginPath();x.arc(0,0,(R_IN-10)*k,0,7);x.stroke();
   // silent gaps between tracks on this side
   const sd=sides?.[sideIdx];
   const gapR=[];
-  if(sd&&tracks?.length&&!base)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;gapR.push(r);
+  if(sd&&tracks?.length)for(let t=sd.from+1;t<=sd.to;t++){const f=(tracks[t].start-sd.start)/sd.dur,r=rAt(f)*k;gapR.push(r);
     x.strokeStyle='rgba(3,3,3,.85)';x.lineWidth=3.2*k;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
     x.strokeStyle='rgba(255,255,255,.085)';x.lineWidth=.6*k;x.beginPath();x.arc(0,0,r+2.2*k,0,7);x.stroke();
     x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=.6*k;x.beginPath();x.arc(0,0,r-2.2*k,0,7);x.stroke()}
   /* a lived-in record: a few dust specks and faint hairline scratches, seeded per album so they stay put */
-  if(!base){let q=[...(album?.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9+sideIdx)>>>0||7;const rn=()=>(q=(q*16807)%2147483647)/2147483647;
+  {let q=[...(album?.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,9+sideIdx)>>>0||7;const rn=()=>(q=(q*16807)%2147483647)/2147483647;
     for(let i=0;i<70;i++){const a=rn()*7,r=(R_IN+rn()*(R_OUT-R_IN))*k;x.fillStyle='rgba(235,228,214,'+(.12+rn()*.3).toFixed(2)+')';x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,.6+rn()*1.3,0,7);x.fill()}
     x.lineWidth=.7;for(let i=0;i<9;i++){const a=rn()*7,r=(R_IN+20+rn()*(R_OUT-R_IN-30))*k,l=.2+rn()*.5;x.strokeStyle='rgba(255,255,255,'+(.05+rn()*.06).toFixed(3)+')';x.beginPath();x.arc(0,0,r,a,a+l);x.stroke()}}
   /* roughness: grooves satin, the land between tracks and the lead-in/out glossy */
-  {const rc=!over&&tex.userData.rough?.userData.canvas;if(rc){const y=rc.getContext('2d'),s2=rc.width/2,kk=s2/331;y.setTransform(1,0,0,1,s2,s2);
+  {const rc=tex.userData.rough?.userData.canvas;if(rc){const y=rc.getContext('2d'),s2=rc.width/2,kk=s2/331;y.setTransform(1,0,0,1,s2,s2);
     y.fillStyle='rgb(150,150,150)';y.fillRect(-s2,-s2,rc.width,rc.height);
     y.fillStyle='rgb(150,150,150)';y.beginPath();y.arc(0,0,331*kk,0,7);y.arc(0,0,(R_OUT+3)*kk,0,7,true);y.fill();
     {const g=y.createRadialGradient(0,0,104*kk,0,0,(R_IN+4)*kk);g.addColorStop(0,'rgb(122,122,122)');g.addColorStop(.85,'rgb(126,126,126)');g.addColorStop(1,'rgb(150,150,150)');
@@ -370,7 +353,7 @@ function drawFace(tex,sideIdx,mode){
     y.strokeStyle='rgb(128,128,128)';y.lineWidth=3.6*kk;gapR.forEach(r=>{y.beginPath();y.arc(0,0,r/k*kk,0,7);y.stroke()});
     y.fillStyle='rgb(200,200,200)';y.beginPath();y.arc(0,0,104*kk,0,7);y.fill();y.setTransform(1,0,0,1,0,0);tex.userData.rough.needsUpdate=true}}
   // label: cover, ring, rim text, spindle hole
-  if(!base)drawLabel(x,k,sideIdx);
+  drawLabel(x,k,sideIdx);
   x.restore();tex.needsUpdate=true;dirty=true;
 }
 function drawLabel(x,k,sideIdx){
@@ -389,9 +372,9 @@ function drawLabel(x,k,sideIdx){
 }
 let faceSides=[0,1];
 /* repaint just the label on both faces (used while the cover fades in) */
-function relabel(){[[faceA,faceSides[0]],[faceB,faceSides[1]],[recOver,faceSides[0]]].forEach(([tex,sd])=>{const x=tex.userData.canvas.getContext('2d');x.save();x.translate(RS,RS);drawLabel(x,RS/331,sd);x.restore();tex.needsUpdate=true});dirty=true}
+function relabel(){[[faceA,faceSides[0]],[faceB,faceSides[1]]].forEach(([tex,sd])=>{const x=tex.userData.canvas.getContext('2d');x.save();x.translate(RS,RS);drawLabel(x,RS/331,sd);x.restore();tex.needsUpdate=true});dirty=true}
 function drawFaces(other){const sd=side||0;faceSides=[sd,other??(sd?0:1)];drawFace(faceA,faceSides[0]);drawFace(faceB,faceSides[1])}
-drawFaces();drawFace(recBase,0,'base');
+drawFaces();
 
 /* ---------- tonearm: base, gimbal, S-tube, counterweight, headshell, cartridge, stylus ---------- */
 const PV=W(P.x,P.y);
@@ -432,7 +415,6 @@ const scaleTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#dedad1';x.fillRect(0,0,
   for(let i=0;i<40;i++){const px=i*w/40;x.fillRect(px,i%5?80:60,2,h);if(i%10===0)x.fillText(String((i/10)|0),px+2,44)}});
 /* p179: a solid turned collar (it was an open sleeve you could see into), a hair under the body so it reads as its own part */
 const cwRing=mesh(new THREE.CylinderGeometry(.205,.205,.14,64,1,false),[new THREE.MeshPhysicalMaterial({map:scaleTex,roughness:.5,metalness:.05}),M.foot,M.foot]);cwRing.rotation.z=Math.PI/2;cwRing.position.x=.24;cwGroup.add(cwRing);
-cwRing.userData.liveAlways=true;   /* p188: its printed scale turns with the tracking force, so it stays live over the arm's Cycles frame */
 const cwIdx=mesh(new THREE.BoxGeometry(.04,.02,.02),M.red);cwIdx.position.set(.32,.0,.22);armPitch.add(cwIdx);cwIdx.position.set(-.6,.06,.225);
 const stub=mesh(new THREE.CylinderGeometry(.06,.06,.4,24),M.chrome);stub.rotation.z=Math.PI/2;stub.position.set(-.5,.06,0);armPitch.add(stub);
 tag(cwGroup,'cw');
@@ -607,6 +589,7 @@ for(const z of [-.112,-.081,-.05,.05,.081,.112]){const r=mesh(new RoundedBoxGeom
 {const ch=mesh(new RoundedBoxGeometry(.41,.012,.04,2,.005),M.well);ch.position.y=dish(0)+.021;slCap.add(ch)}
 const slIdx=mesh(new RoundedBoxGeometry(.4,.008,.014,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.024;slCap.add(slIdx);
 {const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
+/* p185: a flat black escutcheon round the cut, like the keys' frames, so the slot reads as a fitted part rather than a hole */
 tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
@@ -648,7 +631,7 @@ function applyFinish(f){preFinish();f=f==='white'?'white':'black';finish=f;const
   Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=(o.userData.mat||o.material).map;t.userData.col=F.capInk;t.userData.draw()}}));
   Object.assign(INK,F.ink);decal.userData.draw();
   /* the shadow layers were tuned for a near-black top; on white they read heavier, so they back off */
-  shCatch.material.opacity=F.shadow;recCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;aoTop.material.opacity=w?.75:.9;
+  shCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;aoTop.material.opacity=w?.75:.9;
   document.body.classList.toggle('deckWhite',w);
   dirty=true;renderer.shadowMap.needsUpdate=true}
 window.deckFinish=f=>{applyFinish(f);ls.set('ftb:finish',finish);return finish};
@@ -756,7 +739,7 @@ cv.addEventListener('pointermove',e=>{
 const end=e=>{if(!act)return;const c=act.c;
   if(keys[c])keyUp(c);
   else if(c==='as'||c==='cw'||c==='speed'){S[c].drag=false}
-  else if(c==='slider'){const sl=S.sl;sl.drag=false;sl.stuck=true;const n=slNear(sl.p);window.setVol?.(Math.abs(sl.p-n)<SL_R*.6?n:Math.round(sl.p*20)/20)}   /* let go near a detent and it pulls in; anywhere else it settles on the nearest 5% tick, where the cap has a Cycles frame */   /* let go near a detent and it pulls in */
+  else if(c==='slider'){const sl=S.sl;sl.drag=false;sl.stuck=true;const n=slNear(sl.p);if(Math.abs(sl.p-n)<SL_R*.6)window.setVol?.(n)}   /* let go near a detent and it pulls in */
   act=null;cv.style.cursor='default'};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 /* p157: wheel and trackpad. Scroll is gathered and spent one notch per step (a mouse wheel click, or a trackpad's worth of
@@ -800,36 +783,14 @@ const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'
    but in the plate as invisible shadow casters, so their contact shadows are Cycles' */
 const MOVERS=[armYaw,cueArm,slCap,clip];
 const SPINNERS=[platter,recGroup,lens,spill,...Object.values(leds)];
-/* p188: every part that moves, turns or lights up has Cycles frames. Each entry is a control or a cluster of neighbours
-   rendered together (states multiply: START/STOP up or down x motor off or on is 4 frames). frame() names the state the
-   part is resting in, or -1 while anything in it is moving; then it is drawn live and hands back when it settles.
-   pose(i) puts the scene in state i (the export uses it). Frames carry alpha, cut where the part changes the picture
-   (rendered against the same scene without it), so frames that overlap never paint stale pixels over each other.
-   z orders the layers: the record under the arm under the small controls. live: a mover, whose shadows are live while
-   it moves and in the frame while it rests. inPlate: rests exactly as in the plate itself (the speed knob springs back) */
-/* a part showing its Cycles frame wears the depth-only stand-in; its own material (still animated) is kept in userData.mat */
-const own=o=>o.userData.mat||o.material;
-const near=(a,b,e=.002)=>Math.abs(a-b)<e,lit=()=>!!motorOn?.();
-const REC_Y=.333;
+/* p183: the controls are in the Cycles render too. At rest each shows as rendered: the keys and the speed knob spring
+   back, so their rest state is baked into the plate; the anti-skate dial holds any of 13 positions, so it has a strip of
+   13 rendered frames laid over the plate. While one is being turned or pressed it is drawn live, then hands back */
 const CTL=[
-  {k:'rec',z:0,gs:[record,recLip],n:1,pad:.1,show:[recTop,recCatch],
-    frame:()=>flipT<0&&near(recGroup.position.y,REC_Y,.006)&&recGroup.rotation.x===0?0:-1,pose:()=>{recGroup.position.y=REC_Y;recGroup.rotation.set(0,0,0)}},
-  {k:'arm',z:1,gs:[armYaw,cueArm,clip],n:1,pad:.1,live:1,
-    frame:()=>lift>.999&&near(armPhi,REST,.03)&&clipA>.998&&near(cueA,.5,.003)?0:-1,
-    pose:()=>{armYaw.rotation.y=-REST*deg;armPitch.rotation.z=.043;cueArm.rotation.x=.5;clip.rotation.x=0}},
-  {k:'L',z:2,gs:[keys.start.cap,lens,leds.s33,leds.s45,leds.s78],n:4,pad:.3,hide:[spill],
-    frame:()=>{const x=keys.start.x,m=lit();return (x===0||x===1)&&near(own(lens).emissiveIntensity,m?1.15:0,.01)?x*2+(m?1:0):-1},
-    pose:i=>{keys.start.cap.position.y=-.05*(i>>1);own(lens).emissiveIntensity=i&1?1.15:0;own(leds.s33).emissiveIntensity=i&1?1.3:0}},
-  {k:'R',z:2,gs:[keys.tempo.cap,leds.t8,leds.t16],n:4,pad:.35,
-    frame:()=>{const x=keys.tempo.x;return x===0||x===1?x*2+(tempoR===16?1:0):-1},
-    pose:i=>{keys.tempo.cap.position.y=-.05*(i>>1);own(leds.t8).emissiveIntensity=i&1?0:2;own(leds.t16).emissiveIntensity=i&1?2:0}},
-  {k:'speed',z:2,gs:[spKnob],n:1,inPlate:1,frame:()=>!S.speed.drag&&Math.abs(S.speed.a)<.004&&Math.abs(S.speed.v)<.02?0:-1,pose:()=>{spKnob.rotation.y=40*deg}},
-  {k:'as',z:2,gs:[asKnob],n:13,pad:.55,rest:1,
-    frame:()=>{const a=S.as.a,i=Math.round(a);return !S.as.drag&&Math.abs(a-i)<.004&&Math.abs(S.as.v)<.02?Math.max(0,Math.min(12,i)):-1},
-    pose:i=>{asKnob.rotation.y=-(-135+i*.25*90)*deg}},
-  {k:'sl',z:2,gs:[slCap],n:21,pad:.08,live:1,hide:[slAo],
-    frame:()=>{const s=S.sl,i=Math.round(s.p*20);return !s.drag&&Math.abs(s.p-i/20)<.003&&Math.abs(s.v)<.02?i:-1},
-    pose:i=>{slCap.position.set(slTop.x,0,slBot.z+(slTop.z-slBot.z)*i/20)}}];
+  {k:'start',g:keys.start.cap,n:1,at:()=>keys.start.x,still:()=>keys.start.x===0},
+  {k:'tempo',g:keys.tempo.cap,n:1,at:()=>keys.tempo.x,still:()=>keys.tempo.x===0},
+  {k:'speed',g:spKnob,n:1,at:()=>S.speed.a,still:()=>!S.speed.drag&&Math.abs(S.speed.a)<.004&&Math.abs(S.speed.v)<.02},
+  {k:'as',g:asKnob,n:13,at:()=>S.as.a,still:()=>!S.as.drag&&Math.abs(S.as.a-Math.round(S.as.a))<.004&&Math.abs(S.as.v)<.02}];
 /* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
    while a view change glides, the whole deck is drawn live as before */
 const plateEl=new Image();plateEl.className='deckplate';plateEl.alt='';plateEl.decoding='async';wrap.insertBefore(plateEl,cv);
@@ -837,47 +798,39 @@ const plates={},plateURL=k=>'assets/plates/'+k+'.webp';
 const getPlate=k=>plates[k]||(plates[k]=(()=>{const i=new Image();i.src=plateURL(k);return i.decode().then(()=>i,()=>null)})());
 const under=(o,l)=>{for(let p=o;p;p=p.parent)if(l.includes(p))return true;return false};
 const depthOnly=new THREE.MeshBasicMaterial({colorWrite:false});
-/* three sorts opaque draws by material before distance, so a stand-in could come after a live part behind it and not hide it:
-   stand-ins go first (renderOrder -1) */
-const wear=(o,on)=>{o.material=on?depthOnly:o.userData.mat;o.renderOrder=on?-1:o.userData.ro};
 let plateParts=null;
-const CTLG=CTL.flatMap(c=>c.gs);
-const collectPlate=()=>{const P={fixed:[],spin:[],hide:[platShadow,aoTop,drop],only:[]};
-  for(const c of CTL){c.meshes=[];for(const g of c.gs)g.traverse(o=>{if(o.isMesh&&!o.userData.plateOnly&&!o.userData.liveAlways&&![].concat(o.material).some(m=>m.isShadowMaterial)){o.userData.mat=o.material;o.userData.ro=o.renderOrder;c.meshes.push(o)}})} /* the baked floor AO stays: it grounds the deck harder than the Cycles catcher alone */
-  deck.traverse(o=>{if(!o.isMesh||P.hide.includes(o))return;if(o.userData.plateOnly){if(!o.userData.manual&&!CTL.some(c=>c.show?.includes(o)))P.only.push(o);return}
-    if(under(o,CTLG)||under(o,MOVERS))return;const ms=[].concat(o.material);
+const collectPlate=()=>{const P={fixed:[],spin:[],hide:[platShadow,aoTop,drop]};
+  for(const c of CTL){c.meshes=[];c.g.traverse(o=>{if(o.isMesh){o.userData.mat=o.material;c.meshes.push(o)}})} /* the baked floor AO stays: it grounds the deck harder than the Cycles catcher alone */
+  deck.traverse(o=>{if(!o.isMesh||under(o,MOVERS)||P.hide.includes(o))return;const ms=[].concat(o.material);
     if(ms.some(m=>m.isShadowMaterial)||o===slAo)return;                        /* live shadows of the movers; the slider cap's own pool */
-    if(o.userData.plateFixed){P.fixed.push(o);return}                          /* round parts that look the same at any angle */
+    if(under(o,CTL.map(c=>c.g)))return;
     if(under(o,SPINNERS)){if(!ms.some(m=>m.isMeshBasicMaterial))P.spin.push(o);return}
     if(ms.some(m=>m.isMeshBasicMaterial||m.transparent)){P.hide.push(o);return} /* baked AO, decals: all in the plate */
     P.fixed.push(o)});
-  P.fixed.forEach(o=>{o.userData.mat=o.material;o.userData.ro=o.renderOrder});return P};
+  P.fixed.forEach(o=>o.userData.mat=o.material);return P};
 let plateOn=false,plateKey='';
-const ctlShadow=c=>{const cast=c.live?!c.shown:!plateOn;for(const o of c.meshes)if(o.name!=='ink')o.castShadow=cast};
-preFinish=()=>{setPlate(false);for(const c of CTL)if(c.shown){c.shown=false;c.meshes.forEach(o=>wear(o,false));c.show?.forEach(o=>o.visible=false);c.hide?.forEach(o=>o.visible=true)}plateParts=null};
+preFinish=()=>{setPlate(false);for(const c of CTL)if(c.shown){c.shown=false;c.meshes.forEach(o=>o.material=o.userData.mat)}plateParts=null};
 function setPlate(on){if(on===plateOn)return;plateOn=on;plateParts??=collectPlate();const P=plateParts;
-  P.fixed.forEach(o=>{wear(o,on);o.castShadow=!on});P.spin.forEach(o=>o.castShadow=!on);P.hide.forEach(o=>o.visible=!on);
-  P.only.forEach(o=>o.visible=on);for(const c of CTL)ctlShadow(c);
+  P.fixed.forEach(o=>{o.material=on?depthOnly:o.userData.mat;o.castShadow=!on});P.spin.forEach(o=>o.castShadow=!on);P.hide.forEach(o=>o.visible=!on);
+  for(const c of CTL)c.meshes.forEach(o=>o.castShadow=!on);
   plateEl.classList.toggle('on',on);renderer.shadowMap.needsUpdate=true;dirty=true}
-/* frames: one atlas per view and finish, a row per control; controls.json says where each crop sits in the plate */
+/* control frames: one atlas per view and finish, a row per control with frames; controls.json says where each crop sits in the plate */
 let ctlMeta=null;fetch('assets/plates/controls.json').then(r=>r.ok?r.json():null).then(j=>{ctlMeta=j;dirty=true},()=>{});
-for(const c of [...CTL].sort((a,b)=>a.z-b.z)){if(c.inPlate)continue;c.el=document.createElement('div');c.el.className='deckctl';wrap.insertBefore(c.el,cv)}
+for(const c of CTL){if(c.n<2)continue;c.el=document.createElement('div');c.el.className='deckctl';wrap.insertBefore(c.el,cv)}
 const atlases={},getAtlas=u=>atlases[u]||(atlases[u]=(()=>{const i=new Image();i.src='assets/plates/'+u;return i.decode().then(()=>u,()=>null)})());
 let atlasReady='';
-function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k],ok=!!m&&atlasReady===m.atlas;
+function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
   if(m&&atlasReady!==m.atlas)getAtlas(m.atlas).then(u=>{if(u&&ctlMeta.views[plateKey]?.atlas===u){atlasReady=u;dirty=true}});
-  for(const c of CTL){const i=plateOn?c.frame():-1,r=ok&&m.ctl[c.k];let shown=false;
-    if(i>=0){if(c.inPlate)shown=true;else if(r&&i<r.n){
-      if(c.el.dataset.k!==k){const st=c.el.style,PW=ctlMeta.W,PH=ctlMeta.H;   /* the crop's place in the plate box (108% x 110% of the wrap, offset -4%, -6%) */
-        st.left=(-4+r.x/PW*108)+'%';st.top=(-6+r.y/PH*110)+'%';st.width=r.w/PW*108+'%';st.height=r.h/PH*110+'%';
-        st.backgroundImage='url(assets/plates/'+m.atlas+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k;c.el.dataset.i=''}
-      if(c.el.dataset.i!==String(i)){c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';c.el.dataset.i=i}
-      shown=true}}
-    if(c.el&&c.el.classList.contains('on')!==(shown&&!c.inPlate))c.el.classList.toggle('on',shown);
-    if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>wear(o,shown));c.show?.forEach(o=>o.visible=shown);c.hide?.forEach(o=>o.visible=!shown);ctlShadow(c);renderer.shadowMap.needsUpdate=true;dirty=true}}
-  /* the strobe tint over the plate's band, live, only while the lamp's own frame (which has Cycles' red light in it) is off */
-  const tv=plateOn&&!CTL[2].shown&&strobeU.value>.002;if(rimTint.visible!==tv){rimTint.visible=tv;dirty=true}}
-function syncPlate(){const k=rig()+'_'+finish;
+  for(const c of CTL){const still=c.still();let shown=false;
+    if(plateOn&&still){if(c.n<2)shown=true;else if(m&&m.ctl[c.k]&&atlasReady===m.atlas){const r=m.ctl[c.k],i=Math.max(0,Math.min(c.n-1,Math.round(c.at())));
+        if(c.el.dataset.k!==k){const st=c.el.style,PW=ctlMeta.W,PH=ctlMeta.H;   /* the crop's place in the plate box (108% x 110% of the wrap, offset -4%, -6%) */
+          st.left=(-4+r.x/PW*108)+'%';st.top=(-6+r.y/PH*110)+'%';st.width=r.w/PW*108+'%';st.height=r.h/PH*110+'%';
+          st.backgroundImage='url(assets/plates/'+m.atlas+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k}
+        c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
+    if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
+    if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
+const NOPLATE=new URLSearchParams(location.search).get('plate')==='0';   /* preview only: the live deck without the Cycles picture */
+function syncPlate(){if(NOPLATE)return;const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);
@@ -889,8 +842,7 @@ const reveal=()=>{if(ready)return;ready=true;dirty=true;
   const a=cv.animate(kf,o),pa=plateEl.animate(kf,o); /* the plate rises with the canvas, so the two stay locked together */
   a.finished.then(()=>{cv.style.opacity='';a.cancel();pa.cancel();
     /* the other plates (~120 KB each) come down in the background, so a view or finish change finds its plate ready */
-    (window.requestIdleCallback||setTimeout)(()=>{for(const v of ['persp','iso','top'])for(const f of ['black','white'])getPlate(v+'_'+f);
-      for(const v of ['persp','iso','top']){const m=ctlMeta?.views?.[v+'_'+finish];if(m)getAtlas(m.atlas)}});   /* and this finish's frame atlases (~400 KB a view) */use3d(true);document.body.classList.remove('glin')})};
+    (window.requestIdleCallback||setTimeout)(()=>{for(const v of ['persp','iso','top'])for(const f of ['black','white'])getPlate(v+'_'+f)});use3d(true);document.body.classList.remove('glin')})};
 /* textures upload in ~10 ms slices per frame (the 4096 decal alone is ~100 ms and goes in a frame of its own), so no frame carries them all */
 const uploads=()=>{const ts=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m){const v=m[k];if(v&&v.isTexture&&!v.isRenderTargetTexture)ts.add(v)}});return [...ts]};
 const drip=q=>new Promise(r=>{const step=()=>{const t0=performance.now();while(q.length&&performance.now()-t0<10){try{renderer.initTexture(q.shift())}catch{}}q.length?requestAnimationFrame(step):r()};step()});
@@ -939,7 +891,7 @@ let last=performance.now(),cueA=0,clipA=0,lastDraw=0,lastRot=NaN,lastSig=[],shad
 const playerEl=document.querySelector('#player');
 /* render on demand: physics steps every frame, the GPU only draws when something visibly changed */
 const sigOf=()=>[armYaw.rotation.y,armPitch.rotation.z,recGroup.position.y,recGroup.rotation.x,recGroup.rotation.z,cam.position.x,cam.position.y,cam.position.z,cam.fov,
-  own(lens).emissiveIntensity,own(leds.s33).emissiveIntensity,own(leds.t8).emissiveIntensity,own(leds.t16).emissiveIntensity,
+  lens.material.emissiveIntensity,leds.s33.material.emissiveIntensity,leds.t8.material.emissiveIntensity,leds.t16.material.emissiveIntensity,
   clip.rotation.x,cueArm.rotation.x,asKnob.rotation.y,spKnob.rotation.y,slCap.position.z,cwRing.rotation.x,puck.position.y,...Object.values(keys).map(k=>k.cap.position.y)];
 const differs=(a,b,eps)=>{if(a.length!==b.length)return true;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>eps)return true;return false};
 const flipBtn=document.querySelector('#flipBtn');
@@ -970,10 +922,10 @@ function frame(now){
   // strobe: with the lamp on and the platter locked at 33⅓, the dots look frozen
   const on=motorOn?.();
   rim.rotation.y=0; // rim turns with the platter, same as the top view
-  own(lens).emissiveIntensity+=((on?1.15:0)-own(lens).emissiveIntensity)*Math.min(1,dt*8);
-  strobeU.value=own(lens).emissiveIntensity/1.15*.85;{const tp=rig()==='top',e=Math.min(1,dt*6);strobeG.value+=((tp?2.2:7)-strobeG.value)*e;strobeR.value+=((tp?.28:.45)-strobeR.value)*e;
+  lens.material.emissiveIntensity+=((on?1.15:0)-lens.material.emissiveIntensity)*Math.min(1,dt*8);
+  strobeU.value=lens.material.emissiveIntensity/1.15*.85;{const tp=rig()==='top',e=Math.min(1,dt*6);strobeG.value+=((tp?2.2:7)-strobeG.value)*e;strobeR.value+=((tp?.28:.45)-strobeR.value)*e;
    spill.material.opacity=strobeU.value*(tp?.38:.5)}lamp.getWorldPosition(lampW.value);
-  own(leds.s33).emissiveIntensity=on?1.3:0;
+  leds.s33.material.emissiveIntensity=on?1.3:0;
   // flip
   if(flipT>=0){flipT=Math.min(1,flipT+rdt/(window.FLIP_S||1.9));const t=flipT;
     /* p146: the flip as a showpiece, one unbroken move. Lift (0–.2), side A tilts to the camera (.1–.38), a slow turn (.3–.7),
@@ -1014,7 +966,7 @@ function frame(now){
   stepDial(S.as,dt,{p:asP});asKnob.rotation.y=-(-135+S.as.a*S.as.step*90)*deg;
   stepDial(S.cw,dt,{p:PV});
   stepDial(S.speed,dt,{p:spP});spKnob.rotation.y=-(-40+S.speed.a*40)*deg;
-  own(leds.t8).emissiveIntensity=tempoR===8?2:0;own(leds.t16).emissiveIntensity=tempoR===16?2:0;
+  leds.t8.material.emissiveIntensity=tempoR===8?2:0;leds.t16.material.emissiveIntensity=tempoR===16?2:0;
   stepSlider(S.sl,dt);const sz=slBot.z+(slTop.z-slBot.z)*S.sl.p;slCap.position.set(slTop.x,0,sz);slAo.position.set(slTop.x,.003,sz);
   if(adapterPop>0){adapterPop=Math.max(0,adapterPop-dt*3.2);puck.position.y=.05+Math.sin(adapterPop*Math.PI)*.12;puckHub.position.y=puck.position.y+.01}
   // keep the flip prompt over the record
