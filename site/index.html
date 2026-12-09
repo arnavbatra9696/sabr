@@ -568,20 +568,6 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 body[data-view=player] #toaster{bottom:calc(var(--fy) + 44px + 16px)}
 .tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
 @media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
-/* p162: toasts are made of the same stuff as the Settings panel (surface, hairline, radius, shadow) and use the controls' 14px type */
-.tst{border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,var(--fg));border-color:var(--line);box-shadow:0 22px 44px -14px rgba(0,0,0,.75);font-size:14px}
-.tst .tAct{height:30px;padding:0 14px;border-radius:999px;font-size:13px}
-/* p163: the asking toast (Pick up / Start over). The same surface and motion as the rest; it stands out with a brass ring,
-   a brass record mark, a touch more room, and two pills: the answer you probably want in cream, the other as a quiet outline */
-.tst.tAsk{min-height:60px;padding:12px 12px 12px 16px;gap:12px;border-color:color-mix(in srgb,var(--brass) 55%,transparent);
-  box-shadow:0 22px 44px -14px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,var(--brass) 18%,transparent);font-weight:500}
-.tst.tAsk .tTx{display:flex;align-items:center;gap:10px;white-space:nowrap}
-#toaster:has(.tAsk:not([data-removed=true])){width:464px}
-.tst.tAsk .tTx::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--brass) 0 2px,transparent 2.5px),repeating-radial-gradient(circle,color-mix(in srgb,var(--brass) 70%,transparent) 0 1px,transparent 1px 3px);opacity:.95}
-.tst .tActs{display:flex;gap:8px;flex:none;margin-left:auto}
-.tst .tActs .tAct{margin:0;height:34px;padding:0 16px;font-size:13px}
-.tst .tAct.tAlt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
-.tst .tAct.tAlt:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
 /* hero loader helpers */
 
 /* ---------- The Shelf: three crates, one page ---------- */
@@ -1423,12 +1409,6 @@ body.focus.iso #player #ambient.on.rest:not(.edge){opacity:.12}
 #lyrics{text-align:center}
 #lyrics .lyrKick{justify-content:center}
 #lyrList li.gap{justify-content:center}
-/* p185: untimed lyrics are a page to read. A taller window the user scrolls (wheel, touch, scrollbar); it follows the song until touched */
-#lyrics[data-kind=plain] .lyrView{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
-#lyrics[data-kind=plain] #lyrList{transition:none;padding:36px 0}
-#lyrics[data-kind=plain] #lyrList li{opacity:.6;filter:none}
-#lyrics[data-kind=plain] #lyrList li.now{opacity:.95}
-#lyrics.free[data-kind=plain] #lyrList li.now{opacity:.6}
 body.tlOpen #lyrics{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
 /* p134: explicit and clean versions, tracklist preview */
 .ver{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:8px;box-sizing:border-box;border-radius:4px;background:color-mix(in srgb,currentColor 14%,transparent);font:600 10px/1 var(--sans);font-style:normal;letter-spacing:0;vertical-align:2px;opacity:.8}
@@ -1987,6 +1967,11 @@ html:has(body.dark){color:#efe8da}
     <section id="lyrics" hidden aria-label="Lyrics" data-kind="load"><p class="lyrKick"><span>Lyrics</span><b id="lyrT"></b></p><div class="lyrView"><ol id="lyrList"></ol></div><p class="lyrState" id="lyrState"></p><p class="lyrSrc">Lyrics from LRCLIB</p></section>
   </section>
 
+  <div id="resume" hidden>
+    <span id="resumeText"></span>
+    <button id="resumeYes" class="btn solid">Pick up</button>
+    <button id="resumeNo" class="btn">Start over</button>
+  </div>
 </main>
 
 <section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
@@ -2100,27 +2085,18 @@ function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const 
 /* toasts, after Emil Kowalski's Sonner: newest in front, older ones tucked behind and smaller;
    hover spreads them into a list and pauses their timers; swipe one down to dismiss it */
 const TOAST={gap:14,visible:3,swipe:45};
-let toasts=[],toastHover=false,resumeT=null;
+let toasts=[],toastHover=false;
 function toast(msg,ms=4000,act){
-  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return twin}
-  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';
-  /* p162: in the player the stack sits 16px above the bar's real top edge (the bar grows with two-line text), never under it */
-  {const pb=document.body.dataset.view==='player'&&$('#pBar');tl.style.bottom=pb&&pb.offsetHeight?Math.round(innerHeight-pb.getBoundingClientRect().top+16)+'px':''}{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
-  /* p163: act is one action {label,on}, or {acts:[…],cls} for a toast that asks a question (two choices, its own look) */
-  const acts=act?(act.acts||[act]):[];if(act?.cls)li.classList.add(act.cls);
-  if(acts.length>1){const g=document.createElement('span');g.className='tActs';li.append(g)}
-  acts.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='tAct'+(i?' tAlt':'');b.textContent=a.label;b.onclick=e=>{e.stopPropagation();dropToast(t);a.on()};(li.querySelector('.tActs')||li).append(b)});
+  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
+  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
+  if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on();dropToast(t)};li.append(b)}
   const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
   t.h=li.getBoundingClientRect().height;
   void li.offsetWidth;setTimeout(()=>{li.dataset.mounted='true';layoutToasts()},16);
-  layoutToasts();arm(t);swipeable(t);return t;
+  layoutToasts();arm(t);swipeable(t);
 }
-/* p162: suggestions (lyrics are here, beat sync, tips) are the quiet kind. One at a time, never on top of another toast, and at
-   most one every three minutes. Status and errors still use toast() directly. Returns whether it showed. */
-let sugT=0;const SUG_GAP=180000;
-function suggest(msg,ms,act){const now=performance.now();if(toasts.some(t=>!t.gone)||(sugT&&now-sugT<SUG_GAP))return false;sugT=now;toast(msg,ms,act);return true}
-function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden||!isFinite(t.left))return; /* p163: Infinity = stays until answered */t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
-function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer||!isFinite(t.left))return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
+function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden)return;t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
+function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer)return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
 function resumeToasts(){toasts.forEach(t=>{if(!t.gone)arm(t)})}
 function dropToast(t){if(t.gone)return;t.gone=true;clearTimeout(t.timer);t.li.dataset.removed='true';
   t.li.style.transform=`translateY(${Math.max(t.dy,0)+t.h*.6}px) scale(.96)`;t.li.style.opacity='0';
@@ -3127,7 +3103,7 @@ async function leave(){
   try{orb.stop()}catch{} /* p148: off the deck, beat sync stops sharing, so Chrome's "sharing this tab" bar goes with it */ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
-  document.body.classList.remove('idle');if(resumeT){dropToast(resumeT);resumeT=null}
+  document.body.classList.remove('idle');$('#resume').hidden=true;
   if(keep){save();docked=true}else stopAll();
   const unfocus=()=>document.body.classList.remove('focus');
   const C=a&&(openedFrom&&openedFrom.all.some(x=>x.id===a.id)?openedFrom:Object.values(crates).find(c=>c.all.some(x=>x.id===a.id)));
@@ -3474,12 +3450,10 @@ async function openAlbum(a,o={}){
     if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
       const tt=tracks[saved.track];
-      /* p163: the question is a toast in the same Sonner stack, the asking kind: it stays until answered, has a brass ring and
-         two pills. Swiping it away means neither; the record waits at the start, and the saved spot is kept for next time */
-      if(resumeT)dropToast(resumeT);
-      resumeT=toast(`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`,Infinity,{cls:'tAsk',acts:[
-        {label:'Pick up',on:()=>{resumeT=null;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()}},
-        {label:'Start over',on:()=>{resumeT=null;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()}}]});
+      $('#resumeText').textContent=`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`;
+      $('#resume').hidden=false;
+      $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
+      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
   }catch(e){toast("Spotify won't play this one. Try another.");console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
@@ -3514,7 +3488,7 @@ function updateNeedleBtn(){
   (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Side '+'AB'[tracks[cur]?.side||1]:'Flip first'):(liftTarget===0?'Lift needle':'Drop needle');
 }
 async function lowerNeedle(){
-  if(needleBusy||pendingFlip||!mounted)return;tour('needle');if(resumeT){dropToast(resumeT);resumeT=null} /* p163: dropping the needle answers the question */
+  if(needleBusy||pendingFlip||!mounted)return;tour('needle');
   needleBusy=true;armSlow=true;liftTarget=1;updateNeedleBtn();
   if(!motor){motor=true;startFx();fxRate(1,0)}
   armTarget=phiAt(sideProgress());
@@ -3654,7 +3628,7 @@ function beginFlip(){
     if(!pendingFlip||!mounted)return;
     flipReady=true;$('#flipBtn').hidden=false;updateNeedleBtn();
     if(autoFlip){
-      /* p162: no toast for the auto-flip; you watch it turn over, and the readout names the new side */
+      toast(sideName(side)+' is done. Flipping it for you.',2600);
       setTimeout(async()=>{if(!pendingFlip||!flipReady||flipBusy||!autoFlip)return;await doFlip();if(autoFlip&&mounted&&!pendingFlip&&!finished&&liftTarget===1)lowerNeedle()},900);
       return;
     }
@@ -3682,7 +3656,7 @@ async function doFlip(){
   updateTrackUI();
   $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
-  /* p162: no toast after a flip either; the needle button takes focus and already says what to do next */
+  toast(autoFlip?`${sideName(side)}.`:`${sideName(side)}. Set the needle down.`,2600);
   if(!$('#player').hidden&&!docked)$('#needleBtn').focus({preventScroll:true});
 }
 $('#flipBtn').onclick=doFlip;
@@ -4126,23 +4100,18 @@ function lrcParse(txt){
     const text=(words?words.map(x=>x.w).join(''):body.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();
     for(const m of tags)out.push(words?{t:+m[1]*60+ +m[2],text,words}:{t:+m[1]*60+ +m[2],text})}
   out.sort((a,b)=>a.t-b.t);
-  /* p185: an empty stamp is the singer stopping. It closes the line before it, so the fill can end where the voice does.
-     It becomes a dot marker only when the quiet is long enough to be an intro or an instrumental break, not a breath between lines */
-  const L=[];out.forEach((l,i)=>{
-    if(l.text){L.push(l);return}
-    const prev=L[L.length-1];if(prev&&!prev.gap&&prev.end==null&&l.t>prev.t)prev.end=l.t;
-    const nx=out.slice(i+1).find(x=>x.text);if(!nx||prev?.gap)return;
-    if(nx.t-l.t>=(L.length?5:3))L.push({t:l.t,text:'',gap:true})});
+  /* long silences become a quiet beat marker, so the view never sits on a stale line */
+  const L=[];out.forEach((l,i)=>{if(!l.text){if(L.length&&L[L.length-1].gap)return;L.push({t:l.t,text:'',gap:true});return}L.push(l)});
   return L;
 }
 /* which version a lyric sheet is: censored marks (f***, sh-) mean clean, uncensored swears mean explicit, neither means it fits both */
 const PROF=/\b(?:fuck|shit|bitch|nigga|nigger|pussy|motherfuck)\w*/gi,CENS=/\w\*+\w*|\*{2,}|(?:^|\s)(?:f|fu|sh|b|bi|n|ni|m|p|d)-(?=[\s,.!?"')\]]|$)/gim;
 function lyrVer(x){const s=x?.syncedLyrics||x?.plainLyrics||'';if(!s)return '';const c=(s.match(CENS)||[]).length,p=(s.match(PROF)||[]).length;return c>=2&&c>=p?'clean':p?'explicit':''}
 /* the old cache didn't know about versions; clear it once */
-try{for(const [ik,ck] of [['ftb:lyrIdx','ftb:lyrc:'],['ftb:lyrIdx2','ftb:lyrc2:'],['ftb:lyrIdx3','ftb:lyrc3:']]){const o=jget(ik,null);if(o){o.forEach(k=>localStorage.removeItem(ck+k));localStorage.removeItem(ik)}}}catch{}
+try{for(const [ik,ck] of [['ftb:lyrIdx','ftb:lyrc:'],['ftb:lyrIdx2','ftb:lyrc2:']]){const o=jget(ik,null);if(o){o.forEach(k=>localStorage.removeItem(ck+k));localStorage.removeItem(ik)}}}catch{}
 async function lyrGet(t){
   const k=t.uri;if(LYR.mem.has(k))return LYR.mem.get(k);
-  const c=jget('ftb:lyrc4:'+k);if(c){LYR.mem.set(k,c);return c}
+  const c=jget('ftb:lyrc3:'+k);if(c){LYR.mem.set(k,c);return c}
   /* explicit tracks want the uncensored words; a clean release wants the edited ones */
   const want=t.e?'explicit':album&&expOf(album.id)===false?'clean':'';
   const H={},name=lyrClean(t.title),artist=(t.artists?.[0]||album?.artist||'').split(',')[0].trim();
@@ -4159,29 +4128,27 @@ async function lyrGet(t){
   if(d.kind==='none'&&!answered)return d; /* offline or blocked: try again next time */
   LYR.mem.set(k,d);
   /* keep the last 60 tracks on disk; lyrics are small and songs repeat */
-  try{const idx=jget('ftb:lyrIdx4',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc4:'+idx.shift());ls.set('ftb:lyrIdx4',JSON.stringify(idx));ls.set('ftb:lyrc4:'+k,JSON.stringify(d))}catch{}
+  try{const idx=jget('ftb:lyrIdx3',[]).filter(x=>x!==k);idx.push(k);while(idx.length>60)localStorage.removeItem('ftb:lyrc3:'+idx.shift());ls.set('ftb:lyrIdx3',JSON.stringify(idx));ls.set('ftb:lyrc3:'+k,JSON.stringify(d))}catch{}
   return d;
 }
-/* p185: word times, second pass. LRCLIB times lines, almost never words, so each timed line's words are spread over the time it is sung.
-   The room is where the voice stops: the empty stamp that closed the line if there is one, else the next line's start.
-   A line fills its room (less a breath) unless the room is far longer than its words need, in which case it takes a natural pace
-   and the quiet after it is real. Words are weighted by syllables, with a beat after a comma or full stop. Real word times always win */
-const lyrSyl=w=>{const s=w.toLowerCase().replace(/[^\p{L}]/gu,'');return s?Math.max(1,(s.match(/[aeiouy\u00e0-\u00ff]+/g)||[]).length):0};
+/* p143: LRCLIB times lines, almost never words. For a timed line without word times, spread its words over the time it's sung:
+   a sung pace of about 0.4s a word, never past 92% of the gap to the next line, longer words getting a longer share.
+   Real word times always win; untimed (scrolling) sheets are left alone */
 function lyrEst(d){
   const L=d.lines;
   L.forEach((l,i)=>{if(l.gap||l.words||!l.text)return;
     const parts=l.text.match(/\S+\s*/g);if(!parts||!parts.length)return;
-    const next=L.slice(i+1).find(x=>x.t>l.t),nt=next?next.t:l.t+5,closed=l.end>l.t&&l.end<=nt+.01,room=Math.max(.5,(closed?l.end:nt)-l.t);
-    const wt=parts.map((p,k)=>Math.max(.8,lyrSyl(p)+(k<parts.length-1&&/[,;:.!?\u2026\u2014]\s*$/.test(p)?.7:0))),sum=wt.reduce((a,b)=>a+b,0),natural=sum*.3+.25;
-    const span=closed||room<=Math.max(4,natural*2.5)?room-Math.min(.12,room*.05):Math.min(room*.92,Math.max(natural*1.5,room*.68,1.2));
-    let at=l.t;l.words=parts.map((w,k)=>{const o={t:at,w};at+=span*wt[k]/sum;return o});l.est=true;l.we=l.t+span});
+    const next=L.slice(i+1).find(x=>x.t>l.t),gap=Math.max(.5,(next?next.t:l.t+4)-l.t);
+    const span=Math.min(gap*.92,Math.max(.6,parts.length*.42));
+    const wt=parts.map(p=>p.trim().length+2),sum=wt.reduce((a,b)=>a+b,0);
+    let at=l.t;l.words=parts.map((w,k)=>{const o={t:at,w};at+=span*wt[k]/sum;return o});l.est=true});
 }
 function lyrPaint(d,t){
-  const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';LYR.idx=-2;LYR.free=false;box.classList.remove('free');$('#lyrics .lyrView').scrollTop=0;
+  const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';LYR.idx=-2;
   $('#lyrT').textContent=t?shortTitle(cleanTitle(t.title),40):'';
   box.dataset.kind=d?.kind||'load';
   if(!d){st0.textContent='Finding the words…';return}
-  st0.textContent=d.kind==='instr'?'Instrumental':d.kind==='none'?'No lyrics for this one yet':d.kind==='plain'?'Not timed. Follows the song until you scroll.':'';
+  st0.textContent=d.kind==='instr'?'Instrumental':d.kind==='none'?'No lyrics for this one yet':d.kind==='plain'?'Not timed: scrolls with the song':'';
   for(const l of d.lines){const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}
     else if(l.words){li.className='hasW';l.words.forEach(x=>{const sp=document.createElement('span');sp.className='w';sp.textContent=x.w.trim();li.append(sp,' ')})}
     else li.textContent=l.text||' ';ol.append(li)}
@@ -4192,8 +4159,6 @@ async function lyrLoad(){
   const d=await lyrGet(t);if(tk!==LYR.tok)return;if(d.kind==='synced')lyrEst(d);LYR.data=d;lyrPaint(d,t);
   const n=tracks[cur+1];if(n)setTimeout(()=>lyrGet(n).catch(()=>{}),1500); /* the next song is ready before it starts */
 }
-/* p185: a hand on the untimed lyrics (wheel, touch, drag, scrollbar) takes them off the song's pace */
-['wheel','touchstart','pointerdown'].forEach(ev=>$('#lyrics .lyrView').addEventListener(ev,()=>{if(LYR.data?.kind!=='plain'||LYR.free)return;LYR.free=true;$('#lyrics').classList.add('free');$('#lyrState').textContent='Not timed. Scroll to read.'},{passive:true}));
 function lyrTick(){
   LYR.raf=requestAnimationFrame(lyrTick);
   if(!LYR.on||!mounted)return;
@@ -4205,15 +4170,13 @@ function lyrTick(){
   if(i!==LYR.idx){LYR.idx=i;LYR.wj=-2;
     [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
     /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
-    const li=ol.children[Math.max(0,i)];if(li){const vw=$('#lyrics .lyrView'),y=li.offsetTop+li.offsetHeight/2-vw.clientHeight*.5;
-      /* untimed lyrics follow the song until a hand touches them; timed ones glide */
-      if(d.kind==='plain'){if(!LYR.free)vw.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else ol.style.transform=`translateY(${-y}px)`}}
+    const li=ol.children[Math.max(0,i)];if(li){const H=$('#lyrics .lyrView').clientHeight,y=li.offsetTop+li.offsetHeight/2-H*.5;ol.style.transform=`translateY(${-y}px)`}}
   /* p144: karaoke wipe. Each word fills left to right over the time it's sung, in the accent, glowing and lifted a hair;
      once sung it cools to the plain colour, so the glow hands from word to word. --p runs -12% (unsung) to 112% (full) */
   const W=d.kind==='synced'&&i>=0&&d.lines[i]?.words,spans=W&&ol.children[i]?.children;if(!W||!spans)return;
   const at=pos+.06,lineEnd=(d.lines.slice(i+1).find(x=>x.t>d.lines[i].t)?.t??d.lines[i].t+6)-.08;
   for(let k=0;k<W.length&&k<spans.length;k++){
-    const w=W[k],e=k+1<W.length?W[k+1].t:d.lines[i].we??(d.lines[i].end>w.t?d.lines[i].end:Math.min(lineEnd,w.t+.9)),f=Math.max(0,Math.min(1,(at-w.t)/Math.max(.08,e-w.t)));
+    const w=W[k],e=k+1<W.length?W[k+1].t:Math.min(lineEnd,w.t+.9),f=Math.max(0,Math.min(1,(at-w.t)/Math.max(.08,e-w.t)));
     const p=Math.round(f*124-12),sp=spans[k];
     if(sp._p!==p){sp._p=p;sp.style.setProperty('--p',p+'%')}
     const on=f>0&&f<1;if(sp._on!==on){sp._on=on;sp.classList.toggle('on',on)}
@@ -4228,12 +4191,12 @@ function lyrOpen(v){
   else cancelAnimationFrame(LYR.raf);
 }
 /* p133: with the panel closed, each new track is checked quietly; if it has words, the button shows a dot and a short note offers them */
-let lyrPeekK='',lyrToldA=''; /* p162: the note shows once per record; after that the dot on the button carries it */
+let lyrPeekK='';
 setInterval(()=>{
   const t=tracks[cur];if(!mounted||docked||LYR.on||!t||t.uri===lyrPeekK||$('#player').hidden||!$('#finale').hidden)return;
   lyrPeekK=t.uri;const b=$('#lyrBtn');b?.classList.remove('has');
-  lyrGet(t).then(d=>{if(tracks[cur]?.uri!==t.uri||LYR.on)return;const ok=d.kind==='synced'||d.kind==='plain';b?.classList.toggle('has',d.kind==='synced'); /* p185: the glow means timed lyrics; untimed ones are still there, but quietly */
-    if(ok&&!st.paused&&!finished&&lyrToldA!==(album?.id||'')&&suggest('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)}))lyrToldA=album?.id||''}).catch(()=>{});
+  lyrGet(t).then(d=>{if(tracks[cur]?.uri!==t.uri||LYR.on)return;const ok=d.kind==='synced'||d.kind==='plain';b?.classList.toggle('has',ok);
+    if(ok&&!st.paused&&!finished)toast('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)})}).catch(()=>{});
 },1500);
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
 function tlOpen(v){const was=document.body.classList.contains('tlOpen');if(v===was)return;document.body.classList.toggle('tlOpen',v);
@@ -4514,8 +4477,8 @@ function tourPaint(){
 }
 function tour(k){
   const t=tourGet();if(!t.on||t.off||t[k])return;t[k]=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint();
-  /* p162: the checklist already highlights "Set the needle down", so no toast repeats it */
-  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>suggest("It plays to the end of side A, then asks you to flip.",4000),2200)}
+  if(k==='open'&&!t.needle)setTimeout(()=>toast('Set the needle down to start side A.'),900);
+  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("It plays to the end of side A, then asks you to flip."),2200)}
 }
 $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
 
@@ -4885,9 +4848,8 @@ void main(){
     const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
     const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
     /* p160: if beat sync was on last time, offer it back once the record is playing (the toast's button is the click Chrome needs) */
-    /* p162: once per visit, not once per record; if it can't show cleanly it tries again at the next start */
-    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&!offered&&navigator.mediaDevices?.getDisplayMedia){
-      setTimeout(()=>{if(!liveOn&&mounted&&!offered&&suggest('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()}))offered='1'},1400)}
+    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&offered!==src&&navigator.mediaDevices?.getDisplayMedia){offered=src;
+      setTimeout(()=>{if(!liveOn&&mounted)toast('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()})},1400)}
     wasPlay=playing;
     let eT=0,hT=0;
     if(playing&&!rm.matches){
