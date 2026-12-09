@@ -5,6 +5,7 @@
    a slider with static friction and a centre notch, a damped cue lever. */
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const wrap=document.querySelector('.deckwrap');
@@ -27,9 +28,12 @@ const scene=new THREE.Scene();
 const pm=new THREE.PMREMGenerator(renderer);
 /* a product-photo studio instead of a generic room: a big warm softbox above-left (where the key light is),
    a tall strip on the right that draws one long highlight down the rim, a cool strip behind for edge light */
-function studioEnv(){
+/* p178: with hdr, a real photographed studio (Poly Haven studio_small_09, CC0: a white cyc and two octaboxes) wraps the deck, and only the
+   key softbox and the overhead scrim stay on top of it, so the key highlight still lines up with the key light's shadows */
+function studioEnv(hdr){
   const s=new THREE.Scene();
-  s.add(new THREE.Mesh(new THREE.BoxGeometry(24,12,24),new THREE.MeshBasicMaterial({color:0x0c0b0a,side:THREE.BackSide})));
+  if(hdr){const sp=new THREE.Mesh(new THREE.SphereGeometry(30,96,48),new THREE.MeshBasicMaterial({map:hdr,side:THREE.BackSide}));sp.rotation.y=HDR_ROT;s.add(sp)}
+  else s.add(new THREE.Mesh(new THREE.BoxGeometry(24,12,24),new THREE.MeshBasicMaterial({color:0x0c0b0a,side:THREE.BackSide})));
   /* p175: each light is a real softbox: a bright diffuser with a hot centre and edges that roll off, not a flat card,
      so its reflection in the plinth, the platter and the knobs has a believable falloff instead of a hard-edged rectangle */
   const soft=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,256);
@@ -37,6 +41,7 @@ function studioEnv(){
     x.filter='blur(30px)';const g=x.createRadialGradient(128,118,0,128,128,110);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
   const panel=(w,h,i,col,pos,map=soft)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,color:new THREE.Color(col).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(...pos);m.lookAt(0,0,0);s.add(m)};
+  if(hdr){panel(8,5.2,HDR_KEY,0xfff0da,[-4.5,5.5,4]);panel(16,11,HDR_SCRIM,0xf4f1ea,[0,9.5,.5]);return pm.fromScene(s,.006,.1,100,{size:512}).texture}
   panel(8,5.2,6.4,0xfff0da,[-4.5,5.5,4]);     /* key softbox, above-left, where the key light is */
   panel(1.4,9.5,4.6,0xffffff,[9,1.5,-1]);     /* strip right: one long highlight down the rim */
   panel(13,1.6,2.8,0xdbe6ff,[0,2.5,-10]);     /* cool strip behind: edge light */
@@ -45,7 +50,12 @@ function studioEnv(){
   panel(22,22,.14,0x3b342d,[0,-5.5,0],null);  /* floor bounce: a little warm light back up into undersides */
   return pm.fromScene(s,.008,.1,100,{size:512}).texture;
 }
+/* tuning for the photographed studio: rotation (radians), the two kept panels, and an overall scale on each view's env level */
+const HDR_ROT=Math.PI,HDR_KEY=3.2,HDR_SCRIM=.3;let ENVK=1;
 scene.environment=studioEnv();scene.environmentIntensity=.85;
+let hdrTex=null;
+const useHdr=()=>{if(!hdrTex)return;const old=scene.environment;scene.environment=studioEnv(hdrTex);old?.dispose?.();ENVK=.7;scene.environmentIntensity=lite.env*ENVK;dirty=true};
+new RGBELoader().load('assets/env/studio_small_09_1k.hdr',t=>{hdrTex=t;useHdr()});
 const cam=new THREE.PerspectiveCamera(28,1,.1,240);
 
 
@@ -156,7 +166,11 @@ const plinthGeo=(()=>{const W2=9.32,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs
 /* the extrude's UVs are in world units, so the grain needs its own repeat: about 1.25 tiles per unit, as before */
 const plinthNoise=noise.clone();plinthNoise.repeat.set(1.25,1.25);plinthNoise.needsUpdate=true;
 const plinthPeel=peel.clone();plinthPeel.repeat.set(.62,.62);plinthPeel.needsUpdate=true;
-M.plinth.roughnessMap=plinthNoise;M.plinth.bumpMap=plinthNoise;M.plinth.clearcoatNormalMap=plinthPeel;
+/* p178: scanned surfaces (ambientCG, CC0), loaded after first paint; the drawn ones stand in until they arrive */
+const texL=new THREE.TextureLoader();
+function scanTex(url,rep){const t=texL.load(url,()=>{dirty=true});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=MAXANI;return t}
+M.plinth.roughnessMap=plinthNoise;M.plinth.bumpMap=scanTex('assets/tex/plastic_h.webp',.8); /* Plastic011 relief: a real moulded/powder-coat grain */
+M.plinth.clearcoatNormalMap=plinthPeel;
 const plinth=mesh(plinthGeo,M.plinth);plinth.position.set(-.2,-.45,0);deck.add(plinth);
 /* p156: isolation feet: a rubber pad on the floor, a turned metal collar above it with two cut grooves, rounded where they meet */
 M.foot=new THREE.MeshPhysicalMaterial({color:0x2a2826,metalness:.85,roughness:.36,anisotropy:.6});
@@ -242,7 +256,7 @@ const matTop=canvasTex(2048,2048,()=>{});matTop.userData.draw=()=>{const x=matTo
   if(logo.complete&&logo.naturalWidth){const t=document.createElement('canvas');t.width=1824;t.height=336;const tx=t.getContext('2d');tx.drawImage(logo,0,0,1824,336);tx.globalCompositeOperation='source-in';tx.fillStyle='#8f8b84';tx.fillRect(0,0,1824,336);
     x.globalAlpha=.85;x.drawImage(t,1024-700,1024-56,620,114)}matTop.needsUpdate=true;dirty=true};
 matTop.userData.draw();logo.addEventListener('load',()=>matTop.userData.draw());
-M.mat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:matTop,roughness:.9,roughnessMap:matGrain,bumpMap:matGrain,bumpScale:.7,sheen:.35,sheenRoughness:.7,sheenColor:0x2c2c2c});
+M.mat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:matTop,roughness:.9,roughnessMap:matGrain,normalMap:scanTex('assets/tex/rubber_n.webp',5),normalScale:new THREE.Vector2(.7,.7),sheen:.35,sheenRoughness:.7,sheenColor:0x2c2c2c});
 const mat=mesh(new THREE.CylinderGeometry(3.32,3.32,.02,512),[M.rubber,M.mat,M.rubber]);mat.position.y=.31;platter.add(mat);
 const spindle=mesh(new THREE.CylinderGeometry(.035,.04,.2,24),M.chrome);spindle.position.y=.42;platter.add(spindle);
 const spinCap=mesh(new THREE.SphereGeometry(.036,16,8,0,Math.PI*2,0,Math.PI/2),M.chrome);spinCap.position.y=.52;platter.add(spinCap);
@@ -449,6 +463,8 @@ function labelTex(t,w=256,h=128,fs=40,col='#2a2824'){return canvasTex(w,h,(x,W2,
    and soft edges. The legend is printed straight onto the cap (ink only, no paper patch behind it), at 4x the old density */
 const brushed=canvasTex(1024,1024,(x,w,h)=>{x.fillStyle='#7a7a7a';x.fillRect(0,0,w,h);
   for(let i=0;i<5200;i++){const a=.03+Math.random()*.09;x.fillStyle=Math.random()<.5?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;x.fillRect(0,Math.random()*h,w,.5+Math.random()*1.3)}},{srgb:false});
+/* p178: the dark machined arm parts take a scanned linear brush (ambientCG Metal011, CC0). Tried on the key caps too: it read as blotchy, so they keep the drawn brush */
+M.hsPlate.roughnessMap=scanTex('assets/tex/brush_r.webp',2.5);M.hsPlate.roughness=.62;
 M.cap=new THREE.MeshPhysicalMaterial({color:0xd3cfc6,metalness:.85,roughness:.9,roughnessMap:brushed,bumpMap:brushed,bumpScale:.06,anisotropy:.45,clearcoat:.25,clearcoatRoughness:.28});
 M.bezel=new THREE.MeshPhysicalMaterial({color:0x1b1a19,metalness:.05,roughness:.48,clearcoat:.25,clearcoatRoughness:.35});
 function key3(name,x,y,w,d,label,fs){
@@ -531,7 +547,7 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
    parts are paint (metalness .05), not half-metal. The platter, its strobe dots, the spindle and the feet are the same on both. Switching is live: materials change in place,
    the printed layers are redrawn, nothing is rebuilt. */
 const FIN={
-  black:{plinth:{lift:0x000000,env:1,color:0x141312,roughness:.78,clearcoat:.08,clearcoatRoughness:.6,bumpScale:.62,sheen:.25,sheenColor:0x3a3632},
+  black:{plinth:{lift:0x000000,env:1,color:0x141312,roughness:.78,clearcoat:.08,clearcoatRoughness:.6,bumpScale:.42,sheen:.25,sheenColor:0x3a3632},
     ink:{legend:'#bdb8ad',logo:'#dcd9d2'},capInk:'rgba(34,32,28,.92)',cap:0xd3cfc6,shadow:.5,ao:1},
   white:{plinth:{lift:0x000000,env:1.35,color:0xe0e0e0,roughness:.45,clearcoat:.55,clearcoatRoughness:.18,bumpScale:.12,sheen:0,sheenColor:0xffffff},
     ink:{legend:'#3b3a37',logo:'#2a2927'},capInk:'rgba(226,222,214,.94)',cap:0x161616,shadow:.34,ao:.62},
@@ -698,7 +714,7 @@ const views={top:{pos:new THREE.Vector3(0,19.2,3.44),look:new THREE.Vector3(0,0,
              iso:{pos:new THREE.Vector3(-52.8,51.8,53),look:new THREE.Vector3(0,-1,.2),fov:7,lite:{exp:.9,env:.34,key:2.3,fill:.08,kx:-5,ky:11,kz:6}}};
 const rig=()=>view3d?(window.camIso?'iso':'persp'):'top';
 const lite={...views.persp.lite};
-function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env;key.intensity=lite.key;fill.intensity=lite.fill;key.position.set(lite.kx,lite.ky,lite.kz)}
+function setLite(a,b,e){for(const k in lite)lite[k]=a[k]+(b[k]-a[k])*e;renderer.toneMappingExposure=lite.exp;scene.environmentIntensity=lite.env*ENVK;key.intensity=lite.key;fill.intensity=lite.fill;key.position.set(lite.kx,lite.ky,lite.kz)}
 let camFrom=null,camT=1;const camCur={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:30};
 function applyView(name,instant){const v=views[name];if(instant||!camFrom){camCur.pos.copy(v.pos);camCur.look.copy(v.look);camCur.fov=v.fov;camFrom={pos:v.pos.clone(),look:v.look.clone(),fov:v.fov,lite:{...v.lite},to:v};camT=1;setLite(v.lite,v.lite,1)}else{camFrom={pos:camCur.pos.clone(),look:camCur.look.clone(),fov:camCur.fov,lite:{...lite},to:v};camT=0}}
 applyView(rig(),true);
