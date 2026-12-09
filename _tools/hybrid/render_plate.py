@@ -1,6 +1,6 @@
 # Renders a Cycles "plate" of analog's fixed deck for one camera view, to sit under the live three.js parts.
 # blender -b --factory-startup --python render_plate.py -- <deck.glb> <scene.json> <hdr> <out_dir> <view> [samples] [width]
-#   deck.glb   : exported from the page. S_* = static (rendered), C_* = live parts (shadow casters, invisible to camera)
+#   deck.glb   : exported from the page (see export-page.js for the S_, C_, D_, E_ and K_ prefixes)
 #   scene.json : camera per view, light levels, env, floor height (from deck3d.js)
 # three.js (x, y, z) is Blender (x, -z, y); the glTF importer does that turn itself.
 import bpy, sys, json, math, os
@@ -106,42 +106,92 @@ co = bpy.data.objects.new('cam', cd); sc.collection.objects.link(co); co.locatio
 co.rotation_euler = (bl(V['pos']) - bl(V['look'])).to_track_quat('Z', 'Y').to_euler(); sc.camera = co
 
 sc.render.filepath = os.path.join(out, '%s_%s.webp' % (view, D.get('finish', 'black')))
-import time; t = time.time(); bpy.ops.render.render(write_still=True)
+import time; t = time.time()
+ONLY = os.environ.get('CTL_ONLY')   # a quick look at one control's frames: skips the plate
+if not ONLY: bpy.ops.render.render(write_still=True)
+bpy.context.view_layer.update()   # object matrices are current even when the plate render was skipped
 print('rendered', sc.render.filepath, sc.render.resolution_x, sc.render.resolution_y, '%.1f s' % (time.time() - t))
 
-# ---- control frames: each control with states (K_<ctl>_<i>_*) is rendered again in its own small crop, once per state,
-#      with its rest copy (D_<ctl>_*) hidden; the crops are stitched into one strip per control, rows stacked in one atlas
+# ---- the tonearm's bright metal: satin, not mirror (p188). Polished, Cycles shows the thin tube mirroring the black plinth
+#      under it, near black; the page's arm reads satin silver, and the two must match when it hands over
+ARM_ROUGH = float(D.get('armRough', .55))
+for o in sc.objects:
+    if o.name.startswith('K_arm_'):
+        for s in o.material_slots:
+            b = s.material and s.material.node_tree and next((n for n in s.material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if b and b.inputs['Metallic'].default_value > .9 and b.inputs['Roughness'].default_value < .4: b.inputs['Roughness'].default_value = ARM_ROUGH
+
+# ---- control frames (p188): every control or cluster with states (K_<ctl>_<i>_*) is rendered again in its own crop, once
+#      per state, plus once without it (its background). A frame's alpha is where it differs from that background, so frames
+#      paint only the part and what it does to its surroundings (shadow, glow), and overlapping frames never fight.
+#      Its rest copy (D_<ctl>_*, E_<ctl>_*) is hidden in the state renders. The record (ctlBg) is on the platter in every
+#      other control's renders, as the page shows it there. Lights listed per state (the lamp) are switched on with it.
 import re, numpy as np
 from bpy_extras.object_utils import world_to_camera_view
-sc.render.use_persistent_data = True
+sc.render.use_persistent_data = False   # p188: with every state loaded, keeping the scene on the 4 GB GPU between crops runs it out of memory
 groups = {}
 for o in sc.objects:
-    m = re.match(r'K_([a-z]+)_(\d+)_', o.name)
+    m = re.match(r'K_([A-Za-z]+)_(\d+)_', o.name)
     if m: groups.setdefault(m.group(1), {}).setdefault(int(m.group(2)), []).append(o)
 W, H = sc.render.resolution_x, sc.render.resolution_y
 fin = D.get('finish', 'black'); meta = {'ctl': {}}; rows = []
+CM = D.get('ctl', {}); BG = D.get('ctlBg', []); LIGHTS = D.get('ctlLights', {})
+def lamp(spec):
+    d = bpy.data.lights.new('ctl_light', 'POINT'); d.energy = spec['w']; d.color = spec['col'][:3]; d.shadow_soft_size = spec['r']
+    o = bpy.data.objects.new('ctl_light', d); sc.collection.objects.link(o); o.location = bl(spec['pos']); return o
+def shot(tag):
+    sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.color_mode = 'RGBA'
+    f = os.path.join(out, 'tmp_%s.png' % tag); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(f); a_ = np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4); bpy.data.images.remove(im); os.remove(f); return a_
+def grow(m, r):   # max filter, then a box blur of the same radius: a soft edge just outside every changed pixel
+    g = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1): g = np.maximum(g, np.roll(np.roll(m, dy, 0), dx, 1))
+    k = np.zeros_like(g)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1): k += np.roll(np.roll(g, dy, 0), dx, 1)
+    return k / (2 * r + 1) ** 2
+def box(a_, r=2):
+    k = np.zeros_like(a_)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1): k += np.roll(np.roll(a_, dy, 0), dx, 1)
+    return k / (2 * r + 1) ** 2
 for ctl, states in sorted(groups.items()):
+    if ONLY and ctl != ONLY: continue
     rest = [o for o in sc.objects if o.name.startswith(('D_%s_' % ctl, 'E_%s_' % ctl))]
+    bgk = [o for b in BG if b != ctl for o in groups.get(b, {}).get(0, [])]
     pts = [world_to_camera_view(sc, co, o.matrix_world @ Vector(c)) for st in states.values() for o in st for c in o.bound_box]
     x0, x1 = min(p.x for p in pts), max(p.x for p in pts); y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
-    pad = .55 * max(x1 - x0, (y1 - y0) * H / W)          # room for the shadow and the collar round it
+    pad = CM.get(ctl, {}).get('pad', .55) * max(x1 - x0, (y1 - y0) * H / W)
     px0, px1 = max(0, math.floor((x0 - pad) * W)), min(W, math.ceil((x1 + pad) * W))
     py0, py1 = max(0, math.floor((y0 - pad * W / H) * H)), min(H, math.ceil((y1 + pad * W / H) * H))
     sc.render.use_border = True; sc.render.use_crop_to_border = True
     sc.render.border_min_x, sc.render.border_max_x = px0 / W, px1 / W; sc.render.border_min_y, sc.render.border_max_y = py0 / H, py1 / H
+    for o in bgk: o.hide_render = False
+    t0 = time.time(); bgi = shot(ctl + '_bg')
+    hh, ww = bgi.shape[:2]; ey = np.clip(np.minimum(np.arange(hh), hh - 1 - np.arange(hh)) / 10, 0, 1); ex = np.clip(np.minimum(np.arange(ww), ww - 1 - np.arange(ww)) / 10, 0, 1)
+    edge = ey[:, None] * ex[None, :]
     for o in rest: o.hide_render = True
     frames = []
     for i in sorted(states):
         for o in states[i]: o.hide_render = False
-        sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '8'
-        f = os.path.join(out, 'tmp_%s_%d.png' % (ctl, i)); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
+        ls = [lamp(s) for s in LIGHTS.get(ctl, {}).get(str(i), [])]
+        f = shot('%s_%d' % (ctl, i))
         for o in states[i]: o.hide_render = True
-        im = bpy.data.images.load(f); a_ = np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4); frames.append(a_); bpy.data.images.remove(im)
+        for o in ls: bpy.data.objects.remove(o)
+        pm = lambda a_: np.concatenate([a_[..., :3] * a_[..., 3:], a_[..., 3:]], -1)
+        # the two renders differ a little everywhere by their denoised noise: smooth both before comparing, then fade the
+        # alpha out over the crop's outer 10 px so no frame can end in a visible edge
+        d = np.abs(box(pm(f)) - box(pm(bgi))).max(-1)
+        al = np.clip((d - .01) / .03, 0, 1); al = np.clip(grow(al, 2) * 1.5, 0, 1) * edge
+        fr = f.copy(); fr[..., 3] = f[..., 3] * al          # straight alpha: the frame's own colour, shown only where it changed
+        frames.append(fr)
     for o in rest: o.hide_render = False
+    for o in bgk: o.hide_render = True
     h, w = frames[0].shape[:2]
     rows.append((ctl, np.concatenate(frames, axis=1), w, h, len(frames)))
     meta['ctl'][ctl] = {'x': px0, 'y': H - py1, 'w': w, 'h': h, 'n': len(frames)}   # y from the top, as the page counts
-    print('control', ctl, len(frames), 'frames', w, 'x', h)
+    print('control', ctl, len(frames), 'frames', w, 'x', h, '%.0f s' % (time.time() - t0))
 if rows:
     AW = max(r[1].shape[1] for r in rows); AH = sum(r[3] for r in rows)
     atlas = np.zeros((AH, AW, 4), dtype=np.float32); y = 0
@@ -149,6 +199,7 @@ if rows:
         atlas[AH - y - h:AH - y, :strip.shape[1]] = strip; meta['ctl'][ctl]['ry'] = y; y += h
     name = 'ctl_%s_%s.webp' % (view, fin)
     im = bpy.data.images.new('atlas', AW, AH, alpha=True); im.pixels[:] = atlas.ravel()
+    sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.quality = 90
     im.filepath_raw = os.path.join(out, name); im.file_format = 'WEBP'; im.save()
     meta.update({'atlas': name, 'AW': AW, 'AH': AH, 'W': W, 'H': H})
     json.dump(meta, open(os.path.join(out, 'ctl_%s_%s.json' % (view, fin)), 'w'))
