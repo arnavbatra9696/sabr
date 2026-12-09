@@ -882,7 +882,6 @@ function syncPlate(){const k=rig()+'_'+finish;
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);
   if(plateParts)syncCtl()}
-window.__DBG={tick:t=>frame(t??performance.now()),THREE,CTL,setPlate,scene,deck,cam,renderer,views,lite,key,fill,rimL,MOVERS,SPINNERS,FLOOR,HDR_ROT,HDR_KEY,HDR_SCRIM,get ENVK(){return ENVK},applyView,M,wrap,get finish(){return finish},armYaw,slCap,cueArm,clip,plinth,recGroup,keys,spKnob,asKnob,S,lens,leds,set dirty(v){dirty=v}};/*DBG*/
 let ready=false;
 const reveal=()=>{if(ready)return;ready=true;dirty=true;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.body.classList.add('glin');
