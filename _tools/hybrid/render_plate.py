@@ -43,6 +43,9 @@ sc.view_settings.exposure = math.log2(L['exp'] * .92)  # Blender's AgX lands a t
 # ---- live parts: cast shadows and show in reflections, never seen directly
 for o in sc.objects:
     if o.name.startswith('C_'): o.visible_camera = False
+# control states (K_<ctl>_<i>_<n>) only appear in their own crop renders; D_<ctl>_* is the control at rest, in the plate
+for o in sc.objects:
+    if o.name.startswith('K_'): o.hide_render = True
 
 # ---- bump maps glTF cannot carry (sent alongside as PNGs; the material's extras say which and how)
 base = os.path.dirname(glb)
@@ -105,3 +108,48 @@ co.rotation_euler = (bl(V['pos']) - bl(V['look'])).to_track_quat('Z', 'Y').to_eu
 sc.render.filepath = os.path.join(out, '%s_%s.webp' % (view, D.get('finish', 'black')))
 import time; t = time.time(); bpy.ops.render.render(write_still=True)
 print('rendered', sc.render.filepath, sc.render.resolution_x, sc.render.resolution_y, '%.1f s' % (time.time() - t))
+
+# ---- control frames: each control with states (K_<ctl>_<i>_*) is rendered again in its own small crop, once per state,
+#      with its rest copy (D_<ctl>_*) hidden; the crops are stitched into one strip per control, rows stacked in one atlas
+import re, numpy as np
+from bpy_extras.object_utils import world_to_camera_view
+sc.render.use_persistent_data = True
+groups = {}
+for o in sc.objects:
+    m = re.match(r'K_([a-z]+)_(\d+)_', o.name)
+    if m: groups.setdefault(m.group(1), {}).setdefault(int(m.group(2)), []).append(o)
+W, H = sc.render.resolution_x, sc.render.resolution_y
+fin = D.get('finish', 'black'); meta = {'ctl': {}}; rows = []
+for ctl, states in sorted(groups.items()):
+    rest = [o for o in sc.objects if o.name.startswith('D_%s_' % ctl)]
+    pts = [world_to_camera_view(sc, co, o.matrix_world @ Vector(c)) for st in states.values() for o in st for c in o.bound_box]
+    x0, x1 = min(p.x for p in pts), max(p.x for p in pts); y0, y1 = min(p.y for p in pts), max(p.y for p in pts)
+    pad = .55 * max(x1 - x0, (y1 - y0) * H / W)          # room for the shadow and the collar round it
+    px0, px1 = max(0, math.floor((x0 - pad) * W)), min(W, math.ceil((x1 + pad) * W))
+    py0, py1 = max(0, math.floor((y0 - pad * W / H) * H)), min(H, math.ceil((y1 + pad * W / H) * H))
+    sc.render.use_border = True; sc.render.use_crop_to_border = True
+    sc.render.border_min_x, sc.render.border_max_x = px0 / W, px1 / W; sc.render.border_min_y, sc.render.border_max_y = py0 / H, py1 / H
+    for o in rest: o.hide_render = True
+    frames = []
+    for i in sorted(states):
+        for o in states[i]: o.hide_render = False
+        sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '8'
+        f = os.path.join(out, 'tmp_%s_%d.png' % (ctl, i)); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
+        for o in states[i]: o.hide_render = True
+        im = bpy.data.images.load(f); a_ = np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4); frames.append(a_); bpy.data.images.remove(im)
+    for o in rest: o.hide_render = False
+    h, w = frames[0].shape[:2]
+    rows.append((ctl, np.concatenate(frames, axis=1), w, h, len(frames)))
+    meta['ctl'][ctl] = {'x': px0, 'y': H - py1, 'w': w, 'h': h, 'n': len(frames)}   # y from the top, as the page counts
+    print('control', ctl, len(frames), 'frames', w, 'x', h)
+if rows:
+    AW = max(r[1].shape[1] for r in rows); AH = sum(r[3] for r in rows)
+    atlas = np.zeros((AH, AW, 4), dtype=np.float32); y = 0
+    for ctl, strip, w, h, n in rows:   # Blender images run bottom-up: lay rows from the top of the page's view
+        atlas[AH - y - h:AH - y, :strip.shape[1]] = strip; meta['ctl'][ctl]['ry'] = y; y += h
+    name = 'ctl_%s_%s.webp' % (view, fin)
+    im = bpy.data.images.new('atlas', AW, AH, alpha=True); im.pixels[:] = atlas.ravel()
+    im.filepath_raw = os.path.join(out, name); im.file_format = 'WEBP'; im.save()
+    meta.update({'atlas': name, 'AW': AW, 'AH': AH, 'W': W, 'H': H})
+    json.dump(meta, open(os.path.join(out, 'ctl_%s_%s.json' % (view, fin)), 'w'))
+    print('atlas', name, AW, AH)

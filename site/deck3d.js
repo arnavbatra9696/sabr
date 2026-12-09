@@ -161,6 +161,9 @@ function bevCyl(rt,rb,h,seg=64,b){b=b??Math.min(.025,h*.3,rt*.25);const P=[[0,-h
 const plinthGeo=(()=>{const W2=9.32,D2=7.52,H=.9,bs=.085,bt=.075,cr=.2,w=W2/2-bs,d=D2/2-bs,s=new THREE.Shape();
   s.moveTo(-w+cr,-d);s.lineTo(w-cr,-d);s.absarc(w-cr,-d+cr,cr,-Math.PI/2,0);s.lineTo(w,d-cr);s.absarc(w-cr,d-cr,cr,0,Math.PI/2);
   s.lineTo(-w+cr,d);s.absarc(-w+cr,d-cr,cr,Math.PI/2,Math.PI);s.lineTo(-w,-d+cr);s.absarc(-w+cr,-d+cr,cr,Math.PI,Math.PI*1.5);
+  /* p183: the volume slot, cut through. Shape space: x = deck x + .2 (the plinth sits at -.2), y = -deck z */
+  {const sx=(948+RX-500)/100+.2,z0=(FY-FH-390)/100-.12,z1=(FY-390)/100+.12,hw=.135,r=.125,h=new THREE.Path();
+   h.moveTo(sx-hw,-z0-r);h.lineTo(sx-hw,-z1+r);h.absarc(sx,-z1+r,hw,Math.PI,Math.PI*2,false);h.lineTo(sx+hw,-z0-r);h.absarc(sx,-z0-r,hw,0,Math.PI,false);s.holes.push(h)}
   const g=new THREE.ExtrudeGeometry(s,{depth:H-bt*2,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:14,curveSegments:40});
   g.rotateX(-Math.PI/2);g.center();
   /* smooth normals: average every face normal that meets at a point, keyed by position, so the bevel shades as one curve */
@@ -225,7 +228,7 @@ const decalPlane=mesh(new THREE.PlaneGeometry(10,7.74),new THREE.MeshStandardMat
 decalPlane.rotation.x=-Math.PI/2;decalPlane.position.set(0,.002,.0);decalPlane.renderOrder=1;deck.add(decalPlane);
 /* the sharp patches sit in the same plane, mapped the same way as the big decal (svg u,v -> u/100-5, v/100-3.87) */
 PATCHES.forEach(p=>{p.tex.anisotropy=16;const m=mesh(new THREE.PlaneGeometry((p.u1-p.u0)/100,(p.v1-p.v0)/100),new THREE.MeshStandardMaterial({map:p.tex,transparent:true,roughness:.7,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.position.set((p.u0+p.u1)/200-5,.002,(p.v0+p.v1)/200-3.87);m.renderOrder=1;deck.add(m)});
+  m.rotation.x=-Math.PI/2;m.position.set((p.u0+p.u1)/200-5,.0028,(p.v0+p.v1)/200-3.87);m.renderOrder=1;deck.add(m)}); /* p183: a hair above the big decal, not in its plane: Cycles skipped the decal under a patch's clear pixels, so the Top plate lost the top of the volume scale */
 /* p122: shadow catcher just above the plinth top. The plinth is near-black, so the key light's own shadow barely changes it;
    this layer darkens only where something blocks the key, giving the controls a real, directional cast shadow */
 const shCatch=new THREE.Mesh(new THREE.PlaneGeometry(9.15,7.35),new THREE.ShadowMaterial({opacity:.5,depthWrite:false}));shCatch.rotation.x=-Math.PI/2;shCatch.position.set(-.2,.0026,0);shCatch.receiveShadow=true;shCatch.renderOrder=2;deck.add(shCatch);
@@ -484,12 +487,19 @@ const brushed=canvasTex(1024,1024,(x,w,h)=>{x.fillStyle='#7a7a7a';x.fillRect(0,0
 M.hsPlate.roughnessMap=scanTex('assets/tex/brush_r.webp',2.5);M.hsPlate.roughness=.62;
 M.cap=new THREE.MeshPhysicalMaterial({color:0xd3cfc6,metalness:.85,roughness:.9,roughnessMap:brushed,bumpMap:brushed,bumpScale:.06,anisotropy:.45,clearcoat:.25,clearcoatRoughness:.28});
 M.bezel=new THREE.MeshPhysicalMaterial({color:0x1b1a19,metalness:.05,roughness:.48,clearcoat:.25,clearcoatRoughness:.35});
+/* p183: rounded-rectangle outline, centred */
+function rrPath(P,w,d,r){const x=w/2,z=d/2;P.moveTo(-x+r,-z);P.lineTo(x-r,-z);P.absarc(x-r,-z+r,r,-Math.PI/2,0);P.lineTo(x,z-r);P.absarc(x-r,z-r,r,0,Math.PI/2);P.lineTo(-x+r,z);P.absarc(-x+r,z-r,r,Math.PI/2,Math.PI);P.lineTo(-x,-z+r);P.absarc(-x+r,-z+r,r,Math.PI,Math.PI*1.5);return P}
+/* outline points with repeats removed: where an arc starts on the point a line just reached (and at the close) the bevel otherwise spikes */
+function rrPts(w,d,r){const o=[];for(const q of rrPath(new THREE.Path(),w,d,r).getPoints(10))if(!o.length||o[o.length-1].distanceTo(q)>1e-6)o.push(q);if(o[0].distanceTo(o[o.length-1])<1e-6)o.pop();return o}
+function slab(w,d,r,h,b,seg,hole){r=Math.max(r,b+.008);if(hole)hole[2]=Math.max(hole[2],b+.008);const s=new THREE.Shape(rrPts(w,d,r));if(hole)s.holes.push(new THREE.Path(rrPts(...hole)));
+  const g=new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:seg,curveSegments:10});g.rotateX(-Math.PI/2);g.translate(0,b,0);smoothN(g);return g} /* spans y 0..h */
 function key3(name,x,y,w,d,label,fs){
   const g=new THREE.Group();g.position.copy(W(x,y));deck.add(g);
-  g.add(mesh(new RoundedBoxGeometry(w+.085,.05,d+.085,4,.028),M.bezel));
-  g.add(mesh(new RoundedBoxGeometry(w+.036,.054,d+.036,3,.022),M.well).translateY(.004));   /* the gap round the cap */
+  const m=Math.min(w,d);
+  g.add(mesh(slab(w+.15,d+.15,m*.14+.05,.05,.014,4,[w+.035,d+.035,m*.1+.02]),M.bezel).translateY(-.012));   /* the surround, standing just proud of the plinth */
+  g.add(mesh(new RoundedBoxGeometry(w+.05,.02,d+.05,2,.008),M.well).translateY(.0));                     /* the dark gap round the cap */
   const cap=new THREE.Group();g.add(cap);
-  const body=mesh(new RoundedBoxGeometry(w,.12,d,6,.05),M.cap);body.position.y=.08;cap.add(body);
+  const cb=Math.min(.022,m*.08),body=mesh(slab(w,d,Math.max(m*.1,cb+.012),.12,cb,2),M.cap);body.position.y=.02;cap.add(body);                      /* top at .14, a two-step chamfer that catches the light */
   if(label){const tw=1024,th=Math.round(1024*d/w);
     const top=mesh(new THREE.PlaneGeometry(w*.8,d*.8),new THREE.MeshStandardMaterial({map:inkTex(label,tw,th,fs*4*.86/.8),transparent:true,roughness:.6,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}));
     top.rotation.x=-Math.PI/2;top.position.y=.1405;top.name='ink';cap.add(top)}
@@ -519,10 +529,10 @@ function knobTop(g,r,y,col){const m=new THREE.MeshPhysicalMaterial({color:col,me
   const top=mesh(new THREE.CircleGeometry(r*.9,64),m);top.rotation.x=-Math.PI/2;top.position.y=y+.001;g.add(top);
   const ring=mesh(new THREE.TorusGeometry(r*.93,.012,12,96),new THREE.MeshPhysicalMaterial({color:0xd8d4cc,metalness:1,roughness:.22}));ring.rotation.x=Math.PI/2;ring.position.y=y-.004;g.add(ring);return top}
 const spP=W(64,620);const spG=new THREE.Group();spG.position.copy(spP);deck.add(spG);
-spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));
+spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));spG.add(mesh(bevCyl(.255,.262,.03,64),M.bezel).translateY(.015)); /* p183: collar */
 const spKnob=new THREE.Group();spG.add(spKnob);
 {spKnob.add(mesh(knurlGeo(.228,.15,36,.024,.01),[M.satin,new THREE.MeshPhysicalMaterial({color:0x3a3835,metalness:.85,roughness:.32,anisotropy:.3})]).translateY(.085));knobTop(spKnob,.22,.161,0x2a2826)}
-const spIdx=mesh(new THREE.BoxGeometry(.025,.01,.1),new THREE.MeshStandardMaterial({color:0xf3f0e8}));spIdx.position.set(0,.166,-.14);spKnob.add(spIdx);
+const spIdx=mesh(new RoundedBoxGeometry(.024,.01,.11,2,.004),new THREE.MeshStandardMaterial({color:0xf3f0e8}));spIdx.position.set(0,.166,-.14);spKnob.add(spIdx);
 tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
@@ -536,16 +546,16 @@ const spill=(()=>{const t=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGrad
 lamp.getWorldPosition(lampW.value);
 // anti-skate dial
 const asP=W(944+RX,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
-asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));
+asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));asG.add(mesh(bevCyl(.245,.252,.03,64),M.bezel).translateY(.015)); /* p183: collar */
 const asKnob=new THREE.Group();asG.add(asKnob);
 function asTexOf(){return canvasTex(512,32,(x,w,h)=>{x.fillStyle='#2a2826';x.fillRect(0,0,w,h);x.fillStyle='#0c0c0c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)})}
 const asTex=canvasTex(512,32,(x,w,h)=>{x.fillStyle='#bdb9b0';x.fillRect(0,0,w,h);x.fillStyle='#55524c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)});
 asKnob.add(mesh(knurlGeo(.218,.13,52,.012),[M.alu,new THREE.MeshPhysicalMaterial({color:0xbdb9b0,metalness:.9,roughness:.36,anisotropy:.3})]).translateY(.075));knobTop(asKnob,.21,.141,0xcfcbc3);
-const asIdx=mesh(new THREE.BoxGeometry(.025,.01,.11),new THREE.MeshStandardMaterial({color:0xf3f0e8}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
+const asIdx=mesh(new RoundedBoxGeometry(.024,.01,.12,2,.004),new THREE.MeshStandardMaterial({color:0x1a1918,roughness:.6}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
 tag(asG,'as');shadowy(asG);
 // slider (volume) with ridged cap
 const slTop=W(948+RX,FY-FH),slBot=W(948+RX,FY);
-const slot=mesh(new RoundedBoxGeometry(.1,.04,(FY-(FY-FH))/100+.24,2,.02),M.well);slot.position.set(slTop.x,.0,(slTop.z+slBot.z)/2);deck.add(slot);
+const slot=mesh(new RoundedBoxGeometry(.2,.04,FH/100+.36,2,.015),M.well);slot.position.set(slTop.x,-.13,(slTop.z+slBot.z)/2);deck.add(slot); /* p183: the channel floor, down inside the cut */
 const slCap=new THREE.Group();deck.add(slCap);
 /* p175: the cap is dished front to back (the finger sits in it), with softly rounded edges; the grip ridges ride the curve */
 const dish=z=>.12-.022*(1-(z/.15)**2);
@@ -554,6 +564,7 @@ const dish=z=>.12-.022*(1-(z/.15)**2);
  slCap.add(mesh(g,M.satin))}
 for(let i=-2;i<=2;i++){if(!i)continue;const z=i*.06,r=mesh(new RoundedBoxGeometry(.38,.014,.022,2,.006),M.black);r.position.set(0,dish(z)+.026,z);r.rotation.x=-Math.atan(.044*z/.0225);slCap.add(r)}
 const slIdx=mesh(new RoundedBoxGeometry(.44,.008,.022,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.022;slCap.add(slIdx);
+{const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
 tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
@@ -575,12 +586,14 @@ M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.05,roughnes
 const asSide=asKnob.children[0].material[1],asTop=asKnob.children.find(m=>m.geometry?.type==='CircleGeometry')?.material;
 /* swap rules per group: [from material, to material] while white */
 const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
+/* p183: set by the plate code: leaves plate mode (every mesh back on its own material) before a finish swaps them */
+let preFinish=()=>{};
 function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;
   if(o.userData.mat0===undefined)o.userData.mat0=o.material;
   const sw=m=>{for(const [a,b] of pairs)if(m===a)return b;return m};
   o.material=white?(Array.isArray(o.userData.mat0)?o.userData.mat0.map(sw):sw(o.userData.mat0)):o.userData.mat0}))}
 let finish='black';
-function applyFinish(f){f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=f==='white';
+function applyFinish(f){preFinish();f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=f==='white';
   const p=F.plinth;M.plinth.color.setHex(p.color);M.plinth.sheenColor.setHex(p.sheenColor);M.plinth.emissive.setHex(p.lift);
   Object.assign(M.plinth,{envMapIntensity:p.env,roughness:p.roughness,clearcoat:p.clearcoat,clearcoatRoughness:p.clearcoatRoughness,bumpScale:p.bumpScale,sheen:p.sheen});
   SWAPS.forEach(([g,pairs])=>swapMats(g,pairs,w));
@@ -589,7 +602,7 @@ function applyFinish(f){f=f==='white'?'white':'black';finish=f;const F=FIN[f],w=
   if(asTop)asTop.color.setHex(w?0x2a2826:0xcfcbc3);
   /* START/STOP and the tempo key: black caps with light ink */
   M.cap.color.setHex(F.cap);M.cap.metalness=w?.05:.85;
-  Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=o.material.map;t.userData.col=F.capInk;t.userData.draw()}}));
+  Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=(o.userData.mat||o.material).map;t.userData.col=F.capInk;t.userData.draw()}}));
   Object.assign(INK,F.ink);decal.userData.draw();
   /* the shadow layers were tuned for a near-black top; on white they read heavier, so they back off */
   shCatch.material.opacity=F.shadow;aoMat.opacity=F.ao;aoTop.material.opacity=w?.75:.9;
@@ -743,7 +756,15 @@ const use3d=v=>{document.body.classList.toggle('webgl',!!v);cv.style.display=v?'
    MOVERS travel, so they stay out of the plate and keep live shadows. SPINNERS turn or light up in place: drawn live,
    but in the plate as invisible shadow casters, so their contact shadows are Cycles' */
 const MOVERS=[armYaw,cueArm,slCap,clip];
-const SPINNERS=[platter,recGroup,spKnob,asKnob,lens,spill,...Object.values(leds),...Object.values(keys).map(k=>k.cap)];
+const SPINNERS=[platter,recGroup,lens,spill,...Object.values(leds)];
+/* p183: the controls are in the Cycles render too. At rest each shows as rendered: the keys and the speed knob spring
+   back, so their rest state is baked into the plate; the anti-skate dial holds any of 13 positions, so it has a strip of
+   13 rendered frames laid over the plate. While one is being turned or pressed it is drawn live, then hands back */
+const CTL=[
+  {k:'start',g:keys.start.cap,n:1,at:()=>keys.start.x,still:()=>keys.start.x===0},
+  {k:'tempo',g:keys.tempo.cap,n:1,at:()=>keys.tempo.x,still:()=>keys.tempo.x===0},
+  {k:'speed',g:spKnob,n:1,at:()=>S.speed.a,still:()=>!S.speed.drag&&Math.abs(S.speed.a)<.004&&Math.abs(S.speed.v)<.02},
+  {k:'as',g:asKnob,n:13,at:()=>S.as.a,still:()=>!S.as.drag&&Math.abs(S.as.a-Math.round(S.as.a))<.004&&Math.abs(S.as.v)<.02}];
 /* the plate sits under the canvas, in the same box, so the two line up pixel for pixel. It shows only with the camera at rest;
    while a view change glides, the whole deck is drawn live as before */
 const plateEl=new Image();plateEl.className='deckplate';plateEl.alt='';plateEl.decoding='async';wrap.insertBefore(plateEl,cv);
@@ -752,21 +773,41 @@ const getPlate=k=>plates[k]||(plates[k]=(()=>{const i=new Image();i.src=plateURL
 const under=(o,l)=>{for(let p=o;p;p=p.parent)if(l.includes(p))return true;return false};
 const depthOnly=new THREE.MeshBasicMaterial({colorWrite:false});
 let plateParts=null;
-const collectPlate=()=>{const P={fixed:[],spin:[],hide:[platShadow,aoTop,drop]}; /* the baked floor AO stays: it grounds the deck harder than the Cycles catcher alone */
+const collectPlate=()=>{const P={fixed:[],spin:[],hide:[platShadow,aoTop,drop]};
+  for(const c of CTL){c.meshes=[];c.g.traverse(o=>{if(o.isMesh){o.userData.mat=o.material;c.meshes.push(o)}})} /* the baked floor AO stays: it grounds the deck harder than the Cycles catcher alone */
   deck.traverse(o=>{if(!o.isMesh||under(o,MOVERS)||P.hide.includes(o))return;const ms=[].concat(o.material);
     if(ms.some(m=>m.isShadowMaterial)||o===slAo)return;                        /* live shadows of the movers; the slider cap's own pool */
+    if(under(o,CTL.map(c=>c.g)))return;
     if(under(o,SPINNERS)){if(!ms.some(m=>m.isMeshBasicMaterial))P.spin.push(o);return}
     if(ms.some(m=>m.isMeshBasicMaterial||m.transparent)){P.hide.push(o);return} /* baked AO, decals: all in the plate */
     P.fixed.push(o)});
   P.fixed.forEach(o=>o.userData.mat=o.material);return P};
 let plateOn=false,plateKey='';
+preFinish=()=>{setPlate(false);for(const c of CTL)if(c.shown){c.shown=false;c.meshes.forEach(o=>o.material=o.userData.mat)}plateParts=null};
 function setPlate(on){if(on===plateOn)return;plateOn=on;plateParts??=collectPlate();const P=plateParts;
   P.fixed.forEach(o=>{o.material=on?depthOnly:o.userData.mat;o.castShadow=!on});P.spin.forEach(o=>o.castShadow=!on);P.hide.forEach(o=>o.visible=!on);
+  for(const c of CTL)c.meshes.forEach(o=>o.castShadow=!on);
   plateEl.classList.toggle('on',on);renderer.shadowMap.needsUpdate=true;dirty=true}
+/* control frames: one atlas per view and finish, a row per control with frames; controls.json says where each crop sits in the plate */
+let ctlMeta=null;fetch('assets/plates/controls.json').then(r=>r.ok?r.json():null).then(j=>{ctlMeta=j;dirty=true},()=>{});
+for(const c of CTL){if(c.n<2)continue;c.el=document.createElement('div');c.el.className='deckctl';wrap.insertBefore(c.el,cv)}
+const atlases={},getAtlas=u=>atlases[u]||(atlases[u]=(()=>{const i=new Image();i.src='assets/plates/'+u;return i.decode().then(()=>u,()=>null)})());
+let atlasReady='';
+function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
+  if(m&&atlasReady!==m.atlas)getAtlas(m.atlas).then(u=>{if(u&&ctlMeta.views[plateKey]?.atlas===u){atlasReady=u;dirty=true}});
+  for(const c of CTL){const still=c.still();let shown=false;
+    if(plateOn&&still){if(c.n<2)shown=true;else if(m&&m.ctl[c.k]&&atlasReady===m.atlas){const r=m.ctl[c.k],i=Math.max(0,Math.min(c.n-1,Math.round(c.at())));
+        if(c.el.dataset.k!==k){const st=c.el.style,PW=ctlMeta.W,PH=ctlMeta.H;   /* the crop's place in the plate box (108% x 110% of the wrap, offset -4%, -6%) */
+          st.left=(-4+r.x/PW*108)+'%';st.top=(-6+r.y/PH*110)+'%';st.width=r.w/PW*108+'%';st.height=r.h/PH*110+'%';
+          st.backgroundImage='url(assets/plates/'+m.atlas+')';st.backgroundSize=(m.AW/r.w*100)+'% '+(m.AH/r.h*100)+'%';c.el.dataset.k=k}
+        c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
+    if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
+    if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
 function syncPlate(){const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
-  if(want!==plateOn)setPlate(want)}
+  if(want!==plateOn)setPlate(want);
+  if(plateParts)syncCtl()}
 let ready=false;
 const reveal=()=>{if(ready)return;ready=true;dirty=true;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.body.classList.add('glin');

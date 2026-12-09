@@ -21,3 +21,11 @@ canvas. three.js draws only what moves. See `MOVERS`, `SPINNERS` and `setPlate` 
 
 Tuning lives in `render_plate.py`: exposure (x.92 against three's AgX), bump strength (x.7 of bumpScale), sun angles,
 the two softbox panels, the dark shadow-catcher floor.
+
+## Controls (p183)
+
+The keys and the speed knob spring back, so their rest state is simply in the plate. The anti-skate dial holds one of
+13 positions: the export writes it at rest as `D_as_*` and at each position as `K_as_<i>_*`; after the plate,
+`render_plate.py` renders a crop round the dial once per position and stitches a strip (`ctl_<view>_<finish>.webp` +
+`.json`). `node merge_controls.js <out> ../../site/assets/plates` copies plates and strips and writes `controls.json`.
+In the page (`CTL`, `syncCtl`), a control shows its Cycles frame while still and is drawn live while it moves.

@@ -214,6 +214,11 @@ body.dark #ambient{opacity:.2}
 canvas.deckgl{position:absolute;inset:-6% -4% -4%;width:108%;height:110%;display:block;touch-action:none;z-index:2}
 /* p182: the Cycles render of the fixed deck, in exactly the canvas box, under it; deck3d.js shows it with the camera at rest */
 img.deckplate{position:absolute;inset:-6% -4% -4%;width:108%;height:110%;display:block;z-index:1;pointer-events:none;visibility:hidden}img.deckplate.on{visibility:visible}body:not(.webgl):not(.glin) img.deckplate{display:none}
+/* p183: the floor shadow and occlusion run right to the edge of the canvas and the plate, which cut them off in a hard line
+   once the deck is scaled up (lyrics, focus). Both layers fade out over their outer edge instead; the deck itself sits well inside it */
+/* p183: a control rendered in Cycles, one frame of its strip, laid over the plate in the same box; soft edges hide the seam */
+.deckctl{position:absolute;z-index:1;pointer-events:none;visibility:hidden;background-repeat:no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}.deckctl.on{visibility:visible}body:not(.webgl):not(.glin) .deckctl{display:none}
+canvas.deckgl,img.deckplate{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 88%,transparent);mask-composite:intersect}
 body.webgl .deck3d{visibility:hidden;transform:none!important}
 body.webgl .deckwrap{filter:none;perspective:none}
 /* p181: while the WebGL deck fades in, the CSS deck fades out under it (deck3d.js reveal) */
