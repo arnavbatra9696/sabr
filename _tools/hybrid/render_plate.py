@@ -61,10 +61,24 @@ for m in bpy.data.materials:
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = min(1, .7 * float(m.get('bumpScale', .1))); bp.inputs['Distance'].default_value = .02
     bx = dict(x.split(':') for x in os.environ.get('BUMPX', '').split(',') if x)   # file:mult, a deeper relief for one map (the white plinth's grain)
     if f in bx: bp.inputs['Distance'].default_value = .02 * float(bx[f]); bp.inputs['Strength'].default_value = 1
+    # PLINTH=<file>:metal|plastic, a finish study for the white plinth (the material carrying that bump map)
+    pv = os.environ.get('PLINTH', '').split(':')
+    if len(pv) == 2 and f == pv[0]:
+        I = bsdf.inputs; I['Base Color'].default_value = (.56, .55, .52, 1)   # a step darker than the old white
+        if pv[1] == 'metal':     # satin metallic paint: soft broad sheen, a fine flake that catches the light
+            I['Metallic'].default_value = .45; I['Roughness'].default_value = .34; I['Coat Weight'].default_value = .35; I['Coat Roughness'].default_value = .12
+            bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .006
+        else:                        # hard moulded plastic: smooth, a clear soft highlight, a faint mould grain
+            I['Metallic'].default_value = 0; I['Roughness'].default_value = .3; I['Coat Weight'].default_value = 0
+            bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .01
     nt.links.new(uv.outputs['UV'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], tx.inputs['Vector'])
     nt.links.new(tx.outputs['Color'], bp.inputs['Height'])
     if bsdf.inputs['Normal'].is_linked: nt.links.new(bsdf.inputs['Normal'].links[0].from_socket, bp.inputs['Normal'])
     nt.links.new(bp.outputs['Normal'], bsdf.inputs['Normal'])
+    if len(pv) == 2 and f == pv[0] and pv[1] == 'metal':   # the paint's metallic flake, over the grain
+        nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2600; nz.inputs['Detail'].default_value = 0
+        fb = nt.nodes.new('ShaderNodeBump'); fb.inputs['Strength'].default_value = .18; fb.inputs['Distance'].default_value = .002
+        nt.links.new(nz.outputs['Fac'], fb.inputs['Height']); nt.links.new(bp.outputs['Normal'], fb.inputs['Normal']); nt.links.new(fb.outputs['Normal'], bsdf.inputs['Normal'])
 
 # ---- the studio: the same HDRI, turned the same way, at the same level as the page
 w = bpy.data.worlds.new('studio'); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
