@@ -325,6 +325,10 @@ body.focus .deckwrap{width:min(100%,calc((100vh - 2 * (var(--fy) + 112px)) * 100
 .cl{display:inline-block;overflow:hidden;white-space:nowrap;max-width:260px;margin-left:9px;transition:max-width .45s cubic-bezier(.22,1,.36,1),margin-left .45s cubic-bezier(.22,1,.36,1),opacity .25s ease}
 #needleBtn::after{max-width:60px;margin-left:12px;overflow:hidden;transition:max-width .45s cubic-bezier(.22,1,.36,1),margin-left .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1),opacity .25s ease}
 #needleBtn{gap:0!important}
+/* stress-test fix: hidden until reached by keyboard, then shown as a small chip in the needle bar */
+.srF{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.srF:focus-visible{position:static;width:auto;height:auto;margin:0;clip-path:none;overflow:visible;padding:.7em 1.2em;border-radius:999px;
+  background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);font:500 12px var(--mono);outline:2px solid var(--fg);outline-offset:2px}
 #eject{padding:10px 16px}
 body.focus.idle:not(.setOpen):not(.tlOpen) .cl{max-width:0;margin-left:0;opacity:0}
 body.focus.idle:not(.setOpen):not(.tlOpen) #needleBtn::after{max-width:0;margin-left:0;padding-left:0;padding-right:0;opacity:0}
@@ -1601,7 +1605,7 @@ html:has(body.dark){color:#efe8da}
                 <h1 id="gPh">Three records you'd never skip</h1>
         <p class="gLead">They'll be waiting in a crate of your own.</p>
         <ol class="gPicks" id="gPicks" aria-label="Your three records"></ol>
-        <div class="gPickRow"><input id="gPickIn" list="gPickList" placeholder="Album, artist" autocomplete="off" spellcheck="false" aria-label="Album and artist" aria-describedby="gPickHint"><button class="gMini" id="gPickAdd">Add</button></div>
+        <div class="gPickRow"><input id="gPickIn" list="gPickList" maxlength="120" placeholder="Album, artist" autocomplete="off" spellcheck="false" aria-label="Album and artist" aria-describedby="gPickHint"><button class="gMini" id="gPickAdd">Add</button></div>
         <datalist id="gPickList"></datalist>
         <p class="gFine" id="gPickHint">Like <b>Blonde, Frank Ocean</b></p>
         <div class="gAct gNav"><button class="gBack" data-go="1">Back</button><button class="gBtn gGhost" id="gPickGo">Skip</button></div>
@@ -1939,6 +1943,8 @@ html:has(body.dark){color:#efe8da}
       <div class="needlebar">
         <button id="needleBtn"><svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.3 6.7 6 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.2 13.2l2.6 2.6-1.8 1.4-2.2-2.2z" fill="currentColor"/></svg><span class="cl nbT">Drop needle</span></button>
         <button class="btn small" id="testFlip" title="Skip to the end of this side" hidden>Test flip</button>
+        <button type="button" id="startA" class="srF" aria-pressed="false" aria-keyshortcuts="S">Start or stop the platter</button>
+        <div id="volA" class="srF" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">Volume</div>
         <div class="readout" id="readout"></div>
       </div>
     </div>
@@ -1971,7 +1977,7 @@ html:has(body.dark){color:#efe8da}
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
     <div id="stars" role="radiogroup" aria-label="Your rating"></div>
-    <textarea id="note" placeholder="One line for the sleeve"></textarea>
+    <textarea id="note" placeholder="One line for the sleeve" aria-label="A note for the sleeve" maxlength="280"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
     <p class="finBed" id="finBed" hidden aria-live="polite"><i aria-hidden="true"><b></b><b></b><b></b></i><span></span></p>
   </div>
@@ -2311,8 +2317,8 @@ async function login(){
   location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:'S256',code_challenge:ch,...(ss.get('ftb:dialog')?{show_dialog:'true'}:{})});
 }
 async function tokenReq(body){
-  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID(),...body})});
-  if(!r.ok)throw new Error('token '+r.status);
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID(),...body})});
+  if(!r.ok)throw Object.assign(new Error('token '+r.status),{status:r.status,token:true});
   const j=await r.json();
   ls.set('ftb:tok',JSON.stringify({access:j.access_token,refresh:j.refresh_token||tok()?.refresh,scope:j.scope||tok()?.scope||'',exp:Date.now()+j.expires_in*1000-30000}));
 }
@@ -2321,9 +2327,11 @@ async function getToken(){
   if(Date.now()>t.exp)await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh});
   return tok().access;
 }
-async function api(path,{method='GET',body}={},retry=true){
-  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+await getToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
-  if(r.status===401&&retry){const t=tok();ls.set('ftb:tok',JSON.stringify({...t,exp:0}));return api(path,{method,body},false)}
+async function api(path,{method='GET',body}={},retry=true,waited=0){
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+await getToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&retry){const t=tok();ls.set('ftb:tok',JSON.stringify({...t,exp:0}));return api(path,{method,body},false,waited)}
+  /* rate limited: wait as long as Spotify asks (capped), at most twice, then let the caller handle the 429 */
+  if(r.status===429&&waited<2){const s=Math.min(8,+r.headers.get('Retry-After')||1);await new Promise(ok=>setTimeout(ok,s*1000));return api(path,{method,body},retry,waited+1)}
   if(r.status===204||r.status===202)return null;
   if(!r.ok)throw Object.assign(new Error('api '+r.status),{status:r.status});
   const txt=await r.text();return txt?JSON.parse(txt):null;
@@ -3164,7 +3172,14 @@ function initPlayer(){
   return ready=new Promise((res,rej)=>{
     const mk=()=>{
       player=new Spotify.Player({name:'Front to Back',getOAuthToken:async cb=>cb(await getToken()),volume:vol});
-      player.addListener('ready',({device_id})=>{deviceId=device_id;res()});
+      let dropped=false;
+      player.addListener('ready',({device_id})=>{deviceId=device_id;res();if(dropped){dropped=false;toast('Back on Spotify. Set the needle down to carry on.',4000)}});
+      /* stress-test fix: the browser player went offline (network change, sleep). Say so, and reconnect when the network returns */
+      player.addListener('not_ready',()=>{if(dropped)return;dropped=true;
+        toast("Lost the connection to Spotify. I'll reconnect as soon as I can.",6000);
+        const re=()=>{try{player.connect()}catch{}};if(navigator.onLine)setTimeout(re,3000);else addEventListener('online',re,{once:true})});
+      player.addListener('playback_error',e=>{console.warn('playback',e?.message);toast("Spotify couldn't play that. Try setting the needle down again.",5000)});
+      player.addListener('autoplay_failed',()=>toast('Your browser blocked the sound. Set the needle down to start.',5000));
       player.addListener('initialization_error',e=>rej(e));
       player.addListener('authentication_error',e=>{ls.set('ftb:tok','');rej(e)});
       player.addListener('account_error',()=>rej(Object.assign(new Error('premium'),{premium:true})));
@@ -3718,7 +3733,13 @@ addEventListener('beforeunload',save);
 $('#eject').onclick=leave;
 
 /* ---------- volume knob ---------- */
-function setVol(v){const nv=Math.min(1,Math.max(0,v));if(!window.D3quietVol&&Math.round(nv*20)!==Math.round(vol*20)){hwSnd(Math.round(nv*20)%10===0?'detent':'tick');buzz(4)}vol=nv;ls.set('ftb:vol',vol);try{player&&player.setVolume(vol)}catch{}}
+function setVol(v){const nv=Math.min(1,Math.max(0,v));if(!window.D3quietVol&&Math.round(nv*20)!==Math.round(vol*20)){hwSnd(Math.round(nv*20)%10===0?'detent':'tick');buzz(4)}vol=nv;ls.set('ftb:vol',vol);try{player&&player.setVolume(vol)}catch{}volAria()}
+/* stress-test fix: volume and start/stop as real controls for keyboard and screen-reader users (the 3D knob and switch aren't in the accessibility tree) */
+function volAria(){const v=$('#volA');if(!v)return;const p=Math.round(vol*100);v.setAttribute('aria-valuenow',p);v.setAttribute('aria-valuetext',p+'%');v.textContent='Volume '+p+'%'}
+$('#volA')?.addEventListener('keydown',e=>{const k={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05,PageUp:.1,PageDown:-.1}[e.key];
+  if(k!=null){e.preventDefault();setVol(vol+k)}else if(e.key==='Home'){e.preventDefault();setVol(0)}else if(e.key==='End'){e.preventDefault();setVol(1)}});
+$('#startA')?.addEventListener('click',()=>{startStop().then(()=>{$('#startA').setAttribute('aria-pressed',motor?'true':'false')})});
+volAria();
 let knobDrag=false;
 const knob=$('#fader');
 let kY=0,kV=0;
@@ -3943,11 +3964,11 @@ async function loadWx(){
   try{
     let at=jget('ftb:place');
     if(!at||Date.now()-at.at>12*36e5){
-      const g=await fetch('https://get.geojs.io/v1/ip/geo.json').then(r=>r.json());
+      const g=await fetch('https://get.geojs.io/v1/ip/geo.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.json());
       if(g?.latitude){at={la:(+g.latitude).toFixed(1),lo:(+g.longitude).toFixed(1),city:g.city||'',at:Date.now()};ls.set('ftb:place',JSON.stringify(at))}
     }
     if(at){
-      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.la}&longitude=${at.lo}&current=temperature_2m,weather_code,is_day`).then(r=>r.json());
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.la}&longitude=${at.lo}&current=temperature_2m,weather_code,is_day`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json());
       if(r?.current){wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:r.current.is_day===1,city:at.city,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
     }
   }catch{}
@@ -4016,10 +4037,10 @@ async function lyrGet(t){
   const rank=x=>{const v=lyrVer(x);return (want&&v&&v!==want?10:0)+(x.syncedLyrics?0:x.plainLyrics?1:2)+Math.abs((x.duration||0)-t.dur)/100};
   const pick=(L,tol,also)=>{L=(L||[]).filter(x=>has(x)&&Math.abs((x.duration||0)-t.dur)<=tol);if(has(also))L.push(also);return L.sort((a,b)=>rank(a)-rank(b))[0]||null};
   const fits=x=>has(x)&&!(want&&lyrVer(x)&&lyrVer(x)!==want);
-  try{const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:name,artist_name:artist,album_name:album?.name||'',duration:Math.round(t.dur)}),{headers:H});if(r.ok||r.status===404)answered++;if(r.ok)j=await r.json()}catch{}
-  if(!fits(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),4,j)||j}}catch{}
+  try{const r=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:name,artist_name:artist,album_name:album?.name||'',duration:Math.round(t.dur)}),{headers:H,signal:AbortSignal.timeout(6000)});if(r.ok||r.status===404)answered++;if(r.ok)j=await r.json()}catch{}
+  if(!fits(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:name,artist_name:artist}),{headers:H,signal:AbortSignal.timeout(6000)});if(r.ok){answered++;j=pick(await r.json(),4,j)||j}}catch{}
   /* last try: a free-text search, a little looser on length (radio edits, intros) */
-  if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:name+' '+artist}),{headers:H});if(r.ok){answered++;j=pick(await r.json(),7)||j}}catch{}
+  if(!has(j))try{const r=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({q:name+' '+artist}),{headers:H,signal:AbortSignal.timeout(6000)});if(r.ok){answered++;j=pick(await r.json(),7)||j}}catch{}
   const d=j?.syncedLyrics?{kind:'synced',lines:lrcParse(j.syncedLyrics)}:j?.plainLyrics?{kind:'plain',lines:j.plainLyrics.split(/\r?\n/).map(text=>({text:text.trim()}))}:j?.instrumental?{kind:'instr',lines:[]}:{kind:'none',lines:[]};
   if(d.kind==='none'&&!answered)return d; /* offline or blocked: try again next time */
   LYR.mem.set(k,d);
@@ -4117,6 +4138,10 @@ let idleT;function bumpIdle(){document.body.classList.remove('idle');clearTimeou
 ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
 addEventListener('keydown',e=>{
   if(e.target.matches('textarea,input')||!mounted||docked||e.metaKey||e.ctrlKey||!$('#finale').hidden)return;
+  /* stress-test fix: a control that owns its own keys keeps them. Space presses a button reached by keyboard
+     (a mouse click leaves no visible focus, so Space still drops the needle); sliders and menus keep their arrows */
+  const tg=e.target;if(tg.matches?.('select,[contenteditable],[role=slider],[role=menu] *,[role=listbox] *,[role=radiogroup] *'))return;
+  if((e.key===' '||e.key==='Enter')&&tg!==document.body&&tg.matches?.(':focus-visible')&&tg.matches('button,a[href],summary,[role=button],[role=switch],[role=checkbox]'))return;
   if(e.key===' '){e.preventDefault();pendingFlip?doFlip():toggleNeedle()}
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
@@ -4295,9 +4320,11 @@ if(OWNER.x){const x=$('#gX');x.hidden=false;x.href='https://x.com/'+OWNER.x}
 $('#gLogin').onclick=()=>{$('#gLogin').disabled=true;$('#gLogin span').textContent='Opening Spotify…';ss.set('ftb:failed','');login()};
 /* step 2: three records of their own. Saved in this browser, looked up on Spotify after login,
    and shown as a crate at the top of the shelf */
-const picks=()=>jget('ftb:picks',[]);
+const picks=()=>{const p=jget('ftb:picks',[]);return Array.isArray(p)?p.filter(x=>typeof x==='string'):[]};
 /* "Blonde, Frank Ocean", "Blonde — Frank Ocean", "Blonde by Frank Ocean": split at the last separator */
-function pickParse(v){v=v.trim().replace(/\s+/g,' ');const m=v.match(/^(.+)(?:\s*[—–]\s*|\s-\s|\sby\s|,\s*)(.+)$/i);return m?m[1].trim()+'|'+m[2].trim():v}
+function pickParse(v){v=v.replace(/\|/g,'/').trim().replace(/\s+/g,' ').slice(0,120);
+  const m=v.match(/^(.+?)\s*[—–]\s*(.+)$/)||((v.match(/,/g)||[]).length===1&&v.match(/^(.+),\s*(.+)$/))||v.match(/^(.+)\s(?:-|by)\s(.+)$/i);
+  return m?m[1].trim()+'|'+m[2].trim():v}
 function pickPaint(){
   const P=picks(),ol=$('#gPicks');ol.innerHTML='';
   for(let i=0;i<3;i++){const li=document.createElement('li'),q=P[i];
@@ -4344,6 +4371,11 @@ function boot(reason){
     if(own){step=4;gNote(`Spotify blocked this account. Log in with the account you made the app with, or add this one under <b>User Management</b> in your app's settings.`)}
     else{step=3;$('#gAlt').open=true;gNote(`Spotify says this account isn't on my guest list yet. Send me the email on your Spotify account, or make your own app above. It only takes a couple of minutes.`)}}
   else if(reason==='expired'){step=4;gNote('Your Spotify session ran out. Log in again and your crates and records will be where you left them.')}
+  else if(reason==='offline'){step=4;
+    /* stress-test fix: a dropped connection, a Spotify outage or a rate limit at startup keeps the login and retries */
+    const n=+(ss.get('ftb:retry')||0),again=()=>location.reload();ss.set('ftb:retry',n+1);addEventListener('online',again,{once:true});
+    if(n<4){const s=Math.min(30,5*2**n);gNote(`Can't reach Spotify right now. You're still logged in, so nothing is lost. Trying again in ${s} seconds.`);setTimeout(again,s*1000)}
+    else gNote("Still can't reach Spotify. You're still logged in. Reload the page once your connection is back.")}
   show('gate');gStep(step,{focus:false});
 }
 
@@ -4365,6 +4397,8 @@ function tour(k){
 $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
 
 /* ---------- boot ---------- */
+/* errors worth waiting out rather than logging out for: no network, Spotify down, rate limited, or a request that timed out */
+function transient(e){return !navigator.onLine||e?.status===429||e?.status>=500||e?.name==='TimeoutError'||(e instanceof TypeError&&/fetch|network|load failed/i.test(e.message))}
 (async()=>{
   if(location.hostname==='localhost'){location.replace(location.href.replace('localhost','127.0.0.1'));return}
   const q=new URLSearchParams(location.search);arrivedFrom();
@@ -4382,6 +4416,7 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
   try{await loadMe()}
   catch(e){
     if(e.status===403){ls.set('ftb:tok','');return boot('guest')}
+    if(transient(e))return boot('offline');
     /* a returning visitor whose session lapsed: one quiet retry through Spotify, then explain */
     ls.set('ftb:tok','');
     if(!ss.get('ftb:failed')){ss.set('ftb:failed','1');return login()}
@@ -4389,7 +4424,7 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
   }
   if(fresh){ss.set('ftb:dialog','');ls.set('ftb:guest','yes');if(!tourGet().off)ls.set('ftb:tour',JSON.stringify({...tourGet(),on:1}))}
   tourPaint();
-  try{await renderShelf();ss.set('ftb:failed','');
+  try{await renderShelf();ss.set('ftb:failed','');ss.set('ftb:retry','');
     /* p69: refreshed on the player? put the same record back on */
     const o=!fresh&&jget('ftb:open');let back=false;
     if(o?.id){const C=crates[o.c]||Object.values(crates).find(c=>c.all?.some(x=>x.id===o.id));
@@ -4397,7 +4432,7 @@ $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.string
       const a=C?.all?.find(x=>x.id===o.id&&!x.missing);
       if(a){back=true;openedFrom=C;active=C;await openAlbum(a,{quiet:true});if(mounted&&o.f)setFocus(true)}else ls.set('ftb:open','')}
     if(!back)initPlayer().catch(()=>{});if(fresh)toast(crates.yours?.albs.length?`Connected. Your ${crates.yours.albs.length===1?'record is':crates.yours.albs.length+' records are'} in the top crate.`:`Connected. ${crates.mine?.albs.length||'The'} records are in my crate.`,5000)}
-  catch{ls.set('ftb:tok','');boot('expired')}
+  catch(e){if(transient(e))return boot('offline');ls.set('ftb:tok','');boot('expired')}
 })();
 </script>
 <script>/* p48: three.js and the 3D deck load after login, not on the onboarding gate */
