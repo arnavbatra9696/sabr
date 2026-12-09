@@ -1427,9 +1427,13 @@ body.focus.iso #player #ambient.on.rest:not(.edge){opacity:.12}
 #lyrics{text-align:center}
 #lyrics .lyrKick{justify-content:center}
 #lyrList li.gap{justify-content:center}
-/* p185: untimed lyrics are a page to read. A taller window the user scrolls (wheel, touch, scrollbar); it follows the song until touched */
-#lyrics[data-kind=plain] .lyrView{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
-#lyrics[data-kind=plain] #lyrList{transition:none;padding:36px 0}
+/* p185: untimed lyrics are a page to read. The window scrolls (wheel, touch, scrollbar); it follows the song until touched */
+#lyrics[data-kind=plain] .lyrView{overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;
+  /* p187: nothing paints over the deck. --clipTop is how much of the window sits above the deck's lowest edge (set from the page);
+     that part is cut away, so it neither shows text nor catches clicks meant for the deck, and the text fades in just below it */
+  clip-path:inset(var(--clipTop,0px) 0 0 0);-webkit-mask-image:linear-gradient(transparent var(--clipTop,0px),#000 calc(var(--clipTop,0px) + 20px),#000 calc(100% - 20px),transparent);mask-image:linear-gradient(transparent var(--clipTop,0px),#000 calc(var(--clipTop,0px) + 20px),#000 calc(100% - 20px),transparent)}
+#lyrics[data-kind=plain]{bottom:calc(max(18vh,140px) - 26px)} /* the untimed window sits a little lower, in the free room above the footer, to win back lines under the deck */
+#lyrics[data-kind=plain] #lyrList{transition:none;padding:calc(var(--clipTop,0px) + 6px) 0 36px}
 #lyrics[data-kind=plain] #lyrList li{opacity:.6;filter:none}
 #lyrics[data-kind=plain] #lyrList li.now{opacity:.95}
 #lyrics.free[data-kind=plain] #lyrList li.now{opacity:.6}
@@ -1711,8 +1715,8 @@ html:has(body.dark){color:#efe8da}
     <button type="button" class="pfX" id="pfX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
   <div class="pfXp"><i id="pfBar"></i><div class="pfXpT"><span id="pfXp">0 XP</span><span id="pfTo"></span></div></div>
   <p class="pfStats" id="pfStats"></p>
-  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
-  <div class="pfSec" id="pfListSec"><h3 class="pfH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
+  <div class="pfSec" id="pfTopSec"><h3 class="pfH" id="pfTopH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
+  <div class="pfSec" id="pfListSec"><h3 class="pfH" id="pfListH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
   <p class="pfEmpty" id="pfEmpty" hidden>Finish a record and it lands here, with the XP it earned.</p>
   <details class="pfHow"><summary>How XP works</summary><ul>
     <li><span>Each minute played through</span><b>+1</b></li><li><span>First time through a record</span><b>+20</b></li>
@@ -2497,6 +2501,9 @@ async function resolveAlbums(){
 /* the owner's crate in this browser: the built-in list, minus what they took out, plus what they added */
 function mineList(){const rm=new Set(jget('ftb:mineRm',[]));return shelf.filter(x=>x.missing||!rm.has(x.id)).concat(jget('ftb:mineAdd',[]).filter(x=>!rm.has(x.id)&&!shelf.some(y=>y.id===x.id)))}
 const doneInfo=id=>jget('ftb:done:'+id);
+/* the demo's own record of what was previewed: never a play, never XP */
+const prevInfo=id=>jget('ftb:demo:prev:'+id);
+function prevIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:demo:prev:')).map(k=>k.slice(14))}catch{return[]}}
 /* their picks, looked up once per set of picks. Stored under ftb:shelf: so the hero label can use the sleeves too */
 const toAlb=a=>({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images?.[0]?.url,type:a.album_type});
 async function resolvePicks(){
@@ -2597,16 +2604,22 @@ if(DEMO){$('#logout').textContent=$('#logout2').textContent='Leave the demo';$('
 /* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
-  const x=xpTotal(),L=lvlOf(x),ids=doneIds();
-  rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
-  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
+  const x=xpTotal(),L=lvlOf(x),ids=DEMO?prevIds():doneIds(),info=DEMO?prevInfo:doneInfo;
+  /* the demo has no levels: previews earn nothing, so the panel says what it is instead */
+  $('#pfBar').hidden=DEMO;
+  if(DEMO){rollDigits($('#pfLv'),'Previews only');rollDigits($('#pfXp'),'No XP in the demo');rollDigits($('#pfTo'),'Full plays earn it, with Premium');$('#pfBar').style.setProperty('--p','0%')}
+  else{rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
+  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%')}
+  $('#pfTopH').textContent=DEMO?'Most previewed':'Top three';$('#pfListH').textContent=DEMO?'Also previewed':'Also played';
+  $('#pfEmpty').textContent=DEMO?"Records you preview land here. Previews don't count as plays or earn XP. With Spotify Premium, whole records do.":'Finish a record and it lands here, with the XP it earned.';
+  document.querySelector('#prof .pfHow').hidden=DEMO;
   {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
-  const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
-    if(m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
+  const rows=ids.map(id=>{const d=info(id)||{n:0},m=albMeta(id);
+    if(!DEMO&&m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
     return{id,n:d.n||0,last:d.last||0,min:(d.min||0)+45*Math.max(0,(d.n||0)-(d.tn||0)),m}}).sort((a,b)=>b.n-a.n||b.last-a.last);
   const plays=rows.reduce((t,r)=>t+r.n,0),mins=rows.reduce((t,r)=>t+r.min,0);
   {const h=mins<60?(mins?'<1':0):Math.round(mins/60),st=$('#pfStats');st.innerHTML='';st.hidden=!rows.length;
-    [[plays,plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
+    [[plays,DEMO?(plays===1?'preview':'previews'):plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1||h==='<1'?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
   const known=rows.filter(r=>r.m),cov=(r,el)=>{if(r.m.cover)el.style.backgroundImage='url("'+r.m.cover+'")'};
   $('#pfEmpty').hidden=!!rows.length;$('#pfTopSec').hidden=!known.length;$('#pfListSec').hidden=known.length<4;
   const top=$('#pfTop');top.innerHTML='';
@@ -2822,7 +2835,8 @@ function caption(C,instant){
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
-  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
+  const pv=DEMO?prevInfo(a.id):null;
+  const cs=L.querySelector('.cs');if(DEMO){cs.textContent=playingNow?'On the platter':prog?prog:pv?.n?`Previewed ${pv.n}× in the demo`:'Not previewed yet';cs.classList.add(playingNow||prog?'prog':'new')}else{cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new')}
   host.appendChild(L);
   verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
@@ -3740,7 +3754,8 @@ async function finish(){
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
   /* a demo run is a preview of each track, not the record: it earns no stamp, no XP and no count */
-  let d,X,C;if(DEMO){d=doneInfo(album.id)||{n:0};C=crateOf(album.id);X={lines:[],gain:0,from:xp0};ls.set('ftb:lift:'+album.id,'');lastGain=0}else{
+  let d,X,C;if(DEMO){d=doneInfo(album.id)||{n:0};C=crateOf(album.id);
+    {const pv=prevInfo(album.id)||{n:0};pv.n++;pv.last=Date.now();pv.min=(pv.min||0)+Math.max(1,Math.round(total/60));ls.set('ftb:demo:prev:'+album.id,JSON.stringify(pv))}X={lines:[],gain:0,from:xp0};ls.set('ftb:lift:'+album.id,'');lastGain=0}else{
   d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
   let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
   C=crateOf(album.id);X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
@@ -4047,6 +4062,7 @@ function shortTitle(t,n=34){if(t.length<=n)return t;const c=t.slice(0,n);return 
 function recLine(){
   if(!album||!tracks.length||!sides.length)return'Let it play out.';
   const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
+  if(finished&&DEMO)return `That was ${album.name}, in previews. The whole record plays with Spotify Premium.`;
   if(finished){const f=(spinsGet()[album.id]||{}).full||1;return`That was ${album.name}, front to back. `+(f>1?`Your ${ordN(f)} time all the way through.`:'Your first time all the way through.')}
   if(pendingFlip)return`${sn} is done. Time to flip.`;
   const left=sd.to-cur,last=side===sides.length-1;
@@ -4217,9 +4233,15 @@ async function lyrLoad(){
 }
 /* p185: a hand on the untimed lyrics (wheel, touch, drag, scrollbar) takes them off the song's pace */
 ['wheel','touchstart','pointerdown'].forEach(ev=>$('#lyrics .lyrView').addEventListener(ev,()=>{if(LYR.data?.kind!=='plain'||LYR.free)return;LYR.free=true;$('#lyrics').classList.add('free')},{passive:true}));
+/* p187: how far the lyrics window reaches up behind the deck, whichever view the deck is in */
+function lyrClip(){const vw=$('#lyrics .lyrView');if(!vw)return;let low=0;
+  document.querySelectorAll('#player .deck3d,#player svg#deck,#player div.edge').forEach(e=>{const r=e.getBoundingClientRect(),thin=e.classList.contains('edge');if((thin?r.height>1&&r.height<40:r.height>50)&&+getComputedStyle(e).opacity>.05)low=Math.max(low,r.bottom)}); /* the deck, and the thin lip under it */
+  const c=Math.max(0,Math.min(Math.round(low+6-vw.getBoundingClientRect().top),vw.clientHeight-64));
+  if(vw._clip!==c){vw._clip=c;vw.style.setProperty('--clipTop',c+'px')}}
 function lyrTick(){
   LYR.raf=requestAnimationFrame(lyrTick);
   if(!LYR.on||!mounted)return;
+  if(LYR.data?.kind==='plain'&&(LYR.n=(LYR.n||0)+1)%20===1)lyrClip();
   const t=tracks[cur];if(t&&t.uri!==LYR.key)lyrLoad();
   const d=LYR.data;if(!d||!d.lines.length)return;
   const ol=$('#lyrList'),pos=est();let i;
@@ -4228,7 +4250,7 @@ function lyrTick(){
   if(i!==LYR.idx){LYR.idx=i;LYR.wj=-2;
     [...ol.children].forEach((li,k)=>{const n=Math.abs(k-i);li.dataset.d=n>2?'x':n;li.classList.toggle('now',k===i);li.classList.toggle('past',k<i);li.classList.toggle('soon',k===i+1)});
     /* the line being sung sits in the middle of the window; before the first line, the first line waits there */
-    const li=ol.children[Math.max(0,i)];if(li){const vw=$('#lyrics .lyrView'),y=li.offsetTop+li.offsetHeight/2-vw.clientHeight*.5;
+    const li=ol.children[Math.max(0,i)];if(li){const vw=$('#lyrics .lyrView'),y=li.offsetTop+li.offsetHeight/2-(vw.clientHeight+(d.kind==='plain'?vw._clip||0:0))*.5;
       /* untimed lyrics follow the song until a hand touches them; timed ones glide */
       if(d.kind==='plain'){if(!LYR.free)vw.scrollTo({top:Math.max(0,y),behavior:'smooth'})}else ol.style.transform=`translateY(${-y}px)`}}
   /* p144: karaoke wipe. Each word fills left to right over the time it's sung, in the accent, glowing and lifted a hair;
