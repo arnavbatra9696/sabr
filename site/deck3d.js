@@ -754,7 +754,10 @@ let adapterPop=0;
 
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
-window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
+window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),/* guide: where a named part sits on screen, for the labels drawn over the deck */
+  spot(n){const v=new THREE.Vector3(),o={needle:hs,cue,start:keys.start.g,speed:spG,volume:slCap,arm:armPitch}[n];
+    if(o)return toScreen(o.getWorldPosition(v));if(n==='record'){v.copy(PC);v.y=.4;v.x-=1.55*PS;v.z+=1.1*PS;deck.localToWorld(v);return toScreen(v)}
+    if(n==='spindle'){v.copy(PC);v.y=.4;deck.localToWorld(v);return toScreen(v)}return null},pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,textarea,select,[contenteditable],dialog[open]')){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
 
 /* occlusion pools under every part that stands on the plinth */
