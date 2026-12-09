@@ -755,7 +755,7 @@ let adapterPop=0;
 /* keyboard / other UI presses animate the real switches too */
 Object.defineProperty(window,'D3quietVol',{get:()=>true,configurable:true});
 window.D3={stats:{frames:0,renders:0},redraw:()=>{dirty=true},get views(){return views},pick,keys,S,where:n=>toScreen(keys[n].g.getWorldPosition(new THREE.Vector3())),/* guide: where a named part sits on screen, for the labels drawn over the deck */
-  spot(n){const v=new THREE.Vector3(),o={needle:hs,cue,start:keys.start.g,speed:spG,volume:slCap,arm:armPitch,tempo:keys.tempo.g,as:asG,cw:cwGroup,adapter:ad}[n];
+  flipDemo,spot(n){const v=new THREE.Vector3(),o={needle:hs,cue,start:keys.start.g,speed:spG,volume:slCap,arm:armPitch,tempo:keys.tempo.g,as:asG,cw:cwGroup,adapter:ad}[n];
     if(o)return toScreen(o.getWorldPosition(v));if(n==='record'){v.copy(PC);v.y=.4;v.x-=1.55*PS;v.z+=1.1*PS;deck.localToWorld(v);return toScreen(v)}
     if(n==='spindle'){v.copy(PC);v.y=.4;deck.localToWorld(v);return toScreen(v)}return null},pressVisual(name){const k=keys[name];if(!k)return;k.held=true;k.pressure=.9;setTimeout(()=>{k.held=false},140)}};
 addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&!document.querySelector('#player').hidden&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,textarea,select,[contenteditable],dialog[open]')){const k=keys.start;k.x=.56;k.held=true;setTimeout(()=>k.held=false,120)}},true);
@@ -854,7 +854,7 @@ const origSetIso=window.setIso;window.setIso=v=>{const was=window.camIso;origSet
 window.paintViewBtn?.();
 
 /* ---------- the flip, done properly in 3D ---------- */
-let flipT=-1,flipRes=null,flipDir=1,fk=0;const fkLook=new THREE.Vector3();
+let flipT=-1,flipRes=null,flipHook=null,flipDir=1,fk=0;const fkLook=new THREE.Vector3();
 /* p184: the camera eases back during a flip, but it never moves: it only turns and widens. That is a pure homography of the image,
    so the Cycles plate and the anti-skate strip are warped by the same matrix3d and stay locked to the live record, arm and controls */
 const baseCam=cam.clone(),hv=new THREE.Vector3();let warped=false;
@@ -874,6 +874,11 @@ function warpPlate(){
 /* in the plate the record's shadow is baked where it rests; once it lifts off it casts live onto the deck, and stops again on landing */
 const recCast=on=>recSpin.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=on||!plateOn});
 const origFlip=window.flipRecord;window.flipRecord=(fromSide,toSide)=>new Promise(res=>{drawFace(faceB,toSide);flipT=0;flipRes=res;flipDir=Math.random()<.5?1:-1;recCast(true);snd('grab',PC,.5)});
+/* p190: the tour's flip demo. The record turns over and back, and the side never changes. Before each landing resets the
+   record's rotation, the two faces swap, so the side facing up doesn't snap back */
+const flipOnce=(to,up,down)=>new Promise(res=>{drawFace(faceB,to);flipT=0;flipRes=res;flipDir=Math.random()<.5?1:-1;recCast(true);snd('grab',PC,.5);
+  flipHook=()=>{faceSides=[up,down];drawFace(faceA,up);drawFace(faceB,down)}});
+const flipDemo=async()=>{if(flipT>=0)return;const a=side||0,b=a?0:1;await flipOnce(b,b,a);await new Promise(r=>setTimeout(r,350));await flipOnce(a,a,b)};
 const origSetup=window.setupRecord;window.setupRecord=function(){origSetup.apply(this,arguments);loadCover();drawFaces()};
 /* the zoom transitions land on the projected record */
 const origDeckRect=window.deckRect;window.deckRect=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const c=PC.clone();c.y=.345;
@@ -940,7 +945,7 @@ function frame(now){
     recGroup.rotation.x=flipDir*turn*Math.PI+tilt;recGroup.rotation.z=up*.05*flipDir*Math.sin(t*Math.PI*2);
     if(t>=.3&&!recGroup.userData.turned){recGroup.userData.turned=true;snd('grab',PC,.3)}
     if(t>=.94&&!recGroup.userData.landed){recGroup.userData.landed=true;snd('bottom',PC,1);haptic(18,.7)}
-    if(t>=1){fk=0;flipT=-1;recCast(false);recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;recGroup.userData.turned=false;const r=flipRes;flipRes=null;r?.()}
+    if(t>=1){flipHook?.();flipHook=null;fk=0;flipT=-1;recCast(false);recGroup.rotation.set(0,0,0);recGroup.position.y=.333;recGroup.userData.landed=false;recGroup.userData.turned=false;const r=flipRes;flipRes=null;r?.()}
   }
   // tonearm
   const wob=(1-lift)*sp*.16*Math.sin(recAngle*deg);
