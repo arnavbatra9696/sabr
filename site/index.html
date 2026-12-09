@@ -5032,5 +5032,154 @@ void main(){
   return{_test,setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,pulse,ring,gl:!!G,cv:G&&G.cv};
 })();;
 </script>
+<style>
+/* p190: the guide. For people who have never used a record player: each part of the deck gets a plain-words label on a
+   leader line, and the needle, lift lever and motor say what state they are in right now, so "the tip is orange" is never
+   mistaken for "the needle is down". Opens by itself the first time a record goes on; the Guide button or G brings it back */
+#guide{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease}
+#guide.on{opacity:1}
+#guide[hidden]{display:none}
+#guide svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#guide .gl{fill:none;stroke:rgba(239,232,218,.5);stroke-width:1}
+#guide .gd{fill:var(--accent)}#guide .gr{fill:none;stroke:rgba(239,232,218,.85);stroke-width:1.5}
+#guide .gc{position:absolute;width:232px;box-sizing:border-box;padding:12px 14px 13px;border-radius:12px;background:rgba(24,22,19,.88);
+  border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#efe8da;font:400 13px/1.42 var(--sans);
+  transition:top .3s cubic-bezier(.22,1,.36,1),left .3s cubic-bezier(.22,1,.36,1)}
+#guide .gc h4{margin:0 0 3px;font:600 14px/1.2 var(--sans);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guide .gc p{margin:0;color:rgba(239,232,218,.72)}
+#guide .gc kbd{font:600 11px/1 var(--sans);padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.1);color:#efe8da}
+#guide .gs{font:600 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.1);color:rgba(239,232,218,.85)}
+#guide .gs.live{background:color-mix(in srgb,var(--accent) 85%,transparent);color:#1a1410}
+#guide .gc.main{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+#guide .gHead{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:999px;
+  background:rgba(24,22,19,.88);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#efe8da;font:500 13px var(--sans);white-space:nowrap;pointer-events:auto}
+#guide .gHead button{font:600 13px var(--sans);color:#1a1410;background:#efe8da;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+#guide .gHead button:hover{background:#fff}
+#guide .gHead button:focus-visible{outline:2px solid #efe8da;outline-offset:2px}
+/* the needle tag: shown on its own (guide closed) for someone's first few plays, so a raised needle reads as raised */
+#nTag{position:fixed;z-index:6;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;border-radius:999px;
+  background:rgba(24,22,19,.86);border:1px solid rgba(255,255,255,.14);color:#efe8da;font:500 12px var(--sans);white-space:nowrap;
+  transform:translate(-50%,calc(-100% - 22px));opacity:0;transition:opacity .3s ease}
+#nTag.on{opacity:1}
+#nTag::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid #efe8da;box-sizing:border-box}
+#nTag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:rgba(239,232,218,.5)}
+body.focus.idle #nTag{opacity:0}
+#guideBtn .gq{width:17px;height:17px;flex:none}
+@media(prefers-reduced-motion:reduce){#guide,#guide .gc{transition:none}}
+</style>
+<script>
+/* p190: the guide (see the style block above) */
+(()=>{
+  const G=document.createElement('div');G.id='guide';G.hidden=true;G.setAttribute('role','region');G.setAttribute('aria-label','How the turntable works');
+  G.innerHTML='<svg aria-hidden="true"></svg><div class="gHead"><span>This is your turntable. Here is what each part does.</span><button type="button" id="guideX">Got it</button></div>';
+  document.body.appendChild(G);const svg=G.querySelector('svg'),head=G.querySelector('.gHead');
+  const T=document.createElement('div');T.id='nTag';T.setAttribute('aria-hidden','true');T.textContent='Needle up · not playing';document.body.appendChild(T);
+
+  /* where a part is on screen: the WebGL deck projects it; the flat SVG deck uses the element's own box */
+  const SVGQ={needle:'#stylus',cue:'#cue',start:'#startBtn',speed:'#speedKnob',volume:'#faderCap',arm:'#arm circle',record:'#recBox',spindle:'#recBox'};
+  function spot(n){
+    if(document.body.classList.contains('webgl')&&window.D3?.spot)return D3.spot(n);
+    const el=document.querySelector(SVGQ[n]);if(!el)return null;const r=el.getBoundingClientRect();
+    if(n==='record')return{x:r.left+r.width*.16,y:r.top+r.height*.62};return{x:r.left+r.width/2,y:r.top+r.height/2}}
+  function deckBox(){
+    const b=document.body.classList.contains('webgl')&&window.deckBodyRect?.();
+    if(b)return{l:b.cx-b.w,r:b.cx+b.w,t:b.cy-b.h,b:b.cy+b.h};
+    const r=document.querySelector('#deck').getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,b:r.bottom}}
+
+  /* what the needle is doing right now, in plain words */
+  function needle(){
+    if(pendingFlip)return['Side over','This side has finished. Flip the record over to play the other side.',false];
+    if(needleBusy&&liftTarget===1)return['Moving','The arm is swinging over the record. The needle will lower in a moment.',true];
+    if(liftTarget===0&&lift>.05)return['Lowering','Coming down gently onto the record.',true];
+    if(liftTarget===0)return['Down','Resting in the groove of the record. This is what plays the music.',true];
+    return['Up','Raised off the record, so nothing plays yet. The orange tip is the stylus itself, not a sign that it is playing.',false]}
+  const sp=()=>!!(typeof motor!=='undefined'&&motor);
+  const PARTS=[
+    {k:'record',s:'L',h:'The record',st:()=>sp()?['Spinning',true]:['Still',false],p:'Plays from the outer edge inwards, one side at a time. Side A first, then you flip it to side B.'},
+    {k:'speed',s:'L',h:'Speed',p:'Already set for this record. You can leave it alone.'},
+    {k:'start',s:'L',h:'Start / Stop',st:()=>sp()?['On',true]:['Off',false],p:'Spins the record, or stops it. Lowering the needle starts it for you. Key: <kbd>S</kbd>'},
+    {k:'arm',s:'R',h:'Tonearm',p:'Carries the needle across the record. It moves on its own; you never push it.'},
+    {k:'needle',s:'R',h:'Needle',needle:1},
+    {k:'volume',s:'R',h:'Volume',p:'Drag the slider. Up is louder. Arrow keys <kbd>↑</kbd> <kbd>↓</kbd> work too.'},
+    {k:'cue',s:'R',h:'Lift lever',st:()=>liftTarget===0?['Down',true]:['Up',false],p:'Lowers the needle onto the record, or lifts it off. Click it.'},
+  ];
+  const btnCard={k:'btn',h:'Start here',main:1};
+  const cards={};
+  [...PARTS,btnCard].forEach(c=>{const d=document.createElement('div');d.className='gc'+(c.main?' main':'');d.innerHTML='<h4><span></span><b class="gs" hidden></b></h4><p></p>';
+    d.querySelector('h4 span').textContent=c.h;G.appendChild(d);cards[c.k]=d});
+
+  let on=false,raf=0,lastTxt={};
+  function paintText(){
+    const n=needle();
+    PARTS.forEach(c=>{const d=cards[c.k],b=d.querySelector('.gs');let txt=c.p,st=c.st?.();
+      if(c.needle){st=[n[0],n[2]];txt=n[1]}
+      if(st){b.hidden=false;b.textContent=st[0];b.classList.toggle('live',!!st[1])}else b.hidden=true;
+      if(lastTxt[c.k]!==txt){lastTxt[c.k]=txt;d.querySelector('p').innerHTML=txt}});
+    const playing=liftTarget===0,t=pendingFlip?'Press <b>Flip</b> below, or <kbd>Space</kbd>, to turn the record over.'
+      :playing?'Playing. Press <b>Lift needle</b> or <kbd>Space</kbd> to lift it and pause.'
+      :'Press <b>Drop needle</b> or <kbd>Space</kbd>. The arm swings over and the needle lowers onto the record.';
+    if(lastTxt.btn!==t){lastTxt.btn=t;cards.btn.querySelector('p').innerHTML=t}}
+
+  /* lay the cards out in two columns beside the deck, in the same top-to-bottom order as their parts, with leader lines */
+  function layout(){
+    const W=innerWidth,H=innerHeight,D=deckBox(),cw=232,gap=40,top=Math.max(110,D.t-10),bot=Math.min(H-120,D.b+40);
+    const hb=head.getBoundingClientRect();head.style.top=Math.max(96,D.t-hb.height-26)+'px';
+    let lines='';
+    ['L','R'].forEach(s=>{
+      const list=PARTS.filter(c=>c.s===s).map(c=>({c,p:spot(c.k)})).filter(o=>o.p).sort((a,b)=>a.p.y-b.p.y);
+      const x=s==='L'?Math.max(16,D.l-gap-cw):Math.min(W-cw-16,D.r+gap);
+      let y=top;const hs=list.map(o=>cards[o.c.k].offsetHeight);
+      const total=hs.reduce((a,b)=>a+b,0),space=Math.max(12,Math.min(28,(bot-top-total)/Math.max(1,list.length-1)));
+      /* aim each card at its part's height, but keep them in order and apart */
+      const ys=[];list.forEach((o,i)=>{const want=o.p.y-hs[i]/2;y=Math.max(y,want);ys.push(y);y+=hs[i]+space});
+      const over=y-space-bot;if(over>0){for(let i=ys.length-1,lim=bot;i>=0;i--){ys[i]=Math.min(ys[i],lim-hs[i]);lim=ys[i]-space}}
+      list.forEach((o,i)=>{const d=cards[o.c.k];d.hidden=false;d.style.left=x+'px';d.style.top=ys[i]+'px';
+        const ax=s==='L'?x+cw:x,ay=Math.min(Math.max(o.p.y,ys[i]+16),ys[i]+hs[i]-16),mx=s==='L'?ax+14:ax-14;
+        lines+=`<path class="gl" d="M${ax} ${ay}H${mx}L${o.p.x} ${o.p.y}"/><circle class="gr" cx="${o.p.x}" cy="${o.p.y}" r="7"/><circle class="gd" cx="${o.p.x}" cy="${o.p.y}" r="2.5"/>`});
+      PARTS.filter(c=>c.s===s&&!list.some(o=>o.c===c)).forEach(c=>cards[c.k].hidden=true);
+    });
+    /* the main button: a card just above it, pointing down at it */
+    const nb=document.querySelector('#needleBtn'),r=nb&&nb.getBoundingClientRect();
+    if(r&&r.width){const d=cards.btn,h=d.offsetHeight,x=Math.min(W-248,Math.max(16,r.left+r.width/2-116)),y=r.top-h-30;d.hidden=false;d.style.left=x+'px';d.style.top=y+'px';
+      lines+=`<path class="gl" d="M${r.left+r.width/2} ${y+h}V${r.top-6}"/><rect class="gr" x="${r.left-5}" y="${r.top-5}" width="${r.width+10}" height="${r.height+10}" rx="${(r.height+10)/2}"/>`}
+    else cards.btn.hidden=true;
+    svg.innerHTML=lines}
+
+  function loop(){if(!on)return;paintText();layout();raf=requestAnimationFrame(loop)}
+  function open(v){
+    v=!!v&&mounted&&!docked&&!document.querySelector('#player').hidden;if(v===on)return;on=v;
+    const b=document.querySelector('#guideBtn');b&&b.setAttribute('aria-pressed',on);
+    if(on){G.hidden=false;lastTxt={};paintText();layout();requestAnimationFrame(()=>G.classList.add('on'));loop();document.body.classList.remove('idle')}
+    else{cancelAnimationFrame(raf);G.classList.remove('on');setTimeout(()=>{if(!on)G.hidden=true},360);ls.set('ftb:guide','1')}}
+  window.guideOpen=open;
+  document.querySelector('#guideX').onclick=e=>{e.stopPropagation();open(false)};
+
+  /* the Guide button sits with Lyrics and Settings */
+  {const b=document.createElement('button');b.type='button';b.id='guideBtn';b.className='pSetBtn';b.title='How the turntable works (G)';b.setAttribute('aria-pressed','false');
+   b.innerHTML='<svg class="gq" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.9 8a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.5v.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.4" r=".95" fill="currentColor"/></svg><span class="cl">Guide</span>';
+   b.onclick=e=>{e.stopPropagation();open(!on)};const R=document.querySelector('#pTopR');R&&R.insertBefore(b,R.firstChild)}
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target.matches?.('textarea,input,select,[contenteditable]'))return;
+    if(on&&e.key==='Escape'){e.preventDefault();e.stopPropagation();open(false);return}
+    if((e.key==='g'||e.key==='G'||e.key==='?')&&mounted&&!docked&&!document.querySelector('#player').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();open(!on)}},true);
+  addEventListener('resize',()=>{if(on)layout()});
+
+  /* first time a record goes on: open by itself once the deck has settled. After that it only opens when asked */
+  let seen=!!ls.get('ftb:guide');
+  /* the needle tag, and closing the guide when the player goes away */
+  const drops=()=>+(ls.get('ftb:drops')||0);let wasDown=false;
+  setInterval(()=>{
+    const vis=mounted&&!docked&&!document.querySelector('#player').hidden;
+    if(on&&!vis)open(false);
+    if(vis&&!seen&&!on&&!needleBusy&&liftTarget!==0){seen=true;setTimeout(()=>{if(!ls.get('ftb:guide'))open(true)},1600)}
+    const down=liftTarget===0&&!needleBusy;if(down&&!wasDown&&vis)ls.set('ftb:drops',String(drops()+1));wasDown=down;
+    const show=vis&&!on&&!pendingFlip&&liftTarget===1&&!needleBusy&&drops()<3&&!document.body.classList.contains('tlOpen');
+    if(show){const p=spot('needle');if(p){T.style.left=p.x+'px';T.style.top=p.y+'px'}}
+    T.classList.toggle('on',show);
+  },200);
+})();
+</script>
 </body>
 </html>
