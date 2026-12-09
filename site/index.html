@@ -3360,7 +3360,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function paint(){
-  if(!view3d){paintSvg()}
+  /* the CSS deck shows until the 3D one has faded in (and for good without WebGL), so it keeps turning until then */
+  if(!view3d||!document.body.classList.contains('webgl')){paintSvg()}
   paintText();
 }
 function paintSvg(){
