@@ -15,7 +15,7 @@ if(wrap&&gl&&localStorage.getItem('ftb:deck')!=='svg')Promise.race([Promise.all(
 
 function init(){
 /* ---------- renderer, scene, camera ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:location.search.includes('cap=1')});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,1)*1.75)); /* p175: a frame costs ~1.5 ms, so there is room to supersample a little more */ // a little supersampling keeps the thin bevel highlight from breaking into dashes
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05; /* p121: AgX kept; less exposure and ambient, more key = more contrast, less wash */ /* AgX: softer highlight roll-off, deeper blacks than ACES */
@@ -253,12 +253,8 @@ const PC=W(400,400);
 const platter=new THREE.Group();platter.position.copy(PC);platter.scale.set(PS,1,PS);deck.add(platter);
 const prof=[[0,.02],[3.50,.02],[3.555,.06],[3.555,.08],[3.352,.283],[3.34,.30],[3.33,.30],[0,.30]].map(([r,y])=>new THREE.Vector2(r,y));
 const platBody=mesh(new THREE.LatheGeometry(prof,512),M.alu);platter.add(platBody);
-/* rim options under review: ?rim=brushed (machined aluminium, dark dots) or ?rim=dark (dark band, white dots) */
-const RIM=new URLSearchParams(location.search).get('rim')||'plain';
-const dots=canvasTex(4096,64,(x,w,h)=>{const dark=RIM==='dark';x.fillStyle=dark?'#1d1c1a':'#d9d6cf';x.fillRect(0,0,w,h);
-  if(RIM==='brushed'){let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;   /* fine streaks along the band, the way a lathe cuts it */
-    for(let i=0;i<3200;i++){const v=rnd();x.fillStyle=v<.5?'rgba(255,255,255,'+(.08+v*.2)+')':'rgba(70,66,60,'+(.06+(v-.5)*.2)+')';x.fillRect(rnd()*w,rnd()*h,40+rnd()*900,1+(rnd()<.2))}}
-  x.fillStyle=dark?'#ece9e2':'#24221e';
+/* the strobe band: dark, with white dots (the dots catch the strobe lamp's red light). It turns with the platter, drawn live over the plate */
+const dots=canvasTex(4096,64,(x,w,h)=>{x.fillStyle='#1d1c1a';x.fillRect(0,0,w,h);x.fillStyle='#ece9e2';
   [[8,150],[26,156],[44,162]].forEach(([y,n])=>{for(let i=0;i<n;i++){const px=(i+.5)*w/n;x.fillRect(px-4,y,8,8)}});});
 {const x=dots.userData.canvas.getContext('2d'),h=dots.userData.canvas.height,g=x.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fillRect(0,0,dots.userData.canvas.width,h);dots.needsUpdate=true}
@@ -270,8 +266,7 @@ const strobeG={value:7},strobeR={value:.45};
 function strobeLit(m,k=1){m.onBeforeCompile=sh=>{sh.uniforms.uStrobe=strobeU;sh.uniforms.uLamp=lampW;sh.uniforms.uSG=strobeG;sh.uniforms.uSR=strobeR;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSW;uniform float uStrobe,uSG,uSR;uniform vec3 uLamp;').replace('#include <opaque_fragment>','#include <opaque_fragment>\n{float d=distance(vSW.xz,uLamp.xz);float f=exp(-d*d/uSR)*uStrobe*uSG;float lum=dot(diffuseColor.rgb,vec3(.3333));gl_FragColor.rgb+=vec3(1.,.07,.015)*f*smoothstep(.12,.55,lum)*'+k.toFixed(2)+';}')};m.customProgramCacheKey=()=>'strobe'+k;return m}
-const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial(RIM==='dark'?{map:dots,metalness:.35,roughness:.5,bumpMap:dots,bumpScale:-1.2,envMapIntensity:.6}
-  :RIM==='brushed'?{map:dots,metalness:1,roughness:.38,anisotropy:.95,anisotropyRotation:0,bumpMap:dots,bumpScale:1.2,envMapIntensity:.8}:{map:dots,metalness:1,roughness:.45,anisotropy:.6,bumpMap:dots,bumpScale:1.2,envMapIntensity:.5})));rim.position.y=.18;platter.add(rim);
+const rim=mesh(new THREE.CylinderGeometry(3.368,3.568,.2,256,1,true),strobeLit(new THREE.MeshPhysicalMaterial({map:dots,metalness:.35,roughness:.5,bumpMap:dots,bumpScale:-1.2,envMapIntensity:.6})));rim.position.y=.18;platter.add(rim);
 /* the angled chamfer on the platter's top edge: a narrow flat polished cone at 45 degrees from the mat to the top of
    the strobe band, which continues the same slope; a single profile segment keeps its normals exact, so it reads as one crisp facet catching the softbox */
 const chamferGeo=new THREE.LatheGeometry([[3.315,.335],[3.373,.277]].map(([r,y])=>new THREE.Vector2(r,y)),512);
@@ -590,7 +585,8 @@ for(const z of [-.112,-.081,-.05,.05,.081,.112]){const r=mesh(new RoundedBoxGeom
 const slIdx=mesh(new RoundedBoxGeometry(.4,.008,.014,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.024;slCap.add(slIdx);
 {const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
 /* p185: a flat black escutcheon round the cut, like the keys' frames, so the slot reads as a fitted part rather than a hole */
-tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
+const slFrame=(()=>{const L=FH/100+.26,f=mesh(slab(.38,L+.11,.185,.016,.005,3,[.274,L+.004,.136]),M.bezel);f.position.set(slTop.x,-.004,(slTop.z+slBot.z)/2);deck.add(f);return f})();
+tag(slCap,'slider');tag(slot,'slider');tag(slFrame,'slider');shadowy(slCap);shadowy(slFrame);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
 /* ---------- finish: black (default) or white ----------
@@ -610,7 +606,7 @@ M.armDark=new THREE.MeshPhysicalMaterial({color:0x121212,metalness:.05,roughness
 M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.05,roughness:.45,clearcoat:.2,clearcoatRoughness:.35});
 const asSide=asParts.k.material[1],asTop=asParts.tm;
 /* swap rules per group: [from material, to material] while white */
-const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
+const SWAPS=[[[slFrame],[[M.bezel,M.plinth]]],[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
 /* p183: set by the plate code: leaves plate mode (every mesh back on its own material) before a finish swaps them */
 let preFinish=()=>{};
 function swapMats(groups,pairs,white){groups.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;
@@ -829,8 +825,7 @@ function syncCtl(){const k=plateKey,m=ctlMeta?.views?.[k];
         c.el.style.backgroundPosition=(m.AW>r.w?i*r.w/(m.AW-r.w)*100:0)+'% '+(m.AH>r.h?r.ry/(m.AH-r.h)*100:0)+'%';shown=true}}
     if(c.el)c.el.classList.toggle('on',plateOn&&!!(m&&m.ctl[c.k]&&atlasReady===m.atlas));          /* the strip stays under a live knob, so its edges never pop */
     if(shown!==!!c.shown){c.shown=shown;c.meshes?.forEach(o=>o.material=shown?depthOnly:o.userData.mat);dirty=true}}}
-const NOPLATE=new URLSearchParams(location.search).get('plate')==='0';   /* preview only: the live deck without the Cycles picture */
-function syncPlate(){if(NOPLATE)return;const k=rig()+'_'+finish;
+function syncPlate(){const k=rig()+'_'+finish;
   if(k!==plateKey){plateKey=k;setPlate(false);getPlate(k).then(i=>{if(i&&plateKey===k){plateEl.src=i.src;dirty=true}})}
   const want=camT>=1&&plateEl.complete&&plateEl.naturalWidth>0&&plateEl.src.endsWith(plateURL(k));
   if(want!==plateOn)setPlate(want);
