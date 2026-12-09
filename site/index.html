@@ -4434,8 +4434,13 @@ window.__covers=(()=>{
   return {list,load};
 })();
 /* mounted twice: the hero and the onboarding screen; each draws only while it is on screen */
+/* stress-test fix: the shader used to compile at parse time, twice, and blocked first paint for ~700 ms.
+   Each canvas now sets up the first time it is on screen, and compiles in parallel where the browser allows */
 ['heroCv','gateCv'].forEach(id=>{
 const cv=document.getElementById(id);if(!cv)return;
+const io0=new IntersectionObserver(e=>{if(!e[0].isIntersecting||getComputedStyle(cv).visibility==='hidden')return;io0.disconnect();(window.requestIdleCallback||setTimeout)(()=>heroSetup(cv),{timeout:200})});io0.observe(cv);
+});
+async function heroSetup(cv){
 const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl){cv.remove();return}
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;
@@ -4500,9 +4505,14 @@ void main(){
   }
   gl_FragColor=vec4(col,A)+out4*(1.-A);
 }`;
-const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
-const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs){cv.remove();return}
-const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);gl.useProgram(pr);
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);
+const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
+/* KHR_parallel_shader_compile: wait for the driver off the main thread instead of stalling on the status query */
+const pc=gl.getExtension('KHR_parallel_shader_compile');
+if(pc)await new Promise(r=>{const t=()=>gl.getProgramParameter(pr,pc.COMPLETION_STATUS_KHR)?r():setTimeout(t,16);t()});
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn(gl.getShaderInfoLog(fs)||gl.getProgramInfoLog(pr));cv.remove();return}
+gl.useProgram(pr);
 const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
 const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uM=gl.getUniformLocation(pr,'M'),uB=gl.getUniformLocation(pr,'BG');
@@ -4544,7 +4554,8 @@ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)kick()}).observe(cv)
 document.addEventListener('visibilitychange',kick);
 new ResizeObserver(()=>{if(vis){size();draw(performance.now())}}).observe(cv);
 addEventListener('pointermove',e=>{if(!vis)return;tx=e.clientX/innerWidth*2-1;ty=-(e.clientY/innerHeight*2-1)},{passive:true});
-});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();vis=false;cancelAnimationFrame(raf);raf=0});
+}
 document.getElementById('heroGo').onclick=()=>{if(scrollLocked())return toast('Hang on, still pulling sleeves.',1800);const c=document.getElementById('crates');scrollTo({top:c.getBoundingClientRect().top+scrollY-24,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 
 /* ---------- p160: the glow, rebuilt ----------
@@ -4617,7 +4628,8 @@ const orb=(()=>{
      same strike late and at their own pace (core 0 ms, smoke ~0.35 s, dust ~0.9 s); arcs are the dust riding the smoke's
      curls, not straight lines; squash and stretch is the swell; secondary action is the dust and the fringes.
      Reduced motion: the smoke stops, the dust stands still, no swell or fringes; the coloured light stays */
-  const G=(()=>{try{
+  /* stress-test fix: built when the player first opens, and compiled in parallel, not at page parse (it blocked first paint) */
+  let G=null,Gq=0;const Gbuild=async()=>{try{
     const cv=document.createElement('canvas');cv.className='og';
     const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
     const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -4674,9 +4686,11 @@ void main(){
   o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.5/255.);
   o=max(o,0.);gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));
 }`;
-    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
+    const sv=sh(gl.VERTEX_SHADER,vs),sf=sh(gl.FRAGMENT_SHADER,fs),pr=gl.createProgram();gl.attachShader(pr,sv);gl.attachShader(pr,sf);gl.linkProgram(pr);
+    const pc=gl.getExtension('KHR_parallel_shader_compile');
+    if(pc)await new Promise(r=>{const t=()=>gl.getProgramParameter(pr,pc.COMPLETION_STATUS_KHR)?r():setTimeout(t,32);t()});
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(sf)||gl.getProgramInfoLog(pr));gl.useProgram(pr);
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
     const U={};['R','T','K','E','RA','RG','MODE','GAIN','NO','O','OC','OE','ST','SF','PE','CA'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
@@ -4700,10 +4714,12 @@ void main(){
       gl.uniform1f(U.NO,n);shades(mode,n,OCa);gl.uniform3fv(U.OC,OCa);gl.uniform3fv(U.O,O);gl.uniform2fv(U.OE,OEa);
       gl.drawArrays(gl.TRIANGLES,0,3)},
       lost:()=>gl.isContextLost(),cv};
-  }catch(e){console.warn('glow gl',e);return null}})();
+  }catch(e){console.warn('glow gl',e);return null}};
+  const Gwant=()=>{if(Gq)return;Gq=1;Gbuild().then(g=>{G=g})};
 
   let wasPlay=false,offered='',dkT=0;const FIT=3.82;   /* box size over record radius, matched to the flat view */
   function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastF)/1000);lastF=now;
+    if(!Gq&&!$('#player').hidden)Gwant();
     if(document.hidden||$('#player').hidden||!document.body.classList.contains('focus')||mode==='off')return;
     if((album?.cover||'')!==src)setCover(album?.cover||'');
     if(now-accT>300){accT=now;readAccent()}

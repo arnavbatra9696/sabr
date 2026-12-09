@@ -2,6 +2,33 @@
 
 2026-12-09 · local preview (127.0.0.1:8765) plus read-only GETs against the live site · screenshots in `stress-test/`
 
+## Second pass: re-test and fixes (not deployed)
+
+Restore points: `stages/01_build/snapshots/{index,deck3d,vercel,server}.pre-stress-fixes.*`
+
+**New finding from the re-test (with the pane visible, so paint timings were real):** the onboarding page took **732 ms to become interactive and 1036 ms to first paint on localhost**, although the HTML arrived in 11 ms. Two WebGL shaders compiled synchronously at parse time: the hero record (built twice, once for a `gateCv` that is permanently `visibility:hidden`) and the player glow (16 orbs plus fbm smoke). Their compile checks forced the GPU driver to finish on the main thread.
+
+| Finding | Fix | Verified |
+|---|---|---|
+| Shaders blocked first paint | The hero record builds only when its canvas is on screen and visible; the glow builds when the player first opens. Both compile through `KHR_parallel_shader_compile`. | Interactive went from **732 to about 100-130 ms**. The hero still draws on the home view. |
+| 1. Any brief error on startup logged the user out | `transient()` separates network failures, 5xx, 429 and timeouts from real auth failures. On a transient error the login is kept, a message says so, and the page retries at 5, 10, 20 and 30 s, or as soon as the browser comes back online. | Message renders (`offline-retry.jpg`) and the retry reload fired. Classifier checked against 7 error types. |
+| 2. Player didn't notice when playback dropped | Added `not_ready` (message, then reconnect when back online), `playback_error` and `autoplay_failed` listeners. | *(code)* Needs a real session to trigger. |
+| 3. Blank deck after a GPU reset | The deck falls back to the SVG deck on `webglcontextlost` and returns to 3D on restore. The hero stops cleanly. | *(code)* |
+| 4. Space and arrows taken over in the player | A focused button reached by keyboard keeps Space and Enter. Sliders and menus keep their arrows. A mouse click leaves no visible focus, so Space still drops the needle. The deck's S key now ignores text fields, open dialogs and Ctrl/Cmd/Alt. | *(code)* |
+| 5. No screen-reader volume or start/stop | Added `#volA` (`role=slider`; arrows, Page Up/Down, Home/End; announced as a percentage) and `#startA`. Both are hidden until reached by keyboard, then show as a chip in the needle bar. | Two arrow presses went 60% → 70% and the value was saved (`volume-slider-focus.jpg`). |
+| 9-10. No fetch timeouts; 429 handled in only two places | Spotify calls time out at 15 s. lrclib, open-meteo and geojs time out at 6 s. `api()` waits out a 429 up to twice, honouring `Retry-After` capped at 8 s. | *(code)*, syntax-checked |
+| 11-12. "Your three" parsing and no length cap | The parser splits at a dash first, then a single comma, then the last " by " or " - ". Anything else stays whole, and Spotify search handles it. A typed `\|` becomes `/`. Input capped at 120 characters. | "Stand by Me, Ben E. King", "IGOR, Tyler, the Creator", "AC\|DC" and 6 more parsed correctly |
+| 13. Sleeve note had no label | Added `aria-label` and `maxlength=280`. | yes |
+| Corrupted `ftb:picks` | `picks()` only accepts an array of strings. | `"abc"` now gives `[]` |
+| 7. No cache headers on deck assets | `vercel.json`: env, plates, tex and bake now get 1 day plus 30 days stale-while-revalidate, like img. Added `nosniff` and `Referrer-Policy` site-wide. *Correction to pass 1:* repeat visits were revalidating with 304s, not re-downloading 2.4 MB. The saving is round trips. | JSON valid; takes effect on next deploy |
+| Local `server.js` | Real content types. Blocks dotfiles (`.env.local` was readable on localhost). A malformed URL such as `/%E0%A4%A` used to throw and **crash the server**; it now returns 400. | Tested on a spare port (the running server belongs to another session) |
+
+**Not changed, on purpose:**
+- **6. The 1.2 MB HDRI.** A smaller one changes how the deck's reflections look, and that needs your eye on the 3D deck.
+- **Plate preload.** Another session was editing `deck3d.js`'s plate code while I worked, so I left it alone to avoid overwriting its changes.
+- **14. geojs IP lookup.** Asking consent or adding it to the "analog can" list is a copy and product decision.
+- **8. Splitting index.html.** Too large for one pass. Removing the shader stall was most of the win anyway.
+
 ## What was and wasn't covered
 
 - **Tested live in the browser:** the onboarding gate (all 4 steps), the "Your three" input, every boot error path (`?error`, a bogus `?code`, an expired or broken saved session, corrupted localStorage), and 200 random rapid clicks through the gate.
