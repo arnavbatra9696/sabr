@@ -487,6 +487,7 @@ const brushed=canvasTex(1024,1024,(x,w,h)=>{x.fillStyle='#7a7a7a';x.fillRect(0,0
 M.hsPlate.roughnessMap=scanTex('assets/tex/brush_r.webp',2.5);M.hsPlate.roughness=.62;
 M.cap=new THREE.MeshPhysicalMaterial({color:0xd3cfc6,metalness:.85,roughness:.9,roughnessMap:brushed,bumpMap:brushed,bumpScale:.06,anisotropy:.45,clearcoat:.25,clearcoatRoughness:.28});
 M.bezel=new THREE.MeshPhysicalMaterial({color:0x1b1a19,metalness:.05,roughness:.48,clearcoat:.25,clearcoatRoughness:.35});
+M.capSide=new THREE.MeshPhysicalMaterial({color:0xd3cfc6,metalness:.9,roughness:.3,anisotropy:.3,clearcoat:.3,clearcoatRoughness:.2}); /* the cap's sides: polished, so the face reads as its own part */
 /* p183: rounded-rectangle outline, centred */
 function rrPath(P,w,d,r){const x=w/2,z=d/2;P.moveTo(-x+r,-z);P.lineTo(x-r,-z);P.absarc(x-r,-z+r,r,-Math.PI/2,0);P.lineTo(x,z-r);P.absarc(x-r,z-r,r,0,Math.PI/2);P.lineTo(-x+r,z);P.absarc(-x+r,z-r,r,Math.PI/2,Math.PI);P.lineTo(-x,-z+r);P.absarc(-x+r,-z+r,r,Math.PI,Math.PI*1.5);return P}
 /* outline points with repeats removed: where an arc starts on the point a line just reached (and at the close) the bevel otherwise spikes */
@@ -496,13 +497,17 @@ function slab(w,d,r,h,b,seg,hole){r=Math.max(r,b+.008);if(hole)hole[2]=Math.max(
 function key3(name,x,y,w,d,label,fs){
   const g=new THREE.Group();g.position.copy(W(x,y));deck.add(g);
   const m=Math.min(w,d);
-  g.add(mesh(slab(w+.15,d+.15,m*.14+.05,.05,.014,4,[w+.035,d+.035,m*.1+.02]),M.bezel).translateY(-.012));   /* the surround, standing just proud of the plinth */
-  g.add(mesh(new RoundedBoxGeometry(w+.05,.02,d+.05,2,.008),M.well).translateY(.0));                     /* the dark gap round the cap */
+  /* p185: after the product photos. A flat black frame, barely proud of the plinth with a crisp chamfer, round a dark well;
+     the cap has small-radius corners, polished sides, and a separate top panel set a hair inside its edge, so a fine line
+     of light runs round the face. The legend is printed on that panel */
+  g.add(mesh(slab(w+.11,d+.11,m*.08+.04,.022,.006,3,[w+.026,d+.026,m*.05+.016]),M.bezel).translateY(-.004));
+  g.add(mesh(new RoundedBoxGeometry(w+.03,.02,d+.03,2,.006),M.well).translateY(-.012));                    /* the well floor in the gap */
   const cap=new THREE.Group();g.add(cap);
-  const cb=Math.min(.022,m*.08),body=mesh(slab(w,d,Math.max(m*.1,cb+.012),.12,cb,2),M.cap);body.position.y=.02;cap.add(body);                      /* top at .14, a two-step chamfer that catches the light */
+  const body=mesh(slab(w,d,m*.06+.012,.112,.009,3),M.capSide);body.position.y=.02;cap.add(body);          /* .02 to .132 */
+  const pi=Math.min(.03,m*.09),panel=mesh(slab(w-pi,d-pi,m*.045+.01,.012,.003,2),M.cap);panel.position.y=.129;cap.add(panel); /* top at .141 */
   if(label){const tw=1024,th=Math.round(1024*d/w);
     const top=mesh(new THREE.PlaneGeometry(w*.8,d*.8),new THREE.MeshStandardMaterial({map:inkTex(label,tw,th,fs*4*.86/.8),transparent:true,roughness:.6,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}));
-    top.rotation.x=-Math.PI/2;top.position.y=.1405;top.name='ink';cap.add(top)}
+    top.rotation.x=-Math.PI/2;top.position.y=.1415;top.name='ink';cap.add(top)}
   tag(g,name);shadowy(g);g.traverse(m=>{if(m.name==='ink')m.castShadow=false});return {g,cap};
 }
 const keys={
@@ -528,11 +533,25 @@ const turned=canvasTex(1024,1024,(x,w,h)=>{x.fillStyle='#8a8781';x.fillRect(0,0,
 function knobTop(g,r,y,col){const m=new THREE.MeshPhysicalMaterial({color:col,metalness:.85,roughness:.38,roughnessMap:turned,bumpMap:turned,bumpScale:.4,anisotropy:.6,anisotropyRotation:0,clearcoat:.2,clearcoatRoughness:.3});
   const top=mesh(new THREE.CircleGeometry(r*.9,64),m);top.rotation.x=-Math.PI/2;top.position.y=y+.001;g.add(top);
   const ring=mesh(new THREE.TorusGeometry(r*.93,.012,12,96),new THREE.MeshPhysicalMaterial({color:0xd8d4cc,metalness:1,roughness:.22}));ring.rotation.x=Math.PI/2;ring.position.y=y-.004;g.add(ring);return top}
+/* p185: knobs after the product photos. A thin flange at the foot, a fine knurled wall, a chamfered shoulder and a turned top
+   dished a touch toward the middle; the index is an inlaid line running from the shoulder in, not a bar stuck on top.
+   Spans y .01 (flange foot) to h+.03 (shoulder). Returns the parts so the finish can recolour them */
+function knob2(g,r,h,n,wall,knurl,topCol,idxCol){
+  const flange=mesh(bevCyl(r+.022,r+.03,.02,96,.006),wall);flange.position.y=.02;g.add(flange);
+  const k=mesh(knurlGeo(r,h,n,.007,.005),[wall,knurl]);k.position.y=.03+h/2;g.add(k);
+  const y=.03+h,tm=new THREE.MeshPhysicalMaterial({color:topCol,metalness:.85,roughness:.36,roughnessMap:turned,bumpMap:turned,bumpScale:.35,anisotropy:.6,clearcoat:.2,clearcoatRoughness:.3});
+  /* the shoulder: a lathe ring from the knurl's edge up a 45° chamfer to the face (lathe UVs run along the profile) */
+  const sm=new THREE.MeshPhysicalMaterial({color:topCol,metalness:.9,roughness:.26,anisotropy:.6,clearcoat:.2,clearcoatRoughness:.25});
+  const prof=[[r-.004,-.002],[r-.005,.004],[r-.02,.017],[r-.024,.019],[r-.03,.019]].map(([a,b])=>new THREE.Vector2(a,b));
+  const sh=mesh(new THREE.LatheGeometry(prof,96),sm);sh.position.y=y;g.add(sh);
+  const top=mesh(new THREE.CircleGeometry(r-.029,96),tm);top.rotation.x=-Math.PI/2;top.position.y=y+.019;g.add(top);
+  const im=new THREE.MeshStandardMaterial({color:idxCol,roughness:.55}),len=r*.6;
+  const idx=mesh(new RoundedBoxGeometry(.018,.005,len,2,.0024),im);idx.position.set(0,y+.0195,-(r-.04-len/2));g.add(idx);
+  return {flange,k,top,tm,sm,idx,im}}
 const spP=W(64,620);const spG=new THREE.Group();spG.position.copy(spP);deck.add(spG);
-spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));spG.add(mesh(bevCyl(.255,.262,.03,64),M.bezel).translateY(.015)); /* p183: collar */
+spG.add(mesh(new THREE.CylinderGeometry(.3,.3,.02,48),M.well));spG.add(mesh(bevCyl(.262,.268,.022,64),M.bezel).translateY(.011)); /* p183: collar */
 const spKnob=new THREE.Group();spG.add(spKnob);
-{spKnob.add(mesh(knurlGeo(.228,.15,36,.024,.01),[M.satin,new THREE.MeshPhysicalMaterial({color:0x3a3835,metalness:.85,roughness:.32,anisotropy:.3})]).translateY(.085));knobTop(spKnob,.22,.161,0x2a2826)}
-const spIdx=mesh(new RoundedBoxGeometry(.024,.01,.11,2,.004),new THREE.MeshStandardMaterial({color:0xf3f0e8}));spIdx.position.set(0,.166,-.14);spKnob.add(spIdx);
+const spParts=knob2(spKnob,.226,.118,72,M.satin,new THREE.MeshPhysicalMaterial({color:0x34322f,metalness:.85,roughness:.34,anisotropy:.3}),0x2a2826,0xf3f0e8);
 tag(spG,'speed');shadowy(spG);
 // strobe illuminator: a red lamp that lights the rim dots
 const lampP=W(118,650);const lamp=new THREE.Group();lamp.position.copy(lampP);deck.add(lamp);
@@ -546,12 +565,9 @@ const spill=(()=>{const t=canvasTex(128,128,(x,w,h)=>{const g=x.createRadialGrad
 lamp.getWorldPosition(lampW.value);
 // anti-skate dial
 const asP=W(944+RX,224);const asG=new THREE.Group();asG.position.copy(asP);deck.add(asG);
-asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));asG.add(mesh(bevCyl(.245,.252,.03,64),M.bezel).translateY(.015)); /* p183: collar */
+asG.add(mesh(new THREE.CylinderGeometry(.29,.29,.02,48),M.well));asG.add(mesh(bevCyl(.252,.258,.022,64),M.bezel).translateY(.011)); /* p183: collar */
 const asKnob=new THREE.Group();asG.add(asKnob);
-function asTexOf(){return canvasTex(512,32,(x,w,h)=>{x.fillStyle='#2a2826';x.fillRect(0,0,w,h);x.fillStyle='#0c0c0c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)})}
-const asTex=canvasTex(512,32,(x,w,h)=>{x.fillStyle='#bdb9b0';x.fillRect(0,0,w,h);x.fillStyle='#55524c';for(let i=0;i<w;i+=10)x.fillRect(i,0,4,h)});
-asKnob.add(mesh(knurlGeo(.218,.13,52,.012),[M.alu,new THREE.MeshPhysicalMaterial({color:0xbdb9b0,metalness:.9,roughness:.36,anisotropy:.3})]).translateY(.075));knobTop(asKnob,.21,.141,0xcfcbc3);
-const asIdx=mesh(new RoundedBoxGeometry(.024,.01,.12,2,.004),new THREE.MeshStandardMaterial({color:0x1a1918,roughness:.6}));asIdx.position.set(0,.146,-.13);asKnob.add(asIdx);
+const asParts=knob2(asKnob,.214,.098,96,M.alu,new THREE.MeshPhysicalMaterial({color:0xbdb9b0,metalness:.9,roughness:.36,anisotropy:.3}),0xcfcbc3,0x1a1918);
 tag(asG,'as');shadowy(asG);
 // slider (volume) with ridged cap
 const slTop=W(948+RX,FY-FH),slBot=W(948+RX,FY);
@@ -562,10 +578,14 @@ const dish=z=>.12-.022*(1-(z/.15)**2);
 {const sh=new THREE.Shape();sh.moveTo(-.15,.02);sh.lineTo(.15,.02);for(let i=0;i<=24;i++){const z=.15-i/24*.3;sh.lineTo(z,dish(z))}sh.lineTo(-.15,.02);
  const g=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:true,bevelThickness:.03,bevelSize:.02,bevelSegments:5,curveSegments:8});g.rotateY(-Math.PI/2);g.translate(.2,0,0);smoothN(g);
  slCap.add(mesh(g,M.satin))}
-for(let i=-2;i<=2;i++){if(!i)continue;const z=i*.06,r=mesh(new RoundedBoxGeometry(.38,.014,.022,2,.006),M.black);r.position.set(0,dish(z)+.026,z);r.rotation.x=-Math.atan(.044*z/.0225);slCap.add(r)}
-const slIdx=mesh(new RoundedBoxGeometry(.44,.008,.022,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.022;slCap.add(slIdx);
+/* p185: finer grip ridges following the dish, and the index line set into a dark channel across the middle */
+for(const z of [-.112,-.081,-.05,.05,.081,.112]){const r=mesh(new RoundedBoxGeometry(.37,.01,.014,2,.0045),M.black);r.position.set(0,dish(z)+.0255,z);r.rotation.x=-Math.atan(.044*z/.0225);slCap.add(r)}
+{const ch=mesh(new RoundedBoxGeometry(.41,.012,.04,2,.005),M.well);ch.position.y=dish(0)+.021;slCap.add(ch)}
+const slIdx=mesh(new RoundedBoxGeometry(.4,.008,.014,2,.003),new THREE.MeshStandardMaterial({color:0xefece4,roughness:.5}));slIdx.position.y=dish(0)+.024;slCap.add(slIdx);
 {const stem=mesh(new RoundedBoxGeometry(.05,.16,.09,2,.01),M.black);stem.position.y=-.05;slCap.add(stem)}
-tag(slCap,'slider');tag(slot,'slider');shadowy(slCap);
+/* p185: a flat black escutcheon round the cut, like the keys' frames, so the slot reads as a fitted part rather than a hole */
+const slFrame=(()=>{const L=FH/100+.26,f=mesh(slab(.38,L+.11,.185,.016,.005,3,[.274,L+.004,.136]),M.bezel);f.position.set(slTop.x,-.004,(slTop.z+slBot.z)/2);deck.add(f);return f})();
+tag(slCap,'slider');tag(slot,'slider');tag(slFrame,'slider');shadowy(slCap);shadowy(slFrame);
 shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plinth.receiveShadow=true;
 
 /* ---------- finish: black (default) or white ----------
@@ -583,7 +603,7 @@ const FIN={
 /* the dark parts the white finish uses in place of bright metal */
 M.armDark=new THREE.MeshPhysicalMaterial({color:0x121212,metalness:.05,roughness:.45,clearcoat:.35,clearcoatRoughness:.25});
 M.knobDark=new THREE.MeshPhysicalMaterial({color:0x1a1a19,metalness:.05,roughness:.45,clearcoat:.2,clearcoatRoughness:.35});
-const asSide=asKnob.children[0].material[1],asTop=asKnob.children.find(m=>m.geometry?.type==='CircleGeometry')?.material;
+const asSide=asParts.k.material[1],asTop=asParts.tm;
 /* swap rules per group: [from material, to material] while white */
 const SWAPS=[[[base,armPitch,rest,cue],[[M.chrome,M.armDark]]],[[ad],[[M.alu,M.knobDark]]],[[asKnob],[[M.alu,M.knobDark]]]];
 /* p183: set by the plate code: leaves plate mode (every mesh back on its own material) before a finish swaps them */
@@ -599,9 +619,10 @@ function applyFinish(f){preFinish();f=f==='white'?'white':'black';finish=f;const
   SWAPS.forEach(([g,pairs])=>swapMats(g,pairs,w));
   /* the anti-skate dial: knurl and turned top go dark too */
   asSide.color.setHex(w?0x1c1c1b:0xbdb9b0);asSide.metalness=w?.05:.9;asSide.roughness=w?.45:.36;
-  if(asTop)asTop.color.setHex(w?0x2a2826:0xcfcbc3);
+  if(asTop)asTop.color.setHex(w?0x2a2826:0xcfcbc3);asParts.sm.color.setHex(w?0x1e1d1c:0xcfcbc3);asParts.sm.metalness=w?.3:.9;
+  asParts.im.color.setHex(w?0xefece4:0x1a1918); /* the index goes light on the dark dial */
   /* START/STOP and the tempo key: black caps with light ink */
-  M.cap.color.setHex(F.cap);M.cap.metalness=w?.05:.85;
+  M.cap.color.setHex(F.cap);M.cap.metalness=w?.05:.85;M.capSide.color.setHex(w?0x0e0e0e:F.cap);M.capSide.metalness=w?.05:.9;M.capSide.roughness=w?.32:.3;
   Object.values(keys).forEach(k=>k.g.traverse(o=>{if(o.name==='ink'){const t=(o.userData.mat||o.material).map;t.userData.col=F.capInk;t.userData.draw()}}));
   Object.assign(INK,F.ink);decal.userData.draw();
   /* the shadow layers were tuned for a near-black top; on white they read heavier, so they back off */
