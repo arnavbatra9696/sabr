@@ -3547,7 +3547,9 @@ async function doFlip(){
   if(runout){stopRunout();thunk(.25)}
   liftTarget=1;armSlow=true;armTarget=REST;
   if(motor){motor=false;motorSfx(false)}
-  await sleep(450); /* the needle clears the groove */
+  /* p184: the record only leaves the platter once the arm is home and the platter has stopped, so nothing passes through
+     the arm and the record isn't lifted off still spinning. Polled on a timer, so a hidden tab can't hang it */
+  await new Promise(r=>{const t0=Date.now(),w=()=>(Math.abs(armPhi-REST)<1.5&&recSpeed<4&&lift>.9)||Date.now()-t0>3000?r():setTimeout(w,40);setTimeout(w,450)});
   const from=side,to=tracks[cur].side;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)thunk(.5); /* a hidden tab doesn't draw, so it just turns over */
   else await flipRecord(from,to);
