@@ -2355,12 +2355,16 @@ async function getToken(){
   if(Date.now()>t.exp)await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh});
   return tok().access;
 }
+/* when Spotify asks analog to slow down for longer than a few seconds: until then, extras (explicit tags) are skipped */
+let apiCool=0;
 async function api(path,{method='GET',body}={},retry=true,waited=0){
   if(DEMO)return demoApi(path,{method,body});
   const r=await fetch('https://api.spotify.com/v1'+path,{method,signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+await getToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   if(r.status===401&&retry){const t=tok();ls.set('ftb:tok',JSON.stringify({...t,exp:0}));return api(path,{method,body},false,waited)}
   /* rate limited: wait as long as Spotify asks (capped), at most twice, then let the caller handle the 429 */
-  if(r.status===429&&waited<2){const s=Math.min(8,+r.headers.get('Retry-After')||1);await new Promise(ok=>setTimeout(ok,s*1000));return api(path,{method,body},retry,waited+1)}
+  if(r.status===429){const ra=+r.headers.get('Retry-After')||1;
+    if(waited<2&&ra<=8){await new Promise(ok=>setTimeout(ok,ra*1000));return api(path,{method,body},retry,waited+1)}
+    apiCool=Math.max(apiCool,Date.now()+ra*1000);throw Object.assign(new Error('api 429'),{status:429,retryAfter:ra})}
   if(r.status===204||r.status===202)return null;
   if(!r.ok)throw Object.assign(new Error('api '+r.status),{status:r.status});
   const txt=await r.text();return txt?JSON.parse(txt):null;
@@ -3056,7 +3060,9 @@ function albFull(id){
   FULL.set(id,p);p.catch(()=>FULL.delete(id));return p;
 }
 const expOf=id=>{const v=ls.get('ftb:exp:'+id);return v==='1'?true:v==='0'?false:null};
-async function expEnsure(id){const v=expOf(id);if(v!==null)return v;try{await albFull(id)}catch{}return expOf(id)}
+async function expEnsure(id){const v=expOf(id);if(v!==null)return v;if(Date.now()<apiCool)return null;try{await albFull(id)}catch{}return expOf(id)}
+/* run async jobs n at a time, results in order */
+async function pool(jobs,n){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,jobs.length)},async()=>{while(i<jobs.length){const k=i++;out[k]=await jobs[k]()}}));return out}
 async function verOf(a){if(!a?.id)return '';return await expEnsure(a.id)?'explicit':''}
 function verTag(){const t=document.createElement('span');t.className='ver';t.textContent='E';t.title='Explicit';t.setAttribute('aria-label','Explicit');return t}
 /* the tracklist, before the record goes on */
@@ -3127,7 +3133,7 @@ function arPaint(items){
     li.appendChild(b);ul.appendChild(li);
   }
   const seq=arSeq;
-  Promise.all(items.map(a=>expEnsure(a.id))).then(ex=>{
+  pool(items.map(a=>()=>expEnsure(a.id)),3).then(ex=>{
     if(seq!==arSeq)return;
     [...ul.querySelectorAll('button')].forEach((b,i)=>{if(ex[i])b.querySelector('.t b').append(verTag())});
   });
@@ -3553,6 +3559,13 @@ function paintText(){
 }
 requestAnimationFrame(frame);
 
+/* why a record didn't load, in words */
+function loadFail(e){const s=e?.status;
+  if(s===429){const m=Math.ceil((e.retryAfter||60)/60);return `Spotify has paused analog's requests for ${m<=1?'about a minute':'about '+(m<120?m+' minutes':Math.round(m/60)+' hours')}. Your crates are fine. Try again after that.`}
+  if(s===404)return "Spotify doesn't have this record where you are. Try another.";
+  if(s===401||s===403)return 'Spotify turned the request down. Log out and back in, then try again.';
+  if(!navigator.onLine||e?.name==='TimeoutError'||(e instanceof TypeError&&/fetch|network|load failed/i.test(e.message)))return "Can't reach Spotify. Check your connection and try again.";
+  return "Spotify won't play this one. Try another."}
 /* ---------- open an album ---------- */
 async function openAlbum(a,o={}){
   const pb=!o.quiet&&active?.sec?.querySelector('.play'),pbTxt=pb?.textContent;
@@ -3563,7 +3576,7 @@ async function openAlbum(a,o={}){
       return;
     }
     player.activateElement?.();
-    const full=await api('/albums/'+a.id);
+    const full=await albFull(a.id);
     let items=full.tracks.items,next=full.tracks.next;
     while(next){const r=await fetch(next,{headers:{Authorization:'Bearer '+await getToken()}}).then(r=>r.json());items=items.concat(r.items);next=r.next}
     let t0=0;
@@ -3592,7 +3605,7 @@ async function openAlbum(a,o={}){
       $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
       $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
     }
-  }catch(e){toast("Spotify won't play this one. Try another.");console.warn('record load',e)}
+  }catch(e){toast(loadFail(e),7000);console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
 }
 function renderSleeve(){
