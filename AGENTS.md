@@ -11,7 +11,7 @@ analog is a record player for Spotify that plays whole albums front to back, in 
 | `_shared/` | factory: product handoff and launch checklist, stable across runs |
 | `_archive/` | unused (testalbum, loose images). Never deleted, never read by default |
 | `_templates/` | blank stage contract to copy for a new stage |
-| `_tools/` | `ship.js` is the only way to deploy (blocks rollbacks); `links.py` checks every link and input path |
+| `_tools/` | `ship.js` is the only way to deploy (blocks rollbacks); `bake_crate.js` builds records added in the browser into Arnav's Crate; `links.py` checks every link and input path |
 
 ## Route by task
 
