@@ -798,7 +798,7 @@ const CTL=[
    while a view change glides, the whole deck is drawn live as before */
 const plateEl=new Image();plateEl.className='deckplate';plateEl.alt='';plateEl.decoding='async';wrap.insertBefore(plateEl,cv);
 /* the plates are cached for a day (vercel.json): bump PLATE_V whenever they are re-rendered, so browsers fetch the new ones */
-const PLATE_V='?v=satin1';
+const PLATE_V='?v=satin2';
 const plates={},plateURL=k=>'assets/plates/'+k+'.webp'+PLATE_V;
 const getPlate=k=>plates[k]||(plates[k]=(()=>{const i=new Image();i.src=plateURL(k);return i.decode().then(()=>i,()=>null)})());
 const under=(o,l)=>{for(let p=o;p;p=p.parent)if(l.includes(p))return true;return false};
