@@ -25,13 +25,15 @@ async function one(id){
     t:e.trackList.map(x=>[x.title,hash(x.uri.replace(/:/g,'/')),x.duration,x.isExplicit?1:0,x.subtitle,x.audioPreview?hash(x.audioPreview.url):''])};
 }
 (async()=>{
-  const out={},bad=[];let n=0;
-  const q=ids.slice();
+  /* --missing: keep every album already in demo.json as it is, fetch only the ones it lacks */
+  const keep=process.argv.includes('--missing')?(()=>{try{return JSON.parse(fs.readFileSync(path.join(site,'assets','demo.json'),'utf8')).albums||{}}catch{return {}}})():{};
+  const out={...keep},bad=[];let n=0;
+  const q=ids.filter(id=>!keep[id]);if(Object.keys(keep).length)console.log(`keeping ${Object.keys(keep).length}, fetching ${q.length}`);
   await Promise.all([0,1,2].map(async()=>{while(q.length){const id=q.shift();
     try{out[id]=await one(id)}catch(e){bad.push(id)}
-    process.stdout.write(`\r${++n}/${ids.length}`);await sleep(250)}}));
+    process.stdout.write(`\r${++n}/${ids.length-Object.keys(keep).length}`);await sleep(250)}}));
   /* each preview's real length: they are 96 kbps CBR MP3s, so bytes give seconds. Many run short of 30 s */
-  const all=Object.values(out).flatMap(a=>a.t).filter(x=>x[5]);let k=0;
+  const all=Object.entries(out).filter(([id])=>!keep[id]).flatMap(([,a])=>a.t).filter(x=>x[5]);let k=0;
   await Promise.all([0,1,2,3,4,5].map(async()=>{while(all.length){const x=all.shift();
     for(let i=0;i<3;i++){try{const r=await fetch('https://p.scdn.co/mp3-preview/'+x[5],{method:'HEAD'});const n=+r.headers.get('content-length');if(n){x[6]=Math.round(n*8/96000*10)/10;break}}catch{}await sleep(800)}
     if(++k%100===0)process.stdout.write(`\rpreviews ${k}`)}}));

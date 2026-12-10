@@ -568,6 +568,20 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 body[data-view=player] #toaster{bottom:calc(var(--fy) + 44px + 16px)}
 .tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
 @media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
+/* p162: toasts are made of the same stuff as the Settings panel (surface, hairline, radius, shadow) and use the controls' 14px type */
+.tst{border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,var(--fg));border-color:var(--line);box-shadow:0 22px 44px -14px rgba(0,0,0,.75);font-size:14px}
+.tst .tAct{height:30px;padding:0 14px;border-radius:999px;font-size:13px}
+/* p163: the asking toast (Pick up / Start over). The same surface and motion as the rest; it stands out with a brass ring,
+   a brass record mark, a touch more room, and two pills: the answer you probably want in cream, the other as a quiet outline */
+.tst.tAsk{min-height:60px;padding:12px 12px 12px 16px;gap:12px;border-color:color-mix(in srgb,var(--brass) 55%,transparent);
+  box-shadow:0 22px 44px -14px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,var(--brass) 18%,transparent);font-weight:500}
+.tst.tAsk .tTx{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#toaster:has(.tAsk:not([data-removed=true])){width:464px}
+.tst.tAsk .tTx::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--brass) 0 2px,transparent 2.5px),repeating-radial-gradient(circle,color-mix(in srgb,var(--brass) 70%,transparent) 0 1px,transparent 1px 3px);opacity:.95}
+.tst .tActs{display:flex;gap:8px;flex:none;margin-left:auto}
+.tst .tActs .tAct{margin:0;height:34px;padding:0 16px;font-size:13px}
+.tst .tAct.tAlt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.tst .tAct.tAlt:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
 /* hero loader helpers */
 
 /* ---------- The Shelf: three crates, one page ---------- */
@@ -1304,7 +1318,9 @@ body.focus #pBar .fHi span{color:color-mix(in srgb,var(--fg) 90%,var(--bg))}
 /* p167: edge mode only. The corner clouds sit behind the controls, so the controls carry their own dark backing rather than the glow
    moving or dimming. Pills get a tinted glass fill that blurs and darkens the light under them; bare text gets a soft halo
    in the page colour, which pushes the glow back only right round the letters */
-body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
+/* p164: every pill in the top and bottom bars gets the frosted backing over the edge glow, matched by kind, not by id, so a new
+   one (Guide was missed) picks it up. New chrome pills should use .pSetBtn or .btn */
+body.focus #player:has(#ambient.edge.on) :is(#pTop,#pBar) :is(.pSetBtn,.btn,#needleBtn):not(.tlX),body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
 body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .fHi span,#pBar #fProg b){text-shadow:0 0 6px color-mix(in srgb,var(--bg) 85%,transparent),0 0 14px color-mix(in srgb,var(--bg) 70%,transparent),0 0 28px color-mix(in srgb,var(--bg) 55%,transparent)}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
@@ -1347,6 +1363,10 @@ body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .
 #gate .gDemo .gBtn{flex:none}
 /* the no-Premium demo: lyrics follow full tracks, so they stay off while only 30 seconds of each plays */
 body.demo #lyrBtn{display:none}
+#finale .finDemo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+#finale .finDemo[hidden]{display:none}
+#finale .finDemo p{margin:0;font:400 13px/1.45 var(--sans);color:var(--muted);text-align:left}
+#finale .finDemo .btn{flex:none}
 #gate .gHow li::before{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 #gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 #gate .gHow li.done>div>b{color:var(--muted)}
@@ -1700,8 +1720,8 @@ html:has(body.dark){color:#efe8da}
     <button type="button" class="pfX" id="pfX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
   <div class="pfXp"><i id="pfBar"></i><div class="pfXpT"><span id="pfXp">0 XP</span><span id="pfTo"></span></div></div>
   <p class="pfStats" id="pfStats"></p>
-  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
-  <div class="pfSec" id="pfListSec"><h3 class="pfH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
+  <div class="pfSec" id="pfTopSec"><h3 class="pfH" id="pfTopH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
+  <div class="pfSec" id="pfListSec"><h3 class="pfH" id="pfListH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
   <p class="pfEmpty" id="pfEmpty" hidden>Finish a record and it lands here, with the XP it earned.</p>
   <details class="pfHow"><summary>How XP works</summary><ul>
     <li><span>Each minute played through</span><b>+1</b></li><li><span>First time through a record</span><b>+20</b></li>
@@ -1989,11 +2009,6 @@ html:has(body.dark){color:#efe8da}
     <section id="lyrics" hidden aria-label="Lyrics" data-kind="load"><p class="lyrKick"><span>Lyrics</span><b id="lyrT"></b></p><div class="lyrView"><ol id="lyrList"></ol></div><p class="lyrState" id="lyrState"></p><p class="lyrSrc">Lyrics from LRCLIB</p></section>
   </section>
 
-  <div id="resume" hidden>
-    <span id="resumeText"></span>
-    <button id="resumeYes" class="btn solid">Pick up</button>
-    <button id="resumeNo" class="btn">Start over</button>
-  </div>
 </main>
 
 <section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
@@ -2004,6 +2019,7 @@ html:has(body.dark){color:#efe8da}
     <div class="xp"><p class="xpN"><span id="xpN">+0</span><small>XP</small></p><ul class="xpList" id="xpList"></ul>
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
+    <div class="finDemo" id="finDemo" hidden><p>Previews don't count as plays. With Spotify Premium the whole record plays, and it earns its stamp and XP.</p><button type="button" class="btn" id="finFull">Set up the full version</button></div>
     <div id="stars" role="radiogroup" aria-label="Your rating"></div>
     <textarea id="note" placeholder="One line for the sleeve" aria-label="A note for the sleeve" maxlength="280"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
@@ -2075,7 +2091,11 @@ const ALBUMS=[
 /* ====================================================================== */
 
 const $=s=>document.querySelector(s);
-const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+/* the demo keeps its own listening state (finished records, XP, places, reviews, spins) under ftb:demo:, so a preview
+   never shows up as, or overwrites, a real listen in the same browser */
+const DEMO_KEYS=/^ftb:(done:|xp$|total$|pos:|prog:|lift:|rev:|spins$)/;
+const lsKey=k=>{try{return localStorage.getItem('ftb:demo')==='1'&&DEMO_KEYS.test(k)?'ftb:demo:'+k.slice(4):k}catch{return k}};
+const ls={get(k){try{return localStorage.getItem(lsKey(k))}catch{return null}},set(k,v){try{localStorage.setItem(lsKey(k),v)}catch{}}};
 const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
 const jget=(k,d=null)=>{try{return JSON.parse(ls.get(k)||'null')??d}catch{return d}};
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`};
@@ -2107,18 +2127,27 @@ function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const 
 /* toasts, after Emil Kowalski's Sonner: newest in front, older ones tucked behind and smaller;
    hover spreads them into a list and pauses their timers; swipe one down to dismiss it */
 const TOAST={gap:14,visible:3,swipe:45};
-let toasts=[],toastHover=false;
+let toasts=[],toastHover=false,resumeT=null;
 function toast(msg,ms=4000,act){
-  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
-  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
-  if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on();dropToast(t)};li.append(b)}
+  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return twin}
+  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';
+  /* p162: in the player the stack sits 16px above the bar's real top edge (the bar grows with two-line text), never under it */
+  {const pb=document.body.dataset.view==='player'&&$('#pBar');tl.style.bottom=pb&&pb.offsetHeight?Math.round(innerHeight-pb.getBoundingClientRect().top+16)+'px':''}{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
+  /* p163: act is one action {label,on}, or {acts:[…],cls} for a toast that asks a question (two choices, its own look) */
+  const acts=act?(act.acts||[act]):[];if(act?.cls)li.classList.add(act.cls);
+  if(acts.length>1){const g=document.createElement('span');g.className='tActs';li.append(g)}
+  acts.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='tAct'+(i?' tAlt':'');b.textContent=a.label;b.onclick=e=>{e.stopPropagation();dropToast(t);a.on()};(li.querySelector('.tActs')||li).append(b)});
   const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
   t.h=li.getBoundingClientRect().height;
   void li.offsetWidth;setTimeout(()=>{li.dataset.mounted='true';layoutToasts()},16);
-  layoutToasts();arm(t);swipeable(t);
+  layoutToasts();arm(t);swipeable(t);return t;
 }
-function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden)return;t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
-function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer)return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
+/* p162: suggestions (lyrics are here, beat sync, tips) are the quiet kind. One at a time, never on top of another toast, and at
+   most one every three minutes. Status and errors still use toast() directly. Returns whether it showed. */
+let sugT=0;const SUG_GAP=180000;
+function suggest(msg,ms,act){const now=performance.now();if(toasts.some(t=>!t.gone)||(sugT&&now-sugT<SUG_GAP))return false;sugT=now;toast(msg,ms,act);return true}
+function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden||!isFinite(t.left))return; /* p163: Infinity = stays until answered */t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
+function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer||!isFinite(t.left))return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
 function resumeToasts(){toasts.forEach(t=>{if(!t.gone)arm(t)})}
 function dropToast(t){if(t.gone)return;t.gone=true;clearTimeout(t.timer);t.li.dataset.removed='true';
   t.li.style.transform=`translateY(${Math.max(t.dy,0)+t.h*.6}px) scale(.96)`;t.li.style.opacity='0';
@@ -2572,6 +2601,9 @@ const VAULT=(()=>{
   return {note,heal,put,mirror,exportFile,importFile,count:async()=>{await load();return ledger.length}};
 })();
 const doneInfo=id=>jget('ftb:done:'+id);
+/* the demo's own record of what was previewed: never a play, never XP */
+const prevInfo=id=>jget('ftb:demo:prev:'+id);
+function prevIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:demo:prev:')).map(k=>k.slice(14))}catch{return[]}}
 /* their picks, looked up once per set of picks. Stored under ftb:shelf: so the hero label can use the sleeves too */
 const toAlb=a=>({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images?.[0]?.url,type:a.album_type});
 async function resolvePicks(){
@@ -2667,27 +2699,34 @@ async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
    Spotify asks again on the next login, so the whole flow can be walked through */
 function logout(){
-  if(DEMO){try{player?.disconnect()}catch{};['ftb:demo','ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));return location.replace(REDIRECT)}
+  if(DEMO){try{player?.disconnect()}catch{};['ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));ls.set('ftb:demo','');return location.replace(REDIRECT)}
   try{player?.disconnect()}catch{}
   ['ftb:tok','ftb:verifier','ftb:me'].forEach(k=>ls.set(k,''));
   ss.set('ftb:failed','');ss.set('ftb:dialog','1');
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;$('#logout2').onclick=logout;
+$('#finFull').onclick=()=>{ss.set('ftb:toApp','1');logout()};
 if(DEMO){$('#logout').textContent=$('#logout2').textContent='Leave the demo';$('#pfCidCopy').hidden=true}
 /* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
-  const x=xpTotal(),L=lvlOf(x),ids=doneIds();
-  rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
-  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
+  const x=xpTotal(),L=lvlOf(x),ids=DEMO?prevIds():doneIds(),info=DEMO?prevInfo:doneInfo;
+  /* the demo has no levels: previews earn nothing, so the panel says what it is instead */
+  $('#pfBar').hidden=DEMO;
+  if(DEMO){rollDigits($('#pfLv'),'Previews only');rollDigits($('#pfXp'),'No XP in the demo');rollDigits($('#pfTo'),'Full plays earn it, with Premium');$('#pfBar').style.setProperty('--p','0%')}
+  else{rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
+  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%')}
+  $('#pfTopH').textContent=DEMO?'Most previewed':'Top three';$('#pfListH').textContent=DEMO?'Also previewed':'Also played';
+  $('#pfEmpty').textContent=DEMO?"Records you preview land here. Previews don't count as plays or earn XP. With Spotify Premium, whole records do.":'Finish a record and it lands here, with the XP it earned.';
+  document.querySelector('#prof .pfHow').hidden=DEMO;
   {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
-  const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
-    if(m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
+  const rows=ids.map(id=>{const d=info(id)||{n:0},m=albMeta(id);
+    if(!DEMO&&m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
     return{id,n:d.n||0,last:d.last||0,min:(d.min||0)+45*Math.max(0,(d.n||0)-(d.tn||0)),m}}).sort((a,b)=>b.n-a.n||b.last-a.last);
   const plays=rows.reduce((t,r)=>t+r.n,0),mins=rows.reduce((t,r)=>t+r.min,0);
   {const h=mins<60?(mins?'<1':0):Math.round(mins/60),st=$('#pfStats');st.innerHTML='';st.hidden=!rows.length;
-    [[plays,plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
+    [[plays,DEMO?(plays===1?'preview':'previews'):plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1||h==='<1'?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
   const known=rows.filter(r=>r.m),cov=(r,el)=>{if(r.m.cover)el.style.backgroundImage='url("'+r.m.cover+'")'};
   $('#pfEmpty').hidden=!!rows.length;$('#pfTopSec').hidden=!known.length;$('#pfListSec').hidden=known.length<4;
   const top=$('#pfTop');top.innerHTML='';
@@ -2913,7 +2952,8 @@ function caption(C,instant){
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
-  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
+  const pv=DEMO?prevInfo(a.id):null;
+  const cs=L.querySelector('.cs');if(DEMO){cs.textContent=playingNow?'On the platter':prog?prog:pv?.n?`Previewed ${pv.n}× in the demo`:'Not previewed yet';cs.classList.add(playingNow||prog?'prog':'new')}else{cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new')}
   host.appendChild(L);
   verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
@@ -3246,7 +3286,7 @@ async function leave(){
   try{orb.stop()}catch{} /* p148: off the deck, beat sync stops sharing, so Chrome's "sharing this tab" bar goes with it */ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
-  document.body.classList.remove('idle');$('#resume').hidden=true;
+  document.body.classList.remove('idle');if(resumeT){dropToast(resumeT);resumeT=null}
   if(keep){save();docked=true}else stopAll();
   const unfocus=()=>document.body.classList.remove('focus');
   const C=a&&(openedFrom&&openedFrom.all.some(x=>x.id===a.id)?openedFrom:Object.values(crates).find(c=>c.all.some(x=>x.id===a.id)));
@@ -3600,10 +3640,12 @@ async function openAlbum(a,o={}){
     if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
       const tt=tracks[saved.track];
-      $('#resumeText').textContent=`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`;
-      $('#resume').hidden=false;
-      $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
-      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
+      /* p163: the question is a toast in the same Sonner stack, the asking kind: it stays until answered, has a brass ring and
+         two pills. Swiping it away means neither; the record waits at the start, and the saved spot is kept for next time */
+      if(resumeT)dropToast(resumeT);
+      resumeT=toast(`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`,Infinity,{cls:'tAsk',acts:[
+        {label:'Pick up',on:()=>{resumeT=null;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()}},
+        {label:'Start over',on:()=>{resumeT=null;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()}}]});
     }
   }catch(e){toast(loadFail(e),7000);console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
@@ -3638,7 +3680,7 @@ function updateNeedleBtn(){
   (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Side '+'AB'[tracks[cur]?.side||1]:'Flip first'):(liftTarget===0?'Lift needle':'Drop needle');
 }
 async function lowerNeedle(){
-  if(needleBusy||pendingFlip||!mounted)return;tour('needle');
+  if(needleBusy||pendingFlip||!mounted)return;tour('needle');if(resumeT){dropToast(resumeT);resumeT=null} /* p163: dropping the needle answers the question */
   needleBusy=true;armSlow=true;liftTarget=1;updateNeedleBtn();
   if(!motor){motor=true;startFx();fxRate(1,0)}
   armTarget=phiAt(sideProgress());
@@ -3778,7 +3820,7 @@ function beginFlip(){
     if(!pendingFlip||!mounted)return;
     flipReady=true;$('#flipBtn').hidden=false;updateNeedleBtn();
     if(autoFlip){
-      toast(sideName(side)+' is done. Flipping it for you.',2600);
+      /* p162: no toast for the auto-flip; you watch it turn over, and the readout names the new side */
       setTimeout(async()=>{if(!pendingFlip||!flipReady||flipBusy||!autoFlip)return;await doFlip();if(autoFlip&&mounted&&!pendingFlip&&!finished&&liftTarget===1)lowerNeedle()},900);
       return;
     }
@@ -3806,7 +3848,7 @@ async function doFlip(){
   updateTrackUI();
   $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
-  toast(autoFlip?`${sideName(side)}.`:`${sideName(side)}. Set the needle down.`,2600);
+  /* p162: no toast after a flip either; the needle button takes focus and already says what to do next */
   if(!$('#player').hidden&&!docked)$('#needleBtn').focus({preventScroll:true});
 }
 $('#flipBtn').onclick=doFlip;
@@ -3830,7 +3872,7 @@ const STAMPS={
 };
 let finTok=0,finNext=null;
 const ord=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
-function doneIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:done:')&&jget(k,{}).n>0).map(k=>k.slice(9))}catch{return[]}}
+function doneIds(){const pre=lsKey('ftb:done:');try{return Object.keys(localStorage).filter(k=>k.startsWith(pre)&&JSON.parse(localStorage.getItem(k)||'{}')?.n>0).map(k=>k.slice(pre.length))}catch{return[]}}
 function crateOf(id){return openedFrom&&openedFrom.all?.some(x=>x.id===id)?openedFrom:Object.values(crates).find(c=>c.all?.some(x=>x.id===id))}
 function pickStamp(d,T,C){
   const h=new Date().getHours(),lifted=ls.get('ftb:lift:'+album.id)==='1',live=C?C.all.filter(x=>!x.missing):[];
@@ -3842,14 +3884,17 @@ function pickStamp(d,T,C){
   return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
 }
 async function finish(){
-  if(finished)return;finished=true;try{noteFull(album)}catch{}
+  if(finished)return;finished=true;if(!DEMO)try{noteFull(album)}catch{}
   const xp0=xpTotal();
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
-  const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
+  /* a demo run is a preview of each track, not the record: it earns no stamp, no XP and no count */
+  let d,X,C;if(DEMO){d=doneInfo(album.id)||{n:0};C=crateOf(album.id);
+    {const pv=prevInfo(album.id)||{n:0};pv.n++;pv.last=Date.now();pv.min=(pv.min||0)+Math.max(1,Math.round(total/60));ls.set('ftb:demo:prev:'+album.id,JSON.stringify(pv))}X={lines:[],gain:0,from:xp0};ls.set('ftb:lift:'+album.id,'');lastGain=0}else{
+  d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
   let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
-  const C=crateOf(album.id),X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
-  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;VAULT.mirror();
+  C=crateOf(album.id);X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
+  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;VAULT.mirror();}
   const tok=++finTok;
   /* p145: the record plays out. The needle rides the run-out groove with the crackle under it for a beat and a half,
      then the platter brakes (the same brake as START·STOP) and the arm goes home. Away from the tab, a chime says it's done.
@@ -3868,15 +3913,18 @@ async function finish(){
 function finAlert(){
   if(!document.hidden&&document.hasFocus())return;
   chime();clearInterval(tbT);if(!tb0)tb0=document.title;let k=0;
-  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:'● Played front to back'},1200);
-  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
+  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:(DEMO?'● Previewed front to back':'● Played front to back')},1200);
+  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(DEMO?'Previewed front to back':'Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
 }
 addEventListener('focus',()=>{if(tb0&&!pendingFlip){clearInterval(tbT);document.title=tb0;tb0=''}});
 function showFinale(d,X,C){
   
-  $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finaleTitle').textContent=DEMO?'Previewed front to back':'Played front to back';
+  $('#finaleSub').textContent=DEMO?`${album.name}, a preview of each of its ${tracks.length} tracks`:`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finDemo').hidden=!DEMO;$('#finale .xp').hidden=DEMO;
   xpPaint(X);$('#finBed').hidden=true;$('#finBed').classList.remove('on');
   {const fp=$('#finProg'),L=C?C.all.filter(x=>!x.missing):[];fp.hidden=!C||L.length<2;
+    if(DEMO)fp.hidden=true;
     if(!fp.hidden){const k=L.filter(x=>doneInfo(x.id)?.n).length,was=d.n===1?k-1:k,i=fp.querySelector('i');
       fp.querySelector('span').textContent=k===L.length?`All ${L.length} in ${C.title}`:`${k} of ${L.length} in ${C.title}`;
       i.classList.add('nt');i.style.setProperty('--p',(was/L.length*100)+'%');void i.offsetWidth;i.classList.remove('nt');
@@ -4110,8 +4158,8 @@ function wxMood(){
 }
 /* p101: personal greeting and caption. Built from what the page knows: name, hour, weekday, weather,
    how long since the last visit, and this visitor's own history with the record. Picked once per hour per record, so it doesn't flicker */
-function spinsGet(){try{return JSON.parse(localStorage.getItem('ftb:spins')||'{}')||{}}catch{return{}}}
-function spinsSet(m){try{localStorage.setItem('ftb:spins',JSON.stringify(m))}catch{}}
+function spinsGet(){try{return JSON.parse(localStorage.getItem(lsKey('ftb:spins'))||'{}')||{}}catch{return{}}}
+function spinsSet(m){try{localStorage.setItem(lsKey('ftb:spins'),JSON.stringify(m))}catch{}}
 let spinPrev=null;
 function noteSpin(a){if(!a?.id)return;const m=spinsGet(),r=m[a.id]||{opens:0,full:0,last:0,prev:0},now=Date.now();
   if(r.last&&now-r.last<30*60e3){spinPrev={opens:r.opens-1,last:r.prev,full:r.full};r.last=now}   /* a reload, not a new listen */
@@ -4149,6 +4197,7 @@ function shortTitle(t,n=34){if(t.length<=n)return t;const c=t.slice(0,n);return 
 function recLine(){
   if(!album||!tracks.length||!sides.length)return'Let it play out.';
   const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
+  if(finished&&DEMO)return `That was ${album.name}, in previews. The whole record plays with Spotify Premium.`;
   if(finished){const f=(spinsGet()[album.id]||{}).full||1;return`That was ${album.name}, front to back. `+(f>1?`Your ${ordN(f)} time all the way through.`:'Your first time all the way through.')}
   if(pendingFlip)return`${sn} is done. Time to flip.`;
   const left=sd.to-cur,last=side===sides.length-1;
@@ -4225,7 +4274,11 @@ setAutoFlip(autoFlip);
    row.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.c,gl=document.body.classList.contains('webgl');
      if(c==='top'){if(view3d)(gl?setView(false):vt(()=>setView(false)))}
      else{if(gl)setIso(c==='iso');if(!view3d)(gl?setView(true):vt(()=>setView(true)))}});
-   paintViewBtn()}
+   paintViewBtn();
+   /* p165: the 3D deck loads after this row is built, so Iso stayed hidden until the camera changed. Repaint when WebGL arrives
+      (or goes) and each time Settings opens */
+   {let gl=document.body.classList.contains('webgl');new MutationObserver(()=>{const g=document.body.classList.contains('webgl');if(g!==gl){gl=g;paintViewBtn()}}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+   $('#setBtn').addEventListener('click',paintViewBtn)}
   /* the deck finish: black or white (the AT-LP120XBT-USB comes in both). 3D only; deck3d.js swaps the materials in place */
   {const row=document.createElement("div");row.className="spSeg";row.id="finRow";
    row.innerHTML='<span id="finLbl">Finish</span><div class="sg" id="finSeg" role="group" aria-labelledby="finLbl">'+[["black","Black"],["white","White"]].map(([c,t])=>'<button type="button" data-f="'+c+'">'+t+'</button>').join("")+'</div>';
@@ -4375,12 +4428,12 @@ function lyrOpen(v){
   else cancelAnimationFrame(LYR.raf);
 }
 /* p133: with the panel closed, each new track is checked quietly; if it has words, the button shows a dot and a short note offers them */
-let lyrPeekK='';
+let lyrPeekK='',lyrToldA=''; /* p162: the note shows once per record; after that the dot on the button carries it */
 setInterval(()=>{
   const t=tracks[cur];if(!mounted||docked||LYR.on||!t||t.uri===lyrPeekK||$('#player').hidden||!$('#finale').hidden)return;
   lyrPeekK=t.uri;const b=$('#lyrBtn');b?.classList.remove('has');
   lyrGet(t).then(d=>{if(tracks[cur]?.uri!==t.uri||LYR.on)return;const ok=d.kind==='synced'||d.kind==='plain';b?.classList.toggle('has',d.kind==='synced'); /* p185: the glow means timed lyrics; untimed ones are still there, but quietly */
-    if(ok&&!st.paused&&!finished)toast('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)})}).catch(()=>{});
+    if(ok&&!st.paused&&!finished&&lyrToldA!==(album?.id||'')&&suggest('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)}))lyrToldA=album?.id||''}).catch(()=>{});
 },1500);
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
 function tlOpen(v){const was=document.body.classList.contains('tlOpen');if(v===was)return;document.body.classList.toggle('tlOpen',v);
@@ -4647,6 +4700,7 @@ function boot(reason){
     const n=+(ss.get('ftb:retry')||0),again=()=>location.reload();ss.set('ftb:retry',n+1);addEventListener('online',again,{once:true});
     if(n<4){const s=Math.min(30,5*2**n);gNote(`Can't reach Spotify right now. You're still logged in, so nothing is lost. Trying again in ${s} seconds.`);setTimeout(again,s*1000)}
     else gNote("Still can't reach Spotify. You're still logged in. Reload the page once your connection is back.")}
+  if(ss.get('ftb:toApp')){ss.set('ftb:toApp','');step=3}
   show('gate');gStep(step,{focus:false});
 }
 
@@ -4662,8 +4716,8 @@ function tourPaint(){
 }
 function tour(k){
   const t=tourGet();if(!t.on||t.off||t[k])return;t[k]=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint();
-  if(k==='open'&&!t.needle)setTimeout(()=>toast('Set the needle down to start side A.'),900);
-  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("It plays to the end of side A, then asks you to flip."),2200)}
+  /* p162: the checklist already highlights "Set the needle down", so no toast repeats it */
+  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>suggest("It plays to the end of side A, then asks you to flip.",4000),2200)}
 }
 $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
 
@@ -5033,8 +5087,9 @@ void main(){
     const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
     const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
     /* p160: if beat sync was on last time, offer it back once the record is playing (the toast's button is the click Chrome needs) */
-    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&offered!==src&&navigator.mediaDevices?.getDisplayMedia){offered=src;
-      setTimeout(()=>{if(!liveOn&&mounted)toast('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()})},1400)}
+    /* p162: once per visit, not once per record; if it can't show cleanly it tries again at the next start */
+    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&!offered&&navigator.mediaDevices?.getDisplayMedia){
+      setTimeout(()=>{if(!liveOn&&mounted&&!offered&&suggest('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()}))offered='1'},1400)}
     wasPlay=playing;
     let eT=0,hT=0;
     if(playing&&!rm.matches){
