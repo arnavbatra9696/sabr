@@ -1415,7 +1415,7 @@ body.focus.iso #player #ambient.on.rest:not(.edge){opacity:.12}
      that part is cut away, so it neither shows text nor catches clicks meant for the deck, and the text fades in just below it */
   clip-path:inset(var(--clipTop,0px) 0 0 0);-webkit-mask-image:linear-gradient(transparent var(--clipTop,0px),#000 calc(var(--clipTop,0px) + 20px),#000 calc(100% - 20px),transparent);mask-image:linear-gradient(transparent var(--clipTop,0px),#000 calc(var(--clipTop,0px) + 20px),#000 calc(100% - 20px),transparent)}
 #lyrics[data-kind=plain]{bottom:calc(max(18vh,140px) - 26px)} /* the untimed window sits a little lower, in the free room above the footer, to win back lines under the deck */
-#lyrics[data-kind=plain] #lyrList{transition:none;padding:calc(var(--clipTop,0px) + 6px) 0 36px}
+#lyrics[data-kind=plain] #lyrList{transition:translate .2s ease-out;padding:calc(var(--clipTop,0px) + 6px) 0 36px}
 #lyrics[data-kind=plain] #lyrList li{opacity:.6;filter:none}
 #lyrics[data-kind=plain] #lyrList li.now{opacity:.95}
 #lyrics.free[data-kind=plain] #lyrList li.now{opacity:.6}
@@ -4169,7 +4169,7 @@ function lyrEst(d){
     let at=l.t;l.words=parts.map((w,k)=>{const o={t:at,w};at+=span*wt[k]/sum;return o});l.est=true;l.we=l.t+span});
 }
 function lyrPaint(d,t){
-  const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';LYR.idx=-2;LYR.free=false;box.classList.remove('free');$('#lyrics .lyrView').scrollTop=0;
+  const box=$('#lyrics'),ol=$('#lyrList'),st0=$('#lyrState');ol.innerHTML='';ol.style.transform='';ol.style.translate='';LYR.stepAt=0;LYR.idx=-2;LYR.free=false;box.classList.remove('free');$('#lyrics .lyrView').scrollTop=0;
   $('#lyrT').textContent=t?shortTitle(cleanTitle(t.title),40):'';
   box.dataset.kind=d?.kind||'load';
   if(!d){st0.textContent='Finding the words…';return}
@@ -4185,7 +4185,23 @@ async function lyrLoad(){
   const n=tracks[cur+1];if(n)setTimeout(()=>lyrGet(n).catch(()=>{}),1500); /* the next song is ready before it starts */
 }
 /* p185: a hand on the untimed lyrics (wheel, touch, drag, scrollbar) takes them off the song's pace */
-['wheel','touchstart','pointerdown'].forEach(ev=>$('#lyrics .lyrView').addEventListener(ev,()=>{if(LYR.data?.kind!=='plain'||LYR.free)return;LYR.free=true;$('#lyrics').classList.add('free')},{passive:true}));
+function lyrTake(){if(LYR.data?.kind!=='plain'||LYR.free)return;LYR.free=true;$('#lyrics').classList.add('free')}
+['touchstart','pointerdown'].forEach(ev=>$('#lyrics .lyrView').addEventListener(ev,()=>{lyrTake();LYR.stepAt=0},{passive:true}));
+/* p188: one line at a time. The next line up or down is brought to where the first line started, so each step is exactly a line */
+function lyrStep(dir){const vw=$('#lyrics .lyrView'),max=vw.scrollHeight-vw.clientHeight,first=$('#lyrList').firstElementChild?.offsetTop||0,now=performance.now();
+  const from=now-(LYR.stepAt||-1e4)<500?LYR.stepTo:vw.scrollTop; /* mid-glide, count from where it is headed */
+  const stops=[...$('#lyrList').children].filter(li=>li.textContent.trim()).map(li=>Math.round(Math.max(0,Math.min(max,li.offsetTop-first))));
+  const to=dir>0?stops.find(y=>y>from+3):stops.reverse().find(y=>y<from-3);if(to==null)return;
+  LYR.stepTo=to;LYR.stepAt=now;vw.scrollTo({top:to,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+/* p188: the wheel meets resistance at every line. A push gathers until it is worth a line, the sheet giving a little as it does,
+   and the line just reached holds for a beat, so a fast flick or a trackpad swipe can't run away down the page */
+{let acc=0,last=0,hold=0,back=0;
+  $('#lyrics .lyrView').addEventListener('wheel',e=>{if(LYR.data?.kind!=='plain')return;e.preventDefault();lyrTake();
+    const now=performance.now(),ol=$('#lyrList');if(now-last>220)acc=0;last=now;if(now<hold)return;
+    acc+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);clearTimeout(back);
+    if(Math.abs(acc)>=60){lyrStep(Math.sign(acc));acc=0;hold=now+170;ol.style.translate=''}
+    else{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ol.style.translate='0 '+(-acc*.1)+'px';back=setTimeout(()=>{acc=0;ol.style.translate=''},220)}
+  },{passive:false});}
 /* p187: how far the lyrics window reaches up behind the deck, whichever view the deck is in */
 function lyrClip(){const vw=$('#lyrics .lyrView');if(!vw)return;let low=0;
   document.querySelectorAll('#player .deck3d,#player svg#deck,#player div.edge').forEach(e=>{const r=e.getBoundingClientRect(),thin=e.classList.contains('edge');if((thin?r.height>1&&r.height<40:r.height>50)&&+getComputedStyle(e).opacity>.05)low=Math.max(low,r.bottom)}); /* the deck, and the thin lip under it */
@@ -4262,6 +4278,7 @@ addEventListener('keydown',e=>{
   const tg=e.target;if(tg.matches?.('select,[contenteditable],[role=slider],[role=menu] *,[role=listbox] *,[role=radiogroup] *'))return;
   if((e.key===' '||e.key==='Enter')&&tg!==document.body&&tg.matches?.(':focus-visible')&&tg.matches('button,a[href],summary,[role=button],[role=switch],[role=checkbox]'))return;
   if(e.key===' '){e.preventDefault();pendingFlip?doFlip():toggleNeedle()}
+  else if((e.key==='ArrowUp'||e.key==='ArrowDown')&&LYR.on&&LYR.data?.kind==='plain'&&!document.body.classList.contains('tlOpen')&&$('#setPanel').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();lyrTake();lyrStep(e.key==='ArrowDown'?1:-1)} /* p188 */
   else if(e.key==='ArrowUp'){e.preventDefault();setVol(vol+.05)}
   else if(e.key==='ArrowDown'){e.preventDefault();setVol(vol-.05)}
   else if(e.key==='t'||e.key==='T')tlOpen(!document.body.classList.contains('tlOpen'));
