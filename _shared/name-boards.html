@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Name boards</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Fraunces:wght@600&family=Young+Serif&family=Anek+Latin:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ddd;font:15px/1.4 system-ui}
+section{display:grid;grid-template-columns:1fr 1.5fr;height:420px;margin:16px;background:var(--bg);color:var(--ink)}
+.l{background:var(--a);color:var(--on);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+h1,h2{font-family:var(--f);margin:0}h1{font-size:54px;letter-spacing:-.02em}h2{font-size:44px}
+.r{padding:24px 32px;display:flex;flex-direction:column;justify-content:space-between}
+nav{display:flex;gap:24px;border-bottom:1px solid;padding-bottom:10px}nav b{font-family:var(--f);margin-right:auto}
+.c{display:flex;gap:14px}.c i{width:120px;height:120px;background:var(--a);position:relative;overflow:hidden}
+.c i:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--ink);left:50px;top:40px}
+.c i:nth-child(2){background:var(--b)}.c i:nth-child(3){background:var(--ink)}.c i:nth-child(3):after{background:var(--a)}
+footer{display:flex;justify-content:space-between;font-size:13px}
+</style>
+<div id="o"></div>
+<script>
+const d='<circle cx="100" cy="100" r="8" fill="var(--a)"/>';
+[
+['Sleeveside','Selects',"'Bricolage Grotesque'",'#2038c8','#fff','#f3f2ed','#111','#f5c400',
+ '<circle cx="130" cy="100" r="62" fill="var(--on)"/><circle cx="130" cy="100" r="14" fill="var(--a)"/><rect x="12" y="34" width="118" height="132" fill="var(--b)"/>','Pick a side.'],
+['Staywhile','Society',"Fraunces",'#143d2f','#f4dc92','#f7f3e8','#143d2f','#d9603b',
+ '<path d="M30 180V100a70 70 0 01140 0v80z" fill="var(--on)"/><g fill="none" stroke="var(--a)" stroke-width="5"><circle cx="100" cy="108" r="46"/><circle cx="100" cy="108" r="28"/></g><circle cx="100" cy="108" r="9" fill="var(--a)"/>','Come in. Stay a while.'],
+['Hearsay','Society',"'Young Serif'",'#d93a28','#fff1ec','#fff8f5','#1c2150','#f2a7b8',
+ '<g fill="var(--on)"><circle cx="62" cy="80" r="36"/><path d="M98 80q0 62-58 84 30-34 22-52z"/><circle cx="142" cy="80" r="36"/><path d="M178 80q0 62-58 84 30-34 22-52z"/></g><g fill="var(--a)"><circle cx="62" cy="80" r="8"/><circle cx="142" cy="80" r="8"/></g>','You heard it from a friend.'],
+['Baithak','Record Society',"'Anek Latin'",'#f0a11c','#4d0f1c','#fbf3e2','#4d0f1c','#c4432b',
+ '<circle cx="100" cy="100" r="50" fill="var(--on)"/>'+d+[0,45,90,135,180,225,270,315].map(a=>`<circle cx="100" cy="24" r="16" fill="var(--on)" transform="rotate(${a} 100 100)"/>`).join(''),'Sit down. Hear it all.']
+].forEach(([n,s,f,a,on,bg,ink,b,m,line],i)=>o.innerHTML+=`<section style="--f:${f};--a:${a};--on:${on};--bg:${bg};--ink:${ink};--b:${b}">
+<div class="l"><svg viewBox="0 0 200 200" width="190">${m}</svg><h1 style="${i==3?'border-top:7px solid;line-height:1.1':''}">${n}</h1><span>${s}</span></div>
+<div class="r"><nav><b>${n}</b><span>Crates</span><span>Your shelf</span><span>This week</span></nav><h2>${line}</h2>
+<div class="c"><i></i><i></i><i></i></div><footer><span>Whole albums, front to back</span><span>No. 00${i+1} · Side A</span></footer></div></section>`);
+</script>
