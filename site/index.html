@@ -2501,6 +2501,7 @@ const demoPlayer=(()=>{
       await load((b.position_ms||0)/1000);return null;
     },
     pause(){au.pause();return Promise.resolve()},
+    getCurrentState(){return Promise.resolve(q[i]&&au.src?{paused:au.paused,position:Math.round(au.currentTime*1000),track_window:{current_track:{uri:q[i].uri}}}:null)}, /* p171: the watchdog asks */
     resume(){return au.src?au.play():Promise.resolve()},
     setVolume(v){au.volume=Math.max(0,Math.min(1,v));return Promise.resolve()},
     activateElement(){},connect(){},disconnect(){au.pause()},addListener(){}
@@ -3098,7 +3099,7 @@ function miniTick(){
 }
 /* fully stop whatever is mounted (position is saved so you can pick it back up) */
 function stopAll(){try{pipWin?.close()}catch{}
-  try{if(!bedOn)player.pause()}catch{}; /* a fading review bed pauses itself */save();mounted=false;motor=false;stopRunout();pendingFlip=false;docked=false;hideMini();document.title='The Shelf · analog';
+  try{if(!bedOn)player.pause()}catch{}; /* a fading review bed pauses itself */save();conn.clear();mounted=false;motor=false;stopRunout();pendingFlip=false;docked=false;hideMini();document.title='The Shelf · analog';
 }
 /* the mini record grows back into the turntable */
 async function undock(){
@@ -3471,9 +3472,10 @@ function initPlayer(){
     const mk=()=>{
       player=new Spotify.Player({name:'Front to Back',getOAuthToken:async cb=>cb(await getToken()),volume:vol});
       let dropped=false;
-      player.addListener('ready',({device_id})=>{deviceId=device_id;res();if(dropped){dropped=false;toast('Back on Spotify. Set the needle down to carry on.',4000)}});
+      player.addListener('ready',({device_id})=>{deviceId=device_id;res();if(dropped){dropped=false;if(conn.cut)conn.tryBack();else toast('Back on Spotify. Set the needle down to carry on.',4000)}});
       /* stress-test fix: the browser player went offline (network change, sleep). Say so, and reconnect when the network returns */
-      player.addListener('not_ready',()=>{if(dropped)return;dropped=true;
+      player.addListener('not_ready',()=>{if(conn.playingNow()){dropped=true;conn.start('offline');const re=()=>{try{player.connect()}catch{}};navigator.onLine?setTimeout(re,3000):addEventListener('online',re,{once:true});return} /* p171 */
+        if(dropped)return;dropped=true;
         toast("Lost the connection to Spotify. I'll reconnect as soon as I can.",6000);
         const re=()=>{try{player.connect()}catch{}};if(navigator.onLine)setTimeout(re,3000);else addEventListener('online',re,{once:true})});
       player.addListener('playback_error',e=>{console.warn('playback',e?.message);toast("Spotify couldn't play that. Try setting the needle down again.",5000)});
@@ -3727,7 +3729,7 @@ async function lowerNeedle(){
   needleBusy=false;updateNeedleBtn();
 }
 function raiseNeedle(){
-  if(needleBusy||pendingFlip)return;
+  if(needleBusy||pendingFlip)return;conn.clear();
   if(mounted&&album&&!finished)ls.set('ftb:lift:'+album.id,'1');
   liftTarget=1;armSlow=false;selfUntil=Date.now()+2500;try{player.pause()}catch{};thunk(.25);save();updateNeedleBtn();
 }
@@ -3775,6 +3777,67 @@ async function startStop(){
 const toggleNeedle=()=>liftTarget===0?raiseNeedle():lowerNeedle();
 $('#needleBtn').onclick=()=>pendingFlip?doFlip():toggleNeedle();
 $('#armHit').addEventListener('pointerdown',e=>{e.stopPropagation();toggleNeedle()});
+/* p171: when the internet drops, or Spotify goes quiet while the deck thinks it's playing.
+   The deck's clock runs on its own (est()), so without this the platter kept turning and the progress kept moving in silence.
+   Detect: the browser says offline, the SDK says not_ready, or Spotify's own position stops moving for ~3 s while we play
+     (two misses in a row, so a slow start of a track or a short buffer isn't mistaken for a cut).
+   Cut: freeze the clock at Spotify's last real position, save it, let the platter coast down (no brake: the power went, nobody
+     pressed STOP), and say it once: a toast, plus a tag on the deck by the needle. The needle stays down on its groove.
+   Back: on 'online', on the SDK's 'ready', or by polling, it asks Spotify to play from that exact spot; the motor spins up and
+     the music carries on. Retries back off from 3 s to 15 s. Lifting the needle meanwhile ends it: an ordinary pause.
+     After 20 minutes away it doesn't burst back in: the needle lifts and it waits for you. */
+const conn=(()=>{
+  let cut=null,poll=0,lastPos=null,lastAt=0,miss=0,retryT=0,wait=3000,busy=false,said=0; /* said: last time it spoke; a flaky line that cuts again within a minute only shows the tag */
+  const tag=document.createElement('div');tag.id='cTag';tag.setAttribute('aria-hidden','true');tag.textContent='No connection · picks up here';document.body.appendChild(tag);
+  const playingNow=()=>mounted&&!finished&&!pendingFlip&&!runout&&!bedOn&&liftTarget===0&&!st.paused&&!needleBusy&&!ssBusy&&Date.now()>busyUntil;
+  function place(){if(!cut){tag.classList.remove('on');return}
+    let p=null;try{p=document.body.classList.contains('webgl')&&window.D3?.spot?D3.spot('needle'):null}catch{}
+    if(!p){const el=$('#stylus'),r=el&&el.getBoundingClientRect();p=r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null}
+    const vis=p&&!$('#player').hidden&&!docked;if(vis){tag.style.left=p.x+'px';tag.style.top=p.y+'px'}tag.classList.toggle('on',!!vis)}
+  function start(why,posMs){if(cut||!playingNow())return;
+    const pos=posMs!=null?posMs/1000:est();
+    cut={at:Date.now(),idx:cur,pos:Math.max(0,Math.min(pos,(tracks[cur]?.dur||pos+1)-1)),why};
+    st={pos:cut.pos,paused:true,ts:Date.now()};save();
+    motor=false;fxRate(.03,1400,true);try{player.pause()}catch{}
+    document.body.classList.add('cutOff');updateNeedleBtn();place();
+    if(Date.now()-said>60e3){said=Date.now();toast(why==='offline'?"You're offline, so the music stopped. The needle stays where it was and picks up there when you're back."
+      :"Spotify stopped sending music. The needle stays where it was and picks up there when it's back.",8000)}
+    wait=3000;clearTimeout(retryT);retryT=setTimeout(tryBack,wait)}
+  function clear(){if(!cut)return;cut=null;clearTimeout(retryT);busy=false;miss=0;lastPos=null;document.body.classList.remove('cutOff');place()}
+  async function tryBack(){clearTimeout(retryT);if(!cut||busy)return;
+    if(!mounted||liftTarget!==0){clear();return}
+    if(!navigator.onLine){retryT=setTimeout(tryBack,wait=Math.min(15000,wait*1.6));return}
+    busy=true;const c=cut;
+    if(Date.now()-c.at>20*60e3){clear();busy=false;liftTarget=1;selfUntil=Date.now()+2500;updateNeedleBtn();
+      toast("You're back. Set the needle down to carry on from where it stopped.",6000);return}
+    try{
+      if(!DEMO&&!deviceId)throw new Error('no device');
+      await api('/me/player/play?device_id='+deviceId,{method:'PUT',body:{context_uri:'spotify:album:'+album.id,offset:{position:c.idx},position_ms:Math.round(c.pos*1000)}});
+      if(cut!==c){busy=false;return}
+      cur=c.idx;busyUntil=Date.now()+3500;selfUntil=Date.now()+3000;st={pos:c.pos,paused:false,ts:Date.now()};
+      motor=true;motorSfx(true);startFx();fxRate(.2,0);fxRate(1,420);
+      const away=Date.now()-c.at;clear();updateTrackUI();updateNeedleBtn();if(away>4000&&Date.now()-said<10*60e3)toast('Back. Picking up where it stopped.',3000);
+    }catch(e){busy=false;if(cut===c)retryT=setTimeout(tryBack,wait=Math.min(15000,wait*1.6))}}
+  /* the watchdog: is Spotify's position really moving while we play? */
+  async function check(){
+    if(cut){place();return}
+    if(!playingNow()){lastPos=null;miss=0;return}
+    if(!navigator.onLine){start('offline');return}
+    let s=null;try{s=await player.getCurrentState?.()}catch{}
+    if(!playingNow()||cut)return;
+    const now=performance.now();
+    if(!s){miss++}
+    else if(s.paused){miss=0;lastPos=null;return} /* a real pause: onState mirrors it on the needle */
+    else if(lastPos!=null&&now-lastAt>1200&&s.position-lastPos<200){miss++}
+    else miss=0;
+    if(s){lastPos=s.position;lastAt=now}
+    if(miss>=2)start(navigator.onLine?'stall':'offline',s?s.position:null)}
+  addEventListener('offline',()=>{if(playingNow())start('offline')});
+  addEventListener('online',()=>{if(cut){wait=3000;setTimeout(tryBack,800)}});
+  addEventListener('resize',place);
+  poll=setInterval(check,1500);
+  return{start,clear,tryBack,get cut(){return cut},playingNow};
+})();
 
 async function startAt(idx,sec){
   cur=idx;busyUntil=Date.now()+3500;finished=false;st={pos:sec,paused:false,ts:Date.now()};
@@ -3792,6 +3855,7 @@ function enforce(e){
 }
 function onState(s){
   if(bedOn)return; /* p128: the review bed is not the record */
+  if(conn.cut)return; /* p171: cut off; the watchdog owns the needle until the music is back */
   if(!s||!mounted)return;
   const e=est(),wasPaused=st.paused;
   const c=s.track_window.current_track;
@@ -5461,6 +5525,13 @@ body.focus.idle #nTag,body.focus.idle #mTag{opacity:0}
   background:rgba(24,22,19,.86);border:1px solid rgba(255,255,255,.14);color:#efe8da;font:500 12px var(--sans);white-space:nowrap;
   transform:translate(-50%,calc(-100% - 20px));opacity:0;transition:opacity .3s ease}
 #mTag.on{opacity:1}
+/* p171: the cut-off tag, the same make as the motor tag: a hollow ring that breathes slowly while it waits */
+#cTag{position:fixed;z-index:6;pointer-events:none;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(24,22,19,.86);border:1px solid rgba(255,255,255,.14);color:#efe8da;font:500 12px var(--sans);white-space:nowrap;transform:translate(-50%,calc(-100% - 20px));opacity:0;transition:opacity .3s ease}
+#cTag.on{opacity:1}
+#cTag::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid #efe8da;box-sizing:border-box;animation:cWait 1.6s ease-in-out infinite}
+#cTag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:rgba(239,232,218,.5)}
+@keyframes cWait{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#cTag::before{animation:none}}
 #mTag::before{content:"";width:8px;height:8px;border-radius:2px;background:#efe8da}
 #mTag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:20px;background:rgba(239,232,218,.5)}
 #guideBtn .gq{width:17px;height:17px;flex:none}
@@ -5684,7 +5755,7 @@ body.focus.idle #nTag,body.focus.idle #mTag{opacity:0}
     if(show){const p=spot('needle');if(p){T.style.left=p.x+'px';T.style.top=p.y+'px'}}
     T.classList.toggle('on',show);
     /* the motor tag: the needle is down but the platter has been stopped, so it's silent and the needle tag can't say why */
-    const mShow=vis_&&!on&&!motor&&!braking&&liftTarget===0&&!needleBusy&&!pendingFlip&&!finished&&!body.classList.contains('tlOpen');
+    const mShow=vis_&&!on&&!motor&&!braking&&!body.classList.contains('cutOff')&&liftTarget===0&&!needleBusy&&!pendingFlip&&!finished&&!body.classList.contains('tlOpen');
     if(mShow){const p=spot('start');if(p){MT.style.left=p.x+'px';MT.style.top=p.y+'px'}}
     MT.classList.toggle('on',mShow);
   },200);
