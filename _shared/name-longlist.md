@@ -285,6 +285,25 @@ Keep the brand as the shared house and put the person in the product: "Aryan's s
 - **Shelfmates**: people whose shelves talk
 - **Waxfellow**: a fellow listener
 
+## Round 4: open and inviting (no clubs or circles)
+
+For people new to albums. None checked for availability.
+
+### Doors and open places
+Aangan (open courtyard) · Aangana · Dehleez (threshold) · Otla (Gujarati front step) · Verandah · Porchlight · Frontstep · Dooryard · Halfdoor · Latchless · Sidedoor · Sidestoop · Sideporch · Songporch · Tunestoop · Windowsong · Sillsong · Loggia · Portico · Lanai · Piazzetta
+
+### Hindi and Urdu, open
+Aaiye ("please, come in") · Nukkad (street corner) · Nukkadside · Khidki (window) · Khidkiside · Darwaza (door) · Chaupal (⚠ an Indian streaming service) · Chhaon (shade) · Raahi (traveller) · Raasta (path) · Lehar (wave) · Dhun (tune) · Dhunside · Suno (⚠ AI music company) · Sunlo ("have a listen") · Sunao ("play me yours") · Pehchaan (introduction) · Tohfa (gift) · Mehmaan (guest) · Aahista (softly, slowly)
+
+### First listen
+Firstside · Openside · Hearfirst · Lowerin · Needlefall · Settlein · Onceover · Sidefirst · Shuruaat (beginning) · Aaghaz (opening) · Pehli (first time) · Ibtida (start) · Sunehra (golden) · Downbeat · Herewith · Overture (⚠ crowded)
+
+### Passing it on
+Comeover · Passalong · Heresone · Tryside · Yourturn · Lendside · Borrowside · Pullachair · Kettleon · Plusone · Onloan · Forkeeps
+
+### Rolling blends
+Sunotime · Sunside · Lullside · Easide · Humsuno (we listen) · Sunaata (hearing and hush) · Fursound · Tasallisten · Itminote · Aaramix · Thehrum · Thehrack · Mellowell · Dhunwhile · Sukoonit
+
 ## Avoid
 
 | Name | Why |
