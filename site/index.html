@@ -568,6 +568,20 @@ body.tlOpen #fProg{opacity:0!important;pointer-events:none}
 body[data-view=player] #toaster{bottom:calc(var(--fy) + 44px + 16px)}
 .tst::after{content:"";position:absolute;left:0;right:0;top:100%;height:15px}
 @media (prefers-reduced-motion:reduce){.tst,#toaster{transition:opacity .2s ease}}
+/* p162: toasts are made of the same stuff as the Settings panel (surface, hairline, radius, shadow) and use the controls' 14px type */
+.tst{border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,var(--fg));border-color:var(--line);box-shadow:0 22px 44px -14px rgba(0,0,0,.75);font-size:14px}
+.tst .tAct{height:30px;padding:0 14px;border-radius:999px;font-size:13px}
+/* p163: the asking toast (Pick up / Start over). The same surface and motion as the rest; it stands out with a brass ring,
+   a brass record mark, a touch more room, and two pills: the answer you probably want in cream, the other as a quiet outline */
+.tst.tAsk{min-height:60px;padding:12px 12px 12px 16px;gap:12px;border-color:color-mix(in srgb,var(--brass) 55%,transparent);
+  box-shadow:0 22px 44px -14px rgba(0,0,0,.75),inset 0 1px 0 color-mix(in srgb,var(--brass) 18%,transparent);font-weight:500}
+.tst.tAsk .tTx{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#toaster:has(.tAsk:not([data-removed=true])){width:464px}
+.tst.tAsk .tTx::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--brass) 0 2px,transparent 2.5px),repeating-radial-gradient(circle,color-mix(in srgb,var(--brass) 70%,transparent) 0 1px,transparent 1px 3px);opacity:.95}
+.tst .tActs{display:flex;gap:8px;flex:none;margin-left:auto}
+.tst .tActs .tAct{margin:0;height:34px;padding:0 16px;font-size:13px}
+.tst .tAct.tAlt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.tst .tAct.tAlt:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
 /* hero loader helpers */
 
 /* ---------- The Shelf: three crates, one page ---------- */
@@ -1304,7 +1318,11 @@ body.focus #pBar .fHi span{color:color-mix(in srgb,var(--fg) 90%,var(--bg))}
 /* p167: edge mode only. The corner clouds sit behind the controls, so the controls carry their own dark backing rather than the glow
    moving or dimming. Pills get a tinted glass fill that blurs and darkens the light under them; bare text gets a soft halo
    in the page colour, which pushes the glow back only right round the letters */
-body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
+/* p164: every pill in the top and bottom bars gets the frosted backing over the edge glow, matched by kind, not by id, so a new
+   one (Guide was missed) picks it up. New chrome pills should use .pSetBtn or .btn */
+body.focus #player:has(#ambient.edge.on) :is(#pTop,#pBar) :is(.pSetBtn,.btn,#needleBtn):not(.tlX),body.focus #player:has(#ambient.edge.on) :is(#eject,#lyrBtn,#setBtn,#needleBtn){background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.8);backdrop-filter:blur(14px) saturate(.8)}
+/* p166: the frosted backing above was also wiping hover, open (Settings) and on (Lyrics); they read as a lighter frost, the same for every pill */
+body.focus #player:has(#ambient.edge.on) :is(#pTop,#pBar) :is(.pSetBtn,.btn,#needleBtn):not(.tlX):is(:hover:not(:disabled),[aria-expanded=true],.on){background:color-mix(in srgb,color-mix(in srgb,var(--bg) 62%,transparent),var(--fg) 10%)}
 body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .fHi span,#pBar #fProg b){text-shadow:0 0 6px color-mix(in srgb,var(--bg) 85%,transparent),0 0 14px color-mix(in srgb,var(--bg) 70%,transparent),0 0 28px color-mix(in srgb,var(--bg) 55%,transparent)}
 /* p102: onboarding as one centred card. Brand and progress share the top row; each step slides in and the card eases to its new height */
 #gate .gWrap{justify-content:center;padding:40px 16px}
@@ -1989,11 +2007,6 @@ html:has(body.dark){color:#efe8da}
     <section id="lyrics" hidden aria-label="Lyrics" data-kind="load"><p class="lyrKick"><span>Lyrics</span><b id="lyrT"></b></p><div class="lyrView"><ol id="lyrList"></ol></div><p class="lyrState" id="lyrState"></p><p class="lyrSrc">Lyrics from LRCLIB</p></section>
   </section>
 
-  <div id="resume" hidden>
-    <span id="resumeText"></span>
-    <button id="resumeYes" class="btn solid">Pick up</button>
-    <button id="resumeNo" class="btn">Start over</button>
-  </div>
 </main>
 
 <section id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
@@ -2122,18 +2135,27 @@ function tween(ms,fn){return new Promise(res=>{const t0=performance.now();const 
 /* toasts, after Emil Kowalski's Sonner: newest in front, older ones tucked behind and smaller;
    hover spreads them into a list and pauses their timers; swipe one down to dismiss it */
 const TOAST={gap:14,visible:3,swipe:45};
-let toasts=[],toastHover=false;
+let toasts=[],toastHover=false,resumeT=null;
 function toast(msg,ms=4000,act){
-  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return}
-  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
-  if(act){const b=document.createElement('button');b.type='button';b.className='tAct';b.textContent=act.label;b.onclick=e=>{e.stopPropagation();act.on();dropToast(t)};li.append(b)}
+  const twin=toasts.find(t=>t.msg===msg&&!t.gone);if(twin){twin.left=ms;arm(twin);return twin}
+  const tl=$('#toaster'),li=document.createElement('li');li.className='tst';
+  /* p162: in the player the stack sits 16px above the bar's real top edge (the bar grows with two-line text), never under it */
+  {const pb=document.body.dataset.view==='player'&&$('#pBar');tl.style.bottom=pb&&pb.offsetHeight?Math.round(innerHeight-pb.getBoundingClientRect().top+16)+'px':''}{const tx=document.createElement('span');tx.className='tTx';tx.textContent=msg;li.append(tx)}li.dataset.mounted='false';tl.prepend(li);
+  /* p163: act is one action {label,on}, or {acts:[…],cls} for a toast that asks a question (two choices, its own look) */
+  const acts=act?(act.acts||[act]):[];if(act?.cls)li.classList.add(act.cls);
+  if(acts.length>1){const g=document.createElement('span');g.className='tActs';li.append(g)}
+  acts.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='tAct'+(i?' tAlt':'');b.textContent=a.label;b.onclick=e=>{e.stopPropagation();dropToast(t);a.on()};(li.querySelector('.tActs')||li).append(b)});
   const t={msg,li,left:ms,h:0,dy:0,gone:false};toasts.unshift(t);
   t.h=li.getBoundingClientRect().height;
   void li.offsetWidth;setTimeout(()=>{li.dataset.mounted='true';layoutToasts()},16);
-  layoutToasts();arm(t);swipeable(t);
+  layoutToasts();arm(t);swipeable(t);return t;
 }
-function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden)return;t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
-function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer)return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
+/* p162: suggestions (lyrics are here, beat sync, tips) are the quiet kind. One at a time, never on top of another toast, and at
+   most one every three minutes. Status and errors still use toast() directly. Returns whether it showed. */
+let sugT=0;const SUG_GAP=180000;
+function suggest(msg,ms,act){const now=performance.now();if(toasts.some(t=>!t.gone)||(sugT&&now-sugT<SUG_GAP))return false;sugT=now;toast(msg,ms,act);return true}
+function arm(t){clearTimeout(t.timer);if(toastHover||document.hidden||!isFinite(t.left))return; /* p163: Infinity = stays until answered */t.started=performance.now();t.timer=setTimeout(()=>dropToast(t),t.left)}
+function pauseToasts(){toasts.forEach(t=>{if(t.gone||!t.timer||!isFinite(t.left))return;clearTimeout(t.timer);t.timer=0;t.left=Math.max(600,t.left-(performance.now()-t.started))})}
 function resumeToasts(){toasts.forEach(t=>{if(!t.gone)arm(t)})}
 function dropToast(t){if(t.gone)return;t.gone=true;clearTimeout(t.timer);t.li.dataset.removed='true';
   t.li.style.transform=`translateY(${Math.max(t.dy,0)+t.h*.6}px) scale(.96)`;t.li.style.opacity='0';
@@ -3266,7 +3288,7 @@ async function leave(){
   try{orb.stop()}catch{} /* p148: off the deck, beat sync stops sharing, so Chrome's "sharing this tab" bar goes with it */ls.set('ftb:open','');document.body.classList.remove('tlOpen','setOpen');$('#setPanel').hidden=true;
   const a=album,canZoom=a&&!$('#player').hidden;
   const keep=!!(canZoom&&mounted&&!finished&&$('#finale').hidden&&(!st.paused||pendingFlip||runout));
-  document.body.classList.remove('idle');$('#resume').hidden=true;
+  document.body.classList.remove('idle');if(resumeT){dropToast(resumeT);resumeT=null}
   if(keep){save();docked=true}else stopAll();
   const unfocus=()=>document.body.classList.remove('focus');
   const C=a&&(openedFrom&&openedFrom.all.some(x=>x.id===a.id)?openedFrom:Object.values(crates).find(c=>c.all.some(x=>x.id===a.id)));
@@ -3620,10 +3642,12 @@ async function openAlbum(a,o={}){
     if(!(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)))ls.set('ftb:lift:'+a.id,'');
     if(saved&&tracks[saved.track]&&(saved.track>0||saved.pos>20)){
       const tt=tracks[saved.track];
-      $('#resumeText').textContent=`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`;
-      $('#resume').hidden=false;
-      $('#resumeYes').onclick=()=>{$('#resume').hidden=true;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()};
-      $('#resumeNo').onclick=()=>{$('#resume').hidden=true;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()};
+      /* p163: the question is a toast in the same Sonner stack, the asking kind: it stays until answered, has a brass ring and
+         two pills. Swiping it away means neither; the record waits at the start, and the saved spot is kept for next time */
+      if(resumeT)dropToast(resumeT);
+      resumeT=toast(`Pick up at ${sideName(tt.side)}, track ${saved.track-sides[tt.side].from+1}?`,Infinity,{cls:'tAsk',acts:[
+        {label:'Pick up',on:()=>{resumeT=null;cur=saved.track;side=tt.side;setupRecord();st={pos:saved.pos,paused:true,ts:Date.now()};pendingStart={idx:cur,sec:saved.pos};updateTrackUI();lowerNeedle()}},
+        {label:'Start over',on:()=>{resumeT=null;ls.set('ftb:pos:'+a.id,'');ls.set('ftb:lift:'+a.id,'');ls.set('ftb:prog:'+a.id,'');lowerNeedle()}}]});
     }
   }catch(e){toast(loadFail(e),7000);console.warn('record load',e)}
   finally{if(pb){pb.textContent=pbTxt;pb.disabled=false}}
@@ -3658,7 +3682,7 @@ function updateNeedleBtn(){
   (b.querySelector('.nbT')||b).textContent=pendingFlip?(flipReady&&!flipBusy?'Side '+'AB'[tracks[cur]?.side||1]:'Flip first'):(liftTarget===0?'Lift needle':'Drop needle');
 }
 async function lowerNeedle(){
-  if(needleBusy||pendingFlip||!mounted)return;tour('needle');
+  if(needleBusy||pendingFlip||!mounted)return;tour('needle');if(resumeT){dropToast(resumeT);resumeT=null} /* p163: dropping the needle answers the question */
   needleBusy=true;armSlow=true;liftTarget=1;updateNeedleBtn();
   if(!motor){motor=true;startFx();fxRate(1,0)}
   armTarget=phiAt(sideProgress());
@@ -3798,7 +3822,7 @@ function beginFlip(){
     if(!pendingFlip||!mounted)return;
     flipReady=true;$('#flipBtn').hidden=false;updateNeedleBtn();
     if(autoFlip){
-      toast(sideName(side)+' is done. Flipping it for you.',2600);
+      /* p162: no toast for the auto-flip; you watch it turn over, and the readout names the new side */
       setTimeout(async()=>{if(!pendingFlip||!flipReady||flipBusy||!autoFlip)return;await doFlip();if(autoFlip&&mounted&&!pendingFlip&&!finished&&liftTarget===1)lowerNeedle()},900);
       return;
     }
@@ -3826,7 +3850,7 @@ async function doFlip(){
   updateTrackUI();
   $('#recFlip').style.opacity='';$('#flip3d').hidden=true;$('#flip3d .fd').getAnimations().forEach(x=>x.cancel());
   armTarget=REST;updateNeedleBtn();
-  toast(autoFlip?`${sideName(side)}.`:`${sideName(side)}. Set the needle down.`,2600);
+  /* p162: no toast after a flip either; the needle button takes focus and already says what to do next */
   if(!$('#player').hidden&&!docked)$('#needleBtn').focus({preventScroll:true});
 }
 $('#flipBtn').onclick=doFlip;
@@ -4245,7 +4269,11 @@ setAutoFlip(autoFlip);
    row.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.c,gl=document.body.classList.contains('webgl');
      if(c==='top'){if(view3d)(gl?setView(false):vt(()=>setView(false)))}
      else{if(gl)setIso(c==='iso');if(!view3d)(gl?setView(true):vt(()=>setView(true)))}});
-   paintViewBtn()}
+   paintViewBtn();
+   /* p165: the 3D deck loads after this row is built, so Iso stayed hidden until the camera changed. Repaint when WebGL arrives
+      (or goes) and each time Settings opens */
+   {let gl=document.body.classList.contains('webgl');new MutationObserver(()=>{const g=document.body.classList.contains('webgl');if(g!==gl){gl=g;paintViewBtn()}}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+   $('#setBtn').addEventListener('click',paintViewBtn)}
   /* the deck finish: black or white (the AT-LP120XBT-USB comes in both). 3D only; deck3d.js swaps the materials in place */
   {const row=document.createElement("div");row.className="spSeg";row.id="finRow";
    row.innerHTML='<span id="finLbl">Finish</span><div class="sg" id="finSeg" role="group" aria-labelledby="finLbl">'+[["black","Black"],["white","White"]].map(([c,t])=>'<button type="button" data-f="'+c+'">'+t+'</button>').join("")+'</div>';
@@ -4395,12 +4423,12 @@ function lyrOpen(v){
   else cancelAnimationFrame(LYR.raf);
 }
 /* p133: with the panel closed, each new track is checked quietly; if it has words, the button shows a dot and a short note offers them */
-let lyrPeekK='';
+let lyrPeekK='',lyrToldA=''; /* p162: the note shows once per record; after that the dot on the button carries it */
 setInterval(()=>{
   const t=tracks[cur];if(!mounted||docked||LYR.on||!t||t.uri===lyrPeekK||$('#player').hidden||!$('#finale').hidden)return;
   lyrPeekK=t.uri;const b=$('#lyrBtn');b?.classList.remove('has');
   lyrGet(t).then(d=>{if(tracks[cur]?.uri!==t.uri||LYR.on)return;const ok=d.kind==='synced'||d.kind==='plain';b?.classList.toggle('has',d.kind==='synced'); /* p185: the glow means timed lyrics; untimed ones are still there, but quietly */
-    if(ok&&!st.paused&&!finished)toast('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)})}).catch(()=>{});
+    if(ok&&!st.paused&&!finished&&lyrToldA!==(album?.id||'')&&suggest('Lyrics for '+shortTitle(cleanTitle(t.title),30),3400,{label:'Show',on:()=>lyrOpen(true)}))lyrToldA=album?.id||''}).catch(()=>{});
 },1500);
 function setPanel(v){$('#setPanel').hidden=!v;$('#setBtn').setAttribute('aria-expanded',v);document.body.classList.toggle('setOpen',v);if(v)$('#setPanel .btn:not([hidden])')?.focus({preventScroll:true})}
 function tlOpen(v){const was=document.body.classList.contains('tlOpen');if(v===was)return;document.body.classList.toggle('tlOpen',v);
@@ -4682,8 +4710,8 @@ function tourPaint(){
 }
 function tour(k){
   const t=tourGet();if(!t.on||t.off||t[k])return;t[k]=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint();
-  if(k==='open'&&!t.needle)setTimeout(()=>toast('Set the needle down to start side A.'),900);
-  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>toast("It plays to the end of side A, then asks you to flip."),2200)}
+  /* p162: the checklist already highlights "Set the needle down", so no toast repeats it */
+  if(TOUR.every(([x])=>t[x])){t.off=1;ls.set('ftb:tour',JSON.stringify(t));setTimeout(()=>suggest("It plays to the end of side A, then asks you to flip.",4000),2200)}
 }
 $('#tourX').onclick=()=>{const t=tourGet();t.off=1;ls.set('ftb:tour',JSON.stringify(t));tourPaint()};
 
@@ -5053,8 +5081,9 @@ void main(){
     const tk=tracks?.[cur],id=tk?.uri?.split(':')[2]||'';if(id!==tid)setTrack(id);
     const playing=!!(mounted&&!st.paused&&!pendingFlip);el.classList.toggle('rest',!playing);
     /* p160: if beat sync was on last time, offer it back once the record is playing (the toast's button is the click Chrome needs) */
-    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&offered!==src&&navigator.mediaDevices?.getDisplayMedia){offered=src;
-      setTimeout(()=>{if(!liveOn&&mounted)toast('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()})},1400)}
+    /* p162: once per visit, not once per record; if it can't show cleanly it tries again at the next start */
+    if(playing&&!wasPlay&&!liveOn&&ls.get('ftb:beat')==='1'&&!offered&&navigator.mediaDevices?.getDisplayMedia){
+      setTimeout(()=>{if(!liveOn&&mounted&&!offered&&suggest('Beat sync was on last time.',7000,{label:'Turn on',on:()=>$('#beatBtn')?.click()}))offered='1'},1400)}
     wasPlay=playing;
     let eT=0,hT=0;
     if(playing&&!rm.matches){
