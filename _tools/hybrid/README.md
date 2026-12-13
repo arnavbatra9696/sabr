@@ -38,6 +38,11 @@ never paint stale pixels over each other. The record is on the platter in every 
    `blender -b --factory-startup --python render_plate.py -- deck.glb scene.json <hdr> <out> <persp|iso|top> 768 1920`
    `CTL_ONLY=<ctl>` renders just one control's frames, without the plate, for a quick look.
 3. `node merge_controls.js <out> ../../site/assets/plates` copies plates and atlases and writes `controls.json`.
+4. Bump `PLATE_V` in `site/deck3d.js`. vercel.json caches `assets/plates/` for a day, so without a new version tag browsers
+   keep showing the old pictures.
+
+Finish studies: `PLINTH=<plinth bump file>:metal|plastic[:r,g,b]` sets the plinth's paint in the render (both plinths are
+`metal`, satin metallic, since 2026-12-09); `CTLS=as` renders only the listed controls' frames; `CTL_ONLY=<ctl>` skips the plate.
 
 Tuning lives in `render_plate.py`: exposure (x.92 against three's AgX), bump strength (x.7 of bumpScale), sun angles,
 the two softbox panels, the dark shadow-catcher floor, the arm roughness, the alpha threshold.
