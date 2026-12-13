@@ -171,6 +171,61 @@
 - **Staylist**: a list that asks you to stay
 - **Nextless**: no next button
 
+## Round 2: Hindi roots, classier and more collective
+
+Roots: Fursat (free time), Thehra (stayed), Baithak (sitting room, music gathering), Tasalli ("tasalli se", without rushing), Itminan (ease).
+
+### Place endings from Hindi and Urdu
+
+- **Baithakkhana**: the drawing room, a real word
+- **Fursatkhana**: the house of free time (as in *kutubkhana*, library; ⚠ "khana" can be read as "food")
+- **Fursatkada**: an abode of leisure, the most poetic
+- **Itminankada**: an abode of ease
+- **Thehra Ghar**: the house where you stayed
+- **Fursatabad**: a town of leisure, playful
+
+### Societies and gatherings (collective)
+
+- **Anjuman-e-Fursat**: the society of leisure (⚠ common in institution names)
+- **Bazm-e-Itminan**: a gathering at ease
+- **Halqa Fursat**: a literary-style circle
+- **Fursat Listening Society**
+- **Baithak Record Society**
+- **Tasalli Club**
+
+### Record-culture descriptors
+
+- **Thehra Listening Room**
+- **Itminan Hi-Fi**
+- **Fursat Long Play**
+- **Baithak Editions**
+- **Tasalli Pressing**
+- **Thehra Sound House**
+- **Baithak 33**
+
+### Fused with European place endings
+
+- **Fursatheque**: like *discothèque*, a library of free time
+- **Fursatory**: like *conservatory*
+- **Thehrary**: Thehra plus library
+- **Tasallium**: like *auditorium*
+- **Itminarium**: like *planetarium*
+
+### File-style and domain-style
+
+- **fursat.fm**, **baithak.fm**: `.fm` is a real domain ending
+- **baithak.club**, **thehra.house**: real domain endings
+- **fursat.lp**, **itminan.wav**, **tasalli.cue**: styling only, not domains (a cue sheet holds an album's track order)
+
+### Chronicle ending
+
+- **Fursatnama**: the account of your free time
+- **Baithaknama**: the record of your sittings
+
+### Personal plus collective
+
+Keep the brand as the shared house and put the person in the product: "Aryan's shelf at Fursat", "Your Baithak".
+
 ## Avoid
 
 | Name | Why |
