@@ -226,6 +226,65 @@ Roots: Fursat (free time), Thehra (stayed), Baithak (sitting room, music gatheri
 
 Keep the brand as the shared house and put the person in the product: "Aryan's shelf at Fursat", "Your Baithak".
 
+## Round 3: English, modern, curated
+
+### What each ending says
+
+| Ending | Feel |
+|---|---|
+| Collective | people, modern |
+| Society | membership, old school |
+| Selects | someone's taste, current |
+| Collection | kept with care, timeless |
+| Editions | small label, polished |
+| Exchange | sharing back and forth |
+| Circle | close, personal |
+| Library | borrow and return |
+| Catalogue | label history, orderly |
+| Register | a record of what you heard |
+| Almanac | a year of listening |
+| & Co. | an old shop with people in it |
+
+### Sharing taste
+
+- **Hearsay Society**: taste passed by word of mouth (⚠ also means rumour)
+- **Passalong Collective**: records handed on
+- **Lendwell Library**: lend a good one
+- **Sidenote Selects**: "you have to hear this"
+- **Wellheard Circle**: people who listened properly
+
+### Kept and curated
+
+- **Wellkept Collection**
+- **Sleeveside Selects**
+- **Shelflore Editions**
+- **Keepwell & Co.**
+- **Goodside Catalogue**
+
+### Ritual and staying
+
+- **Staywhile Society**
+- **Bidewell & Co.**
+- **Longside Collective**
+- **Wholeside Editions**
+- **Allthrough Register**
+
+### Record culture
+
+- **Gatefold Society** (⚠ likely in use)
+- **Runout Exchange**
+- **Linerhouse Editions**
+- **Gruveth Collective**
+- **Sidehaven Selects**
+
+### One word, fused
+
+- **Sleevefolk**: people of the sleeve
+- **Keepsociety**: a society of keepers
+- **Sidekin**: kin who share sides
+- **Shelfmates**: people whose shelves talk
+- **Waxfellow**: a fellow listener
+
 ## Avoid
 
 | Name | Why |
