@@ -1556,6 +1556,25 @@ body:not([data-view=home]) #prof{display:none}
 #swSub{margin:8px 0 0}
 .xp{width:100%;margin:24px 0 4px}
 #stars{margin:20px 0 16px}
+/* p169: the rating is a VU meter, the deck's own kind of instrument. Drag or click the needle, 0 to 10 in half points; the top
+   of the scale is brass; the number rolls beside it */
+.vuRow{display:flex;flex-direction:column;align-items:center;gap:0;margin:18px 0 14px}
+#vu{width:212px;cursor:grab;touch-action:none;outline:none;border-radius:10px;-webkit-user-select:none;user-select:none}
+#vu.drag{cursor:grabbing}
+#vu:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+#vu svg{display:block;width:100%;height:auto;overflow:visible}
+#vu .vuArc{fill:none;stroke:rgba(29,26,21,.16);stroke-width:2}
+#vu .vuHot{fill:none;stroke:color-mix(in srgb,#b9852a 50%,transparent);stroke-width:2}
+#vu .vuFill{fill:none;stroke:#b9852a;stroke-width:3;stroke-linecap:round}
+#vu .vuTk{stroke:rgba(29,26,21,.28);stroke-width:1}
+#vu .vuTk.m{stroke:rgba(29,26,21,.55);stroke-width:1.4}
+#vu text{font:500 10px var(--sans);fill:rgba(29,26,21,.55);text-anchor:middle;dominant-baseline:middle}
+#vu .vuN{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#vu .vuP{fill:var(--ink)}
+#vu .vuPi{fill:#b9852a}
+#vuV{display:flex;align-items:baseline;gap:2px;margin-top:2px;font:600 22px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#vuV small{font:500 12px var(--sans);color:rgba(29,26,21,.5)}
+#vuV.none b{color:rgba(29,26,21,.35)}
 /* one solid action per card: when "up next" leads, the way out steps back */
 #nextUp:not([hidden])~#closeFinale{background:none;color:var(--ink);border-color:rgba(29,26,21,.4)}
 #addRec h2{margin:6px 0 16px}
@@ -2022,7 +2041,7 @@ html:has(body.dark){color:#efe8da}
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
     <div class="finDemo" id="finDemo" hidden><p>Previews don't count as plays. With Spotify Premium the whole record plays, and it earns its stamp and XP.</p><button type="button" class="btn" id="finFull">Set up the full version</button></div>
-    <div id="stars" role="radiogroup" aria-label="Your rating"></div>
+    <div class="vuRow"><div id="vu" role="slider" tabindex="0" aria-label="Your rating, out of 10" aria-valuemin="0" aria-valuemax="10"></div><span id="vuV" aria-hidden="true"><b></b><small>/10</small></span></div>
     <textarea id="note" placeholder="One line for the sleeve" aria-label="A note for the sleeve" maxlength="280"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
     <p class="finBed" id="finBed" hidden aria-live="polite"><i aria-hidden="true"><b></b><b></b><b></b></i><span></span></p>
@@ -2974,7 +2993,7 @@ function caption(C,instant){
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
   const pv=DEMO?prevInfo(a.id):null;
-  const cs=L.querySelector('.cs');if(DEMO){cs.textContent=playingNow?'On the platter':prog?prog:pv?.n?`Previewed ${pv.n}× in the demo`:'Not previewed yet';cs.classList.add(playingNow||prog?'prog':'new')}else{cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(rv.stars?' '+'★'.repeat(rv.stars):''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new')}
+  const cs=L.querySelector('.cs');if(DEMO){cs.textContent=playingNow?'On the platter':prog?prog:pv?.n?`Previewed ${pv.n}× in the demo`:'Not previewed yet';cs.classList.add(playingNow||prog?'prog':'new')}else{cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(revScore(rv)?' · '+scoreTxt(revScore(rv))+'/10':''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new')}
   host.appendChild(L);
   verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
@@ -3883,7 +3902,7 @@ setInterval(()=>{
 
 /* ---------- finishing the record ---------- */
 /* p64: the card arrives while the run-out still turns. The stamp you get depends on how you listened,
-   rarest first; your stars and note come back on the shelf and on the sleeve next time */
+   rarest first; your score and note come back on the shelf and on the sleeve next time */
 const STAMPS={
   first:{t:'First spin',g:'✓',ink:'#a34a24'},
   repeat:{t:'Back for more',g:'×',ink:'#7a5230'},
@@ -3952,7 +3971,7 @@ function showFinale(d,X,C){
       i.classList.add('nt');i.style.setProperty('--p',(was/L.length*100)+'%');void i.offsetWidth;i.classList.remove('nt');
       requestAnimationFrame(()=>i.style.setProperty('--p',(k/L.length*100)+'%'))}}
   const rev=jget('ftb:rev:'+album.id,{});
-  setStars(rev.stars||0);$('#note').value=rev.note||'';
+  VU.prev=null;VU.show=0;VU.vel=0;setScore(revScore(rev));$('#note').value=rev.note||'';
   finNext=null;const nx=upNext&&upNext.a.id!==album.id?upNext:null;
   if(!nx&&C){const L=C.all.filter(x=>!x.missing),i=L.findIndex(x=>x.id===album.id);
     for(let j=1;j<L.length;j++){const a=L[(i+j)%L.length];if(!doneInfo(a.id)?.n){finNext={C,a};break}}}
@@ -3963,31 +3982,57 @@ function showFinale(d,X,C){
   (N?b:$('#closeFinale')).focus({preventScroll:true});
 }
 function finEnd(ms){finTok++;finNext=null;bedStop(ms);if(runout)stopRunout();if(motor){motor=false;motorSfx(false)}}
-function setStars(n,focus){
-  const s=$('#stars');s.innerHTML='';
-  for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.className=i<=n?'on':'';
-    b.setAttribute('role','radio');b.setAttribute('aria-checked',String(i===n));b.setAttribute('aria-label',i+(i>1?' stars':' star'));
-    b.tabIndex=(n?i===n:i===1)?0:-1;
-    b.onclick=()=>{setStars(i,true);saveRev();$('#stars').children[i-1].classList.add('pop')};s.appendChild(b)}
-  s.dataset.n=n;if(focus)s.children[Math.max(1,n)-1].focus();
-}
-$('#stars').addEventListener('keydown',e=>{
-  const n=+$('#stars').dataset.n||0,m={ArrowRight:Math.min(5,n+1),ArrowUp:Math.min(5,n+1),ArrowLeft:Math.max(1,n-1),ArrowDown:Math.max(1,n-1),Home:1,End:5}[e.key];
-  if(m==null)return;e.preventDefault();setStars(m,true);saveRev();
-});
+/* p169: the VU rating. A score 0 to 10 in half points (0 = not rated). Old reviews kept stars 1 to 5; they read as double */
+const revScore=r=>r&&r.score!=null?+r.score:r&&r.stars?r.stars*2:0;
+const scoreTxt=n=>n%1?n.toFixed(1):String(n);
+const VU={W:200,H:112,cx:100,cy:104,R:76,a0:-58,a1:58,v:0,show:0,vel:0,prev:null,raf:0};
+VU.ang=v=>VU.a0+(VU.a1-VU.a0)*v/10;
+VU.pt=(a,r)=>[VU.cx+r*Math.sin(a*Math.PI/180),VU.cy-r*Math.cos(a*Math.PI/180)].map(n=>+n.toFixed(2));
+VU.arc=(a,b,r)=>{const[x0,y0]=VU.pt(a,r),[x1,y1]=VU.pt(b,r);return`M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`};
+(function vuBuild(){const{W,H,cx,cy,R}=VU;let s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+   +`<path class="vuArc" d="${VU.arc(VU.a0,VU.a1,R)}"/><path class="vuHot" d="${VU.arc(VU.ang(8),VU.a1,R)}"/><path class="vuFill" d=""/>`;
+  for(let i=0;i<=20;i++){const v=i/2,a=VU.ang(v),m=i%2===0,[x1,y1]=VU.pt(a,R+3),[x2,y2]=VU.pt(a,R+(m?11:7));s+=`<line class="vuTk${m?' m':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    if(m&&v%2===0){const[lx,ly]=VU.pt(a,R+21);s+=`<text x="${lx}" y="${ly}">${v}</text>`}}
+  s+=`<line class="vuN" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+6}"/><circle class="vuP" cx="${cx}" cy="${cy}" r="6"/><circle class="vuPi" cx="${cx}" cy="${cy}" r="2"/></svg>`;
+  $('#vu').innerHTML=s})();
+/* the needle has weight: a critically damped spring toward the value (or the hover preview), no overshoot */
+function vuDraw(){const t=VU.prev??VU.v,{cx,cy,R}=VU;let last=performance.now();cancelAnimationFrame(VU.raf);
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(rm){VU.show=t;VU.vel=0}else{const k=260,c=2*Math.sqrt(k);VU.vel+=(k*(t-VU.show)-c*VU.vel)*dt;VU.show+=VU.vel*dt}
+    const done=Math.abs(t-VU.show)<.002&&Math.abs(VU.vel)<.01;if(done){VU.show=t;VU.vel=0}
+    const a=VU.ang(Math.max(0,Math.min(10,VU.show))),svg=$('#vu svg');
+    svg.querySelector('.vuN').setAttribute('transform',`rotate(${a.toFixed(2)} ${cx} ${cy})`);
+    svg.querySelector('.vuFill').setAttribute('d',VU.show>.02?VU.arc(VU.a0,a,R):'');
+    if(!done)VU.raf=requestAnimationFrame(f)};VU.raf=requestAnimationFrame(f)}
+function vuRead(n){const o=$('#vuV');o.classList.toggle('none',!n);rollDigits(o.querySelector('b'),n?scoreTxt(n):'–')}
+function setScore(n,save){n=Math.max(0,Math.min(10,Math.round(n*2)/2));VU.v=n;const el=$('#vu');
+  el.setAttribute('aria-valuenow',n);el.setAttribute('aria-valuetext',n?scoreTxt(n)+' out of 10':'Not rated');
+  if(VU.prev==null)vuRead(n);vuDraw();if(save)saveRev()}
+/* the point under the pointer as a score: the needle's angle around its pivot */
+function vuAt(e){const r=$('#vu svg').getBoundingClientRect(),px=r.left+VU.cx/VU.W*r.width,py=r.top+VU.cy/VU.H*r.height;
+  const a=Math.atan2(e.clientX-px,py-e.clientY)*180/Math.PI;return Math.max(0,Math.min(10,Math.round((a-VU.a0)/(VU.a1-VU.a0)*20)/2))}
+{const el=$('#vu');let drag=false;
+  el.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;el.classList.add('drag');el.setPointerCapture(e.pointerId);VU.prev=null;setScore(vuAt(e));el.focus({preventScroll:true})});
+  el.addEventListener('pointermove',e=>{const v=vuAt(e);if(drag){if(v!==VU.v)setScore(v)}else if(e.pointerType==='mouse'&&v!==VU.prev){VU.prev=v;vuRead(v);vuDraw()}});
+  const up=()=>{if(!drag)return;drag=false;el.classList.remove('drag');saveRev()};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('pointerleave',()=>{if(drag||VU.prev==null)return;VU.prev=null;vuRead(VU.v);vuDraw()});
+  el.addEventListener('keydown',e=>{const n=VU.v,m={ArrowRight:n+.5,ArrowUp:n+.5,ArrowLeft:n-.5,ArrowDown:n-.5,PageUp:n+1,PageDown:n-1,Home:.5,End:10,Delete:0,Backspace:0}[e.key];
+    if(m==null)return;e.preventDefault();VU.prev=null;setScore(m,true)})}
 $('#finale').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();$('#closeFinale').click();return}
   if(e.key!=='Tab')return;
-  const f=[...$('#finale').querySelectorAll('button,textarea')].filter(x=>!x.hidden&&x.tabIndex>=0);
+  const f=[...$('#finale').querySelectorAll('button,textarea,#vu')].filter(x=>!x.hidden&&x.tabIndex>=0);
   const i=f.indexOf(document.activeElement);
   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
 });
-function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({stars:+$('#stars').dataset.n,note:$('#note').value}));VAULT.mirror()}
+function saveRev(){ls.set('ftb:rev:'+album.id,JSON.stringify({score:VU.v,note:$('#note').value}));VAULT.mirror()}
 function paintLast(a){
   const r=jget('ftb:rev:'+a.id,{}),el=$('#lastTime');el.innerHTML='';
-  if(!r.stars&&!r.note){el.hidden=true;return}
+  const sc=revScore(r);if(!sc&&!r.note){el.hidden=true;return}
   el.hidden=false;const l=document.createElement('span');l.textContent='Last time';el.append(l);
-  if(r.stars){const b=document.createElement('b');b.textContent='★'.repeat(r.stars);b.setAttribute('aria-label',r.stars+' of 5 stars');el.append(b)}
+  if(sc){const b=document.createElement('b');b.textContent=scoreTxt(sc)+'/10';b.setAttribute('aria-label',scoreTxt(sc)+' out of 10');el.append(b)}
   if(r.note){const q=document.createElement('q');q.textContent=r.note;el.append(q)}
 }
 function crateProg(C){
