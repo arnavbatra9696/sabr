@@ -1365,6 +1365,10 @@ body.focus #player:has(#ambient.edge.on) :is(#fInfo .fClock,#pBar .fHi b,#pBar .
 #gate .gDemo .gBtn{flex:none}
 /* the no-Premium demo: lyrics follow full tracks, so they stay off while only 30 seconds of each plays */
 body.demo #lyrBtn{display:none}
+#finale .finDemo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+#finale .finDemo[hidden]{display:none}
+#finale .finDemo p{margin:0;font:400 13px/1.45 var(--sans);color:var(--muted);text-align:left}
+#finale .finDemo .btn{flex:none}
 #gate .gHow li::before{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 #gate .gHow li.done::before{content:"✓";background:var(--brass);border-color:var(--brass);color:#0b0a09}
 #gate .gHow li.done>div>b{color:var(--muted)}
@@ -1750,8 +1754,8 @@ html:has(body.dark){color:#efe8da}
     <button type="button" class="pfX" id="pfX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
   <div class="pfXp"><i id="pfBar"></i><div class="pfXpT"><span id="pfXp">0 XP</span><span id="pfTo"></span></div></div>
   <p class="pfStats" id="pfStats"></p>
-  <div class="pfSec" id="pfTopSec"><h3 class="pfH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
-  <div class="pfSec" id="pfListSec"><h3 class="pfH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
+  <div class="pfSec" id="pfTopSec"><h3 class="pfH" id="pfTopH">Top three</h3><ol class="pfTop" id="pfTop"></ol></div>
+  <div class="pfSec" id="pfListSec"><h3 class="pfH" id="pfListH">Also played</h3><ol class="pfList" id="pfList"></ol></div>
   <p class="pfEmpty" id="pfEmpty" hidden>Finish a record and it lands here, with the XP it earned.</p>
   <details class="pfHow"><summary>How XP works</summary><ul>
     <li><span>Each minute played through</span><b>+1</b></li><li><span>First time through a record</span><b>+20</b></li>
@@ -2049,6 +2053,7 @@ html:has(body.dark){color:#efe8da}
     <div class="xp"><p class="xpN"><span id="xpN">+0</span><small>XP</small></p><ul class="xpList" id="xpList"></ul>
       <div class="xpLvT"><b id="xpLv">Level 1</b><span id="xpTo"></span></div><i id="xpBar"></i></div>
     <div class="finProg" id="finProg" hidden><i></i><span></span></div>
+    <div class="finDemo" id="finDemo" hidden><p>Previews don't count as plays. With Spotify Premium the whole record plays, and it earns its stamp and XP.</p><button type="button" class="btn" id="finFull">Set up the full version</button></div>
     <div class="vuRow"><div id="vu" role="slider" tabindex="0" aria-label="Your rating, out of 10" aria-valuemin="0" aria-valuemax="10"></div><span id="vuV" aria-hidden="true"><b></b><small>/10</small></span></div>
     <textarea id="note" placeholder="One line for the sleeve" aria-label="A note for the sleeve" maxlength="280"></textarea>
     <div class="row"><button id="nextUp" class="btn solid" hidden></button><button id="again" class="btn">Play it again</button><button id="closeFinale" class="btn solid">Back to shelf</button></div>
@@ -2135,7 +2140,11 @@ const ALBUMS=[
 /* ====================================================================== */
 
 const $=s=>document.querySelector(s);
-const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+/* the demo keeps its own listening state (finished records, XP, places, reviews, spins) under ftb:demo:, so a preview
+   never shows up as, or overwrites, a real listen in the same browser */
+const DEMO_KEYS=/^ftb:(done:|xp$|total$|pos:|prog:|lift:|rev:|spins$)/;
+const lsKey=k=>{try{return localStorage.getItem('ftb:demo')==='1'&&DEMO_KEYS.test(k)?'ftb:demo:'+k.slice(4):k}catch{return k}};
+const ls={get(k){try{return localStorage.getItem(lsKey(k))}catch{return null}},set(k,v){try{localStorage.setItem(lsKey(k),v)}catch{}}};
 const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
 const jget=(k,d=null)=>{try{return JSON.parse(ls.get(k)||'null')??d}catch{return d}};
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${m}:${String(r).padStart(2,'0')}`};
@@ -2646,6 +2655,9 @@ const VAULT=(()=>{
 })();
 try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('ftb:shelf:v2:'))localStorage.removeItem(k)})}catch{}
 const doneInfo=id=>jget('ftb:done:'+id);
+/* the demo's own record of what was previewed: never a play, never XP */
+const prevInfo=id=>jget('ftb:demo:prev:'+id);
+function prevIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:demo:prev:')).map(k=>k.slice(14))}catch{return[]}}
 /* their picks, looked up once per set of picks. Stored under ftb:shelf: so the hero label can use the sleeves too */
 const toAlb=a=>({id:a.id,name:a.name,artist:a.artists.map(x=>x.name).join(', '),year:(a.release_date||'').slice(0,4),date:a.release_date||'',cover:a.images?.[0]?.url,type:a.album_type});
 async function resolvePicks(){
@@ -2741,27 +2753,34 @@ async function loadMe(){const r=await api('/me');const m={id:r.id,name:r.display
 /* log out: forget the token here, drop the player, and land back on the first step of setup.
    Spotify asks again on the next login, so the whole flow can be walked through */
 function logout(){
-  if(DEMO){try{player?.disconnect()}catch{};['ftb:demo','ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));return location.replace(REDIRECT)}
+  if(DEMO){try{player?.disconnect()}catch{};['ftb:me','ftb:open','ftb:picksSig'].forEach(k=>ls.set(k,''));ls.set('ftb:demo','');return location.replace(REDIRECT)}
   try{player?.disconnect()}catch{}
   ['ftb:tok','ftb:verifier','ftb:me'].forEach(k=>ls.set(k,''));
   ss.set('ftb:failed','');ss.set('ftb:dialog','1');
   location.replace(REDIRECT+'?bye=1');
 }
 $('#logout').onclick=logout;$('#logout2').onclick=logout;
+$('#finFull').onclick=()=>{ss.set('ftb:toApp','1');logout()};
 if(DEMO){$('#logout').textContent=$('#logout2').textContent='Leave the demo';$('#pfCidCopy').hidden=true}
 /* p140: your profile. Click the picture (or your name in the sidebar) and it rolls up: level, XP, plays, your top three, the Client ID */
 function albMeta(id){for(const c of Object.values(crates)){const a=(c.all||c.albs||[]).find(x=>x&&x.id===id);if(a)return a}const d=doneInfo(id);return d?.name?d:null}
 function profPaint(){
-  const x=xpTotal(),L=lvlOf(x),ids=doneIds();
-  rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
-  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%');
+  const x=xpTotal(),L=lvlOf(x),ids=DEMO?prevIds():doneIds(),info=DEMO?prevInfo:doneInfo;
+  /* the demo has no levels: previews earn nothing, so the panel says what it is instead */
+  $('#pfBar').hidden=DEMO;
+  if(DEMO){rollDigits($('#pfLv'),'Previews only');rollDigits($('#pfXp'),'No XP in the demo');rollDigits($('#pfTo'),'Full plays earn it, with Premium');$('#pfBar').style.setProperty('--p','0%')}
+  else{rollDigits($('#pfLv'),'Level '+L.l);rollDigits($('#pfXp'),x.toLocaleString()+' XP');rollDigits($('#pfTo'),(L.need-L.into)+' XP to level '+(L.l+1));
+  $('#pfBar').style.setProperty('--p',(L.into/L.need*100)+'%')}
+  $('#pfTopH').textContent=DEMO?'Most previewed':'Top three';$('#pfListH').textContent=DEMO?'Also previewed':'Also played';
+  $('#pfEmpty').textContent=DEMO?"Records you preview land here. Previews don't count as plays or earn XP. With Spotify Premium, whole records do.":'Finish a record and it lands here, with the XP it earned.';
+  document.querySelector('#prof .pfHow').hidden=DEMO;
   {const av=$('#rAv'),p=$('#pfAv');p.style.backgroundImage=av.style.backgroundImage;p.textContent=av.textContent}
-  const rows=ids.map(id=>{const d=doneInfo(id)||{n:0},m=albMeta(id);
-    if(m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
+  const rows=ids.map(id=>{const d=info(id)||{n:0},m=albMeta(id);
+    if(!DEMO&&m&&!d.name){d.name=m.name;d.artist=m.artist;d.cover=m.cover;ls.set('ftb:done:'+id,JSON.stringify(d))}
     return{id,n:d.n||0,last:d.last||0,min:(d.min||0)+45*Math.max(0,(d.n||0)-(d.tn||0)),m}}).sort((a,b)=>b.n-a.n||b.last-a.last);
   const plays=rows.reduce((t,r)=>t+r.n,0),mins=rows.reduce((t,r)=>t+r.min,0);
   {const h=mins<60?(mins?'<1':0):Math.round(mins/60),st=$('#pfStats');st.innerHTML='';st.hidden=!rows.length;
-    [[plays,plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
+    [[plays,DEMO?(plays===1?'preview':'previews'):plays===1?'play':'plays'],[rows.length,rows.length===1?'record':'records'],[h,h===1||h==='<1'?'hour':'hours']].forEach(([n,l])=>{const sp=document.createElement('span'),b=document.createElement('b');b.textContent=n;sp.append(b,' '+l);st.append(sp)})}
   const known=rows.filter(r=>r.m),cov=(r,el)=>{if(r.m.cover)el.style.backgroundImage='url("'+r.m.cover+'")'};
   $('#pfEmpty').hidden=!!rows.length;$('#pfTopSec').hidden=!known.length;$('#pfListSec').hidden=known.length<4;
   const top=$('#pfTop');top.innerHTML='';
@@ -2987,7 +3006,8 @@ function caption(C,instant){
   L.querySelector('.ct').textContent=a.name;L.querySelector('.ct').title=a.name;
   L.querySelector('.ca').textContent=a.artist;
   const playingNow=mounted&&album&&album.id===a.id&&!finished;
-  const cs=L.querySelector('.cs');cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(revScore(rv)?' · '+scoreTxt(revScore(rv))+'/10':''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new');
+  const pv=DEMO?prevInfo(a.id):null;
+  const cs=L.querySelector('.cs');if(DEMO){cs.textContent=playingNow?'On the platter':prog?prog:pv?.n?`Previewed ${pv.n}× in the demo`:'Not previewed yet';cs.classList.add(playingNow||prog?'prog':'new')}else{cs.textContent=playingNow?'On the platter':prog?prog:d?.n?`Played ${d.n}×`+(revScore(rv)?' · '+scoreTxt(revScore(rv))+'/10':''):'Unplayed';cs.classList.add(playingNow||prog?'prog':d?.n?'done':'new')}
   host.appendChild(L);
   verOf(a).then(v=>{if(v&&L.isConnected)L.querySelector('.ca').append(verTag(v))});
   if(!instant){void L.offsetWidth;L.classList.remove('in')}
@@ -3970,7 +3990,7 @@ const STAMPS={
 };
 let finTok=0,finNext=null;
 const ord=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
-function doneIds(){try{return Object.keys(localStorage).filter(k=>k.startsWith('ftb:done:')&&jget(k,{}).n>0).map(k=>k.slice(9))}catch{return[]}}
+function doneIds(){const pre=lsKey('ftb:done:');try{return Object.keys(localStorage).filter(k=>k.startsWith(pre)&&JSON.parse(localStorage.getItem(k)||'{}')?.n>0).map(k=>k.slice(pre.length))}catch{return[]}}
 function crateOf(id){return openedFrom&&openedFrom.all?.some(x=>x.id===id)?openedFrom:Object.values(crates).find(c=>c.all?.some(x=>x.id===id))}
 function pickStamp(d,T,C){
   const h=new Date().getHours(),lifted=ls.get('ftb:lift:'+album.id)==='1',live=C?C.all.filter(x=>!x.missing):[];
@@ -3982,14 +4002,17 @@ function pickStamp(d,T,C){
   return{k:'first',g:'✓',d:`Your ${ord(T)} record front to back`};
 }
 async function finish(){
-  if(finished)return;finished=true;try{noteFull(album)}catch{}
+  if(finished)return;finished=true;if(!DEMO)try{noteFull(album)}catch{}
   const xp0=xpTotal();
   if($('#switch').open){if(swReq?.a)upNext={C:swReq.C,a:swReq.a};closeSwitch()} /* it ended while they were deciding */
   ls.set('ftb:pos:'+album.id,'');ls.set('ftb:prog:'+album.id,'');
-  const d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
+  /* a demo run is a preview of each track, not the record: it earns no stamp, no XP and no count */
+  let d,X,C;if(DEMO){d=doneInfo(album.id)||{n:0};C=crateOf(album.id);
+    {const pv=prevInfo(album.id)||{n:0};pv.n++;pv.last=Date.now();pv.min=(pv.min||0)+Math.max(1,Math.round(total/60));ls.set('ftb:demo:prev:'+album.id,JSON.stringify(pv))}X={lines:[],gain:0,from:xp0};ls.set('ftb:lift:'+album.id,'');lastGain=0}else{
+  d=doneInfo(album.id)||{n:0};d.n++;d.last=Date.now();d.name=album.name;d.artist=album.artist;d.cover=album.cover;d.min=(d.min||0)+Math.max(1,Math.round(total/60));d.tn=(d.tn||0)+1;ls.set('ftb:done:'+album.id,JSON.stringify(d));
   let T=+ls.get('ftb:total');T=T?T+1:doneIds().reduce((s,id)=>s+(doneInfo(id)?.n||0),0);ls.set('ftb:total',String(T));
-  const C=crateOf(album.id),X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
-  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;VAULT.mirror();
+  C=crateOf(album.id);X=xpFor(d,C);ls.set('ftb:lift:'+album.id,'');
+  X.from=xp0;ls.set(XP_KEY,String(xp0+X.gain));lastGain=X.gain;VAULT.mirror();}
   const tok=++finTok;
   /* p145: the record plays out. The needle rides the run-out groove with the crackle under it for a beat and a half,
      then the platter brakes (the same brake as START·STOP) and the arm goes home. Away from the tab, a chime says it's done.
@@ -4008,15 +4031,18 @@ async function finish(){
 function finAlert(){
   if(!document.hidden&&document.hasFocus())return;
   chime();clearInterval(tbT);if(!tb0)tb0=document.title;let k=0;
-  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:'● Played front to back'},1200);
-  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
+  tbT=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(tbT);if(tb0){document.title=tb0;tb0=''}return}document.title=k++%2?tb0:(DEMO?'● Previewed front to back':'● Played front to back')},1200);
+  try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification(DEMO?'Previewed front to back':'Played front to back',{body:(album?.name||'The record')+', start to finish.',icon:'assets/img/favicon.svg',tag:'ftb-done'});n.onclick=()=>{window.focus();n.close()}}}catch{}
 }
 addEventListener('focus',()=>{if(tb0&&!pendingFlip){clearInterval(tbT);document.title=tb0;tb0=''}});
 function showFinale(d,X,C){
   
-  $('#finaleSub').textContent=`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finaleTitle').textContent=DEMO?'Previewed front to back':'Played front to back';
+  $('#finaleSub').textContent=DEMO?`${album.name}, a preview of each of its ${tracks.length} tracks`:`${album.name}, ${tracks.length} tracks, ${fmt(total)}`;
+  $('#finDemo').hidden=!DEMO;$('#finale .xp').hidden=DEMO;
   xpPaint(X);$('#finBed').hidden=true;$('#finBed').classList.remove('on');
   {const fp=$('#finProg'),L=C?C.all.filter(x=>!x.missing):[];fp.hidden=!C||L.length<2;
+    if(DEMO)fp.hidden=true;
     if(!fp.hidden){const k=L.filter(x=>doneInfo(x.id)?.n).length,was=d.n===1?k-1:k,i=fp.querySelector('i');
       fp.querySelector('span').textContent=k===L.length?`All ${L.length} in ${C.title}`:`${k} of ${L.length} in ${C.title}`;
       i.classList.add('nt');i.style.setProperty('--p',(was/L.length*100)+'%');void i.offsetWidth;i.classList.remove('nt');
@@ -4294,7 +4320,7 @@ knob.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-Math.sign(e.delt
 
 /* ---------- focus, keys ---------- */
 function setFocus(v){document.body.classList.toggle('focus',v);$('#focusBtn').classList.toggle('solid',v);$('#focusBtn').setAttribute('aria-pressed',v);if(v){wake();fInfoTick();fProgTick();loadWx()}openMark({f:v?1:0});bumpIdle()}
-/* ---------- p68: Focus info. Weather comes from Open-Meteo for where the browser says you are; only the reading is kept ---------- */
+/* ---------- p68: Focus info. Weather comes from our own /api/weather (api/weather.js); only the reading is kept ---------- */
 const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 let wx=jget('ftb:wx'),wxBusy=false;
 function wxMood(){
@@ -4308,8 +4334,8 @@ function wxMood(){
 }
 /* p101: personal greeting and caption. Built from what the page knows: name, hour, weekday, weather,
    how long since the last visit, and this visitor's own history with the record. Picked once per hour per record, so it doesn't flicker */
-function spinsGet(){try{return JSON.parse(localStorage.getItem('ftb:spins')||'{}')||{}}catch{return{}}}
-function spinsSet(m){try{localStorage.setItem('ftb:spins',JSON.stringify(m))}catch{}}
+function spinsGet(){try{return JSON.parse(localStorage.getItem(lsKey('ftb:spins'))||'{}')||{}}catch{return{}}}
+function spinsSet(m){try{localStorage.setItem(lsKey('ftb:spins'),JSON.stringify(m))}catch{}}
 let spinPrev=null;
 function noteSpin(a){if(!a?.id)return;const m=spinsGet(),r=m[a.id]||{opens:0,full:0,last:0,prev:0},now=Date.now();
   if(r.last&&now-r.last<30*60e3){spinPrev={opens:r.opens-1,last:r.prev,full:r.full};r.last=now}   /* a reload, not a new listen */
@@ -4347,6 +4373,7 @@ function shortTitle(t,n=34){if(t.length<=n)return t;const c=t.slice(0,n);return 
 function recLine(){
   if(!album||!tracks.length||!sides.length)return'Let it play out.';
   const two=sides.length>1,sn=sideName(side),sl=sn.replace('Side','side'),sd=sides[side];
+  if(finished&&DEMO)return `That was ${album.name}, in previews. The whole record plays with Spotify Premium.`;
   if(finished){const f=(spinsGet()[album.id]||{}).full||1;return`That was ${album.name}, front to back. `+(f>1?`Your ${ordN(f)} time all the way through.`:'Your first time all the way through.')}
   if(pendingFlip)return`${sn} is done. Time to flip.`;
   const left=sd.to-cur,last=side===sides.length-1;
@@ -4393,18 +4420,12 @@ async function loadWx(){
   if(wxBusy||(wx&&Date.now()-wx.at<30*60e3))return;
   wxBusy=true;
   try{
-    let at=jget('ftb:place');
-    if(!at||Date.now()-at.at>12*36e5){
-      const g=await fetch('https://get.geojs.io/v1/ip/geo.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.json());
-      if(g?.latitude){at={la:(+g.latitude).toFixed(1),lo:(+g.longitude).toFixed(1),city:g.city||'',at:Date.now()};ls.set('ftb:place',JSON.stringify(at))}
-    }
-    if(at){
-      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.la}&longitude=${at.lo}&current=temperature_2m,weather_code,is_day`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json());
-      if(r?.current){wx={temp:r.current.temperature_2m,code:r.current.weather_code,day:r.current.is_day===1,city:at.city,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
-    }
+    const r=await fetch('/api/weather',{signal:AbortSignal.timeout(8000)});
+    if(r.status===200){const c=await r.json();wx={...c,at:Date.now()};ls.set('ftb:wx',JSON.stringify(wx));fInfoTick()}
   }catch{}
   wxBusy=false;
 }
+try{localStorage.removeItem('ftb:place')}catch{} /* the old IP lookup's saved location */
 setAutoFlip(autoFlip);
 /* p71: bottom bar: back on the left, the needle in the middle, a settings panel on the right */
 (()=>{const bar=document.createElement('div');bar.id='pBar';
@@ -4849,6 +4870,7 @@ function boot(reason){
     const n=+(ss.get('ftb:retry')||0),again=()=>location.reload();ss.set('ftb:retry',n+1);addEventListener('online',again,{once:true});
     if(n<4){const s=Math.min(30,5*2**n);gNote(`Can't reach Spotify right now. You're still logged in, so nothing is lost. Trying again in ${s} seconds.`);setTimeout(again,s*1000)}
     else gNote("Still can't reach Spotify. You're still logged in. Reload the page once your connection is back.")}
+  if(ss.get('ftb:toApp')){ss.set('ftb:toApp','');step=3}
   show('gate');gStep(step,{focus:false});
 }
 
@@ -5084,7 +5106,39 @@ const orb=(()=>{
      carrying the kick, so it lands on 1 and 3, not 2 and 4). A strike sets a target the light springs up to fast (about
      100 ms, a 4% overshoot) and then lets go slowly, the release lasting about 40% of the half-time beat: quick attack,
      long decay, the way a drum or a lamp behaves. Nothing dips below rest after a strike, so there's no dark flicker */
-  function pulse(s,now,strike){S.kicks.push([now,s]);if(S.kicks.length>4)S.kicks.shift();S.n++;
+  /* p191: the phrase layer, above the beat clock. Light rigs that follow a song's structure (DJ lighting's phrase mode,
+     Hue's Spotify scripts) react to where the song is, not only to each kick. Heard live from the tab:
+       dynamics  - loudness over the last ~1.5 s against the last ~12 s, so a chorus hits harder than the verse before it
+                   instead of every kick hitting the ceiling (the same idea as MilkDrop's bass_att: relative to the song itself)
+       breakdown - the bass sits far under its own running level for over 1.5 s while the music goes on (silence isn't one)
+       build     - inside a breakdown, the highs climbing over where they began (a riser); the light draws in as it climbs
+       drop      - the bass comes back after a breakdown: the strongest strike there is, a ring, and the smoke stirred */
+  const SEC={s:0,l:0,q:0,heard:0,bs:0,bl:0,hs:0,c:1,dyn:1,bdT:0,bdH:0,tension:0,drop:0,dropT:-1e9,drops:0};
+  const secReset=()=>Object.assign(SEC,{s:0,l:0,q:0,heard:0,bs:0,bl:0,hs:0,c:1,dyn:1,bdT:0,bdH:0,tension:0,drop:0,dropT:-1e9,drops:0});
+  const kf=tau=>1-Math.exp(-.01/tau);   /* per 10 ms tick */
+  /* b: the kick band (~47-140 Hz; pads and bass-range chords mostly sit above it), h: highs, e: loudness weighted toward
+     bass and mids, so a hiss-heavy riser can't count as louder than the drop it leads to */
+  function phrase(b,h,e,now){
+    SEC.q+=(e-SEC.q)*kf(.25);if(SEC.q>.05)SEC.heard++;
+    /* the long memory starts short and grows to 12 s as the song is heard, so the first seconds aren't judged against nothing */
+    const lt=Math.min(12,.5+SEC.heard*.01*.5);
+    SEC.s+=(e-SEC.s)*kf(Math.min(1.5,lt));SEC.l+=(e-SEC.l)*kf(lt);SEC.hs+=(h-SEC.hs)*kf(.8);SEC.bs+=(b-SEC.bs)*kf(.4);
+    const c=SEC.s/Math.max(SEC.l,.01);SEC.c=c;SEC.dyn=Math.min(1.15,Math.max(.5,.8+(c-1)*1.6));   /* a steady song rests at .8, leaving headroom for the chorus */
+    const bdOn=bdNow(now);
+    if(bdOn&&b>SEC.bl*.85&&SEC.q>.05){drop(now);SEC.bdT=0}   /* the kick's first frame back, not the smoothed level, so the drop lands with it */
+    if(SEC.q<.05){SEC.bdT=0}   /* silence, a pause, the run-out: not a breakdown */
+    else if(SEC.bs<SEC.bl*.55&&SEC.bl>.04){if(!SEC.bdT){SEC.bdT=now;SEC.bdH=SEC.hs}
+      if(now-SEC.bdT>20000){SEC.bl=SEC.bs;SEC.bdT=0}}   /* a whole new bass-light passage: take it as the new normal */
+    else{if(bdOn&&b>SEC.bl*.85)drop(now);SEC.bdT=0}
+    if(!SEC.bdT)SEC.bl+=(SEC.bs-SEC.bl)*kf(Math.min(10,lt));   /* the bass reference holds still through a breakdown, so it can't drift down to meet it */
+    const tT=bdOn?Math.min(1,Math.max(0,(SEC.hs-SEC.bdH)/(SEC.bdH+.03)/.7)):0;SEC.tension+=(tT-SEC.tension)*kf(tT>SEC.tension?.3:.12);
+    SEC.drop*=Math.exp(-.01/.8)}
+  const bdNow=now=>SEC.bdT&&now-SEC.bdT>1500;
+  function drop(now){SEC.dropT=now;SEC.drops++;SEC.drop=1;SEC.tension=0;
+    if(rm.matches)return;S.T=Math.max(S.T,1.25);S.n=0;ring(1);S.fv+=5}
+  function pulse(s,now,strike){if(liveOn)s*=SEC.dyn;S.kicks.push([now,s]);if(S.kicks.length>4)S.kicks.shift();
+    if(liveOn&&bdNow(now))return;   /* no kick, no strike: in a breakdown the pads and the riser move the smoke, not the swell */
+    S.n++;
     if(strike===undefined?S.n%2:!strike)return;
     S.T=Math.min(1.15,Math.max(S.T,s*1.05))}
   function ring(a){S.ringA=a*.5;S.ringG=0}
@@ -5241,7 +5295,7 @@ void main(){
     wasPlay=playing;
     let eT=0,hT=0;
     if(playing&&!rm.matches){
-      if(liveOn){eT=S.eT;hT=S.hT}
+      if(liveOn){eT=S.eT*(1-.3*SEC.tension)+.35*SEC.drop;hT=S.hT}   /* p191: a build draws the light in, a drop floods it */
       else if(beats&&beats.length){const t=est();while(bi<beats.length-1&&beats[bi+1][0]<=t)bi++;while(bi>0&&beats[bi][0]>t)bi--;
         if(bi!==lastBeat&&beats[bi][0]<=t&&t-beats[bi][0]<.15){lastBeat=bi;let lv=1;if(loud){const sg=loud.find((s,i)=>s[0]<=t&&(!loud[i+1]||loud[i+1][0]>t));if(sg)lv=Math.max(.3,Math.min(1,(sg[1]+30)/28))}
           pulse((.45+.55*beats[bi][1])*lv,now)}
@@ -5268,7 +5322,7 @@ void main(){
     /* anticipation: about 150 ms before a beat that will strike, the light draws in a touch, then the strike lands */
     {let u=-1;if(playing&&!rm.matches){if(liveOn)u=det.until(performance.now());
         else if(beats&&beats[bi+1])u=(beats[bi+1][0]-est())*1000}
-      const strikes=liveOn&&det.locked?det.nextStrike():(S.n+1)%2===0,aT=u>0&&u<150&&strikes?-.07*(1-u/150):0;S.A+=(aT-S.A)*(1-Math.exp(-dt/.04))}
+      const strikes=liveOn&&det.locked?det.nextStrike():(S.n+1)%2===0,aT=(u>0&&u<150&&strikes?-.07*(1-u/150):0)-(liveOn&&playing&&!rm.matches?.14*SEC.tension:0);S.A+=(aT-S.A)*(1-Math.exp(-dt/.04))}
     /* p171: orb mode sits behind the record in every view (flat, 3D, iso, with lyrics open): the deck reports where its
        record is on screen and how tilted it looks, and the glow takes that centre and a matching size and squash. The
        CSS transition on translate and scale eases it there */
@@ -5301,8 +5355,17 @@ void main(){
   function beatDet(){
     let mean=0,vr=0,seen=false,last=-1e9,lastReal=-1e9,ph=0,fired=-1e9,sAvg=.7,locked=false,everLocked=false,bk=0;
     /* which of each pair of beats carries the kick: bass flux heard on each, slowly forgotten; the stronger one strikes */
-    let kpar=0;const kA=[0,0],kp=()=>kpar;   /* it only switches when the other beat is clearly stronger, so near-equal kick and snare can't make it flip every beat */
-    const prevB=new Float32Array(8),prevM=new Float32Array(64),NE=600,env=new Float32Array(NE),xs=new Float32Array(NE);
+    let kpar=0;const kA=[0,0],kB=[0,0,0,0],kp=()=>kpar;
+    /* p191: the bar. Of the two strike beats, the one where the kick has hit hardest over the last ~8 bars is taken as
+       the one, and gets the full strike; the three gets 80%, so the bar's shape shows. (LedFx counts beats mod 4 but leaves
+       beat 1 arbitrary; this picks it from the bass) */
+    const dn=()=>kB[kpar]>=kB[kpar+2]?kpar:kpar+2,bar=b=>(b&3)===dn()?1:.8;   /* it only switches when the other beat is clearly stronger, so near-equal kick and snare can't make it flip every beat */
+    /* p191: SuperFlux (Böck & Widmer). Each frame is compared with the one ~30 ms back (the analyser's window is 23 ms, so
+       the last frame mostly overlaps this one), and against the loudest of its neighbouring bins there. A held bass note's
+       frame-to-frame jitter used to read as a stream of onsets and dragged the tempo off; a real hit still rises clear */
+    const HB=[0,1,2].map(()=>new Float32Array(8)),HM=[0,1,2].map(()=>new Float32Array(64));let hp=0;
+    const ref=(a,i,n)=>Math.max(a[i],i>0?a[i-1]:0,i<n-1?a[i+1]:0);
+    const NE=600,env=new Float32Array(NE),xs=new Float32Array(NE);
     let wi=0,filled=0,acT=0,slot0=-1,Pq=0,cand=0,candN=0,conf=0;const dtAvg=10;
     function tempo(){const n=Math.min(filled,NE);if(n<200)return;let m=0;
       for(let i=0;i<n;i++){const v=env[(wi-n+i+NE)%NE];xs[i]=v;m+=v}m/=n;for(let i=0;i<n;i++)xs[i]-=m;
@@ -5319,8 +5382,10 @@ void main(){
       else{cand=P;candN=1}}
     return{
       feed(bass,nb,mid,nm,e,now){
-        let fb=0,fm=0,fk=0;for(let i=0;i<nb;i++){const d=bass[i]-prevB[i];if(d>0){fb+=d;if(i<2)fk+=d}prevB[i]=bass[i]}   /* fk: the lowest two bins (~47-140 Hz), where a kick lives and a snare mostly doesn't */
-        for(let i=0;i<nm;i++){const d=mid[i]-prevM[i];if(d>0)fm+=d;prevM[i]=mid[i]}
+        const pB=HB[hp],pM=HM[hp];   /* the oldest frame kept: three ticks back */
+        let fb=0,fm=0,fk=0;for(let i=0;i<nb;i++){const d=bass[i]-ref(pB,i,nb);if(d>0){fb+=d;if(i<2)fk+=d}}   /* fk: the lowest two bins (~47-140 Hz), where a kick lives and a snare mostly doesn't */
+        for(let i=0;i<nm;i++){const d=mid[i]-ref(pM,i,nm);if(d>0)fm+=d}
+        pB.set(bass.subarray?bass.subarray(0,nb):bass.slice(0,nb));pM.set(mid.subarray?mid.subarray(0,nm):mid.slice(0,nm));hp=(hp+1)%3;
         const flux=fb/nb*4+fm/nm*1.5;
         /* the tempo curve sits on an exact 10 ms grid by timestamp, so timer jitter can't stretch the measured tempo */
         const sl=Math.floor(now/10);if(slot0<0)slot0=sl-1;let gap=sl-slot0;
@@ -5332,19 +5397,19 @@ void main(){
         sAvg+=(s-sAvg)*.25;
         const p=now-lastReal<3000?Pq:0;
         if(p&&locked){const pm=p*1000,k=Math.round((now-ph)/pm),bt=ph+k*pm,err=now-bt;
-          if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){bk++;pulse(s,now,(bk&1)===kp());fired=bt-LEAD}
-            kA[0]*=.9;kA[1]*=.9;kA[bk&1]+=fk;if(kA[1-kpar]>kA[kpar]*1.3+.02)kpar=1-kpar}
+          if(Math.abs(err)<pm*.2){ph=bt+err*.35;if(Math.abs(fired-(bt-LEAD))>pm*.4){bk++;pulse(s*bar(bk),now,(bk&1)===kp());fired=bt-LEAD}
+            kA[0]*=.9;kA[1]*=.9;kA[bk&1]+=fk;for(let i=0;i<4;i++)kB[i]*=.97;kB[bk&3]+=fk;if(kA[1-kpar]>kA[kpar]*1.3+.02)kpar=1-kpar}
           else pulse(s*.6,now,false)}
         else{pulse(s,now);ph=now;fired=now}
-        if(p&&!locked){locked=true;ph=now;fired=now;bk=0;kA[0]=kA[1]=0;kpar=0;if(!everLocked){everLocked=true;ring(1)}}},
+        if(p&&!locked){locked=true;ph=now;fired=now;bk=0;kA[0]=kA[1]=0;kB.fill(0);kpar=0;if(!everLocked){everLocked=true;ring(1)}}},
       predict(now){const p=Pq;if(locked&&(!p||now-lastReal>3000)){locked=false}if(!locked)return;
         const pm=p*1000;let next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;
-        if(now>=next-LEAD&&now<next+pm*.3){bk++;pulse(sAvg*.92,now,(bk&1)===kp());fired=next-LEAD}},
+        if(now>=next-LEAD&&now<next+pm*.3){bk++;pulse(sAvg*.92*bar(bk),now,(bk&1)===kp());fired=next-LEAD}},
       nextStrike(){return ((bk+1)&1)===kp()},
       until(now){if(!locked||!Pq)return -1;const pm=Pq*1000;const next=ph+Math.ceil((Math.max(fired+pm*.5,now-pm*.3)-ph)/pm)*pm;return next-LEAD-now},   /* ms until the next predicted beat fires */
       period(now){return now-lastReal<3000?Pq:0},
       ready(now){return locked&&this.period(now)>0},
-      get locked(){return locked},get conf(){return conf}
+      get locked(){return locked},get conf(){return conf},_env:()=>({env:Array.from(env),wi,filled,Pq,cand})
     };
   }
   let tickT=0,liveOn=false,ctx=null,stream=null,an=null,buf=null,det=beatDet(),meter=null;
@@ -5373,7 +5438,7 @@ void main(){
     node.connect(an);   /* analyse only: no connection to the speakers, so no echo */
     const sink=ctx.createGain();sink.gain.value=0;an.connect(sink);sink.connect(ctx.destination);   /* a silent pull keeps the analyser running */
     {const lat=((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000;LEAD=Math.max(-80,Math.min(45,10-lat))}   /* calibrated on a test loop: in-page audio fired ~45 ms early at 10-lat; tab capture adds its own delay (~20 ms), which lands it ~25 ms ahead of the kick */
-    det=beatDet();liveOn=true;liveT0=performance.now();Object.assign(agc,{e:.05,h:.03,m:.04,b:.05});
+    det=beatDet();secReset();liveOn=true;liveT0=performance.now();Object.assign(agc,{e:.05,h:.03,m:.04,b:.05});
     clearInterval(tickT);tickT=setInterval(()=>liveTick(performance.now()),10);   /* sampled on its own clock, not the frame rate */
     peak=0;ring(.75);liveSay('Listening');el.classList.add('live');
   }
@@ -5389,7 +5454,9 @@ void main(){
   function liveTick(now){if(!an)return;an.getFloatFrequencyData(buf);
     for(let i=0;i<5;i++)bass[i]=lv(buf[i+1]);for(let i=0;i<64;i++)mid[i]=lv(buf[i+6]);
     const b=band(1,6),m=band(8,90),h=band(90,300),e=band(1,200);
-    det.feed(bass,5,mid,64,e,now);if(mounted&&!st.paused&&!pendingFlip)det.predict(now);   /* the beat clock runs on the audio tick, not the frame rate */
+    phrase(band(1,3),h,.45*b+.4*m+.15*h,now);det.feed(bass,5,mid,64,e,now);
+    /* p191: a squelch, as WLED has. Under the floor the beat clock stops guessing, so silence and the run-out stay dark */
+    if(mounted&&!st.paused&&!pendingFlip&&SEC.q>.05)det.predict(now);   /* the beat clock runs on the audio tick, not the frame rate */
     S.B=norm(b,'b',.06);S.M=norm(m,'m',.04);S.eT=Math.pow(norm(e,'e',.05),1.4);S.hT=Math.pow(norm(h,'h',.02),1.6);
     if(e>peak||now-peakT>3000){peak=e;peakT=now}
     if(now-stT>500){stT=now;const P=det.period(now);
@@ -5417,7 +5484,7 @@ void main(){
   setMode(mode);
   /* test hook: run a built-in audio node through the same hearing path, no tab sharing involved */
   function _test(build){if(liveOn)stopLive();ctx=new (window.AudioContext||window.webkitAudioContext)();return ctx.resume().then(()=>{const n=build(ctx);attach(n);return ctx})}
-  return{_test,setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,pulse,ring,gl:!!G,cv:G&&G.cv};
+  return{_test,setMode,beatDet,stop(){if(liveOn)stopLive()},get live(){return liveOn},get det(){return det},get mode(){return mode},setCover,get noAna(){return noAna},get beats(){return beats},get env(){return S.K},S,sec:SEC,pulse,ring,gl:!!G,cv:G&&G.cv};
 })();;
 </script>
 <style>
