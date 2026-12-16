@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sabr Selects, board v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter+Tight:wght@300;400;500&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+:root{--black:#050403;--orange:#FF4D0A;--rust:#8E2506;--bone:#E9E4DA;--ash:#7d766d}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1600px;height:2060px;overflow:hidden;background:var(--black);color:var(--bone);font-family:"Inter Tight",Arial,sans-serif;position:relative}
+section{position:relative;overflow:hidden}
+.mono{font:400 17px/1.7 "Space Mono",monospace}
+.lab{position:absolute;left:44px;top:28px;color:var(--ash)}
+.gothic{font-family:"Pirata One",serif;font-weight:400;line-height:.8}
+.glow{text-shadow:0 0 6px #fff9,0 0 28px #ff7a3acc}
+.br{font-weight:300;letter-spacing:-.02em;line-height:1}
+.br b{color:var(--orange);font-weight:400}
+.a{position:absolute}
+.hero{height:860px;background:radial-gradient(ellipse 700px 520px at 78% 8%,#ff5a0f,transparent 70%),radial-gradient(ellipse 900px 600px at 30% 60%,#a82c05,transparent 72%),radial-gradient(ellipse 500px 300px at 8% 10%,#3a3a2c,transparent 75%),#160501}
+.ico{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.box{display:flex;flex-direction:column;align-items:center;gap:8px;width:220px;text-align:center}
+.sq{width:72px;height:72px;border:2px solid var(--bone);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #ff8a4a99}
+.chip{height:190px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;font:400 14px/1.6 "Space Mono",monospace}
+.sleeve{width:470px;height:470px;position:relative;overflow:hidden}
+.sleeve::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:.75;background:linear-gradient(112deg,transparent 14%,#fff5 17%,transparent 20%,transparent 46%,#fff3 49%,#fff0 55%,transparent 78%,#fff6 80%,transparent 83%),linear-gradient(20deg,#fff3,transparent 9%,transparent 90%,#fff4)}
+.band{position:absolute;left:0;right:0;top:190px;height:96px;background:#e9e4da99;color:var(--black);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.bar{width:110px;height:46px;background:repeating-linear-gradient(90deg,#000 0 3px,#fff0 3px 6px,#000 6px 7px,#fff0 7px 11px);border:6px solid #fff;background-color:#fff}
+.meta{display:flex;gap:22px;padding-top:14px;font:400 16px "Space Mono",monospace}
+.meta b{color:var(--orange);font-weight:400}.meta span:last-child{margin-left:auto}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:9;mix-blend-mode:overlay;opacity:.85}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="crate" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M17 30h30v17H17zM22 30V19h13v11M31 30V23h12v7M17 38h30"/></symbol>
+ <symbol id="hour" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M22 17h20M22 47h20M24 17c0 9 8 11 8 15s-8 6-8 15M40 17c0 9-8 11-8 15s8 6 8 15"/></symbol>
+ <symbol id="order" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M17 32h28M37 23l9 9-9 9M17 22v20"/></symbol>
+ <symbol id="pick" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M32 17v30M19 24.500l26 15M45 24.500l-26 15"/></symbol>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#ffd9c4"/></pattern>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#ffd9c4" stroke-width="1"/></pattern>
+</svg>
+
+<section class="hero">
+ <span class="a mono lab" style="color:var(--bone)">[01] primary_lockup</span>
+ <svg class="a" style="left:0;top:0;opacity:.45" width="1600" height="860">
+  <rect x="420" y="80" width="240" height="190" fill="url(#grid)"/><rect x="1270" y="560" width="270" height="130" fill="url(#dots)"/><rect x="60" y="600" width="180" height="90" fill="url(#dots)"/>
+  <g stroke="#ffd9c4" stroke-width="1.5" fill="none"><rect x="70" y="120" width="150" height="150"/><circle cx="145" cy="195" r="75"/><path d="M145 100v190M50 195h190"/><rect x="1330" y="130" width="160" height="160" stroke-dasharray="4 7"/><path d="M1410 140v140M1340 210h140"/></g>
+ </svg>
+ <div class="a gothic glow" style="left:0;right:0;top:130px;text-align:center;font-size:440px">sabr</div>
+ <div class="a br glow" style="left:0;right:0;top:470px;text-align:center;font-size:118px"><b>[</b>selects_<b>]</b><b>.</b></div>
+ <div class="a mono glow" style="left:0;right:0;top:625px;text-align:center;font-size:24px;font-weight:700">PULL &nbsp;———+———&nbsp; PLAY<br>STAY</div>
+ <div class="a box mono glow" style="left:280px;top:680px"><div class="sq"><svg class="ico" style="width:46px;height:46px"><use href="#hour"/></svg></div>SLOW DOWN</div>
+ <div class="a box mono glow" style="right:280px;top:680px"><div class="sq"><svg class="ico" style="width:46px;height:46px"><use href="#order"/></svg></div>IN ORDER</div>
+ <div class="a mono" style="left:0;right:0;bottom:22px;text-align:center">good records take their time [+] hand picked</div>
+</section>
+
+<section style="height:280px;border-bottom:1px solid #2b2620">
+ <span class="a mono lab">[02] marks_and_signs</span>
+ <div class="a gothic" style="left:60px;top:90px;font-size:170px">s<span style="color:var(--orange)">.</span></div>
+ <div class="a" style="left:330px;top:120px;display:flex;gap:30px;color:var(--bone)">
+  <svg class="ico" style="width:100px;height:100px"><use href="#crate"/></svg><svg class="ico" style="width:100px;height:100px"><use href="#hour"/></svg><svg class="ico" style="width:100px;height:100px"><use href="#order"/></svg><svg class="ico" style="width:100px;height:100px;color:var(--orange)"><use href="#pick"/></svg>
+ </div>
+ <div class="a" style="right:60px;top:92px;display:flex;align-items:center;gap:34px"><span class="gothic" style="font-size:100px">sabr</span><span class="br" style="font-size:64px"><b>[</b>selects<b>]</b></span></div>
+ <div class="a mono" style="right:60px;top:220px;border:1.5px solid var(--bone);border-radius:30px;padding:2px 26px">SELECTS / 014 / HAND PICKED</div>
+</section>
+
+<section style="height:320px;border-bottom:1px solid #2b2620">
+ <span class="a mono lab">[03] colour_and_type</span>
+ <div class="a" style="left:44px;top:84px;width:700px;display:grid;grid-template-columns:repeat(4,1fr)">
+  <div class="chip" style="border:1px solid #4a443d">BLACK<br>#050403</div><div class="chip" style="background:var(--orange);color:var(--black)">FLARE<br>#FF4D0A</div><div class="chip" style="background:var(--rust)">RUST<br>#8E2506</div><div class="chip" style="background:var(--bone);color:var(--black)">BONE<br>#E9E4DA</div>
+ </div>
+ <div class="a gothic" style="left:800px;top:70px;font-size:96px">Pirata One, the name</div>
+ <div class="a br" style="left:800px;top:176px;font-size:48px">Inter Tight for headlines.</div>
+ <div class="a mono" style="left:800px;top:242px;font-size:22px">space mono [for] labels_and_notes 0123456789 ↗</div>
+</section>
+
+<section style="height:600px">
+ <span class="a mono lab">[04] the_crate (3)</span>
+ <div class="a" style="left:44px;right:44px;top:74px;display:flex;justify-content:space-between">
+  <div><div class="sleeve" style="background:radial-gradient(circle at 70% 30%,#ff7a2c,#8e2506 55%,#1c0600)">
+    <div class="a br" style="left:24px;top:22px;font-size:50px">ALBUM<br>TITLE</div><div class="band mono"><svg class="ico" style="width:56px;height:56px"><use href="#pick"/></svg><span style="font-size:30px">(014)</span><svg class="ico" style="width:56px;height:56px"><use href="#order"/></svg></div>
+    <div class="a mono" style="left:24px;bottom:24px">artist name</div><div class="a bar" style="right:24px;bottom:24px"></div></div>
+   <div class="meta"><span>01</span><b>new</b><span>album title</span><span>play <b>↗</b></span></div></div>
+  <div><div class="sleeve" style="background:linear-gradient(160deg,#d9d3c6,#8d9288 55%,#3c4038);color:var(--black)">
+    <div class="a gothic" style="left:24px;top:22px;font-size:90px">sabr</div><div class="a mono" style="left:24px;top:150px;border:1.5px solid;border-radius:30px;padding:2px 20px">SIDE A / SIT WITH IT</div>
+    <div class="a br" style="left:24px;bottom:92px;font-size:58px">Album title</div><div class="a mono" style="left:24px;bottom:30px">16 tracks ——— in order<br>00 skips ——— ever</div></div>
+   <div class="meta"><span>02</span><b>pick</b><span>album title</span><span>play <b>↗</b></span></div></div>
+  <div><div class="sleeve" style="background:radial-gradient(ellipse at 50% 120%,#ff4d0a,#3a0d02 60%,#0b0504)">
+    <svg class="a" style="left:0;top:0;opacity:.5" width="470" height="470"><rect x="230" y="30" width="210" height="140" fill="url(#dots)"/><rect x="30" y="250" width="170" height="170" fill="url(#grid)"/></svg>
+    <div class="a br glow" style="left:0;right:0;top:200px;text-align:center;font-size:56px"><b>[</b>album_title<b>]</b></div><div class="a mono" style="left:24px;bottom:24px">liner_note: wait for track 04.</div></div>
+   <div class="meta"><span>03</span><b>deep</b><span>album title</span><span>play <b>↗</b></span></div></div>
+ </div>
+</section>
+
+<svg class="grain" width="1600" height="2060"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/></feComponentTransfer></filter><rect width="1600" height="2060" filter="url(#g)"/></svg>
+</body></html>
