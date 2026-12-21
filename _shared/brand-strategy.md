@@ -1,6 +1,6 @@
 # Brand strategy (draft 2, 2026-12-21)
 
-Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The name is not chosen, so this uses "the player".
+Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The name is now **SABR** (decided 2026-12-21); older sections still say "the player" and mean SABR.
 
 ## 1. Why it exists
 
@@ -129,20 +129,39 @@ Rules:
 - **Sound:** quiet and optional.
 - **Gestures with meaning:** the hold to lift after track one is the signature interaction. Design it as a deliberate, physical beat.
 
-## 12. Name constraints (for the naming session)
+## 12. Name: SABR (सब्र, صبر)
 
-From your notes: one fused or invented word, claimable by the user ("Arnav's" is out), no Japanese, not two plain words.
+**Meaning:** patience, steadiness, staying with something. It is the one word that carries your circled values (patience, restraint, intention, commitment) and your mission in a single beat. It is not Japanese, it is one word, it is short, and it comes from the languages your taste and your "पूरा सुना करो" line already live in.
 
-- **Check before any decision:** search results, domain, X handle, trademark.
-- **Say it aloud:** "Gruveth" is the current lean but has not been scored. Run it through the seven tests, then against `analog` at 9.5.
-- Make sure the wordmark can be set in the display serif and still read in a small tab title.
+**Why it fits your notes**
+- One word, proper-noun-like, not two plain words.
+- Users can claim it ("my sabr", "put on sabr"). It does not carry your name.
+- It names the behaviour, not the object, which sidesteps the vinyl-costume problem.
+- It lets Hindi and Urdu speakers feel the brand and lets everyone else learn it in one line.
+
+**Things to handle**
+- **Respect.** Sabr is a deeply held virtue in Islam and across South Asia. Use it plainly and sincerely, never as a gag or a pun.
+- **Pronunciation.** Say "SUB-r" (like the Hindi सब्र). English readers may say "sabre". Put the Devanagari beside it early and show a pronunciation line once.
+- **Collisions.** SABR is also the baseball research society (sabr.org), a well-known quantitative finance model, and the sword spelling "sabre". None is in music, but search results, the domain and the X handle will be crowded. Still to do from your notes: search results, domain, X handle, trademark.
+- **Score it.** Run SABR through your seven tests against `analog` (9.5). You never scored Gruveth, so this is its first test.
+
+**Wordmark**
+- Set in lowercase display serif, `sabr`, with the Devanagari `सब्र` as an optional lockup. Lowercase keeps it soft and keeps it from reading as the baseball acronym.
+- Never all caps in the logo. All caps reads as an acronym.
+- Check that it still reads at tab-title size. Four letters help.
+
+**Tagline candidates** (voice rules: plain, no hype)
+- "Hear the whole album."
+- "Albums, as intended."
+- "Front to back."
+- "पूरा सुनो।" (the Hindi line, as a quiet sign-off)
 
 ## 13. Decide next
 
 1. Accept the answers in section 3, or push back on any.
 2. Pick the accent: vermilion, green or cobalt.
 3. Light as home mode, yes or no.
-4. Run Gruveth and two or three more fused names through the seven tests, then the availability checks.
+4. Score SABR on the seven tests, then run the availability checks (search, domain, X handle, trademark).
 
 ## 14. Brand test
 
