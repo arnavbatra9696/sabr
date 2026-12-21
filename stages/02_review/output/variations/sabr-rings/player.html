@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sabr · design experiment: player</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Same layout as the current player: Shelf / clock / Guide + Settings on top, turntable centre,
+     greeting + needle + track + album bottom. Only type, colour and the lamp change. -->
+<main class="player">
+  <div class="bar">
+    <div class="l">
+      <a class="pill" href="index.html#crates"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 8H3m4-4L3 8l4 4"/></svg>Shelf</a>
+      <a class="brand" href="index.html" style="font-size:22px"><span data-mark="4" data-core="lamp" style="width:28px;height:28px"></span>sabr</a>
+    </div>
+    <div class="clock"><div class="t num">8:12</div><div class="d">Monday 21 December<br>18°C, clear, Delhi</div></div>
+    <div class="r">
+      <button class="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.2"/><path d="M6.3 6.2a1.8 1.8 0 113 1.3c-.7.5-1.3.8-1.3 1.6M8 11.3v.1"/></svg>Guide</button>
+      <button class="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 5h8M13 5h1M2 11h1m3 0h8"/><circle cx="11.4" cy="5" r="1.6"/><circle cx="4.6" cy="11" r="1.6"/></svg>Settings</button>
+    </div>
+  </div>
+
+  <div class="deckwrap" role="img" aria-label="Turntable, needle up"></div>
+  <span class="needle"><i></i>Needle up</span>
+
+  <div class="foot3">
+    <div class="hi"><h4>Hi</h4><p>Side A of The Low End Theory. From the top.</p></div>
+    <div class="mid">
+      <button class="btn lamp"><svg width="12" height="13" viewBox="0 0 12 13" fill="currentColor"><path d="M1 1l10 5.5L1 12z"/></svg>Drop needle</button>
+      <div class="trk"><b><span class="num">01</span>Excursions</b>A Tribe Called Quest</div>
+    </div>
+    <div class="now2"><h4>The Low End Theory</h4><p class="num">A Tribe Called Quest · 0:00 / 7:00</p><div class="prog"></div></div>
+  </div>
+</main>
+<script src="ring.js"></script>
+</body>
+</html>

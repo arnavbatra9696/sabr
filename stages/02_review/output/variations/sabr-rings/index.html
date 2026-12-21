@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sabr · design experiment: rings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Design experiment. Not wired into site/. Functional essence kept: crates rail, crate carousel
+     (Put it on / Remove from crate / Add a record), house rules, Premium note. -->
+
+<header class="nav" data-theme="dark">
+  <a class="brand" href="#hero"><span data-mark="4" data-core="lamp"></span>sabr</a>
+  <div class="right">
+    <a href="#rules">House rules</a>
+    <a href="#crates">Crates</a>
+    <button class="rail" aria-label="Open the crate shelf">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.7" y="2.2" width="12.6" height="11.6" rx="2.4"/><path d="M5.8 2.4v11.2"/></svg>Crates
+    </button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero" data-nav="dark">
+  <div class="photo"></div><div class="tint"></div><div class="scrim"></div><div class="lamp-glow"></div>
+  <div class="wrap grid">
+    <div>
+      <h1>Whole albums,<br>front to back.</h1>
+      <p class="lede">sabr plays a record in the order it was made. No skip, no scrub. Put one on and stay a while.</p>
+      <div class="acts">
+        <a class="btn lamp" href="#crates">Open the crates</a>
+        <a class="link" href="#rules">How it plays</a>
+      </div>
+      <p class="fact num"><span><b>133</b> records in three crates</span><span>Spotify Premium</span></p>
+    </div>
+    <div class="shelf" aria-hidden="true">
+      <div class="rec back"><img src="img/tribe.jpg" alt=""></div>
+      <div class="rec front"><div class="disc"><i><span data-mark="3" data-core="none"></span></i></div><img src="img/sade.jpg" alt="Love Deluxe, Sade"></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper rules" id="rules" data-nav="light">
+  <span class="bgring" data-mark="6" data-core="none"></span>
+  <div class="wrap grid">
+    <div>
+      <h2>Four house rules.</h2>
+      <p class="note">An album is a finished piece of work. sabr gets out of its way.</p>
+    </div>
+    <ol>
+      <li><span data-mark="1" data-core="lamp"></span><h3>No skipping</h3><p>Tracks play in the order they were sequenced. There is no skip button.</p></li>
+      <li><span data-mark="2" data-core="lamp"></span><h3>No scrubbing</h3><p>Start at track one and let it run. Lifting the needle takes a hold.</p></li>
+      <li><span data-mark="3" data-core="lamp"></span><h3>Flip at the end of a side</h3><p>At the halfway mark the record asks you to turn it over.</p></li>
+      <li><span data-mark="4" data-core="lamp"></span><h3>Let the run-out groove turn</h3><p>When the last track ends, the record keeps turning until you lift the needle.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="crates" id="crates" data-nav="dark">
+  <div class="wrap" style="display:flex;flex-direction:column;flex:1">
+    <div class="head">
+      <div>
+        <h2>Arnav’s Crate</h2>
+        <p class="meta num">102 records, 1991 to 2026</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Crates">
+        <button class="tab" role="tab" aria-selected="true">Arnav’s Crate <small class="num">102</small></button>
+        <button class="tab" role="tab" aria-selected="false">Classics <small class="num">26</small></button>
+        <button class="tab" role="tab" aria-selected="false">Acclaimed <small class="num">5</small></button>
+        <button class="btn ghost sm add"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.5"><path d="M6 1v10M1 6h10"/></svg>Add a record</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="slot l2"><div class="rec"><img src="img/cole.jpg" alt=""></div></div>
+      <div class="slot l1"><div class="rec"><img src="img/lauryn.jpg" alt=""></div></div>
+      <div class="slot c"><div class="rec"><div class="disc"><i><span data-mark="3" data-core="none"></span></i></div><img src="img/tribe.jpg" alt="The Low End Theory, A Tribe Called Quest"></div></div>
+      <div class="slot r1"><div class="rec"><img src="img/sade.jpg" alt=""></div></div>
+      <div class="slot r2"><div class="rec"><img src="img/gnx.jpg" alt=""></div></div>
+    </div>
+
+    <div class="now">
+      <button class="arrow prev" aria-label="Previous record"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M15 9H3m5-5L3 9l5 5"/></svg></button>
+      <div class="txt">
+      <p class="yr num">1991, 1 of 102</p>
+      <h3>The Low End Theory</h3>
+      <p class="by">A Tribe Called Quest</p>
+      <div class="acts">
+        <a class="btn lamp" href="player.html">Put it on</a>
+        <button class="rm">Remove from crate</button>
+      </div>
+      </div>
+      <button class="arrow next" aria-label="Next record"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9h12m-5-5l5 5-5 5"/></svg></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot" data-nav="dark">
+  <span class="bgring" data-mark="7" data-core="none"></span>
+  <div class="wrap top">
+    <h2>Put a record on.<br>Take your time.</h2>
+    <a class="btn ghost" href="#hero">Back to top</a>
+  </div>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Crates</h4><ul><li>Arnav’s Crate<b class="num">102</b></li><li>Classics Crate<b class="num">26</b></li><li>Acclaimed Crate<b class="num">5</b></li></ul></div>
+      <div><h4>House rules</h4><ul><li>No skipping</li><li>No scrubbing</li><li>Flip at the end of a side</li><li>Let the run-out groove turn</li></ul></div>
+      <div><h4>Runs on</h4><ul><li>Spotify Premium</li><li>Spotify Web Playback SDK</li><li>three.js</li><li>A desktop browser</li></ul></div>
+      <div class="say"><h4>The name</h4><em>सब्र</em>Patience, said sub-r. Staying with something until it’s done.</div>
+    </div>
+  </div>
+  <div class="word"><span class="big" aria-hidden="true">sabr</span></div>
+  <div class="strip"><span>© 2026 Arnav</span><span>Album art and audio belong to their owners, streamed through Spotify.</span></div>
+</footer>
+
+<script src="ring.js"></script>
+<script>
+  // single-frame mode for screengrabs: index.html?f=hero|rules|crates|foot
+  var f = new URLSearchParams(location.search).get('f');
+  if (f) document.querySelectorAll('main > section, footer').forEach(function (s) { if (s.id !== f) s.style.display = 'none'; });
+  var nav = document.querySelector('.nav');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) nav.dataset.theme = e.target.dataset.nav; });
+  }, { rootMargin: '-40px 0px -90% 0px' });
+  document.querySelectorAll('[data-nav]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>
