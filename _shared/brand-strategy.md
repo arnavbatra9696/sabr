@@ -2,6 +2,52 @@
 
 Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The name is now **SABR** (decided 2026-12-21); older sections still say "the player" and mean SABR.
 
+## 0. Decisions from the interview (2026-12-21). These override sections 8 to 10 where they differ
+
+**The moment SABR is for.** 8 pm, in your room, focused on work, cleaning or reading. Albums you love, and good albums in general, play in the background. You feel immersed, committed and more intentional, and you aren't offered a million decisions or skip and scrub options.
+
+So SABR is **ambient first**. It is glanced at far more than it is used. The best version of the product is one you barely touch.
+
+**Archetype: the Creator, with the Sage behind it and the Caregiver as a quiet third.**
+- Creator (lead): it honors intentional art and treats an album as a finished work. It sits beside your own making and cleaning and reading.
+- Sage: it knows what is worth the time and doesn't explain.
+- Caregiver: it protects your attention, but never fusses.
+- Voice follows: a craftsperson's calm. Respectful of the work, no lecturing, no cheerleading.
+
+**The no-skip moment: a plain fact.** No explanation, no tooltip, no apology. The controls that would skip are simply not there. The hold-to-lift after track one is the only exception and it is stated once, plainly.
+
+**Positioning (updated).** For people who make, read and think in the evening, SABR is a quiet room where whole albums play in order, with nothing to decide. The room is the brand.
+
+**Reference world: record stores, listening rooms and public-space brands.** I read this as the atmosphere of those places, not their decoration. Take: low warm light in a dark room, matte materials, calm signage, one thing lit at a time, clear wayfinding. Leave: crates, posters, wood-and-neon nostalgia. That keeps the "no costume" rule from the workbook.
+
+**Home mode is dark.** Dark base, light text, one lit accent. (This replaces the light-mode recommendation in section 9.)
+
+**Palette: cold base, warm light, a violet bridge.** Your "junction of cold and warm" is what a dark room with a lamp looks like.
+
+| Role | Hex | Use |
+|---|---|---|
+| Night | `#121119` | Page. A cool blue-black with a trace of violet |
+| Dusk | `#1C1A26` | Panels and the shelf |
+| Line | `#2E2B3D` | Hairlines and quiet states |
+| Text | `#ECE6DA` | Main text. Warm, lamp-lit white, not pure white |
+| Quiet | `#8F8A9C` | Secondary text |
+| Lamp | `#E8893A` | **The one accent**: the current track, the needle, the single action. Warm orange |
+| Bridge | `#7B6FB3` | A muted violet used sparingly for states and focus rings only. Do not use as a second accent |
+
+Rules: Lamp once per view. Album art is the only multi-color element. Keep overall luminance low, because it is on in a dim room at 8 pm: no large bright areas, and the page should never be the brightest thing in the room. Check body text for 4.5:1 and decide how bright the Lamp can be before it tires the eyes in the dark. Green is dropped.
+
+**Typography: sans-led, calm, bilingual.**
+
+| Voice | Suggestion | Job |
+|---|---|---|
+| Main sans | **Anek** (Latin and Devanagari designed as a matched pair) | Everything: wordmark, headings, interface, Hindi and English alike |
+| Album titles only | **Newsreader** (optional) | Album and artist names, the one place a serif gives a printed-sleeve feel |
+| Mono (tiny) | **JetBrains Mono** | Track numbers and times |
+
+Rules: lowercase `sabr` and `सब्र` set in the same Anek weight so the two scripts match. Large and legible for a glance from across a room. Light-on-dark needs slightly more weight and more line height than dark-on-light, so test 400 and 500 and give body text generous leading. Sentence case, no tracked uppercase.
+
+**Open: confirm the reading of "public space brands".** If you meant specific brands (cafes, transit, galleries), name two or three and I will take cues from them.
+
 ## 1. Why it exists
 
 You noticed your attention span shrinking and took away your own ability to skip.
