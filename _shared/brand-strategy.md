@@ -1,145 +1,152 @@
-# analog: brand strategy (draft 1, 2026-12-21)
+# Brand strategy (draft 2, 2026-12-21)
 
-Built from `analog-handoff.md`, the unslop audit and the tokens already in `site/index.html`. Items marked **(open)** need Arnav's call. Palette, type and visual style at the bottom follow from the strategy above them, not the other way round.
+Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The name is not chosen, so this uses "the player".
 
-## 1. Purpose
+## 1. Why it exists
 
-**Why analog exists:** so a person can stay with one record all the way through. It was built by someone who struggles to stay with one thing, for people who want to.
+You noticed your attention span shrinking and took away your own ability to skip.
 
-**Mission:** make finishing an album the normal way to listen again.
+- **Mission (yours):** We revive albums by hearing them as intended.
+- **Working purpose:** people deserve curated albums with taste and depth, without the urge to skip or scrub.
+- **Deeper why:** intentional art feeds your own creating and reaffirms humanity in dark, artificial times.
+- **Enemy:** reel-style snippets you can swipe away after three seconds. Also: an overwhelming catalogue with no personal collection, and music written to hook early.
+- **Words you won't swap:** intention, commitment, consistency.
 
-**Promise:** you put a record on, and it plays front to back, the way it was sequenced.
+## 2. Who it is for
 
-**Tagline (keep):** Whole records, front to back.
+**Lead listener: Aryan, 23.** New corporate employee, office or home desk. He means to listen, then a reel pulls him off. He wants no flashy Spotify interface, just calm record-player visuals.
 
-## 2. Audience
+Second ring: people who want a record player and don't own one.
 
-- **Primary:** people who already listen to albums as albums. Desktop, Spotify Premium, willing to spend two minutes on setup.
-- **Second ring:** design and creative-code people who come for the turntable and stay for the idea.
-- **Not for:** shuffle listeners, phone-first users, anyone who wants a full catalog or customization.
+**(rec)** Design for Aryan first. "Usual music listeners" and "Spotify Premium holders" are filters on him, not separate audiences.
 
-Their tension: they love albums but the streaming interface keeps pulling them to the next song. analog removes the pull.
+## 3. Resolving your four open questions
 
-## 3. Positioning
-
-| | Spotify and other streamers | analog |
+| Question | Recommendation | Why |
 |---|---|---|
-| Unit | the track | the record |
-| Library | infinite | a few crates |
-| Control | skip, shuffle, scrub | none, on purpose |
-| Feels like | a feed | an object in a room |
+| Force or nudge | **The player is firm inside, gentle outside.** Inside a record: no skip, no scrub. Outside it: only nudges (an album a week), never a lock | Matches "slow on purpose" and "never force listening". "Partially force" is the first half only |
+| Alone or shared | **Alone, together.** Listening is private (1.5). Taste is shared through crates and your own collection | Your scores say alone, your values say connection. Both hold if sharing happens around the listening, not during it |
+| Who is it for | Aryan | See section 2 |
+| Vinyl without costume | **The record is a clear object, not a period costume.** Use the turntable for its function (one thing at a time, in order, with a beginning and an end) and keep the look contemporary | You reject pseudo-vintage and a vibe-coded student app, but you want an object you touch (2) |
 
-**Positioning statement:** For people who still listen to albums as albums, analog is a record player for Spotify that plays whole records in order. Unlike a streaming app, it takes away skipping, so the record gets heard the way it was made.
+## 4. Positioning
 
-**Category frame:** a listening room, not a music app. Never "player app", "platform" or "experience".
+For people who mean to listen but keep getting pulled away, the player is a calm place to hear a whole album, in order. Unlike a streaming app, it takes away the skip, so the album is heard as intended.
 
-## 4. Personality
+- **Category frame:** a place for listening, not a music app.
+- **Proof of the idea:** no skip or scrub, and a hold to lift after track one. The cost is user control, and the brand says so.
+- **Mission test still open:** a streaming app could say "hear albums as intended". The no-skip rule is what a streamer cannot claim, so lead with it.
 
-**Three words:** patient, warm, a little stubborn.
+## 5. Personality
 
-| Is | Is not |
+Your scores, turned into design direction:
+
+| Scale | Score | Direction |
+|---|---|---|
+| Quiet to loud | 2 | Quiet, never silent. Calm surfaces, small type, one point of life |
+| Nerdy to welcoming | 5 | Plain language, no jargon, no gatekeeping about taste |
+| Ritual to convenience | 2 | Deliberate steps: put it on, listen, finish. Small, satisfying rituals |
+| My taste to your taste | 3.5 | A curated shelf, plus room for yours |
+| Serious to playful | 3 | Light humor, never goofy. The Hindi line ("पूरा सुना करो") is the playful register |
+| Object to invisible tool | 2 intended | Tactile, weighted, physical. Not a utility |
+| Nostalgic to present day | 3.5 | Leans present. A modern object that respects old ideas |
+| Alone to shared | 1.5 | Private by default |
+| Teaches to gets out of the way | 4.5 | Explains little. The album does the talking |
+
+**Circled words:** patience, calm, slowness, restraint, taste, depth, warmth, ritual, intention, focus.
+
+**As a person:** curly hair, glasses, a sweater over a shirt, baggy pants, lots of accessories, Onitsuka Tigers. That is relaxed, collected, personal and quietly styled: someone with taste who isn't performing it. If you skip, he says "पूरा सुना करो" and never judges a track in three seconds.
+
+**It is not:** a 3D vinyl tool for Spotify songs, a vibe-coded student app, a pseudo-vintage record store web app, or the flashy Spotify interface.
+
+## 6. Values as design rules
+
+| Value | Design rule |
 |---|---|
-| Quiet, handmade, one person talking | Hype, startup, "revolutionary" |
-| Confident about its one rule | Apologetic about the constraint |
-| Honest about limits (Premium, desktop, setup) | Salesy about them |
-| Tactile, physical, slow | Gamified, glossy, neon |
+| Slow on purpose | Motion has weight and takes its time. Nothing snaps, flashes or autoplays a teaser |
+| Music, taste, connection | The album art and the music are the only loud things. No trending, no TikTok, no single songs |
+| Structure (ritual, intention, focus) | One thing on screen at a time. A weekly nudge, never a lock |
 
-Tension to manage: XP and levels are a light game layer inside a calm room. Keep them small, in the margins, never louder than the record.
+## 7. Voice
 
-## 5. Brand pillars (every design choice should serve one)
+Warm, plain and unhurried, like a friend with taste who says one thing at a time. Short sentences. No hype, no urgency, no "discover" or "unlock". Allow a little Hindi where it is natural. Use your own words: intention, commitment, consistency, front to back, as intended.
 
-1. **Constraint as a feature.** No skipping, no scrubbing, no customizing. Show the rule, do not hide it.
-2. **Curated over infinite.** A few crates, chosen by a person.
-3. **Small and honest.** Says what it can and cannot do.
-4. **Respect the artist.** Art and audio belong to their owners, streamed through Spotify.
-5. **An object, not an app.** Paper, brass, wood, needle, sound.
+## 8. Visual style
 
-## 6. Voice
+**One sentence:** a calm desk, a sleeve in your hand and one record turning, a modern object with no costume.
 
-Plain, one person talking. Existing rules stay: no hype words, no exclamation marks, no chatbot wrappers, no em dashes, no forced triads, headings without a period, straight apostrophes. Use the real words: needle, side, sleeve, run-out groove, front to back.
+1. **One bright thing.** The album and its art carry the color. The interface recedes.
+2. **Contemporary, not period.** No sepia, wood grain, brass, distressed textures or faux-antique labels. Clean forms and honest materials: paper, matte, ink.
+3. **Weight without clutter.** Tactile through motion, shadow and sound, not through ornament.
+4. **Restraint.** Generous space, few elements, one action at a time. Effects stay subtle.
+5. **Made for a desk.** Aryan is at a laptop in daylight, often in an office. It has to be calm there. It should work in a lit room first, with a night mode second.
 
-Sample lines in voice:
-- "Pull a record from the crate."
-- "Flip it at the end of the side."
-- "A small thing I built."
-- "Played front to back."
+Avoid: gradients and glows, glassmorphism, neon, gamified badges, uppercase marketing labels, emoji, retro-store tropes.
 
-## 7. Visual direction, in one sentence
+## 9. Color palette
 
-**A listening room at night: a dark room, a lamp, a paper sleeve, and one bright spinning record.**
+A proposal. Warm, calm, one accent. Verify contrast before locking.
 
-Visual principles:
-1. **The record is the only bright thing.** Everything else recedes.
-2. **Paper and brass, not glass and glow.** Warm, matte, printed, slightly worn.
-3. **Subtle effects only.** Grain, crackle and shader work stay at the edge of notice ("needs to be subtle").
-4. **Physical metaphors in motion.** Things have weight: brake, spin-down, flip, needle drop. Ease out, no bounce.
-5. **Quiet UI chrome.** Controls are small, mono, low contrast until needed.
-
-Avoid: purple gradients, glows, glossy blobs, uppercase tracked marketing labels, emoji, pulsing badges, spined "book" sleeves (rejected 2026-12-01).
-
-## 8. Color palette
-
-The site already has a coherent set. Recommendation: **keep it, name it, and lock the roles** instead of inventing new colors.
-
-**Roles**
-
-| Role | Light (day) | Dark (room at night) | Use |
-|---|---|---|---|
-| Room | `#eee8dc` bone | `#0b0a09` near black | page background |
-| Room, raised | `#e3dbca` | `#13110e` | panels, shelf |
-| Ink | `#1d1a15` | `#efe8da` | main text |
-| Muted | `#7a7164` | `#8e867a` | secondary text |
-| Paper | `#fbf8f2` | `#ece5d5` | tracklist, sleeve, cards. Cream in both modes |
-| Brass | `#946620` | `#c9a35b` | rules, labels, XP, the quiet accent |
-| Lamp (accent) | `#c4702a` | `#c4702a` | one action at a time, needle, the stamp |
-| Line | ink at 16% | white at 12% | hairlines |
-| Wood | `#f6ead0` / `#d9bb86` / `#a98250` | `#4a3e30` / `#2e261d` / `#15110c` | plinth only |
-
-**Rules**
-- Color is for meaning. Brass says "this is information", lamp says "this is the thing to do or watch". Never both on one element.
-- Paper stays cream in both modes: the sleeve is a physical object and does not invert.
-- Album art supplies the loud color. The UI around it stays in the neutral and warm range, so every record looks right.
-- Hold 4.5:1 contrast for body text. Check brass `#946620` on bone and `#c9a35b` on near black before using them for small text.
-- **(open)** Which mode is the brand's home? The handoff calls it a dark listening room, but the light bone mode is the default in the CSS. Recommendation: dark is the hero (marketing, share image, splash), light is "daytime" and gets equal care.
-
-## 9. Type system
-
-Current: Space Grotesk (sans), EB Garamond Italic (serif), a mono for codes and fields. Recommendation: **keep the three-voice structure**, and give each a fixed job.
-
-| Voice | Face | Job |
+| Role | Hex | Notes |
 |---|---|---|
-| Serif italic | EB Garamond Italic, 400 to 600 | Titles, record names, artist lines, the tagline. The human voice |
-| Sans | Space Grotesk, 300 to 700 | Interface, buttons, labels, the machine printed on the turntable |
-| Mono | current mono | Client ID, codes, XP numbers, timestamps |
+| Paper | `#F3EEE4` | Page. Warm off-white, light and lived-in, not cream-sepia |
+| Sleeve | `#E7E0D2` | Cards, shelf, panels |
+| Ink | `#1C1B18` | Text and the record itself. Warm black, never pure |
+| Quiet | `#76716A` | Secondary text and lines |
+| Stripe | `#C8452D` | The single accent: the needle, the current track, the one action. A muted vermilion, the way a sneaker stripe is the one colored thing on a plain shoe |
+| Night paper | `#14130F` | Night mode page |
+| Night ink | `#EDE7DA` | Night mode text |
 
-**Rules**
-- Serif is for what a person would say or write. Sans is for what the machine labels. Do not use serif for buttons or sans for the tagline.
-- Italic serif at display sizes only (22px and up) with tight tracking (about -0.015em). Below that, use the sans.
-- Sentence case everywhere. No uppercase marketing labels. Small tracked uppercase is allowed only where it is printed on the hardware itself (SIDE A, 33⅓ RPM, SPEED).
-- Scale (starting point, desktop only): 12 / 14 / 16 / 22 / 30 / 44 / 72.
-- **(open)** The wordmark. A name and logo have not been settled (the workbook's "Fifty names" is blank). Until then, "analog" set in the italic serif, lowercase, is the working wordmark.
+Rules:
+- The stripe appears once per view, as the thing to watch or do.
+- Album art is the only multi-color element on screen.
+- Hold 4.5:1 for body text. Check Quiet on Paper and Stripe on Paper before use at small sizes.
+- **(rec)** Light is the home mode, dark is "the room at night". This follows Aryan at a desk and keeps it from reading as darker or more moody than you intend.
+- **Alternative accents to test:** a deep green `#2F5D4A` (calmer, more reading-room) or a cobalt `#2B4C9B` (cooler, more focus). The vermilion is the warmest and the closest to your "warmth".
 
-## 10. Imagery and motion
+## 10. Type system
 
-- **Hero asset:** the 3D turntable. Show it in motion: needle drop, side flip, spin-down.
-- **Share image and stills:** the record under a lamp in a dark room, paper tracklist beside it.
-- **Texture:** paper grain, vinyl crackle, faint shader noise. Never on text.
-- **Motion:** slow, weighted, ease-out. 300 to 600ms for UI, longer for the hardware. Honor reduced motion.
-- **Sound is part of the brand:** crackle, needle, flip. Default to a low volume, toggleable.
-- **Audio-Technica:** the LP120X look and logo appear on the turntable. In promo, do not imply endorsement. **(open)** Consider a generic deck mark.
+Needs: a calm human voice, a plain working voice, and **Devanagari support**, since your voice and your taste (desi hip hop, qawwali) are bilingual.
 
-## 11. What to decide next
+| Voice | Suggestion | Job |
+|---|---|---|
+| Display serif | **Newsreader** or **Source Serif 4**. Fallback for Devanagari: **Tiro Devanagari Hindi** | Album titles, headings, the mission line. Warm and bookish without antiquing |
+| Sans | **Instrument Sans** or **Inter Tight**. Fallback for Devanagari: **Hind** or **Mukta** | Interface, buttons, labels |
+| Mono (small use) | **JetBrains Mono** or **IBM Plex Mono** | Track numbers, times, setup codes |
 
-1. **Home mode:** dark or light as the lead. Recommended: dark.
-2. **Name and wordmark:** keep "analog" and design a lowercase italic wordmark, or run the fifty-names exercise first.
-3. **Origin story:** public or private.
-4. **Audio-Technica branding** in promo.
-5. **Palette lock:** accept the roles in section 8 as the system and document them as CSS tokens.
+Rules:
+- Serif is for what a person would say. Sans is for what the interface says.
+- Sentence case everywhere. No tracked uppercase labels.
+- Generous leading and wide margins. Slow to read is fine, since the product is slow on purpose.
+- Test every display line in both English and Hindi before choosing a family.
+- Scale to start from (desktop only): 12 / 14 / 16 / 22 / 32 / 48 / 72.
 
-## 12. Brand test
+## 11. Imagery and motion
 
-Before shipping anything, ask:
-- Is the record still the brightest thing?
-- Would one person say this out loud?
-- Does color here mean something?
-- Does it feel like an object or an app?
+- **The record:** a clean, flat or softly lit disc with a plain label. It is a symbol of "one thing, in order", not a vintage prop.
+- **Photography and illustration:** hands, sleeves, desks, daylight. People with taste, not people performing it.
+- **Motion:** slow ease-out with weight, 300 to 600ms. No bounce, no snap, no skip animations. Honor reduced motion.
+- **Sound:** quiet and optional.
+- **Gestures with meaning:** the hold to lift after track one is the signature interaction. Design it as a deliberate, physical beat.
+
+## 12. Name constraints (for the naming session)
+
+From your notes: one fused or invented word, claimable by the user ("Arnav's" is out), no Japanese, not two plain words.
+
+- **Check before any decision:** search results, domain, X handle, trademark.
+- **Say it aloud:** "Gruveth" is the current lean but has not been scored. Run it through the seven tests, then against `analog` at 9.5.
+- Make sure the wordmark can be set in the display serif and still read in a small tab title.
+
+## 13. Decide next
+
+1. Accept the answers in section 3, or push back on any.
+2. Pick the accent: vermilion, green or cobalt.
+3. Light as home mode, yes or no.
+4. Run Gruveth and two or three more fused names through the seven tests, then the availability checks.
+
+## 14. Brand test
+
+- Would Aryan keep listening instead of reaching for his phone?
+- Is the album still the loudest thing?
+- Is it a modern object, with no costume?
+- Is the accent used once?
