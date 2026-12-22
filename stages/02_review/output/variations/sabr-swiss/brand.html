@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>SABR brand sheet (design experiment)</title><link rel="stylesheet" href="styles.css"><style>
+main{display:grid;grid-template-columns:repeat(12,120px);width:1440px}
+.t{position:relative;overflow:hidden;padding:32px}.t small{position:absolute;left:32px;bottom:28px;font-size:15px;right:32px}
+.ink{background:var(--ink);color:var(--chalk)}.fog{background:var(--fog)}.chalk{background:var(--chalk)}.stone{background:var(--stone)}.gr{background:var(--graphite);color:var(--chalk)}
+.a{grid-column:1/9;height:600px}.a i{position:absolute;left:32px;right:32px;top:176px}.a b{position:absolute;left:32px;top:28px;font-weight:600;font-size:40px;letter-spacing:-.04em}
+.b{grid-column:9/13;height:600px}.b i{position:absolute;width:680px;left:60px;top:-40px}
+.c{grid-column:1/9;height:480px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;align-content:start;padding-top:56px}
+.c i{color:var(--ink);background:linear-gradient(var(--stone) 0 0) 50% 0/1px 100% no-repeat,linear-gradient(var(--stone) 0 0) 0 50%/100% 1px no-repeat;outline:1px solid var(--stone);mix-blend-mode:multiply}
+.d{grid-column:9/13;height:480px}.d div{display:grid;grid-template-columns:1fr 1fr;gap:32px;width:320px;margin-top:8px}.d svg{display:block;width:100%}
+.p{grid-column:1/13;height:300px;display:flex;padding:0}.p div{flex:1;padding:24px 32px;display:flex;flex-direction:column;justify-content:space-between}.p div:nth-child(2){flex:3}.p div:nth-child(3){flex:2}.p b{font-weight:600;font-size:24px;letter-spacing:-.03em}.p span{font-size:15px}
+.e{grid-column:1/5;height:640px}.e b{display:block;font-weight:600;font-size:260px;line-height:.8;letter-spacing:-.05em;margin:12px 0 0 -12px}.e [lang]{display:block;font:500 120px/1.1 'Anek Devanagari';margin-top:34px}
+.f{grid-column:5/9;height:640px}.f h2{font-size:92px;position:relative;z-index:1}.f i{position:absolute;width:560px;left:-100px;top:330px}
+.g{grid-column:9/13;height:640px;padding:0}.g .s{position:absolute;left:40px;top:150px;width:300px;height:300px;background:var(--chalk);color:var(--ink);padding:20px;box-shadow:0 24px 40px -18px #0009}.g .s i{width:110px}.g .s span{position:absolute;left:20px;bottom:16px;font-size:15px;line-height:1.25}.g .r{position:absolute;left:150px;top:156px;width:288px;color:var(--ink)}
+</style></head><body><main>
+<div class="t stone a"><b>The art of listening</b><i data-sabr="word"></i><small>Wordmark. Four letters from squares, circles and one triangle, opened by thin slits.</small></div>
+<div class="t ink b"><i data-sabr="mark"></i></div>
+<div class="t chalk c"><i data-sabr="S"></i><i data-sabr="A"></i><i data-sabr="B"></i><i data-sabr="R"></i><small>Construction. One 100 unit square per letter. The slit is always 5 units, and so is the gap between letters.</small></div>
+<div class="t fog d"><div id="st"></div><small>The mark keeps time. The slit opens as the record plays: start, side A, the flip, nearly done.</small></div>
+<div class="t p n"><div class="chalk"><b>Chalk</b><span>#F5F5F3</span></div><div class="fog"><b>Fog</b><span>#E4E4E1, the page</span></div><div class="ink"><b>Ink</b><span>#0A0A0A, type and actions</span></div><div class="stone"><b>Stone</b><span>#BDBCB8</span></div><div style="background:var(--ash);color:#fff"><b>Ash</b><span>#6F6E6B</span></div><div class="gr"><b>Graphite</b><span>#2A2A29</span></div></div>
+<div class="t chalk e"><b>Aa</b><span lang="hi">सब्र</span><small>Inter Tight, 500 and 600. Anek Devanagari for Hindi. Tight tracking, sentence case. Only the name is in caps.</small></div>
+<div class="t fog f"><h2>Hear<br>all of it</h2><i data-sabr="mark"></i></div>
+<div class="t gr g"><i class="r" data-sabr="mark"></i><div class="s"><i data-sabr="word"></i><span>The art<br>of listening</span></div></div>
+</main><script src="mark.js"></script><script>
+st.innerHTML=[0,.25,.5,.86].map(function(f){if(!f)return '<svg viewBox="0 0 100 100"><path d="M47.5 .06A50 50 0 1 0 52.5 .06V50H47.5Z"/></svg>';
+var a=f*2*Math.PI,x=50+50*Math.sin(a),y=50-50*Math.cos(a);return '<svg viewBox="0 0 100 100"><path d="M50 50L'+x+' '+y+'A50 50 0 '+(f<.5?1:0)+' 1 50 0Z"/></svg>'}).join('')</script></body></html>

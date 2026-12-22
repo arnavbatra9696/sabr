@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>SABR player (design experiment)</title><link rel="stylesheet" href="styles.css"></head><body>
+<!-- Same layout as the live player. ?light swaps to the white deck and the day ground. -->
+<section class="pl dark" id="pl">
+ <img class="deck" id="deck" src="img/play_persp_black.png" alt="Turntable playing Love Deluxe">
+ <div class="bar"><div><a class="k" href="index.html#crates">← Shelf</a></div><div class="clk n"><b>8:12</b><span>Tuesday 22 December, 21°C, clear, Delhi</span></div><div><button class="k">Guide</button><button class="k">Settings</button></div></div>
+ <div class="bt"><div><h3>Hi</h3><p>Side A of Love Deluxe, from the top.</p></div>
+ <div class="mid"><button class="btn">Lift needle<span>↑</span></button><div><b>No Ordinary Love</b><span class="n">Track 1, Sade</span></div></div>
+ <div class="r"><h3>Love Deluxe</h3><p class="n">Sade, 2:47 of 45:40</p><div class="seg" id="seg"></div></div></div>
+</section>
+<script>if(/light/.test(location.search)){pl.className='pl light';deck.src='img/play_persp_white.png'}
+seg.innerHTML=[440,309,228,218,350,332,273,325,264].map(function(n){return '<i style="flex:'+n+' 1 0"></i>'}).join('')</script></body></html>
