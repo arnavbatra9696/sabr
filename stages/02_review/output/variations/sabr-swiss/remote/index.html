@@ -54,8 +54,8 @@ form{display:flex;flex-direction:column;gap:10px}input{height:60px;padding:0 16p
 @media(max-height:600px) and (orientation:portrait){:root{--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 340px)}h1{font-size:21px}#song,#who{font-size:15px}#bar{margin-top:16px}#vol{margin-top:4px}}
 /* sideways, iPhone and iPad: the record on the left; on the right everything lines up on one left edge, Play first. #np's parts are laid out one by one */
 @media(orientation:landscape){:root{--w:min(44vw,100dvh - 40px)}body{max-width:none;position:relative}header{position:absolute;top:22px;left:var(--x);right:var(--x)}
-#deck{max-height:none;margin:0;justify-content:center;grid-template-columns:var(--w) minmax(0,440px);column-gap:40px;grid-template-rows:1fr repeat(7,max-content) 1fr}#art{grid-area:1/1/-1/2;align-self:center}#np{display:contents}/* 5% below true centre: beside a circle, a centred column looks high */
-#title,#song,#who,#bar,#time,#ctl,#vol{grid-column:2;min-width:0;position:relative;top:5dvh}
+#deck{max-height:none;margin:0;justify-content:center;grid-template-columns:var(--w) minmax(0,440px);column-gap:40px;grid-template-rows:1fr repeat(7,max-content) 1fr}#art{grid-area:1/1/-1/2;align-self:center}#np{display:contents}/* 2.5% below true centre (5% was too much): beside a circle, a centred column looks high */
+#title,#song,#who,#bar,#time,#ctl,#vol{grid-column:2;min-width:0;position:relative;top:2.5dvh}
 #title{grid-row:2;text-align:left;font-size:28px;padding:0 0 .06em}#song,#who{text-align:left}#song{grid-row:3;margin-top:2px}#who{grid-row:4;margin-top:0}#bar{grid-row:5;margin-top:20px}#time{grid-row:6;margin-top:8px}
 #ctl{grid-row:7;margin-top:18px;padding:0;justify-content:start;gap:clamp(14px,2.6vw,28px);grid-template-columns:76px 60px 60px}#ctl button{width:60px;height:60px}#ctl #play{width:76px;height:76px;order:-1}#ctl span{top:calc(100% + 5px)}#vol{grid-row:8;margin-top:20px}#vol.old{justify-content:start;text-align:left}}
 @media(orientation:landscape) and (max-height:520px){:root{--t:18px}header:has(~#deck:not([hidden])) svg{visibility:hidden}#net{top:-8px}}
