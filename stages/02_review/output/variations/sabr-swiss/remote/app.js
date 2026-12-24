@@ -1,0 +1,61 @@
+/* SABR's phone remote. Shows what the deck reports and sends taps; it holds no Spotify login and plays nothing itself. */
+(function(){
+  var $=function(i){return document.getElementById(i)},room='',s=null,off=0,ac=null,want=null,wantT=0,fails=0,segKey='',heard=0;
+  function norm(t){return String(t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'')}
+  function keep(c){room=c;try{localStorage.setItem('sabr:remote',c)}catch(e){}
+    /* the code stays in the address, so a Home Screen icon made from this page opens already paired */
+    history.replaceState(null,'',location.pathname+'#'+c)}
+  function post(b){return fetch('/api/remote',{method:'POST',headers:{'Content-Type':'application/json','x-room':room,'x-as':'phone'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})}
+  function msg(h,p,o){o=o||{};$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry}
+  function text(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
+  function away(){s=null;text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer and put a record on. This remote picks it up by itself.',{retry:true})}
+
+  function paint(){
+    if(!s)return;var m=want||s.mode;
+    if(m==='off')return away();
+    text('net',fails?'Reconnecting':'Connected');
+    if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
+    $('msg').hidden=true;$('deck').hidden=false;
+    if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true;$('cover').alt=s.album?'Cover of '+s.album:''}
+    var AB='AB'[s.side]||'A',two=s.sides>1;
+    text('title',m==='done'?'That’s the record':m==='flip'||m==='turning'?'Side '+AB+' is done':s.title);
+    text('by',m==='done'?'Pick the next one on your computer.':m==='turning'?s.album:m==='flip'?'Flip '+s.album+' to keep going.':s.artist+(s.album?', '+s.album:''));
+    var k=s.segs.join();if(k!==segKey){segKey=k;$('side').innerHTML=s.segs.map(function(d){return '<i style="flex:'+(+d||1)+' 1 0"></i>'}).join('')+'<b id="needle"></b>'}
+    text('w1',(two?'Side '+AB+', track ':'Track ')+s.n+' of '+s.of);
+    var pl=m==='playing'||m==='lowering',b=$('play');text('play',pl?'Pause':'Play');b.disabled=!/^(playing|stopped|lifted)$/.test(m);b.className=b.disabled?'':'on';
+    text('arm',m==='playing'||m==='stopped'?'Lift needle':'Drop needle');$('arm').disabled=b.disabled;
+    text('flip',two&&s.side===0?'Flip to side B':'Flip');$('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';
+    clock()}
+  function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,tot=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;
+    s.segs.forEach(function(d,i){var e=$('side').children[i];e.style.setProperty('--p',Math.max(0,Math.min(1,(x-a)/d)));if(x>=a&&x<=a+d)$('needle').style.left=e.offsetLeft+e.offsetWidth*(x-a)/d+'px';a+=d});
+    var left=Math.max(0,tot-x);text('w2',/^(flip|turning|done)$/.test(s.mode)?'':left<60?'Under a minute left':Math.round(left/60)+' min left'+(s.sides>1?' on this side':''))}
+  setInterval(clock,500);
+
+  /* a tap shows at once; the deck's own report replaces it, and if none comes the real state returns */
+  function tap(cmd,to){if(navigator.vibrate)navigator.vibrate(8);want=to;clearTimeout(wantT);var h=heard;wantT=setTimeout(function(){want=null;heard===h?away():paint()},4500);paint();
+    post({cmd:cmd}).then(function(r){if(!r.on){want=null;away()}}).catch(function(){want=null;paint();$('say').textContent='That didn’t go through. Try again.';text('net','Didn’t go through')})}
+  $('play').onclick=function(){var p=s&&s.mode==='playing';tap(p?'pause':'play',p?'stopped':s.mode==='lifted'?'lowering':'playing')};
+  $('arm').onclick=function(){var up=s&&s.mode==='lifted';tap(up?'lower':'lift',up?'lowering':'lifted')};
+  $('flip').onclick=function(){tap('flip','turning')};
+
+  function hello(){var h=heard;return post({cmd:'hello'}).then(function(r){off=r.now-Date.now();if(!r.on)return away();
+    /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
+    setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
+  async function listen(c){
+    while(!c.signal.aborted){
+      try{var r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'phone'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
+        var rd=r.body.getReader(),d=new TextDecoder(),b='';
+        for(;;){var x=await rd.read();if(x.done)break;b+=d.decode(x.value,{stream:true});var i;while((i=b.indexOf('\n\n'))>=0){var e=b.slice(0,i);b=b.slice(i+2);
+          if(e.indexOf('event: ready')===0){fails=0;hello()}
+          else if(e.indexOf('data: ')===0){var n=JSON.parse(e.slice(6)),was=s&&s.mode;s=n;heard++;want=null;paint();if(was!==n.mode)$('say').textContent={playing:'Playing',stopped:'Paused',lifted:'Needle up',flip:'Time to flip',done:'Record finished'}[n.mode]||''}}}
+      }catch(e){if(c.signal.aborted)return;fails++;if(s)text('net','Reconnecting');else if(fails===1)hello();await new Promise(function(r){setTimeout(r,Math.min(15000,1200*fails))})}}}
+  /* the line is open only while the remote is on screen */
+  function start(){if(ac)ac.abort();if(!room||document.hidden)return;ac=new AbortController();listen(ac)}
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(ac)ac.abort();ac=null}else start()});
+  $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
+  $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on the Phone remote card in SABR.';return}keep(c);msg('Connecting','Finding your record player.');start()};
+  function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}
+    if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar, or Phone remote in the player’s settings. Scan the code there, or type it here.',{pair:true})}
+  addEventListener('hashchange',function(){var h=norm(location.hash);if(h.length===12&&h!==room)boot()});
+  boot();
+})();

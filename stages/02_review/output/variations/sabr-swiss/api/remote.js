@@ -1,0 +1,73 @@
+/* The phone remote's relay. The deck (SABR in a browser) and its remotes share a random 12-character pairing code, sent in a
+   header so it never lands in a URL or a log. Only a hash of it is stored. Nothing about Spotify's login passes through here.
+   GET  x-as: deck | phone   -> event stream (commands for the deck, state for a phone)
+   GET  x-as: widget         -> the state once, as JSON, after asking the deck (a widget can't stream)
+   POST {state}              -> the deck says what it is doing
+   POST {cmd, wait}          -> a tap. wait: answer with the state the deck reports back (for the widget, which can't stream)
+   POST {link}               -> the deck adopts the code its owner's widget is showing */
+const {createHash}=require('crypto');
+const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
+const CODE=/^[0-9A-HJKMNP-TV-Z]{12}$/,CMDS=new Set(['hello','play','pause','lower','lift','flip']),DAY=86400,OPEN_MS=270e3;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),key=c=>createHash('sha256').update('sabr:'+c).digest('hex').slice(0,32);
+
+/* ---- two stores with the same five verbs: Upstash when it is configured, memory for the local preview ---- */
+const upstash={
+  async run(...cmds){const r=await fetch(URL_+'/pipeline',{method:'POST',headers:{Authorization:'Bearer '+TOK},body:JSON.stringify(cmds),signal:AbortSignal.timeout(5000)});
+    if(!r.ok)throw new Error('store '+r.status);return (await r.json()).map(x=>{if(x.error)throw new Error(x.error);return x.result})},
+  get:k=>upstash.run(['GET',k]).then(r=>r[0]),
+  set:(k,v,s)=>upstash.run(['SET',k,v,'EX',s]),
+  pub:(c,m)=>upstash.run(['PUBLISH',c,m]).then(r=>r[0]),
+  save:(k,v,s,c)=>upstash.run(['SET',k,v,'EX',s],['PUBLISH',c,v]),
+  async sub(c,on,signal,ready){const r=await fetch(URL_+'/subscribe/'+c,{method:'POST',headers:{Authorization:'Bearer '+TOK,Accept:'text/event-stream'},signal});
+    if(!r.ok)throw new Error('store '+r.status);const d=new TextDecoder();let b='';
+    for await(const x of r.body){b+=d.decode(x,{stream:true});let i;while((i=b.indexOf('\n'))>=0){const l=b.slice(0,i).trim();b=b.slice(i+1);
+      if(l.startsWith('data:')){const m=l.slice(5).trim();if(m.startsWith('subscribe,'))ready();else if(m.startsWith('message,'))on(m.slice(m.indexOf(',',8)+1))}}}}};
+const M=new Map(),S=new Map();
+const memory={get:async k=>M.get(k)??null,set:async(k,v)=>void M.set(k,v),pub:async(c,m)=>{const l=[...(S.get(c)||[])];l.forEach(f=>f(m));return l.length},
+  save:async(k,v,s,c)=>{M.set(k,v);await memory.pub(c,v)},
+  sub:(c,on,signal,ready)=>new Promise(r=>{if(!S.has(c))S.set(c,new Set());S.get(c).add(on);ready();signal.addEventListener('abort',()=>{S.get(c).delete(on);r()})})};
+
+/* a light brake per address and per warm instance, so one script can't use up the free plan */
+const hits=new Map();
+function busy(ip){const m=Math.floor(Date.now()/6e4),h=hits.get(ip);if(hits.size>5000)hits.clear();if(!h||h.m!==m){hits.set(ip,{m,n:1});return false}return ++h.n>150}
+async function body(req){if(req.body!==undefined)return typeof req.body==='string'?JSON.parse(req.body):req.body;
+  let s='';for await(const c of req){s+=c;if(s.length>16384)throw new Error('big')}return JSON.parse(s||'{}')}
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,hi)=>Number.isFinite(v)?Math.max(0,Math.min(hi,Math.round(v*10)/10)):0;
+const MODES=new Set(['none','playing','stopped','lifted','lowering','turning','flip','done','off']);
+/* only known fields, at known sizes, ever reach a phone */
+function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
+  cover:/^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
+  pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
+
+module.exports=async(req,res)=>{
+  const json=(c,o)=>{res.statusCode=c;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(o))};
+  const db=URL_&&TOK?upstash:process.env.VERCEL?null:memory;
+  if(!db)return json(503,{error:'The remote is not set up yet.'});
+  if(busy(String(req.headers['x-forwarded-for']||'local').split(',')[0]))return json(429,{error:'Too many taps. Wait a minute.'});
+  const code=String(req.headers['x-room']||'');if(!CODE.test(code))return json(400,{error:'Bad code.'});
+  const deck=req.headers['x-as']==='deck';
+  try{
+    let k=key(code);if(!deck)k=await db.get('sabr:l:'+k)||k;
+    const sk='sabr:s:'+k,toDeck='sabr:d:'+k,toPhone='sabr:p:'+k;
+    const ask=req.method==='GET'&&req.headers['x-as']==='widget';
+    if(req.method==='GET'&&!ask){
+      const ac=new AbortController(),stop=()=>ac.abort();
+      req.on('close',stop);res.on('close',stop);const end=setTimeout(stop,OPEN_MS);
+      res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store, no-transform','X-Accel-Buffering':'no'});
+      const beat=setInterval(()=>res.write(':\n\n'),20e3);
+      try{await db.sub(deck?toDeck:toPhone,m=>res.write('data: '+m+'\n\n'),ac.signal,()=>res.write('event: ready\ndata: 1\n\n'))}catch(e){if(!ac.signal.aborted)console.warn('remote stream',e.message)}
+      clearTimeout(end);clearInterval(beat);return res.end()}
+    if(!ask&&req.method!=='POST')return json(405,{error:'POST or GET.'});
+    let b;try{b=ask?{cmd:'hello',wait:true}:await body(req)}catch{return json(400,{error:'Bad request.'})}
+    if(deck&&b.link){if(!CODE.test(b.link))return json(400,{error:'Bad code.'});await db.set('sabr:l:'+key(b.link),k,DAY*365);return json(200,{ok:true})}
+    if(deck&&b.state){await db.save(sk,JSON.stringify(clean(b.state)),DAY,toPhone);return json(200,{ok:true})}
+    if(!CMDS.has(b.cmd))return json(400,{error:'Bad request.'});
+    /* the deck's stream reopens every few minutes; a tap that lands in that gap gets a second and third try */
+    const id=Math.random().toString(36).slice(2,12),msg=JSON.stringify({cmd:b.cmd,id});
+    let n=0;for(let i=0;i<3&&!(n=await db.pub(toDeck,msg));i++)await sleep(500);
+    if(!n)return json(200,{on:false,now:Date.now()});
+    if(!b.wait)return json(200,{on:true,now:Date.now()});
+    for(let i=0;i<12;i++){await sleep(250);const s=JSON.parse(await db.get(sk)||'null');if(s&&s.re===id)return json(200,{on:true,now:Date.now(),state:s})}
+    return json(200,{on:false,now:Date.now()});
+  }catch(e){console.warn('remote',e.message);if(!res.headersSent)json(502,{error:'The remote is having trouble. Try again.'});else res.end()}
+};

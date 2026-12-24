@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SABR remote</title><meta name="description" content="A remote for the record playing on SABR."><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SABR"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="/__skin/favicon.svg"><link rel="apple-touch-icon" href="/remote/icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap">
+<style>
+:root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Inter Tight',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;flex-direction:column;gap:20px;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;min-height:28px}header svg{width:92px;display:block}#net{font-size:15px;color:var(--mut)}
+h1{font-weight:600;font-size:clamp(28px,8.4vw,40px);line-height:1;letter-spacing:-.04em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+#deck{flex:1;display:flex;flex-direction:column;gap:20px}
+#art{position:relative;width:min(100%,calc(100dvh - 430px));min-width:180px;aspect-ratio:1;background:var(--slab)}#art img{width:100%;height:100%;object-fit:cover;display:block}
+#by{color:var(--mut);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side{display:flex;gap:3px;height:28px;position:relative}#side i{background:var(--slab);position:relative;overflow:hidden;min-width:2px}#side i::after{content:"";position:absolute;inset:0;background:var(--fg);transform-origin:left;transform:scaleX(var(--p,0))}
+#needle{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--pop);left:0}
+#where{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--mut);margin-top:12px;font-variant-numeric:tabular-nums}
+#ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0}
+button{min-height:60px;padding:0 16px;background:none;border:1px solid var(--fg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .12s ease-out,opacity .2s}
+button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}
+button.on{background:var(--fg);color:var(--bg);font-weight:600}#play{grid-column:1/-1;min-height:76px;font-size:22px;letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--pop);outline-offset:3px}
+#msg{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}#msg p{color:var(--mut);font-size:19px;text-wrap:pretty}
+form{display:flex;flex-direction:column;gap:10px}input{height:60px;padding:0 16px;background:var(--slab);border:1px solid var(--line);font-size:22px;text-transform:uppercase;width:100%}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(orientation:landscape) and (max-height:520px){body{max-width:none;gap:12px}#deck{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;align-content:center}#art{width:calc(100dvh - 90px);grid-row:1/4}h1{font-size:26px}#play{min-height:56px}button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body>
+<header><svg viewBox="0 0 415 100" role="img" aria-label="SABR"><g fill="currentColor" fill-rule="evenodd"><path d="M25 0H100V22.5H46V27.5H100V50H25A25 25 0 0 1 25 0ZM0 50H75A25 25 0 0 1 75 100H0V77.5H54V72.5H0Z"/><path transform="translate(105 0)" d="M50 0L100 100H52.5V58H47.5V100H0Z"/><path transform="translate(210 0)" d="M0 0H75A25 25 0 0 1 75 50A25 25 0 0 1 75 100H0ZM26 22.5V27.5H72V22.5ZM26 72.5V77.5H72V72.5Z"/><path transform="translate(315 0)" d="M0 0H75A25 25 0 0 1 75 50H50A50 50 0 0 1 100 100H52.5V62H47.5V100H0ZM26 22.5V27.5H72V22.5Z"/></g></svg><span id="net"></span></header>
+<main id="msg"><h1 id="mH">Connecting</h1><p id="mP">Finding your record player.</p><form id="pair" hidden><label for="code">Pairing code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16"><button class="on">Connect</button></form><button id="retry" hidden>Try again</button></main>
+<main id="deck" hidden>
+  <div id="art"><img id="cover" alt=""></div>
+  <div><h1 id="title"></h1><p id="by"></p></div>
+  <div><div id="side" aria-hidden="true"></div><div id="where"><span id="w1"></span><span id="w2"></span></div></div>
+  <div id="ctl"><button id="play">Play</button><button id="arm">Drop needle</button><button id="flip" disabled>Flip</button></div>
+</main><p id="say" role="status"></p>
+<script src="/remote/app.js"></script></body></html>

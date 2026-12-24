@@ -49,7 +49,7 @@
   (function(){var a=document.querySelector('.rFoot>a'),d=document.createElement('div');d.className='rLinks';d.innerHTML='<a href="#how">How it plays</a><a href="#log">Your log</a>';d.onclick=function(e){var l=e.target.closest('a');if(l){e.preventDefault();e.stopPropagation();sabrGo(l.hash.slice(1))}};a.replaceWith(d)})();document.title='SABR: The Art of Listening';
   document.querySelectorAll('.gBrand span').forEach(function(e){e.innerHTML='<i data-sabr="word"></i>';sabrDraw(e)});paint();
   document.body.classList.add('swissOn');
-  ['pages.js','motion.js'].forEach(function(f){var ms=document.createElement('script');ms.async=false;ms.src='/__skin/'+f;document.body.appendChild(ms)});
+  ['pages.js','motion.js','remote.js'].forEach(function(f){var ms=document.createElement('script');ms.async=false;ms.src='/__skin/'+f;document.body.appendChild(ms)});
   (function(){var m=document.createElement('script');m.type='module';m.src='/__skin/sound.js';document.body.appendChild(m)})();
   /* the sidebar button and account square belong to the shelf: shown while the crates are on screen, so they never cover the hero, rules or footer */
   new IntersectionObserver(function(e){document.body.classList.toggle('atShelf',e[0].isIntersecting)},{rootMargin:'-45% 0px -45% 0px'}).observe(document.getElementById('crates'));
