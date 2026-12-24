@@ -12,11 +12,18 @@
    Build STAGING fresh from live each time (never reuse an old staging folder), then apply only your change.
    Without --go it is a dry run. Node 18+, no dependencies. */
 const fs=require('fs'),p=require('path'),crypto=require('crypto'),{execSync}=require('child_process');
-const LIVE='https://analog-swart.vercel.app/',ROOT=p.resolve(__dirname,'..'),MAN=p.join(ROOT,'_shared/live-manifest.json'),LOG=p.join(ROOT,'_shared/deploy-log.md');
-const args=process.argv.slice(2),stage=args[0]&&!args[0].startsWith('--')?p.resolve(args[0]):null,go=args.includes('--go');
+/* --project sabr ships the SABR site instead (its own Vercel project, manifest and log). Without it, analog. */
+const PROJECTS={analog:{live:'https://analog-swart.vercel.app/',name:'analog',man:'live-manifest.json',log:'deploy-log.md'},
+  sabr:{live:'https://sabr-selects.vercel.app/',name:'sabr-selects',man:'live-manifest-sabr.json',log:'deploy-log-sabr.md'}};
+const args=process.argv.slice(2),pi=args.indexOf('--project'),PROJ=PROJECTS[pi>=0?args[pi+1]:'analog'];
+if(!PROJ){console.error('unknown --project');process.exit(2)}
+const LIVE=PROJ.live,ROOT=p.resolve(__dirname,'..'),MAN=p.join(ROOT,'_shared',PROJ.man),LOG=p.join(ROOT,'_shared',PROJ.log);
+const stage=args[0]&&!args[0].startsWith('--')?p.resolve(args[0]):null,go=args.includes('--go');
 const ei=args.indexOf('--expect'),expect=(ei>=0?args[ei+1]||'':'').split(',').map(s=>s.trim()).filter(Boolean);
 if(!stage||!fs.existsSync(p.join(stage,'index.html'))){console.error('usage: node _tools/ship.js STAGING --expect "file,dir/*" [--go]');process.exit(2)}
 if(!fs.existsSync(p.join(stage,'.vercel/project.json'))){console.error('STAGING has no .vercel/ folder: copy it from site/.vercel');process.exit(2)}
+/* the staging folder must be linked to the project being shipped, so one site can never land on the other */
+{const n=JSON.parse(fs.readFileSync(p.join(stage,'.vercel/project.json'),'utf8')).projectName;if(n!==PROJ.name){console.error(`STAGING is linked to "${n}", not "${PROJ.name}"`);process.exit(2)}}
 
 const ignore=(fs.existsSync(p.join(stage,'.vercelignore'))?fs.readFileSync(p.join(stage,'.vercelignore'),'utf8'):'').split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
 const glob=g=>new RegExp('^'+g.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'\u0000').replace(/\*/g,'[^/]*').replace(/\u0000/g,'.*')+'$');
@@ -24,6 +31,8 @@ const ignored=f=>f.startsWith('.vercel/')||ignore.some(g=>glob(g).test(f)||glob(
 const walk=(d,r='')=>fs.readdirSync(p.join(d,r),{withFileTypes:true}).flatMap(e=>{const f=r?r+'/'+e.name:e.name;return e.isDirectory()?(e.name==='.vercel'?[]:walk(d,f)):[f]}).filter(f=>!ignored(f));
 const md5=b=>crypto.createHash('md5').update(b).digest('hex');
 const isExpected=f=>expect.some(g=>glob(g).test(f));
+/* never served as files: config, and api/ functions */
+const unserved=f=>p.basename(f).startsWith('.')||f==='vercel.json'||f.startsWith('api/');
 async function live(f){for(let i=0;i<3;i++){try{const r=await fetch(LIVE+f.split('/').map(encodeURIComponent).join('/')+'?ship='+Date.now(),{cache:'no-store'});if(r.status===404)return null;if(r.ok)return Buffer.from(await r.arrayBuffer())}catch{}await new Promise(r=>setTimeout(r,800))}throw new Error('could not fetch live '+f)}
 const lines=b=>b.toString('utf8').replace(/\r/g,'').split('\n');
 
@@ -35,7 +44,7 @@ const lines=b=>b.toString('utf8').replace(/\r/g,'').split('\n');
   for(const f of files){
     const s=fs.readFileSync(p.join(stage,f));
     /* config the server never serves (dotfiles, vercel.json): compare with what the last ship recorded */
-    if(p.basename(f).startsWith('.')||f==='vercel.json'){
+    if(unserved(f)){
       const was=man.files[f];if(!was||was===md5(s))continue;
       const exp=isExpected(f);changed.push(f);console.log((exp?'  ok     ':'  BLOCK  ')+f+'  (config differs from the last ship)');if(!exp)blocked.push(f);continue}
     const l=await live(f);
@@ -58,9 +67,9 @@ const lines=b=>b.toString('utf8').replace(/\r/g,'').split('\n');
 
   console.log('\nDeploying…');
   const out=execSync('vercel deploy --prod --yes',{cwd:stage,encoding:'utf8',stdio:['ignore','pipe','pipe']});
-  const url=(out.match(/https:\/\/analog-[a-z0-9]+-[a-z0-9]+\.vercel\.app/)||[''])[0];
+  const url=(out.match(new RegExp('https:\\/\\/'+PROJ.name+'-[a-z0-9]+-[a-z0-9]+\\.vercel\\.app'))||[''])[0];
   console.log('Deployed '+url+'. Checking live…');
-  let bad=[];for(let t=0;t<6;t++){bad=[];for(const f of changed){if(!files.includes(f))continue;const l=await live(f).catch(()=>null);if(!l||!l.equals(fs.readFileSync(p.join(stage,f))))bad.push(f)}if(!bad.length)break;await new Promise(r=>setTimeout(r,5000))}
+  let bad=[];for(let t=0;t<6;t++){bad=[];for(const f of changed){if(!files.includes(f)||unserved(f))continue;const l=await live(f).catch(()=>null);if(!l||!l.equals(fs.readFileSync(p.join(stage,f))))bad.push(f)}if(!bad.length)break;await new Promise(r=>setTimeout(r,5000))}
   if(bad.length){console.log('LIVE DOES NOT MATCH for: '+bad.join(', ')+'\nIf a rollback happened earlier, run: vercel promote '+url+' --yes (from STAGING)');process.exit(1)}
   const m={at:new Date().toISOString(),deployment:url,files:Object.fromEntries(files.map(f=>[f,md5(fs.readFileSync(p.join(stage,f)))]))};
   fs.writeFileSync(MAN,JSON.stringify(m,null,1));

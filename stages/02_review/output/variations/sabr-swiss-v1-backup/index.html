@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>SABR: The Art of Listening (design experiment)</title><link rel="stylesheet" href="styles.css"></head><body>
+<section class="hero" id="hero">
+ <nav class="nav"><a class="w" href="#hero"><i data-sabr="word"></i></a><a href="#crates">Crates</a><a href="#rules">House rules</a><a href="player.html">Connect Spotify</a></nav>
+ <h1>The art<br>of listening</h1>
+ <div class="deck"><img class="plate" src="img/play_persp_white.png" alt="White turntable with Love Deluxe by Sade playing"><div class="lab"><img src="img/label.png" alt=""></div><img class="plate pin" src="img/play_persp_white.png" alt=""><button class="platter" type="button" aria-label="Stop the record"></button></div>
+ <div class="say"><p>SABR is a record player for Spotify. It plays whole albums, front to back, in order.</p><a class="btn" href="#crates">Open the crates<span>↓</span></a><small>Needs Spotify Premium and a desktop browser</small></div>
+</section>
+<section class="album" id="album">
+ <div class="top"><h2>45 minutes,<br>40 seconds</h2><p>Love Deluxe by Sade, drawn to scale. Nine tracks, two sides, one order. You press nothing until the flip.</p></div>
+ <ol class="bars n" id="bars"></ol>
+</section>
+<section class="rules" id="rules">
+ <div class="l"><h2>Four<br>house<br>rules</h2><p>An album is a finished piece of work. SABR leaves it alone.</p></div>
+ <ol>
+  <li><i data-sabr="order"></i><h3>No skipping</h3><p>Tracks play in the order they were sequenced. There is no skip button.</p></li>
+  <li><i data-sabr="hold"></i><h3>No scrubbing</h3><p>There is no bar to drag. After track one, lifting the needle takes a two second hold.</p></li>
+  <li><i data-sabr="flip"></i><h3>Flip at the end of a side</h3><p>Side A stops. You turn the record over to hear side B.</p></li>
+  <li><i data-sabr="run"></i><h3>Let the run-out groove turn</h3><p>After the last track the record keeps spinning.</p></li>
+ </ol>
+</section>
+<!-- the shelf is the app's own: see live.js -->
+<footer class="foot" id="foot">
+ <div class="in"><h2>Put a record on.<br>Take your time.</h2><a class="btn top" href="#hero" aria-label="Back to top">↑</a></div>
+ <div class="cols n"><div><h3>Crates</h3><ul><li>Arnav’s Crate <span>102</span></li><li>Classics Crate <span>26</span></li><li>Acclaimed Crate <span>5</span></li></ul></div>
+ <div><h3>House rules</h3><ul><li>No skipping</li><li>No scrubbing</li><li>Flip at the end of a side</li><li>Let the run-out groove turn</li></ul></div>
+ <div><h3>Runs on</h3><ul><li>Spotify Premium</li><li>Spotify Web Playback SDK</li><li>three.js</li><li>A desktop browser</li></ul></div>
+ <div><h3>The name</h3><span lang="hi">सब्र</span>Patience. Say it “sub-r”.</div></div>
+ <i class="word" data-sabr="word"></i>
+ <div class="legal"><span>© 2026 Arnav</span><span>Album art and audio belong to their owners, streamed through Spotify.</span></div>
+</footer>
+<script src="mark.js"></script><script>drawAlbum(document.getElementById("bars"))</script></body></html>
