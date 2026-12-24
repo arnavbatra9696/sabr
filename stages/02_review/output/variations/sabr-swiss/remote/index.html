@@ -12,7 +12,18 @@ body{min-height:100dvh;display:flex;flex-direction:column;gap:20px;max-width:520
 header{display:flex;justify-content:space-between;align-items:center;min-height:28px}header svg{width:92px;display:block}#net{font-size:15px;color:var(--mut)}
 h1{font-weight:600;font-size:clamp(28px,8.4vw,40px);line-height:1;letter-spacing:-.04em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
 #deck{flex:1;display:flex;flex-direction:column;gap:20px}
-#art{position:relative;width:min(100%,calc(100dvh - 430px));min-width:180px;aspect-ratio:1;background:var(--slab)}#art img{width:100%;height:100%;object-fit:cover;display:block}
+/* the turntable: SABR's own 3D deck rendered from straight above in layers (bake-top.js). 1 unit = 1/1000 of the deck's width, --u */
+#art{--w:min(100vw,520px,calc((100dvh - 420px)*1.145));--u:calc(var(--w)/840);position:relative;width:var(--w);height:calc(var(--u)*734);margin-inline:calc((100% - var(--w))/2);overflow:hidden;background:#1a1a19;touch-action:manipulation}
+#tt{position:absolute;left:calc(var(--u)*-24);top:calc(var(--u)*-22);width:calc(var(--u)*1000);height:calc(var(--u)*780);perspective:calc(var(--u)*2200);perspective-origin:40% 51.3%}
+#tt img{position:absolute;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
+#plate{inset:0;width:100%;height:100%}
+#rec{position:absolute;left:8%;top:calc(var(--u)*80);width:64%;height:calc(var(--u)*640);transform-style:preserve-3d}#rec .vinyl{inset:0;width:100%;height:100%}
+#gaps{position:absolute;inset:0;width:100%;height:100%}#gaps circle{fill:none;stroke:#0c0c0b;stroke-width:3}#gaps circle.lit{stroke:rgba(255,255,255,.13);stroke-width:1}
+#lab{position:absolute;left:50%;top:50%;width:30.9%;height:30.9%;margin:-15.45%;border-radius:50%;overflow:hidden;background:var(--pop);will-change:transform}#lab img{width:100%;height:100%;object-fit:cover}
+#lab::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#111 0 1.6%,#d9d3c6 2% 3.2%,transparent 3.6%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#sheen{position:absolute;inset:.8%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.1) 14%,transparent 21% 58%,rgba(255,255,255,.07) 64%,transparent 71%);-webkit-mask:radial-gradient(circle,transparent 33%,#000 34%);mask:radial-gradient(circle,transparent 33%,#000 34%)}
+#armS{position:absolute;inset:0;filter:drop-shadow(calc(var(--u)*7) calc(var(--u)*-7) calc(var(--u)*3) rgba(0,0,0,.45));transition:filter .5s ease-out}#armS.up{filter:drop-shadow(calc(var(--u)*15) calc(var(--u)*-15) calc(var(--u)*7) rgba(0,0,0,.35))}
+#tone{left:26.8%;top:calc(var(--u)*-305);width:100%;height:calc(var(--u)*1000);transition:transform .9s cubic-bezier(.45,.05,.3,1)}
 #by{color:var(--mut);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #side{display:flex;gap:3px;height:28px;position:relative}#side i{background:var(--slab);position:relative;overflow:hidden;min-width:2px}#side i::after{content:"";position:absolute;inset:0;background:var(--fg);transform-origin:left;transform:scaleX(var(--p,0))}
 #needle{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--pop);left:0}
@@ -26,13 +37,13 @@ button.on{background:var(--fg);color:var(--bg);font-weight:600}#play{grid-column
 #msg{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}#msg p{color:var(--mut);font-size:19px;text-wrap:pretty}
 form{display:flex;flex-direction:column;gap:10px}input{height:60px;padding:0 16px;background:var(--slab);border:1px solid var(--line);font-size:22px;text-transform:uppercase;width:100%}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(orientation:landscape) and (max-height:520px){body{max-width:none;gap:12px}#deck{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;align-content:center}#art{width:calc(100dvh - 90px);grid-row:1/4}h1{font-size:26px}#play{min-height:56px}button{min-height:48px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(orientation:landscape) and (max-height:520px){body{max-width:none;gap:12px}#deck{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;align-content:center}#art{--w:min(48vw,calc((100dvh - 80px)*1.145));margin:0;grid-row:1/4}h1{font-size:26px}#play{min-height:56px}button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){button,#tone,#armS{transition:none}}
 </style></head><body>
 <header><svg viewBox="0 0 415 100" role="img" aria-label="SABR"><g fill="currentColor" fill-rule="evenodd"><path d="M25 0H100V22.5H46V27.5H100V50H25A25 25 0 0 1 25 0ZM0 50H75A25 25 0 0 1 75 100H0V77.5H54V72.5H0Z"/><path transform="translate(105 0)" d="M50 0L100 100H52.5V58H47.5V100H0Z"/><path transform="translate(210 0)" d="M0 0H75A25 25 0 0 1 75 50A25 25 0 0 1 75 100H0ZM26 22.5V27.5H72V22.5ZM26 72.5V77.5H72V72.5Z"/><path transform="translate(315 0)" d="M0 0H75A25 25 0 0 1 75 50H50A50 50 0 0 1 100 100H52.5V62H47.5V100H0ZM26 22.5V27.5H72V22.5Z"/></g></svg><span id="net"></span></header>
 <main id="msg"><h1 id="mH">Connecting</h1><p id="mP">Finding your record player.</p><form id="pair" hidden><label for="code">Pairing code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16"><button class="on">Connect</button></form><button id="retry" hidden>Try again</button></main>
 <main id="deck" hidden>
-  <div id="art"><img id="cover" alt=""></div>
+  <div id="art" role="img"><div id="tt"><img id="plate" alt=""><div id="rec"><img class="vinyl" id="vinyl" alt=""><svg id="gaps" viewBox="-320 -320 640 640" aria-hidden="true"></svg><div id="sheen"></div><div id="lab"><img id="cover" alt=""></div></div><div id="armS"><img id="tone" alt=""></div></div></div>
   <div><h1 id="title"></h1><p id="by"></p></div>
   <div><div id="side" aria-hidden="true"></div><div id="where"><span id="w1"></span><span id="w2"></span></div></div>
   <div id="ctl"><button id="play">Play</button><button id="arm">Drop needle</button><button id="flip" disabled>Flip</button></div>

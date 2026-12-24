@@ -13,9 +13,9 @@
     if(needleBusy)return'lowering';if(liftTarget!==0)return'lifted';return motor&&!st.paused?'playing':'stopped'}
   function state(){var m=mode();if(m==='none')return{mode:m};var t=tracks[cur],s=sides[side],p=Math.min(est(),t.dur),fl=pendingFlip;
     if(fl){t=tracks[s.to];p=t.dur}
-    return{mode:m,title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
+    return{mode:m,fin:window.deckFinish?deckFinish.current:'',title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
       pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
-  function push(re){if(!ctl)return;var s=state(),k=[s.mode,s.title,s.side,s.album].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
+  function push(re){if(!ctl)return;var s=state(),k=[s.mode,s.title,s.side,s.album,s.fin].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
     return post({state:s}).catch(function(){last=''})}
   /* a seek or a resync moves the clock without changing anything else */
   setInterval(function(){if(!ctl)return;push();if(mode()==='playing')idleAt=Date.now();else if(Date.now()-idleAt>3*36e5)stop()},500);

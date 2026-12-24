@@ -35,7 +35,7 @@ async function body(req){if(req.body!==undefined)return typeof req.body==='strin
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,hi)=>Number.isFinite(v)?Math.max(0,Math.min(hi,Math.round(v*10)/10)):0;
 const MODES=new Set(['none','playing','stopped','lifted','lowering','turning','flip','done','off']);
 /* only known fields, at known sizes, ever reach a phone */
-function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
+function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',fin:s.fin==='white'?'white':'black',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
   cover:/^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
   pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
 

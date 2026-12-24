@@ -16,20 +16,37 @@
     text('net',fails?'Reconnecting':'Connected');
     if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
     $('msg').hidden=true;$('deck').hidden=false;
-    if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true;$('cover').alt=s.album?'Cover of '+s.album:''}
+    if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
+    $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');dress(s.fin==='white'?'white':'black');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     text('title',m==='done'?'That’s the record':m==='flip'||m==='turning'?'Side '+AB+' is done':s.title);
     text('by',m==='done'?'Pick the next one on your computer.':m==='turning'?s.album:m==='flip'?'Flip '+s.album+' to keep going.':s.artist+(s.album?', '+s.album:''));
-    var k=s.segs.join();if(k!==segKey){segKey=k;$('side').innerHTML=s.segs.map(function(d){return '<i style="flex:'+(+d||1)+' 1 0"></i>'}).join('')+'<b id="needle"></b>'}
+    var k=s.segs.join();if(k!==segKey){segKey=k;$('side').innerHTML=s.segs.map(function(d){return '<i style="flex:'+(+d||1)+' 1 0"></i>'}).join('')+'<b id="needle"></b>';rings()}
     text('w1',(two?'Side '+AB+', track ':'Track ')+s.n+' of '+s.of);
     var pl=m==='playing'||m==='lowering',b=$('play');text('play',pl?'Pause':'Play');b.disabled=!/^(playing|stopped|lifted)$/.test(m);b.className=b.disabled?'':'on';
     text('arm',m==='playing'||m==='stopped'?'Lift needle':'Drop needle');$('arm').disabled=b.disabled;
     text('flip',two&&s.side===0?'Flip to side B':'Flip');$('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';
     clock()}
   function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,tot=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;
-    s.segs.forEach(function(d,i){var e=$('side').children[i];e.style.setProperty('--p',Math.max(0,Math.min(1,(x-a)/d)));if(x>=a&&x<=a+d)$('needle').style.left=e.offsetLeft+e.offsetWidth*(x-a)/d+'px';a+=d});
+    s.segs.forEach(function(d,i){var e=$('side').children[i];e.style.setProperty('--p',Math.max(0,Math.min(1,(x-a)/d)));if(x>=a&&x<=a+d)$('needle').style.left=e.offsetLeft+e.offsetWidth*(x-a)/d+'px';a+=d});arm(x/tot,want||s.mode);
     var left=Math.max(0,tot-x);text('w2',/^(flip|turning|done)$/.test(s.mode)?'':left<60?'Under a minute left':Math.round(left/60)+' min left'+(s.sides>1?' on this side':''))}
   setInterval(clock,500);
+
+  /* the turntable. Same arm geometry as the deck in SABR (site/index.html, "turntable geometry"), so the needle sits in the same groove */
+  var PV=[768,195],SP=[400,400],LEN=463,OUT=322,IN=130,PS=.95,G=180/Math.PI,dx=SP[0]-PV[0],dy=SP[1]-PV[1],D=Math.hypot(dx,dy),P0=Math.atan2(dy,dx)*G,fin='',ang=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  function rAt(f){return OUT-(OUT-IN)*f}
+  function phi(f){var r=rAt(Math.min(1,Math.max(0,f)))*PS;return P0-Math.acos((D*D+LEN*LEN-r*r)/(2*D*LEN))*G}
+  var REF=phi(.5),REST=phi(0)-22;
+  function dress(f){if(f===fin)return;fin=f;$('plate').src='/remote/deck/deck_'+f+'.webp';$('vinyl').src='/remote/deck/record_'+f+'.webp';$('tone').src='/remote/deck/arm_'+f+'.webp'}
+  function rings(){var t=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;$('gaps').innerHTML=s.segs.slice(0,-1).map(function(d){a+=d;var r=rAt(a/t)*PS;return '<circle r="'+r+'"/><circle class="lit" r="'+(r+2)+'"/>'}).join('')}
+  function arm(f,m){var up=/^(lifted|lowering|turning|done)$/.test(m),p=/^(turning|done)$/.test(m)?REST:phi(f);$('tone').style.transform='rotate('+(p-REF).toFixed(3)+'deg)';$('armS').className=up?'up':''}
+  /* 33 1/3 turns a minute, with the platter's own run-up and run-down; the record turns over once when the side does */
+  function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip)$/.test(m);
+    spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform='rotate('+ang.toFixed(2)+'deg)'}
+    if(m==='turning'){if(!turnT)turnT=t}else if(turnT&&t-turnT>2600)turnT=0;
+    var k=turnT&&!calm.matches?Math.min(1,(t-turnT)/2600):0,e=k*k*(3-2*k),h=Math.sin(Math.PI*k);
+    $('rec').style.zIndex=k&&k<1?2:'';$('rec').style.transform=k&&k<1?'translateZ(calc(var(--u)*'+(520*h).toFixed(1)+')) rotateX('+(180*e).toFixed(2)+'deg)'+(e>.5?' rotateX(180deg)':''):''}
+  requestAnimationFrame(spin);
 
   /* a tap shows at once; the deck's own report replaces it, and if none comes the real state returns */
   function tap(cmd,to){if(navigator.vibrate)navigator.vibrate(8);want=to;clearTimeout(wantT);var h=heard;wantT=setTimeout(function(){want=null;heard===h?away():paint()},4500);paint();
