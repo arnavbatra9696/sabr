@@ -62,7 +62,7 @@
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
   var V=$('v'),lv=null,held=false,sentAt=0,sendT=0,freeT=0;
-  function volPaint(){var has=s&&typeof s.vol==='number';$('vol').hidden=!has;if(!has)return;var x=lv==null?s.vol:lv;V.value=x;V.style.setProperty('--v',x/100);V.setAttribute('aria-valuetext',x+'%')}
+  function volPaint(){var has=s&&typeof s.vol==='number';$('vol').className=has?'':'old';if(!has)return;var x=lv==null?s.vol:lv;V.value=x;V.style.setProperty('--v',x/100);V.setAttribute('aria-valuetext',x+'%')}
   function volSend(){clearTimeout(sendT);sendT=0;sentAt=Date.now();post({cmd:'vol',v:lv}).catch(function(){})}
   function volSet(x){x=Math.max(0,Math.min(100,Math.round(x)));clearTimeout(freeT);if(!held)freeT=setTimeout(volFree,2500);if(x===lv)return;lv=x;volPaint();if(!sendT)sendT=setTimeout(volSend,Math.max(0,400-(Date.now()-sentAt)))}
   function volFree(){if(held)return;lv=null;volPaint()}
