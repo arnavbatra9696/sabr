@@ -19,17 +19,21 @@
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
     $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');dress('black');
     var AB='AB'[s.side]||'A',two=s.sides>1;
-    text('title',m==='done'?'That’s the record':m==='flip'||m==='turning'?'Side '+AB+' is done':s.title);
-    text('by',m==='done'?'Pick the next one on your computer.':m==='turning'?s.album:m==='flip'?'Flip '+s.album+' to keep going.':s.artist+(s.album?', '+s.album:''));
-    var k=s.segs.join();if(k!==segKey){segKey=k;$('side').innerHTML=s.segs.map(function(d){return '<i style="flex:'+(+d||1)+' 1 0"></i>'}).join('')+'<b id="needle"></b>';rings()}
-    text('w1',(two?'Side '+AB+', track ':'Track ')+s.n+' of '+s.of);
+    var say=/^(done|flip|turning)$/.test(m);
+    text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
+    text('who',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.artist);$('time').hidden=say;
+    var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
+      var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';if(i===s.brk)u.className='brk';$('bar').appendChild(u)}a+=d});rings()}
     var pl=m==='playing'||m==='lowering',b=$('play');text('play',pl?'Pause':'Play');b.disabled=!/^(playing|stopped|lifted)$/.test(m);b.className=b.disabled?'':'on';
     text('arm',m==='playing'||m==='stopped'?'Lift needle':'Drop needle');$('arm').disabled=b.disabled;
     text('flip',two&&s.side===0?'Flip to side B':'Flip');$('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';
     clock()}
-  function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,tot=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;
-    s.segs.forEach(function(d,i){var e=$('side').children[i];e.style.setProperty('--p',Math.max(0,Math.min(1,(x-a)/d)));if(x>=a&&x<=a+d)$('needle').style.left=e.offsetLeft+e.offsetWidth*(x-a)/d+'px';a+=d});arm(x/tot,want||s.mode);
-    var left=Math.max(0,tot-x);text('w2',/^(flip|turning|done)$/.test(s.mode)?'':left<60?'Under a minute left':Math.round(left/60)+' min left'+(s.sides>1?' on this side':''))}
+  /* every track on the album; a deck still open from before this was sent has only the side */
+  function all(){return s.all&&s.all.length?s.all:s.segs}
+  function sum(l){return l.reduce(function(a,b){return a+b},0)||1}
+  function hms(t){t=Math.max(0,Math.round(t));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),r=('0'+t%60).slice(-2);return h?h+':'+('0'+m).slice(-2)+':'+r:m+':'+r}
+  function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,T=sum(all()),at=s.mode==='done'?T:Math.min(T,(all()===s.all?s.start||0:0)+x);
+    $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T));arm(x/sum(s.segs),want||s.mode)}
   setInterval(clock,500);
 
   /* the turntable. Same arm geometry as the deck in SABR (site/index.html, "turntable geometry"), so the needle sits in the same groove */

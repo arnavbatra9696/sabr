@@ -14,7 +14,7 @@
   function state(){var m=mode();if(m==='none')return{mode:m};var t=tracks[cur],s=sides[side],p=Math.min(est(),t.dur),fl=pendingFlip;
     if(fl){t=tracks[s.to];p=t.dur}
     return{mode:m,fin:window.deckFinish?deckFinish.current:'',title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
-      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
+      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
   function push(re){if(!ctl)return;var s=state(),k=[s.mode,s.title,s.side,s.album,s.fin].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
     return post({state:s}).catch(function(){last=''})}
   /* a seek or a resync moves the clock without changing anything else */
