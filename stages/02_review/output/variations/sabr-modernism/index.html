@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sabr, lamp and concrete (mock-up)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;700&family=Anek+Latin:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--night:#121119;--dusk:#1c1a26;--line:#2e2b3d;--text:#ece6da;--quiet:#8f8a9c;--lamp:#e8893a;
+  --sans:"Anek Latin","Anek Devanagari",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--text);font-family:var(--sans)}
+/* fixed 1440x900 board, scaled to the window */
+#board{position:absolute;left:50%;top:50%;width:1440px;height:900px;display:grid;
+  grid-template-columns:400px 620px 420px;grid-template-rows:112px 660px 128px}
+.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell:nth-child(3n){border-right:0}
+.cell:nth-child(n+7){border-bottom:0}
+.pad{padding:40px 48px}
+.mark{display:flex;align-items:baseline;gap:18px;font-size:40px;font-weight:500;line-height:1}
+.mark span:last-child{color:var(--quiet)}
+.head{font-size:17px;color:var(--quiet);display:flex;align-items:center;line-height:1.5}
+
+/* left: title and the Devanagari line */
+.album{font-family:Newsreader,serif;font-size:72px;line-height:1.02}
+.artist{font-size:24px;margin-top:14px}
+.meta{font-size:17px;color:var(--quiet);margin-top:6px}
+.sabr{position:absolute;left:44px;bottom:26px;font-family:"Anek Devanagari";font-weight:700;font-size:190px;line-height:1.1;color:#2a2737}
+
+/* centre: the lamp-lit niche */
+.wall{overflow:hidden;background:#15131b}
+.light{position:absolute;inset:0;background:radial-gradient(520px 560px at 50% 18%,rgba(255,196,132,.24),rgba(255,180,120,.07) 52%,transparent 74%)}
+.grain{position:absolute;inset:0;opacity:.3;mix-blend-mode:soft-light;z-index:3;pointer-events:none}
+.niche{position:absolute;left:70px;top:54px;width:480px;height:536px;border-radius:240px 240px 0 0;
+  background:radial-gradient(360px 380px at 50% 12%,#5c4536,#2c242b 58%,#19171f);
+  box-shadow:inset 0 26px 46px rgba(0,0,0,.45),inset 18px 0 30px rgba(0,0,0,.25)}
+.ledge{position:absolute;left:44px;top:590px;width:532px;height:16px;background:#4b4046;box-shadow:0 22px 34px rgba(0,0,0,.6)}
+.cord{position:absolute;left:309px;top:0;width:2px;height:128px;background:#08070a}
+.shade{position:absolute;left:272px;top:126px;width:76px;height:38px;border-radius:38px 38px 0 0;background:#0c0a0e;box-shadow:inset 0 -3px 0 #ffd9a8,0 14px 34px 6px rgba(255,190,120,.22)}
+.sleeve{position:absolute;left:72px;top:290px;width:300px;height:300px;object-fit:cover;box-shadow:18px 6px 30px rgba(0,0,0,.55);z-index:2}
+.disc{position:absolute;left:264px;top:306px;width:284px;height:284px;border-radius:50%;z-index:1;
+  background:repeating-radial-gradient(circle,#0c0b10 0 2px,#17151d 2px 3px);box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:spin 3.6s linear infinite}
+.disc::before{content:"";position:absolute;inset:92px;border-radius:50%;background:#d8d0c2}
+.disc::after{content:"";position:absolute;left:138px;top:108px;width:8px;height:8px;border-radius:50%;background:var(--night)}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.disc{animation:none}}
+
+/* right: the fixed order */
+.list{padding:22px 48px 0;list-style:none;font-size:18px}
+.list li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;height:32px;white-space:nowrap}
+.list li.side{display:block;height:36px;line-height:42px;font-size:15px;color:var(--quiet);border-bottom:1px solid var(--line);margin-bottom:6px}
+.num,.dur{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--quiet)}
+li.played{color:var(--quiet)}
+li.now{color:var(--lamp);font-weight:500}
+li.now .num,li.now .dur{color:var(--lamp)}
+
+/* bottom */
+.foot{display:flex;flex-direction:column;justify-content:center;padding:0 48px}
+.time{font-family:"JetBrains Mono",monospace;font-size:28px}
+.small{font-size:16px;color:var(--quiet);margin-top:4px}
+.say{font-family:"Anek Devanagari";font-size:32px}
+button{font:500 18px var(--sans);color:var(--text);background:none;border:1px solid #57526c;border-radius:2px;height:56px;position:relative;overflow:hidden;cursor:pointer}
+button i{position:absolute;inset:0;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform .2s ease-out}
+button.holding i{transform:scaleX(1);transition:transform 1.4s linear}
+button span{position:relative}
+button:focus-visible{outline:2px solid #7b6fb3;outline-offset:3px}
+</style>
+</head>
+<body>
+<main id="board">
+  <div class="cell pad mark"><span>sabr</span><span lang="hi">सब्र</span></div>
+  <div class="cell pad head">Tonight's record</div>
+  <div class="cell pad head">In order, as intended</div>
+
+  <div class="cell pad">
+    <h1 class="album">Nayaab</h1>
+    <p class="artist">Seedhe Maut</p>
+    <p class="meta">2022, 16 tracks, 51 minutes</p>
+    <div class="sabr" lang="hi" aria-hidden="true">सब्र</div>
+  </div>
+  <div class="cell wall">
+    <div class="light"></div>
+    <div class="niche"></div>
+    <div class="cord"></div><div class="shade"></div>
+    <div class="disc" aria-hidden="true"></div>
+    <img class="sleeve" alt="Nayaab cover" src="https://i.scdn.co/image/ab67616d0000b273452b51615d40cb2c47d155f2">
+    <div class="ledge"></div>
+    <svg class="grain" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="4"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  </div>
+  <div class="cell"><ol class="list" id="list"></ol></div>
+
+  <div class="cell foot"><p class="say" lang="hi">पूरा सुना करो</p></div>
+  <div class="cell foot"><p class="time">1:12 / 3:14</p><p class="small">Hoshiyaar, side A</p></div>
+  <div class="cell foot"><button type="button" id="lift"><i></i><span>Hold to lift the needle</span></button></div>
+</main>
+<script>
+const t=[["Nayaab",127453],["Toh Kya",180129],["Hoshiyaar",193907],["Anaadi",198870],["Dum Ghutte",202159],["Maina",228814],["Choti Soch",128166],["Gandi Aulaad",217634],["Khoj",219885],["Kohra",246129],["Jua",161070],["Rajdhani",266746],["Chidiya Udd",126090],["Batti",188333],["Teen Dost",168007],["Marne Ke Baad Bhi...",211678]];
+const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+document.getElementById("list").innerHTML=t.map(([n,d],i)=>
+  (i===0?'<li class="side">Side A</li>':i===8?'<li class="side">Side B</li>':'')+
+  `<li class="${i<2?'played':i===2?'now':''}"><span class="num">${i+1}</span><span>${n}</span><span class="dur">${mmss(d)}</span></li>`).join("");
+const fit=()=>{board.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1440,innerHeight/900)})`};
+addEventListener("resize",fit);fit();
+const b=document.getElementById("lift");
+["pointerdown"].forEach(e=>b.addEventListener(e,()=>b.classList.add("holding")));
+["pointerup","pointerleave","pointercancel"].forEach(e=>b.addEventListener(e,()=>b.classList.remove("holding")));
+</script>
+</body>
+</html>
