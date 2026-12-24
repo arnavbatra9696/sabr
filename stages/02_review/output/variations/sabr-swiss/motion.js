@@ -29,8 +29,8 @@
   /* each house rule acts itself out once, and again when you point at it */
   (function(){var sec=q(page,'.rules'),S=function(x){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+x+'</svg>'},ic=function(k){return q(sec,'[data-sabr='+k+']')};
     ic('order').innerHTML=S([0,26.25,52.5,78.75].map(function(x){return '<rect x="'+x+'" width="21.25" height="100" fill="currentColor"/>'}).join(''));
-    ic('hold').innerHTML=S('<rect width="100" height="100" fill="currentColor"/><rect y="47.5" width="50" height="5" style="fill:var(--chalk)"/>');
-    ic('run').innerHTML=S('<g><path fill="currentColor" fill-rule="evenodd" d="M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0ZM50 22A28 28 0 1 0 50 78A28 28 0 1 0 50 22ZM50 38A12 12 0 1 1 50 62A12 12 0 1 1 50 38Z"/><rect x="47.5" y="-1" width="5" height="24" style="fill:var(--chalk)"/></g>');
+    ic('hold').innerHTML=S('<rect width="100" height="100" fill="currentColor"/><rect y="47.5" width="50" height="5" style="fill:var(--pop)"/>');
+    ic('run').innerHTML=S('<g><path fill="currentColor" fill-rule="evenodd" d="M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0ZM50 22A28 28 0 1 0 50 78A28 28 0 1 0 50 22ZM50 38A12 12 0 1 1 50 62A12 12 0 1 1 50 38Z"/><rect x="47.5" y="-1" width="5" height="24" style="fill:var(--pop)"/></g>');
     var turn=0,flip=q(ic('flip'),'svg'),run=q(ic('run'),'g').animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:3600,iterations:Infinity});q(ic('run'),'g').style.transformOrigin='50px 50px';run.pause();
     var act={
       order:function(){qa(ic('order'),'rect').forEach(function(r,i){r.style.transformOrigin='0 100px';r.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:520,delay:i*260,easing:OUT,fill:'backwards'})})},

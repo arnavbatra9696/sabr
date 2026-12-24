@@ -169,3 +169,11 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 
 .log .now{position:static;width:auto;grid-template-columns:200px 1fr;gap:88px;border-top:1px solid var(--fg);padding-top:24px}.log .now .k,.log .now .by{font-size:17px}.log .now h2{font-size:52px;line-height:.98;letter-spacing:-.05em;margin:8px 0 10px}.log .now .btn{width:240px;height:56px;margin-top:22px}
 .log .none{display:block;color:var(--ash);border-top:1px solid var(--line);padding-top:14px;max-width:none}
+
+/* the needle's colour: the track playing now, the track you stopped on, the page you are on */
+.how .album li.cur .fill{background:var(--pop)!important}.log .mini i.c{background:var(--pop)}.nav a[aria-current]{text-decoration-color:var(--pop)}
+
+/* Arnav's handwritten signature, from his portfolio footer. A mask, so it takes the ink colour of the mode */
+.foot .cols a.me{display:block;width:104px;height:65px;margin:2px 0 10px -1px;background:var(--fg);-webkit-mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;transition:background .2s}
+.foot .cols a.me:hover{background:var(--pop)}
+.foot .cols a.me:focus-visible{outline:none;background:var(--pop)}

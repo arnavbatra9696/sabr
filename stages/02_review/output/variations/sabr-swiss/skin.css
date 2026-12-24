@@ -143,3 +143,9 @@ html[data-mode] body,html[data-mode]{--disc:radial-gradient(closest-side,var(--b
 .gTry{border:0;height:56px;text-decoration:underline;text-underline-offset:5px;font-size:17px}.gSent{font:600 19px/1.35 var(--sans);letter-spacing:-.02em;margin:0;border-top:1px solid var(--fg);padding-top:14px}
 #gate .gStep[data-step="1"] .gAct{display:flex;align-items:center;gap:12px}
 .rFoot .rLinks{display:flex;gap:16px;padding:0 8px;font:500 15px var(--sans)}.rFoot .rLinks a{padding:0!important;color:inherit}.rFoot .rLinks a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* ---- the one colour: vermilion, from the cartridge on the deck. It marks the record and where the needle is, nothing else ---- */
+html[data-mode=dark],html[data-mode=dark] body{--pop:#ff4a1c;--pop2:#c93208}
+html[data-mode=light],html[data-mode=light] body{--pop:#f23c0c;--pop2:#b92c04}
+html[data-mode] body,html[data-mode]{--disc:radial-gradient(closest-side,var(--bg) 0 7%,var(--fg) 8% 33%,var(--pop) 35% 46%,var(--pop2) 47% 49%,var(--pop) 50% 63%,var(--pop2) 64% 66%,var(--pop) 67% 81%,var(--pop2) 82% 84%,var(--pop) 85% 98%,transparent 100%)}
+#splash .spDisc{color:var(--pop)}

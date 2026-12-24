@@ -39,7 +39,7 @@
   /* ---- one album, drawn to scale, playing through ---- */
   var Album=(function(){var sec=q(pg,'.album'),bars=q(sec,'.bars'),s=q(sec,'.s'),m=q(sec,'.m'),b=q(sec,'.clock button'),A,F,D,sum,pos,hold,done,on=false,go=false,id=0,last=0,mid;
     var tone=['#f5f5f3','#e4e4e1','#d3d2ce','#bdbcb8','#a9a8a4'];
-    function draw(){var t=pos;qa(bars,'li').forEach(function(li,i){var p=Math.max(0,Math.min(1,t/D[i]));t-=D[i];li.lastChild.style.setProperty('--p',(p*100).toFixed(2)+'%')});
+    function draw(){var t=pos;qa(bars,'li').forEach(function(li,i){var p=Math.max(0,Math.min(1,t/D[i]));t-=D[i];li.classList.toggle('cur',p>0&&p<1);li.lastChild.style.setProperty('--p',(p*100).toFixed(2)+'%')});
       m.textContent=mmss(pos);s.textContent=done?(F<D.length?'Side B, finished':'Finished'):hold>0?'Flip the record':pos<mid?'Side A':'Side B'}
     function tick(now){var dt=Math.min(50,now-last);last=now;if(hold>0)hold-=dt;else{var n=pos+dt*sum/16000;if(pos<mid&&n>=mid&&mid<sum){n=mid;hold=1100}pos=Math.min(sum,n);if(pos>=sum){done=true;go=false;b.textContent='Play again'}}draw();id=go&&on?requestAnimationFrame(tick):0}
     function run(){if(go&&on&&!id){last=performance.now();id=requestAnimationFrame(tick)}}
@@ -59,7 +59,7 @@
         q(sec,'.pick').onclick=function(e){var x=e.target.closest('button');if(x)set(x.dataset.id)};set(want[0])}else if(v)run()}}})();
 
   /* ---- the log ---- */
-  function mini(a,part){if(!a.t)return '<div class="mini"></div>';var F=flipAt(a);return '<div class="mini" aria-hidden="true">'+a.t.map(function(t,i){return '<i class="'+(i===F?'f ':'')+(i>part?'o':'')+'" style="flex:'+t[2]+' 1 0"></i>'}).join('')+'</div>'}
+  function mini(a,part){if(!a.t)return '<div class="mini"></div>';var F=flipAt(a);return '<div class="mini" aria-hidden="true">'+a.t.map(function(t,i){return '<i class="'+(i===F?'f ':'')+(i>part?'o':i===part?'c':'')+'" style="flex:'+t[2]+' 1 0"></i>'}).join('')+'</div>'}
   function row(a,p1,p2,part,label){return '<div class="row"><img src="'+esc(a.cover||'')+'" alt="" loading="lazy"><div><h3>'+esc(clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div>'+mini(a,part)+'<div><p>'+esc(p1)+'</p><p>'+esc(p2)+'</p></div><div class="ac"><button type="button" class="btn line" data-play="'+a.id+'">'+label+'</button><button type="button" class="btn line" data-copy="'+a.id+'">Copy link</button>'+(a.t?'<button type="button" class="btn line" data-card="'+a.id+'">Save card</button>':'')+'</div></div>'}
   function paintLog(){
     var ids=DEMO?prevIds():doneIds(),inf=DEMO?prevInfo:doneInfo,verb=DEMO?'Previewed':'Played';
