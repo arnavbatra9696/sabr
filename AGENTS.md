@@ -26,6 +26,6 @@ analog is a record player for Spotify that plays whole albums front to back, in 
 ## Standing rules
 
 - Desktop only: phone widths show a desktop-only message. No phone checks.
-- Never deploy unless asked. Screengrab visual changes as proof.
+- Deploy finished, tested changes without asking (owner, 2026-12-24). Screengrab visual changes as proof.
 - Deploy only with `node _tools/ship.js STAGING --expect "<files you changed>" --go` (see [03_ship](stages/03_ship/CONTEXT.md)). Never `vercel deploy` by hand: on 2026-12-10 a stale staging folder rolled the plinth back.
 - Before a risky edit, copy `site/index.html` to `stages/01_build/snapshots/` first.

@@ -62,10 +62,10 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #tlPrev .fcard{background:var(--paper)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 #tlPrev .btn{color:var(--fg)}#tlPrev .btn.solid{color:var(--bg)}
 /* mode switch, in the sidebar and in the player's Settings */
-.rFoot .sabrSeg{display:flex;justify-content:space-between;align-items:center;padding:0 8px;font:500 15px var(--sans)}
-.rFoot .sabrSeg .sg{display:flex}.rFoot .sabrSeg .sg>i{display:none}
-.rFoot .sabrSeg button{height:36px;padding:0 12px!important;border:1px solid var(--fg)!important;margin-left:-1px;font:500 14px var(--sans)!important}
-.rFoot .sabrSeg button[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}
+.rFoot :is(.sabrSeg,.sabrSnd){display:flex;justify-content:space-between;align-items:center;padding:0 8px;font:500 15px var(--sans)}
+.rFoot :is(.sabrSeg,.sabrSnd) .sg{display:flex}.rFoot :is(.sabrSeg,.sabrSnd) .sg>i{display:none}
+.rFoot :is(.sabrSeg,.sabrSnd) button{height:36px;padding:0 12px!important;border:1px solid var(--fg)!important;margin-left:-1px;font:500 14px var(--sans)!important}
+.rFoot :is(.sabrSeg,.sabrSnd) button[aria-pressed=true]{background:var(--fg)!important;color:var(--bg)!important}
 #setPanel,#setPanel .sg,#setPanel .sg>i,#setPanel button,#setPanel .btn,#setPanel kbd{border-radius:0!important}
 #setPanel{background:var(--panel)!important;border-color:var(--fg)!important;box-shadow:none!important;width:268px!important}
 #finSeg button:disabled{opacity:.35;cursor:not-allowed!important;text-decoration:line-through!important}

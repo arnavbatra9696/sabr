@@ -21,7 +21,7 @@
     if(i<0){var m=meta(id);if(!m)return toast("That record isn't on the shelf.");if(typeof midRecord==='function'&&midRecord()&&album&&album.id!==id)return toast('Finish or lift the record that is on first.');openedFrom=C;return openAlbum(m)}
     railGo('crate-'+C.key);await new Promise(function(r){setTimeout(r,still?80:750)});
     active=C;select(C,i);await new Promise(function(r){setTimeout(r,still?80:650)});openFromShelf(C)}
-  async function copy(id){var u=link(id);try{await navigator.clipboard.writeText(u);toast('Link copied. It opens SABR with this record ready.')}catch(e){toast(u,8000)}}
+  async function copy(id){var u=link(id);try{await navigator.clipboard.writeText(u);window.sabrDone&&sabrDone();toast('Link copied. It opens SABR with this record ready.')}catch(e){toast(u,8000)}}
 
   /* ---- the record for right now, at the top of the log ---- */
   function open_(){var pre=lsKey('ftb:pos:'),sp=spinsGet();return Object.keys(localStorage).filter(function(k){return k.indexOf(pre)===0&&localStorage.getItem(k)}).map(function(k){var id=k.slice(pre.length);return{id:id,at:(sp[id]||{}).last||0,where:ls.get('ftb:prog:'+id)}}).filter(function(o){return o.where&&meta(o.id)}).sort(function(a,b){return b.at-a.at})}
@@ -109,7 +109,7 @@
     x.fillStyle='#a3a29e';x.font='500 30px "Inter Tight",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
     var w=W-(T.length-1)*3-(F<T.length?14:0),p=48,tone=['#f5f5f3','#e4e4e1','#d3d2ce','#bdbcb8','#a9a8a4'];
     T.forEach(function(t,i){if(i===F)p+=14;var v=t[2]/tot*w;x.fillStyle=tone[(i<F?i:i-F)%5];x.fillRect(p,350,v,232);p+=v+3});
-    c.toBlob(function(bl){var l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='sabr-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},4000);toast('Card saved.')});return c}
+    c.toBlob(function(bl){var l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='sabr-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},4000);window.sabrDone&&sabrDone();toast('Card saved.')});return c}
   window.sabrCard=card;
 
   /* ---- first screen for a new visitor: hear it before setting anything up ---- */
