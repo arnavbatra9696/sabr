@@ -8,24 +8,27 @@
 <div class="pg" id="page">
  <nav class="nav" aria-label="SABR"><a class="w" href="#top" aria-label="SABR, top of the page"><i data-sabr="word"></i></a><a href="#crates">Crates</a><a href="#how">How it plays</a><a href="#log">Your log</a><a class="conn" href="#connect">Connect Spotify</a></nav>
  <main class="how" data-p="how">
-  <header><h1>How it plays</h1><div class="tabs" role="tablist" aria-label="How it plays"><button role="tab" id="t-album" aria-controls="p-album">One album</button><button role="tab" id="t-rules" aria-controls="p-rules">House rules</button><button role="tab" id="t-setup" aria-controls="p-setup">Getting set up</button></div></header>
-  <section class="album" id="p-album" role="tabpanel" aria-labelledby="t-album" tabindex="-1">
+  <header><h1>How it plays</h1></header>
+  <section class="album" id="p-album" aria-label="One album, drawn to scale" tabindex="-1">
    <div class="top"><h2></h2><div class="r"><p></p><div class="pick" role="group" aria-label="Draw another album"></div></div></div>
    <div class="clock"><span class="s"></span><span class="m"></span><button type="button"></button></div><ol class="bars n"></ol>
   </section>
-  <section class="rules" id="p-rules" role="tabpanel" aria-labelledby="t-rules" tabindex="-1"><p class="lead">An album is a finished piece of work. SABR leaves it alone.</p><ol>
+  <section class="rules" id="p-rules" aria-labelledby="h-rules" tabindex="-1"><div class="lead"><h2 id="h-rules">House rules</h2><p>An album is a finished piece of work. SABR leaves it alone.</p></div><ol>
   <li><i data-sabr="order"></i><h3>No skipping</h3><p>Tracks play in the order they were sequenced. There is no skip button.</p></li>
   <li><i data-sabr="hold"></i><h3>No scrubbing</h3><p>There is no bar to drag. After track one, lifting the needle takes a two second hold.</p></li>
   <li><i data-sabr="flip"></i><h3>Flip at the end of a side</h3><p>Side A stops. You turn the record over to hear side B.</p></li>
   <li><i data-sabr="run"></i><h3>Let the run-out groove turn</h3><p>After the last track the record keeps spinning.</p></li>
  </ol></section>
-  <section class="setup" id="p-setup" role="tabpanel" aria-labelledby="t-setup" tabindex="-1">
+  <section class="setup" id="p-setup" aria-labelledby="h-setup" tabindex="-1"><h2 id="h-setup">Getting set up</h2>
    <ol><li><b>1</b><h3>Pick three records you’d never skip</h3><p>They wait in a crate of your own, next to Arnav’s.</p></li><li><b>2</b><h3>Make a free Spotify app</h3><p>About two minutes, on Spotify’s own site. SABR walks you through it.</p></li><li><b>3</b><h3>Log in and put one on</h3><p>Side A plays, you turn it over, side B plays.</p></li></ol>
    <div class="two"><div><h3>SABR can</h3><ul><li>Play albums in this tab</li><li>See what’s playing on your account</li><li>See your name and email</li></ul></div><div><h3>SABR can’t</h3><ul><li>Read or change your playlists</li><li>Touch your saved music</li><li>Post anything</li></ul></div><div><h3>You need</h3><ul><li>Spotify Premium</li><li>A desktop browser</li></ul></div></div>
    <div class="act"><a class="btn conn" href="#connect">Connect Spotify<span>→</span></a><a class="btn line" href="#crates">Open the crates</a></div>
   </section>
  </main>
- <main class="log" data-p="log"><header><h1>Your log</h1><p class="sum"></p></header><div class="now" hidden><div class="slv"><i class="dsc"></i><img alt=""></div><div><p class="k"></p><h2></h2><p class="by"></p><button type="button" class="btn"></button></div></div><div class="body"></div></main>
+ <main class="log" data-p="log"><header><h1>Your log</h1><div class="who"><div><b class="nm"></b><span class="lv"></span></div><span class="av" aria-hidden="true"></span></div></header>
+  <div class="xp"><i role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100"></i><div><b class="x"></b><span class="sum"></span><span class="to"></span></div></div><div class="now" hidden><div class="slv"><i class="dsc"></i><img alt=""></div><div><p class="k"></p><h2></h2><p class="by"></p><button type="button" class="btn"></button></div></div><div class="body"></div>
+  <section class="earn" aria-labelledby="h-earn"><h2 id="h-earn">How XP works</h2><ol><li><b>+1</b><p>Each minute played through</p></li><li><b>+20</b><p>First time through a record</p></li><li><b>+15%</b><p>Needle never lifted, 20 min or more</p></li><li><b>+100</b><p>Every record in a crate</p></li></ol></section>
+  <section class="acct" aria-labelledby="h-acct"><h2 id="h-acct">Backup and account</h2><div><p class="vt"></p><div class="ac"><button type="button" class="btn line" data-a="backup">Save a backup</button><button type="button" class="btn line" data-a="restore">Restore</button><button type="button" class="btn line" data-a="cid">Copy Client ID</button><button type="button" class="btn line" data-a="out">Log out</button></div></div></section></main>
 </div>
 <footer class="foot" id="foot">
  <div class="in"><h2>Put a record on.<br>Take your time.</h2><a class="btn line up" href="#top">Back to top<span>↑</span></a></div>

@@ -177,3 +177,20 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 .foot .cols a.me{display:block;width:104px;height:65px;margin:2px 0 10px -1px;background:var(--fg);-webkit-mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;transition:background .2s}
 .foot .cols a.me:hover{background:var(--pop)}
 .foot .cols a.me:focus-visible{outline:none;background:var(--pop)}
+
+/* ===== v3: How it plays is one page; Your log is also your profile ===== */
+.pg .nav{position:sticky;left:0;right:0;background:var(--bg)}.pg main{padding-top:32px}
+.pg main>section{scroll-margin-top:104px}
+.how .rules,.how .setup{margin-top:128px}
+.how .rules .lead{max-width:none}.how .rules .lead h2,.setup>h2{font-size:52px;line-height:.95;letter-spacing:-.045em}.how .rules .lead p{margin-top:20px;font-size:21px;line-height:1.25;letter-spacing:-.02em;color:var(--ash);max-width:260px;text-wrap:balance}
+.setup>h2{margin-bottom:28px}
+.log header{margin-bottom:24px;align-items:center}
+.who{display:flex;align-items:center;gap:20px;text-align:right}.who[hidden]{display:none}.who .nm{display:block;font-weight:600;font-size:28px;line-height:1.1;letter-spacing:-.035em}.who .lv{font-size:17px;color:var(--ash)}
+.who .av{width:88px;height:88px;flex:none;background:var(--slab) center/cover;display:grid;place-items:center;font-weight:600;font-size:36px}
+.xp{margin-bottom:56px}.xp i{display:block;height:12px;background:linear-gradient(var(--fg),var(--fg)) no-repeat 0 0/var(--p,0%) 100%,var(--slab)}.xp i[hidden]{display:none}
+.xp div{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:baseline;margin-top:12px;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ash)}.xp .x{font-weight:600;color:var(--fg)}.xp .to{text-align:right}
+.log .xp .sum{font-size:17px;padding:0;letter-spacing:-.01em}
+.log .hd{display:flex;justify-content:space-between;align-items:flex-end;margin:40px 0 14px}.log .hd h2{margin:0}
+.sort{display:flex;gap:20px;font-size:16px}.sort button{color:var(--ash)}.sort button[aria-pressed=true]{color:var(--fg);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--pop)}.sort button:hover{color:var(--fg)}
+.earn,.acct{margin-top:72px}.earn ol{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);border-top:1px solid var(--fg);padding-top:20px}.earn b{display:block;font-weight:600;font-size:64px;line-height:.9;letter-spacing:-.05em}.earn p{color:var(--ash);margin-top:14px;max-width:210px}
+.acct>div{display:flex;justify-content:space-between;align-items:center;gap:32px;border-top:1px solid var(--fg);padding-top:20px}.acct .vt{color:var(--ash);max-width:430px;text-wrap:pretty}.acct .ac{display:flex;gap:8px;flex:none}.acct [hidden]{display:none}

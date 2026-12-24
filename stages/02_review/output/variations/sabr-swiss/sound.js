@@ -47,8 +47,8 @@ wrap('hwSnd', (kind, pan = 0, vol = 1) => { if (kind === 'press' || kind === 'le
 const RULES = [
   ['[data-theme-btn],.sabrSeg button', 'mode'],
   ['#needleBtn,#eject,.crateSec .play,.arrow,.sleeve,[data-play],.now .btn', null],         // the sleeve and the deck make their own sound
-  ['[role=tab],.pick button', 'tab'],
-  ['[data-copy],[data-card]', null],                                      // these sound when the work is done, below
+  ['.pick button,.sort button', 'tab'],
+  ['[data-copy],[data-card],[data-a=cid]', null],                                      // these sound when the work is done, below
   ['a[href^="#how"],a[href^="#log"],#railShow,#meBtn,#setBtn', 'open'],
   ['#railHide,#pfX,.gBack', 'close'],
   ['.btn,.gBtn', 'press'],

@@ -61,29 +61,50 @@
   /* ---- the log ---- */
   function mini(a,part){if(!a.t)return '<div class="mini"></div>';var F=flipAt(a);return '<div class="mini" aria-hidden="true">'+a.t.map(function(t,i){return '<i class="'+(i===F?'f ':'')+(i>part?'o':i===part?'c':'')+'" style="flex:'+t[2]+' 1 0"></i>'}).join('')+'</div>'}
   function row(a,p1,p2,part,label){return '<div class="row"><img src="'+esc(a.cover||'')+'" alt="" loading="lazy"><div><h3>'+esc(clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div>'+mini(a,part)+'<div><p>'+esc(p1)+'</p><p>'+esc(p2)+'</p></div><div class="ac"><button type="button" class="btn line" data-play="'+a.id+'">'+label+'</button><button type="button" class="btn line" data-copy="'+a.id+'">Copy link</button>'+(a.t?'<button type="button" class="btn line" data-card="'+a.id+'">Save card</button>':'')+'</div></div>'}
+  /* the profile, from the same numbers the app's own panel used. Previews earn nothing, so the demo has no level */
+  var most=false,av=document.getElementById('rAv'),vt=document.getElementById('pfVaultT');
+  function paintWho(){profPaint();var x=xpTotal(),L=lvlOf(x),w=q(pg,'.log .who'),b=q(pg,'.xp i'),a=q(w,'.av'),p=Math.round(L.into/L.need*100),name=document.getElementById('rName').textContent;
+    w.hidden=!name;q(w,'.nm').textContent=name;q(w,'.lv').textContent=DEMO?'Previews only':'Level '+L.l;a.style.backgroundImage=av.style.backgroundImage;a.textContent=av.textContent;
+    b.hidden=DEMO;b.style.setProperty('--p',p+'%');b.setAttribute('aria-valuenow',p);
+    q(pg,'.xp .x').textContent=DEMO?'No XP in the demo':x.toLocaleString()+' XP';q(pg,'.xp .to').textContent=DEMO?'Full plays earn it, with Premium':(L.need-L.into).toLocaleString()+' XP to level '+(L.l+1);
+    q(pg,'.earn').hidden=DEMO;q(pg,'[data-a=cid]').hidden=DEMO||!ls.get('ftb:cid');q(pg,'[data-a=cid]').title=ls.get('ftb:cid')||'';q(pg,'[data-a=out]').textContent=DEMO?'Leave the demo':'Log out';vaultText()}
+  function vaultText(){q(pg,'.vt').textContent=vt.textContent}
+  new MutationObserver(vaultText).observe(vt,{childList:true,characterData:true,subtree:true});
+  var A={backup:function(){document.getElementById('pfBackup').click()},restore:function(){document.getElementById('pfRestoreIn').click()},out:function(){logout()},
+    cid:function(){navigator.clipboard.writeText(ls.get('ftb:cid')||'').then(function(){window.sabrDone&&sabrDone();toast('Client ID copied.')},function(){toast("Couldn't copy. Hover the button to see the ID.")})}};
+  q(pg,'.acct').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)A[b.dataset.a]()});
+  /* your picture and your name open the log instead of a panel */
+  window.profOpen=function(on){if(on)sabrGo('log')};
+  ['aria-haspopup','aria-expanded','aria-controls'].forEach(function(k){document.getElementById('meBtn').removeAttribute(k)});
   function paintLog(){
     var ids=DEMO?prevIds():doneIds(),inf=DEMO?prevInfo:doneInfo,verb=DEMO?'Previewed':'Played';
     var R=ids.map(function(id){var d=inf(id)||{};return{a:meta(id),n:d.n||0,last:d.last||0,min:(d.min||0)+(DEMO?0:45*Math.max(0,(d.n||0)-(d.tn||0)))}}).filter(function(r){return r.a}).sort(function(x,y){return y.last-x.last});
     var O=open_(),plays=R.reduce(function(n,r){return n+r.n},0),min=R.reduce(function(n,r){return n+r.min},0),H='';
-    q(pg,'.log .sum').innerHTML=R.length?'<b>'+R.length+'</b> record'+(R.length>1?'s':'')+', <b>'+plays+'</b> '+(DEMO?'preview':'play')+(plays>1?'s':'')+' front to back, <b>'+(min<90?min+' min':Math.round(min/60)+' hr')+'</b>':'';
+    paintWho();q(pg,'.log .sum').innerHTML=R.length?'<b>'+R.length+'</b> record'+(R.length>1?'s':'')+', <b>'+plays+'</b> '+(DEMO?'preview':'play')+(plays>1?'s':'')+' front to back, <b>'+(min<90?min+' min':Math.round(min/60)+' hr')+'</b>':'';
     if(O.length)H+='<h2>Still on the platter</h2>'+O.slice(0,4).map(function(o){var a=meta(o.id),p=jget('ftb:pos:'+o.id,{});return row(a,o.where,o.at?'Left '+ago(o.at):'',p.track||0,'Pick it back up')}).join('');
-    if(R.length)H+='<h2>'+verb+' front to back</h2>'+R.map(function(r){var v=jget('ftb:rev:'+r.a.id,{}),sc=revScore(v);return row(r.a,(r.n===1?'Once':r.n===2?'Twice':r.n+' times')+(sc?', '+scoreTxt(sc)+'/10':''),r.last?ago(r.last).replace(/^./,function(c){return c.toUpperCase()}):'',99,'Put it on')}).join('');
-    if(!R.length)H+=(O.length?'<h2>Finished</h2>':'<h2>'+verb+' front to back</h2>')+'<p class="none">'+(DEMO?'Nothing yet. Play a record to the end in the demo and it’s listed here as a preview.':'Nothing yet. Play a record to the end and it lands here.')+'</p>';
+    if(most)R.sort(function(x,y){return y.n-x.n||y.last-x.last});
+    if(R.length)H+='<div class="hd"><h2>'+verb+' front to back</h2>'+(R.length>2?'<div class="sort" role="group" aria-label="Order"><button type="button" data-sort="0" aria-pressed="'+!most+'">Latest</button><button type="button" data-sort="1" aria-pressed="'+most+'">Most played</button></div>':'')+'</div>'+R.map(function(r){var v=jget('ftb:rev:'+r.a.id,{}),sc=revScore(v);return row(r.a,(r.n===1?'Once':r.n===2?'Twice':r.n+' times')+(sc?', '+scoreTxt(sc)+'/10':''),r.last?ago(r.last).replace(/^./,function(c){return c.toUpperCase()}):'',99,'Put it on')}).join('');
+    if(!R.length)H+=(O.length?'<h2>Finished</h2>':'<h2>'+verb+' front to back</h2>')+'<p class="none">'+(DEMO?'Nothing yet. Play a record to the end in the demo and it’s listed here as a preview.':'Nothing yet. Play a record to the end and it lands here, and earns XP.')+'</p>';
     var cr=CRATES.map(function(c){var C=crates[c.key],L=C&&C.loaded?C.all.filter(function(x){return !x.missing}):[];return{t:c.title,n:L.filter(function(x){return (inf(x.id)||{}).n}).length,of:L.length}}).filter(function(c){return c.of});
     if(cr.length)H+='<h2>Crates</h2>'+cr.map(function(c){return '<div class="cr"><span>'+esc(c.t)+'</span><i style="--p:'+(c.n/c.of*100)+'%"></i><span>'+c.n+' of '+c.of+'</span></div>'}).join('');
     q(pg,'.log .body').innerHTML=H}
-  q(pg,'.log').addEventListener('click',function(e){var b=e.target.closest('[data-play],[data-copy],[data-card]');if(!b)return;if(b.dataset.card)return card(b.dataset.card);b.dataset.play?play(b.dataset.play):copy(b.dataset.copy)});
+  q(pg,'.log').addEventListener('click',function(e){var b=e.target.closest('[data-play],[data-copy],[data-card],[data-sort]');if(!b)return;if(b.dataset.sort){most=b.dataset.sort==='1';paintLog();return q(pg,'[data-sort="'+(most?1:0)+'"]').focus()}if(b.dataset.card)return card(b.dataset.card);b.dataset.play?play(b.dataset.play):copy(b.dataset.copy)});
 
   /* ---- routes: #how, #how-rules, #how-setup, #log. Back button and Esc close ---- */
-  var T=['album','rules','setup'];
-  function tab(t){T.forEach(function(x){var on=x===t,b=pg.getElementById('t-'+x);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;pg.getElementById('p-'+x).hidden=!on});Album.show(t==='album')}
-  function open(r){var p=r.split('-');if(box.hidden){back=document.activeElement;box.hidden=false;document.getElementById('home').inert=true;document.getElementById('rail').inert=true;root.style.overflow='hidden';
+  /* one page, three parts. The album plays only while it is on screen */
+  var calm=function(){return still?'auto':'smooth'};
+  new IntersectionObserver(function(e){if(!box.hidden)Album.show(e[e.length-1].isIntersecting)},{threshold:.15}).observe(q(pg,'.album'));
+  function part(t,jump){Album.show(true);if(t!=='album')Album.show(false);var s=pg.getElementById('p-'+t);
+    if(t==='album')return box.scrollTo({top:0,behavior:jump?'auto':calm()});
+    s.scrollIntoView({block:'start',behavior:jump?'auto':calm()});s.style.outline='none';s.focus({preventScroll:true})}
+  var behind=['home','rail','rMe','railShow'].map(function(i){return document.getElementById(i)}).filter(Boolean);
+  function open(r){var p=r.split('-'),fresh=box.hidden||q(pg,'[data-p='+p[0]+']').hidden;if(box.hidden){back=document.activeElement;box.hidden=false;behind.forEach(function(x){x.inert=true});root.style.overflow='hidden';
       if(!still)box.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],{duration:550,easing:'cubic-bezier(.76,0,.24,1)'})}
-    box.scrollTop=0;qa(pg,'main').forEach(function(m){m.hidden=m.dataset.p!==p[0]});box.setAttribute('aria-label',p[0]==='log'?'Your log':'How it plays');
+    if(fresh||p[0]==='log')box.scrollTop=0;qa(pg,'main').forEach(function(m){m.hidden=m.dataset.p!==p[0]});box.setAttribute('aria-label',p[0]==='log'?'Your log':'How it plays');
     qa(pg,'.nav a').forEach(function(a){a.getAttribute('href')==='#'+p[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-    if(p[0]==='how')tab(p[1]||'album');else{Album.show(false);paintNow();paintLog()}
-    var h=q(pg,'main:not([hidden]) h1');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}
-  function close(quiet){if(box.hidden)return;Album.show(false);box.hidden=true;document.getElementById('home').inert=false;document.getElementById('rail').inert=false;root.style.overflow='';
+    var h=q(pg,'main:not([hidden]) h1');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});
+    if(p[0]==='how')part(p[1]||'album',fresh);else{Album.show(false);paintNow();paintLog()}}
+  function close(quiet){if(box.hidden)return;Album.show(false);box.hidden=true;behind.forEach(function(x){x.inert=false});root.style.overflow='';
     if(/^#(how|log)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);if(!quiet&&back&&back.focus)back.focus({preventScroll:true})}
   window.sabrGo=function(to){
     if(/^(how(-rules|-setup)?|log)$/.test(to)){if(location.hash!=='#'+to)history[box.hidden?'pushState':'replaceState']({sabr:to},'','#'+to);return open(to)}
@@ -94,11 +115,9 @@
     scrollTo({top:0,behavior:still?'auto':'smooth'})};
   addEventListener('popstate',function(){var r=location.hash.slice(1);/^(how|log)/.test(r)?open(r):close()});
   /* while a page is open the shelf's own keys stay quiet */
-  addEventListener('keydown',function(e){if(box.hidden)return;var t=e.composedPath()[0];
+  addEventListener('keydown',function(e){if(box.hidden)return;
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return close()}
-    if(t.getAttribute&&t.getAttribute('role')==='tab'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();var i=(T.indexOf(t.id.slice(2))+(e.key==='ArrowRight'?1:2))%3;sabrGo(i?'how-'+T[i]:'how');pg.getElementById('t-'+T[i]).focus()}
     e.stopImmediatePropagation()},true);
-  q(pg,'.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){var k=b.id.slice(2);sabrGo(k==='album'?'how':'how-'+k)}});
 
   /* ---- sharing a record: a link, or a card with the album drawn to scale ---- */
   async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Inter Tight"').catch(function(){});
