@@ -13,7 +13,7 @@
   function paint(){
     if(!s)return;var m=want||s.mode;
     if(m==='off')return away();
-    text('net',fails?'Reconnecting':'Connected');
+    text('net',fails?'Reconnecting':'');
     if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
     $('msg').hidden=true;$('deck').hidden=false;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
@@ -21,35 +21,32 @@
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
     text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
-    text('who',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.artist);$('time').hidden=say;
+    text('who',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.artist);$('time').style.visibility=say?'hidden':'';
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
       var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';if(i===s.brk)u.className='brk';$('bar').appendChild(u)}a+=d});rings()}
-    var pl=m==='playing'||m==='lowering',b=$('play');text('play',pl?'Pause':'Play');b.disabled=!/^(playing|stopped|lifted)$/.test(m);b.className=b.disabled?'':'on';
-    text('arm',m==='playing'||m==='stopped'?'Lift needle':'Drop needle');$('arm').disabled=b.disabled;
-    text('flip',two&&s.side===0?'Flip to side B':'Flip');$('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';
+    var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
+    var up=m==='lifted',r=$('arm');r.className=up?'alt':'';r.disabled=b.disabled;text('armT',up?'Drop':'Lift');r.setAttribute('aria-label',up?'Drop needle':'Lift needle');
+    $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to side B':'Flip');
     clock()}
   /* every track on the album; a deck still open from before this was sent has only the side */
   function all(){return s.all&&s.all.length?s.all:s.segs}
   function sum(l){return l.reduce(function(a,b){return a+b},0)||1}
   function hms(t){t=Math.max(0,Math.round(t));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),r=('0'+t%60).slice(-2);return h?h+':'+('0'+m).slice(-2)+':'+r:m+':'+r}
   function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,T=sum(all()),at=s.mode==='done'?T:Math.min(T,(all()===s.all?s.start||0:0)+x);
-    $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T));arm(x/sum(s.segs),want||s.mode)}
+    $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T))}
   setInterval(clock,500);
 
-  /* the turntable. Same arm geometry as the deck in SABR (site/index.html, "turntable geometry"), so the needle sits in the same groove */
-  var PV=[768,195],SP=[400,400],LEN=463,OUT=322,IN=130,PS=.95,G=180/Math.PI,dx=SP[0]-PV[0],dy=SP[1]-PV[1],D=Math.hypot(dx,dy),P0=Math.atan2(dy,dx)*G,fin='',ang=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  /* the record: SABR's own, with the same radii as the deck (site/index.html, "turntable geometry") */
+  var OUT=322,IN=130,PS=.95,fin='',ang=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
   function rAt(f){return OUT-(OUT-IN)*f}
-  function phi(f){var r=rAt(Math.min(1,Math.max(0,f)))*PS;return P0-Math.acos((D*D+LEN*LEN-r*r)/(2*D*LEN))*G}
-  var REF=phi(.5),REST=phi(0)-22;
-  function dress(f){if(f===fin)return;fin=f;$('plate').src='/remote/deck/deck_'+f+'.webp';$('vinyl').src='/remote/deck/record_'+f+'.webp';$('tone').src='/remote/deck/arm_'+f+'.webp'}
+  function dress(f){if(f===fin)return;fin=f;$('plate').src='/remote/deck/deck_'+f+'.webp';$('vinyl').src='/remote/deck/record_'+f+'.webp';}
   function rings(){var t=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;$('gaps').innerHTML=s.segs.slice(0,-1).map(function(d){a+=d;var r=rAt(a/t)*PS;return '<circle r="'+r+'"/><circle class="lit" r="'+(r+2)+'"/>'}).join('')}
-  function arm(f,m){var up=/^(lifted|lowering|turning|done)$/.test(m),p=/^(turning|done)$/.test(m)?REST:phi(f);$('tone').style.transform='rotate('+(p-REF).toFixed(3)+'deg)';$('armS').className=up?'up':''}
   /* 33 1/3 turns a minute, with the platter's own run-up and run-down; the record turns over once when the side does */
   function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip)$/.test(m);
     spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform='rotate('+ang.toFixed(2)+'deg)'}
     if(m==='turning'){if(!turnT)turnT=t}else if(turnT&&t-turnT>2600)turnT=0;
     var k=turnT&&!calm.matches?Math.min(1,(t-turnT)/2600):0,e=k*k*(3-2*k),h=Math.sin(Math.PI*k);
-    $('rec').style.zIndex=k&&k<1?2:'';$('rec').style.transform=k&&k<1?'translateZ(calc(var(--u)*'+(520*h).toFixed(1)+')) rotateX('+(180*e).toFixed(2)+'deg)'+(e>.5?' rotateX(180deg)':''):''}
+    $('rec').style.zIndex=k&&k<1?2:'';$('rec').style.transform=k&&k<1?'translateZ(calc(var(--u)*'+(230*h).toFixed(1)+')) rotateX('+(180*e).toFixed(2)+'deg)'+(e>.5?' rotateX(180deg)':''):''}
   requestAnimationFrame(spin);
 
   /* a tap shows at once; the deck's own report replaces it, and if none comes the real state returns */
@@ -72,7 +69,12 @@
       }catch(e){if(c.signal.aborted)return;fails++;if(s)text('net','Reconnecting');else if(fails===1)hello();await new Promise(function(r){setTimeout(r,Math.min(15000,1200*fails))})}}}
   /* the line is open only while the remote is on screen */
   function start(){if(ac)ac.abort();if(!room||document.hidden)return;ac=new AbortController();listen(ac)}
-  document.addEventListener('visibilitychange',function(){if(document.hidden){if(ac)ac.abort();ac=null}else start()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(ac)ac.abort();ac=null}else{start();fresh()}});
+  /* a Home Screen page is resumed, not reloaded, so an old copy could stay for days: on coming back, reload if the site has a newer one */
+  var ver='';
+  function stamp(){return Promise.all(['/remote','/remote/app.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
+  function fresh(){stamp().then(function(v){if(ver&&v!==ver)location.reload();ver=v}).catch(function(){})}
+  fresh();
   $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
   $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on the Phone remote card in SABR.';return}keep(c);msg('Connecting','Finding your record player.');start()};
   function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}

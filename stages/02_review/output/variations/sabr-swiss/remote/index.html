@@ -1,51 +1,60 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SABR remote</title><meta name="description" content="A remote for the record playing on SABR."><meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0a0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SABR"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SABR"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/__skin/favicon.svg"><link rel="apple-touch-icon" href="/remote/icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap">
 <style>
 :root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Inter Tight',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-body{min-height:100dvh;display:flex;flex-direction:column;gap:20px;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;align-items:center;min-height:28px}header svg{width:92px;display:block}#net{font-size:15px;color:var(--mut)}
-h1{font-weight:600;font-size:clamp(28px,8.4vw,40px);line-height:1;letter-spacing:-.04em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
-#deck{flex:1;display:flex;flex-direction:column;gap:20px}
-/* the turntable: SABR's own 3D deck rendered from straight above in layers (bake-top.js). 1 unit = 1/1000 of the deck's width, --u */
-/* the whole deck, inside the page margins; the lifted record may pass over its edge uncut. Only the arm picture, whose empty square is far larger than the deck, is trimmed */
-#art{--w:min(100vw - 40px,480px,(100dvh - 420px)*1.2);--u:calc(var(--w)/944);position:relative;width:var(--w);height:calc(var(--u)*772);margin-inline:auto;touch-action:manipulation}
-#tt{position:absolute;left:calc(var(--u)*-8);top:calc(var(--u)*-2);width:calc(var(--u)*1000);height:calc(var(--u)*780);perspective:calc(var(--u)*2200);perspective-origin:40% 51.3%}
-#tt img{position:absolute;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
-#plate{inset:0;width:100%;height:100%}
-#rec{position:absolute;left:8%;top:calc(var(--u)*80);width:64%;height:calc(var(--u)*640);transform-style:preserve-3d}#rec .vinyl{inset:0;width:100%;height:100%}
+/* spacing borrowed from iOS players: the record leads, small type, plain round controls, and free height is shared between the gaps instead of pooling in one.
+   --w is the platter: as wide as the phone allows, but never so tall that the rest has to scroll. iOS fades the top of the page under the status bar, so the logo starts well below it */
+:root{--t:max(20px,calc(env(safe-area-inset-top)*1.6));--b:max(18px,env(safe-area-inset-bottom));--x:max(28px,env(safe-area-inset-left),env(safe-area-inset-right));--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 334px,520px);--u:calc(var(--w)/684)}
+html{overflow-x:hidden}body{min-height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:var(--t) var(--x) var(--b);text-align:center}
+header{position:relative;flex:none;height:16px}header svg{width:66px;height:16px;display:block;margin:0 auto}#net{position:absolute;left:0;right:0;top:20px;font-size:13px;line-height:1;color:var(--mut)}
+h1{font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0 .04em .06em}
+#deck{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(24px,1fr) auto minmax(24px,1.1fr) auto minmax(24px,1.2fr) auto minmax(0,.8fr);max-height:calc(var(--w) + 480px);margin-block:auto}
+/* the record on its platter, cut out of SABR's own 3D deck rendered from straight above (bake-top.js). 1 unit = 1/1000 of that deck's width, --u; the platter is 684 across, centred on 400,400 */
+#art{grid-row:2;position:relative;width:var(--w);height:var(--w);margin-inline:auto}
+#tt{position:absolute;inset:0;pointer-events:none;perspective:calc(var(--u)*2200)}
+#tt img{position:absolute;display:block;-webkit-user-select:none;user-select:none}
+/* the rest of the deck is in the same picture; the round window hides it and keeps it from widening the page */
+#well{position:absolute;inset:0;border-radius:50%;overflow:hidden}#plate{left:calc(var(--u)*-58);top:calc(var(--u)*-58);width:calc(var(--u)*1000);height:calc(var(--u)*780)}
+#rec{position:absolute;left:calc(var(--u)*22);top:calc(var(--u)*22);width:calc(var(--u)*640);height:calc(var(--u)*640);transform-style:preserve-3d}#rec .vinyl{inset:0;width:100%;height:100%}
 #gaps{position:absolute;inset:0;width:100%;height:100%}#gaps circle{fill:none;stroke:#0c0c0b;stroke-width:3}#gaps circle.lit{stroke:rgba(255,255,255,.13);stroke-width:1}
 #lab{position:absolute;left:50%;top:50%;width:30.9%;height:30.9%;margin:-15.45%;border-radius:50%;overflow:hidden;background:var(--pop);will-change:transform}#lab img{width:100%;height:100%;object-fit:cover}
 #lab::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#111 0 1.6%,#d9d3c6 2% 3.2%,transparent 3.6%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 #sheen{position:absolute;inset:.8%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.1) 14%,transparent 21% 58%,rgba(255,255,255,.07) 64%,transparent 71%);-webkit-mask:radial-gradient(circle,transparent 33%,#000 34%);mask:radial-gradient(circle,transparent 33%,#000 34%)}
-#armS{position:absolute;inset:0;overflow:hidden;filter:drop-shadow(calc(var(--u)*7) calc(var(--u)*-7) calc(var(--u)*3) rgba(0,0,0,.45));transition:filter .5s ease-out}#armS.up{filter:drop-shadow(calc(var(--u)*15) calc(var(--u)*-15) calc(var(--u)*7) rgba(0,0,0,.35))}
-#tone{left:26.8%;top:calc(var(--u)*-305);width:100%;height:calc(var(--u)*1000);transition:transform .9s cubic-bezier(.45,.05,.3,1)}
-/* the same now-playing block as SABR's player (#pBar in site/index.html): album, artist and album time over a hairline; tracks are cuts in it, the side break a tick */
-#np{text-align:right}#np h1{padding-right:.06em;margin-right:-.03em}#by{display:flex;justify-content:flex-end;gap:14px;color:var(--mut);margin-top:8px}#who{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#time{flex:none;font-variant-numeric:tabular-nums}#time i{font-style:normal;margin:0 .35em;opacity:.6}
-#bar{position:relative;height:3px;margin-top:16px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent)}#fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--fg);transition:width .5s linear}
-#bar u{position:absolute;top:0;width:3px;height:3px;background:var(--bg)}#bar u.brk{top:-5px;width:1px;height:13px;background:color-mix(in srgb,var(--fg) 40%,transparent)}
-#ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
-button,input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0}
+/* what SABR's player shows (#pBar in site/index.html): album, artist and album time on a hairline; tracks are cuts in it, the side break a tick */
+#np{grid-row:4;min-width:0}#who{color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{position:relative;height:3px;margin-top:32px;border-radius:3px;background:color-mix(in srgb,var(--fg) 16%,transparent)}#fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--fg);transition:width .5s linear}
+#bar u{position:absolute;top:0;width:3px;height:3px;background:var(--bg)}#bar u.brk{top:-4px;width:1px;height:11px;background:color-mix(in srgb,var(--fg) 50%,transparent)}
+#time{display:flex;justify-content:space-between;margin-top:9px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#ctl{grid-row:6;display:grid;grid-template-columns:64px 84px 64px;justify-content:center;align-items:center;gap:clamp(24px,10vw,48px);padding-bottom:16px}
+#ctl button{position:relative;width:64px;height:64px;min-height:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);display:grid;place-items:center;font-size:13px;color:var(--mut)}#ctl svg{width:28px;height:28px;fill:none;stroke:var(--fg);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#ctl span{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:500}
+#ctl #play{width:84px;height:84px}#ctl #play svg{width:36px;height:36px;fill:var(--fg);stroke:none}#ctl button.on{background:var(--fg);color:var(--fg)}#ctl button.on svg{stroke:var(--bg)}#ctl #play.on svg{fill:var(--bg)}#ctl .b,#ctl .alt .a{display:none}#ctl .alt .b{display:block}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:30px}
 button{min-height:60px;padding:0 16px;background:none;border:1px solid var(--fg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:transform .12s ease-out,opacity .2s}
-button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}
-button.on{background:var(--fg);color:var(--bg);font-weight:600}#play{grid-column:1/-1;min-height:76px;font-size:22px;letter-spacing:-.02em}
+button:active:not(:disabled){transform:scale(.95)}button:disabled{opacity:.35;cursor:default}
+button.on{background:var(--fg);color:var(--bg);font-weight:600}
 :focus-visible{outline:2px solid var(--pop);outline-offset:3px}
-#msg{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}#msg p{color:var(--mut);font-size:19px;text-wrap:pretty}
-form{display:flex;flex-direction:column;gap:10px}input{height:60px;padding:0 16px;background:var(--slab);border:1px solid var(--line);font-size:22px;text-transform:uppercase;width:100%}
+#msg{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}#msg p{color:var(--mut);text-wrap:balance}#msg{width:100%;max-width:360px;margin-inline:auto}
+form{display:flex;flex-direction:column;gap:10px}input{height:60px;padding:0 16px;background:var(--slab);border:1px solid var(--line);font-size:20px;text-transform:uppercase;width:100%;text-align:center}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(orientation:landscape) and (max-height:520px){body{max-width:none;gap:12px}#deck{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;align-content:center}#art{--w:min(48vw,(100dvh - 80px)*1.2);margin:0;grid-row:1/3}#np{align-self:end}h1{font-size:26px}#play{min-height:56px}button{min-height:48px}}
-@media(prefers-reduced-motion:reduce){button,#tone,#armS,#fill{transition:none}}
+@media(max-height:760px),(orientation:landscape){h1{-webkit-line-clamp:1}}
+@media(max-height:600px) and (orientation:portrait){:root{--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 318px)}h1{-webkit-line-clamp:1;font-size:21px}#bar{margin-top:20px}}
+/* sideways: the record fills the height, everything else sits beside it */
+@media(orientation:landscape) and (max-height:520px){:root{--t:18px;--w:min(44vw,100dvh - 40px)}body{max-width:none;position:relative}header{position:absolute;top:22px;left:calc(var(--x) + var(--w) + 40px);right:var(--x)}#msg h1{margin-top:20px}
+#deck{max-height:none;margin:0;grid-template-columns:var(--w) minmax(0,1fr);column-gap:40px;grid-template-rows:minmax(40px,1.4fr) auto minmax(20px,1fr) auto minmax(0,.7fr)}#art{grid-row:1/-1;align-self:center}#np{grid-area:2/2}#ctl{grid-area:4/2}h1{-webkit-line-clamp:1}#bar{margin-top:20px}}
+@media(orientation:landscape) and (max-height:350px){#deck{grid-template-rows:minmax(32px,1.4fr) auto minmax(14px,1fr) auto minmax(0,.7fr)}#ctl{grid-template-columns:56px 68px 56px}#ctl button{width:56px;height:56px}#ctl #play{width:68px;height:68px}}
+@media(prefers-reduced-motion:reduce){button,#fill{transition:none}}
 </style></head><body>
 <header><svg viewBox="0 0 415 100" role="img" aria-label="SABR"><g fill="currentColor" fill-rule="evenodd"><path d="M25 0H100V22.5H46V27.5H100V50H25A25 25 0 0 1 25 0ZM0 50H75A25 25 0 0 1 75 100H0V77.5H54V72.5H0Z"/><path transform="translate(105 0)" d="M50 0L100 100H52.5V58H47.5V100H0Z"/><path transform="translate(210 0)" d="M0 0H75A25 25 0 0 1 75 50A25 25 0 0 1 75 100H0ZM26 22.5V27.5H72V22.5ZM26 72.5V77.5H72V72.5Z"/><path transform="translate(315 0)" d="M0 0H75A25 25 0 0 1 75 50H50A50 50 0 0 1 100 100H52.5V62H47.5V100H0ZM26 22.5V27.5H72V22.5Z"/></g></svg><span id="net"></span></header>
 <main id="msg"><h1 id="mH">Connecting</h1><p id="mP">Finding your record player.</p><form id="pair" hidden><label for="code">Pairing code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16"><button class="on">Connect</button></form><button id="retry" hidden>Try again</button></main>
 <main id="deck" hidden>
-  <div id="art" role="img"><div id="tt"><img id="plate" alt=""><div id="rec"><img class="vinyl" id="vinyl" alt=""><svg id="gaps" viewBox="-320 -320 640 640" aria-hidden="true"></svg><div id="sheen"></div><div id="lab"><img id="cover" alt=""></div></div><div id="armS"><img id="tone" alt=""></div></div></div>
-  <div id="np"><h1 id="title"></h1><p id="by"><span id="who"></span><span id="time"><span id="now"></span><i>/</i><span id="all"></span></span></p><div id="bar" aria-hidden="true"><i id="fill"></i></div></div>
-  <div id="ctl"><button id="play">Play</button><button id="arm">Drop needle</button><button id="flip" disabled>Flip</button></div>
+  <div id="art" role="img"><div id="tt"><div id="well"><img id="plate" alt=""></div><div id="rec"><img class="vinyl" id="vinyl" alt=""><svg id="gaps" viewBox="-320 -320 640 640" aria-hidden="true"></svg><div id="sheen"></div><div id="lab"><img id="cover" alt=""></div></div></div></div>
+  <div id="np"><h1 id="title"></h1><p id="who"></p><div id="bar" aria-hidden="true"><i id="fill"></i></div><div id="time"><span id="now"></span><span id="all"></span></div></div>
+  <div id="ctl"><button id="arm" aria-label="Lift needle"><svg class="a" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 20h16"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.500 12 15l4.500-4.500M4 20h16"/></svg><span id="armT">Lift</span></button><button id="play" aria-label="Play"><svg class="a" viewBox="0 0 24 24"><path d="M7.500 4.300v15.400a.8.8 0 0 0 1.200.7l12-7.700a.8.8 0 0 0 0-1.400l-12-7.700a.8.8 0 0 0-1.200.7z"/></svg><svg class="b" viewBox="0 0 24 24"><rect x="5" y="3.500" width="5" height="17" rx="1"/><rect x="14" y="3.500" width="5" height="17" rx="1"/></svg></button><button id="flip" aria-label="Flip" disabled><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.600L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.600L4 15.500M4 20v-4.500h4.500"/></svg><span>Flip</span></button></div>
 </main><p id="say" role="status"></p>
 <script src="/remote/app.js"></script></body></html>
