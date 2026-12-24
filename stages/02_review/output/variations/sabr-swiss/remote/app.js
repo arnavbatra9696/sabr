@@ -17,7 +17,7 @@
     if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
     $('msg').hidden=true;$('deck').hidden=false;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
-    $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');dress(s.fin==='white'?'white':'black');
+    $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');dress('black');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     text('title',m==='done'?'That’s the record':m==='flip'||m==='turning'?'Side '+AB+' is done':s.title);
     text('by',m==='done'?'Pick the next one on your computer.':m==='turning'?s.album:m==='flip'?'Flip '+s.album+' to keep going.':s.artist+(s.album?', '+s.album:''));

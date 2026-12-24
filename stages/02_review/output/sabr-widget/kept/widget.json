@@ -1,0 +1,34 @@
+{
+ "skill": "e73a1e9e.81d99bdc",
+ "harness": "1.1",
+ "name": "SABR Remote",
+ "prompt": "A widget for my iPhone that starts and stops the needle and flips the record playing on SABR on my computer. Very simple: the whole record with the album cover on it, the song and one button.",
+ "look": {
+  "level": 3,
+  "style": "The record",
+  "idea": "What is playing on SABR",
+  "hero": "The whole record with its cover",
+  "archetype": "picture",
+  "palette": "black, white, the cover",
+  "type": "default, bold title"
+ },
+ "hosts": [
+  "sabr-selects.vercel.app",
+  "i.scdn.co"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 5
+  },
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 15
+  }
+ ]
+}
