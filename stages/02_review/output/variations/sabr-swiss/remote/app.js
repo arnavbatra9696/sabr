@@ -17,7 +17,7 @@
     if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
     $('msg').hidden=true;$('deck').hidden=false;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
-    $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');dress('black');
+    $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
     text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
@@ -37,13 +37,14 @@
   setInterval(clock,500);
 
   /* the record: SABR's own, with the same radii as the deck (site/index.html, "turntable geometry") */
-  var OUT=322,IN=130,PS=.95,fin='',ang=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  var OUT=322,IN=130,PS=.95,ang=0,rim=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
   function rAt(f){return OUT-(OUT-IN)*f}
-  function dress(f){if(f===fin)return;fin=f;$('plate').src='/remote/deck/deck_'+f+'.webp';$('vinyl').src='/remote/deck/record_'+f+'.webp';}
   function rings(){var t=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;$('gaps').innerHTML=s.segs.slice(0,-1).map(function(d){a+=d;var r=rAt(a/t)*PS;return '<circle r="'+r+'"/><circle class="lit" r="'+(r+2)+'"/>'}).join('')}
   /* 33 1/3 turns a minute, with the platter's own run-up and run-down; the record turns over once when the side does */
   function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip)$/.test(m);
-    spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform='rotate('+ang.toFixed(2)+'deg)'}
+    spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform=$('vinyl').style.transform='rotate('+ang.toFixed(2)+'deg)';
+      /* the rim's dots are 2.2 degrees apart: at full speed a 60 Hz screen moves them more than half a gap a frame and they seem to run backwards, so they drift forward slower, as under a deck's strobe light */
+      rim=(rim+spd*dt*.17)%360;$('plate').style.transform='rotate('+rim.toFixed(2)+'deg)'}
     if(m==='turning'){if(!turnT)turnT=t}else if(turnT&&t-turnT>2600)turnT=0;
     var k=turnT&&!calm.matches?Math.min(1,(t-turnT)/2600):0,e=k*k*(3-2*k),h=Math.sin(Math.PI*k);
     $('rec').style.zIndex=k&&k<1?2:'';$('rec').style.transform=k&&k<1?'translateZ(calc(var(--u)*'+(230*h).toFixed(1)+')) rotateX('+(180*e).toFixed(2)+'deg)'+(e>.5?' rotateX(180deg)':''):''}
