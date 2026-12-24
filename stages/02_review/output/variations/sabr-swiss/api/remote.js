@@ -7,7 +7,7 @@
    POST {link}               -> the deck adopts the code its owner's widget is showing */
 const {createHash}=require('crypto');
 const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
-const CODE=/^[0-9A-HJKMNP-TV-Z]{12}$/,CMDS=new Set(['hello','play','pause','lower','lift','flip']),DAY=86400,OPEN_MS=270e3;
+const CODE=/^[0-9A-HJKMNP-TV-Z]{12}$/,CMDS=new Set(['hello','play','pause','lower','lift','flip','vol']),DAY=86400,OPEN_MS=270e3;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),key=c=>createHash('sha256').update('sabr:'+c).digest('hex').slice(0,32);
 
 /* ---- two stores with the same five verbs: Upstash when it is configured, memory for the local preview ---- */
@@ -37,7 +37,7 @@ const MODES=new Set(['none','playing','stopped','lifted','lowering','turning','f
 /* only known fields, at known sizes, ever reach a phone */
 function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',fin:s.fin==='white'?'white':'black',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
   cover:/^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
-  pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],start:num(s.start,36000),all:Array.isArray(s.all)?s.all.slice(0,120).map(v=>num(v,36000)):[],brk:num(s.brk,120),names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
+  pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],start:num(s.start,36000),all:Array.isArray(s.all)?s.all.slice(0,120).map(v=>num(v,36000)):[],brk:num(s.brk,120),vol:Number.isFinite(s.vol)?num(s.vol,100):null,names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
 
 module.exports=async(req,res)=>{
   const json=(c,o)=>{res.statusCode=c;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(o))};
@@ -62,8 +62,9 @@ module.exports=async(req,res)=>{
     if(deck&&b.link){if(!CODE.test(b.link))return json(400,{error:'Bad code.'});await db.set('sabr:l:'+key(b.link),k,DAY*365);return json(200,{ok:true})}
     if(deck&&b.state){await db.save(sk,JSON.stringify(clean(b.state)),DAY,toPhone);return json(200,{ok:true})}
     if(!CMDS.has(b.cmd))return json(400,{error:'Bad request.'});
+    if(b.cmd==='vol'&&!Number.isFinite(b.v))return json(400,{error:'Bad request.'});
     /* the deck's stream reopens every few minutes; a tap that lands in that gap gets a second and third try */
-    const id=Math.random().toString(36).slice(2,12),msg=JSON.stringify({cmd:b.cmd,id});
+    const id=Math.random().toString(36).slice(2,12),msg=JSON.stringify(b.cmd==='vol'?{cmd:'vol',id,v:num(b.v,100)}:{cmd:b.cmd,id});
     let n=0;for(let i=0;i<3&&!(n=await db.pub(toDeck,msg));i++)await sleep(500);
     if(!n)return json(200,{on:false,now:Date.now()});
     if(!b.wait)return json(200,{on:true,now:Date.now()});

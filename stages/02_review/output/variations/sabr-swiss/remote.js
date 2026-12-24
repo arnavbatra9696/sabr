@@ -14,8 +14,8 @@
   function state(){var m=mode();if(m==='none')return{mode:m};var t=tracks[cur],s=sides[side],p=Math.min(est(),t.dur),fl=pendingFlip;
     if(fl){t=tracks[s.to];p=t.dur}
     return{mode:m,fin:window.deckFinish?deckFinish.current:'',title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
-      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
-  function push(re){if(!ctl)return;var s=state(),k=[s.mode,s.title,s.side,s.album,s.fin].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
+      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,vol:Math.round(vol*100),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
+  function push(re){if(!ctl)return;var s=state(),k=[s.mode,s.title,s.side,s.album,s.fin,s.vol].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
     return post({state:s}).catch(function(){last=''})}
   /* a seek or a resync moves the clock without changing anything else */
   setInterval(function(){if(!ctl)return;push();if(mode()==='playing')idleAt=Date.now();else if(Date.now()-idleAt>3*36e5)stop()},500);
@@ -35,7 +35,10 @@
       armPhi=REST;recSpeed=0;lift=1;Object.defineProperty(document,'hidden',{configurable:true,value:true});
       return doFlip().finally(function(){delete document.hidden})}}
   function preset(l){armPhi=phiAt(sideProgress());lift=l}
-  function take(msg){idleAt=Date.now();seen=true;if(!get('sabr:paired'))put('sabr:paired','1');if(card&&card.open)paintCard();
+  /* the deck's own volume, so its fader moves too; without the fader's clicks, which would come out of the computer's speakers */
+  function volume(v){if(!mounted||!isFinite(v))return;var q=window.D3quietVol;window.D3quietVol=true;try{setVol(v/100)}finally{window.D3quietVol=q}}
+  function take(msg){idleAt=Date.now();seen=true;if(msg.cmd==='vol')return volume(msg.v); /* a drag sends several a second: the half-second push reports where it ends up */
+    if(!get('sabr:paired'))put('sabr:paired','1');if(card&&card.open)paintCard();
     if(msg.cmd!=='hello')try{Promise.resolve(run(msg.cmd)).catch(function(){})}catch(e){console.warn('remote',e)}
     push(msg.id)}
 

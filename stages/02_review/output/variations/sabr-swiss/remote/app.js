@@ -21,19 +21,22 @@
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
     text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
-    text('who',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.artist);$('time').style.visibility=say?'hidden':'';
+    text('song',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',say?'':s.artist);$('time').style.visibility=say?'hidden':'';
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
-      var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';if(i===s.brk)u.className='brk';$('bar').appendChild(u)}a+=d});rings()}
+      var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';$('bar').appendChild(u)}a+=d});rings()}
     var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
     var up=m==='lifted',r=$('arm');r.className=up?'alt':'';r.disabled=b.disabled;text('armT',up?'Drop':'Lift');r.setAttribute('aria-label',up?'Drop needle':'Lift needle');
     $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to side B':'Flip');
-    clock()}
+    volPaint();clock()}
   /* every track on the album; a deck still open from before this was sent has only the side */
   function all(){return s.all&&s.all.length?s.all:s.segs}
   function sum(l){return l.reduce(function(a,b){return a+b},0)||1}
   function hms(t){t=Math.max(0,Math.round(t));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),r=('0'+t%60).slice(-2);return h?h+':'+('0'+m).slice(-2)+':'+r:m+':'+r}
   function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,T=sum(all()),at=s.mode==='done'?T:Math.min(T,(all()===s.all?s.start||0:0)+x);
-    $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T))}
+    $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T));
+    /* the next flip is where this side ends; the last side has none, and an older deck doesn't say where the side starts */
+    var fp=all()===s.all&&s.side<s.sides-1&&s.mode!=='done'?(s.start||0)+sum(s.segs):0,pc=(fp/T*100).toFixed(2)+'%';$('fp').hidden=$('fl').hidden=!fp;
+    if(fp){$('fp').style.left=pc;$('fl').style.left='clamp(6.6em,'+pc+',100% - 6.6em)';text('fl','Flip in '+hms(fp-at))}}
   setInterval(clock,500);
 
   /* the record: SABR's own, with the same radii as the deck (site/index.html, "turntable geometry") */
@@ -56,6 +59,21 @@
   $('play').onclick=function(){var p=s&&s.mode==='playing';tap(p?'pause':'play',p?'stopped':s.mode==='lifted'?'lowering':'playing')};
   $('arm').onclick=function(){var up=s&&s.mode==='lifted';tap(up?'lower':'lift',up?'lowering':'lifted')};
   $('flip').onclick=function(){tap('flip','turning')};
+
+  /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
+  var V=$('v'),lv=null,held=false,sentAt=0,sendT=0,freeT=0;
+  function volPaint(){var has=s&&typeof s.vol==='number';$('vol').hidden=!has;if(!has)return;var x=lv==null?s.vol:lv;V.value=x;V.style.setProperty('--v',x/100);V.setAttribute('aria-valuetext',x+'%')}
+  function volSend(){clearTimeout(sendT);sendT=0;sentAt=Date.now();post({cmd:'vol',v:lv}).catch(function(){})}
+  function volSet(x){x=Math.max(0,Math.min(100,Math.round(x)));clearTimeout(freeT);if(!held)freeT=setTimeout(volFree,2500);if(x===lv)return;lv=x;volPaint();if(!sendT)sendT=setTimeout(volSend,Math.max(0,400-(Date.now()-sentAt)))}
+  function volFree(){if(held)return;lv=null;volPaint()}
+  function volAt(e){var r=V.getBoundingClientRect();volSet((e.clientX-r.left-11)/(r.width-22)*100)}
+  V.addEventListener('pointerdown',function(e){if(e.button)return;held=true;try{V.setPointerCapture(e.pointerId)}catch(x){}volAt(e)});
+  V.addEventListener('pointermove',function(e){if(held)volAt(e)});
+  ['pointerup','pointercancel'].forEach(function(t){V.addEventListener(t,function(){if(!held)return;held=false;clearTimeout(freeT);freeT=setTimeout(volFree,2500)})});
+  /* iOS only drags a slider from its knob; this one is dragged by the handlers above, from anywhere on it */
+  V.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});
+  V.addEventListener('mousedown',function(e){e.preventDefault();V.focus({preventScroll:true})});
+  V.addEventListener('input',function(){volSet(+V.value)});
 
   function hello(){var h=heard;return post({cmd:'hello'}).then(function(r){off=r.now-Date.now();if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
