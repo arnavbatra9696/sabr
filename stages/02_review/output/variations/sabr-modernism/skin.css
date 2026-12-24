@@ -1,0 +1,32 @@
+/* Lamp and concrete over the real app: colour, type and surfaces only. No positions, sizes, motion or controls. */
+@import url('https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600&family=Anek+Latin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap');
+:root,body{--sans:'Anek Latin','Anek Devanagari',sans-serif;--serif:'Newsreader',Georgia,serif;--mono:'JetBrains Mono',monospace}
+body.dark{--bg:#121119;--bg2:#15131b;--fg:#ece6da;--muted:#8f8a9c;--line:#2e2b3d;--paper:#ddd5c7;--ink:#1c1a22;--ink2:#5d5866;--brass:#e8893a;--accent:#e8893a}
+/* one lamp on a matte wall */
+body.dark #home,body.dark #player{background:
+  radial-gradient(900px 700px at 50% -8%,rgba(255,190,125,.13),rgba(255,180,120,.035) 55%,transparent 75%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .76 0 0 0 0 .72 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),
+  var(--bg)}
+/* the one orange thing on the tracklist */
+body.dark #tracklist li.cur .n::before{color:#c4651c}
+/* each crate sits under its own lamp */
+body.dark .crateSec{background-image:radial-gradient(closest-side,rgba(255,188,122,.11),rgba(255,180,120,.03) 60%,transparent);background-repeat:no-repeat;background-size:1100px 820px;background-position:50% 0}
+
+/* ---- hero: the one part that is redrawn ---- */
+body.dark #heroCv,body.dark #hero::before,body.dark #hero::after,.lampHero{display:none!important}
+body.dark .lampHero{display:block!important;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .7 0 0 0 0 .68 0 0 0 .14 -.02'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23n)'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(90deg,transparent 0 359px,rgba(0,0,0,.28) 359px 361px),
+  repeating-linear-gradient(0deg,transparent 0 299px,rgba(0,0,0,.28) 299px 301px),#17151d}
+.lampHero .niche{position:absolute;right:8vw;bottom:14%;width:min(36vw,560px);height:76%;border-radius:999px 999px 0 0;
+  background:radial-gradient(75% 55% at 50% 16%,rgba(255,188,122,.34),rgba(255,170,110,.07) 60%,transparent),#1b1820;box-shadow:inset 0 30px 60px rgba(0,0,0,.55),inset 26px 0 40px rgba(0,0,0,.35)}
+.lampHero .cord{position:absolute;left:50%;top:-40%;width:2px;height:58%;background:#08070a}
+.lampHero .shade{position:absolute;left:50%;top:18%;translate:-50% 0;width:96px;height:48px;border-radius:96px 96px 0 0;background:#0c0a0e;box-shadow:inset 0 -3px 0 #ffd9a8,0 18px 44px 8px rgba(255,190,120,.2)}
+.lampHero .ledge{position:absolute;right:calc(8vw - 28px);bottom:calc(14% - 18px);width:calc(min(36vw,560px) + 56px);height:18px;background:#4b4248;box-shadow:0 24px 36px rgba(0,0,0,.6)}
+.lampHero img{position:absolute;left:8%;bottom:0;width:62%;aspect-ratio:1;box-shadow:20px 8px 34px rgba(0,0,0,.55);z-index:1}
+.lampHero .disc{position:absolute;left:36%;bottom:2%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#121119 0 1.6%,#d8d0c2 2% 31%,transparent 31.5%),repeating-radial-gradient(circle,#0c0b10 0 2px,#1b1921 2px 3px);animation:lampSpin 3.6s linear infinite}
+.lampHero .disc::after{content:"";position:absolute;left:49%;top:38%;width:3%;aspect-ratio:1;border-radius:50%;background:#121119}
+@keyframes lampSpin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.lampHero .disc{animation:none}}
+body.dark #hero h1{font-weight:500}
+body.dark #hero .kick0{font:500 30px/1.3 var(--sans)!important;margin-bottom:14px}
