@@ -282,5 +282,13 @@
   function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}
     if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar. Scan the code it shows with this phone’s camera, or type it here.',{pair:true})}
   addEventListener('hashchange',function(){var h=norm(location.hash);if(h.length===12&&h!==room)boot()});
+  /* the splash waits for the first real screen and its cover, for five seconds at most; a tap skips it */
+  (function(){var e=$('splash'),t0=Date.now(),mine=e.querySelector('svg'),to=document.querySelector('header>svg'),out=false;
+    function end(){e.remove()}
+    function leave(){if(out)return;out=true;clearInterval(iv);var a=mine.getBoundingClientRect(),b=to.getBoundingClientRect();e.classList.add('out');e.style.pointerEvents='none';
+      if(!calm.matches&&mine.animate)mine.animate([{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],{duration:550,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
+      setTimeout(end,calm.matches?300:570)}
+    var iv=setInterval(function(){var d=Date.now()-t0,c=$('cover');if(d>5000||(d>1400&&(s?!$('deck').hidden&&!c.hidden?c.complete:true:$('mH').textContent!=='Connecting')))leave()},80);
+    e.onclick=leave})();
   boot();
 })();
