@@ -165,7 +165,9 @@
   /* the knob stays inside the bar's ends, as the volume's does */
   function inset(p){return 'calc(11px + (100% - 22px)*'+(p/100).toFixed(4)+')'}
   /* pull and landing run on one clock: 0 in the sleeve, 1 pulled out, 2 on the platter */
-  function play(to,then){var from=P+C;anim={from:from,to:to,t:0,d:Math.max(.18,Math.abs(to-from)*.3),then:then}}
+  function play(to,then){var from=P+C;anim={from:from,to:to,t:0,d:Math.max(.18,Math.abs(to-from)*.3),then:then};
+    /* a phone too busy to draw still gets there */
+    var me=anim;if(then)setTimeout(function(){if(anim===me){P=Math.min(1,to);C=Math.max(0,to-1);anim=null;then()}},me.d*1000+300)}
   var lf=0;(function run(t){requestAnimationFrame(run);var rt=(t-lf)/1000||0,dt=Math.min(.04,rt);lf=t;if(!cv||!R.length)return;
     if(anim){anim.t+=Math.min(rt,1);/* real time, so a phone that drops frames still lands on time */var k=Math.min(1,anim.t/anim.d),e=1-Math.pow(1-k,3),v=anim.from+(anim.to-anim.from)*e;if(anim.to===2)e=k*k*(3-2*k),v=anim.from+(anim.to-anim.from)*e;P=Math.min(1,v);C=Math.max(0,v-1);if(k===1){var th=anim.then;anim=null;cards();if(th)return th()}}
     if(!g){var w=11,f=T-X;V0+=(f*w*w-2*w*V0)*dt;X+=V0*dt;if(Math.abs(T-X)<.0005&&Math.abs(V0)<.005){X=T;V0=0;if(!anim&&!ct)return;ct=0}else ct=1}
@@ -175,7 +177,7 @@
   var A=$('cArt');
   A.addEventListener('pointerdown',function(e){if(e.button||g||!R.length||(anim&&anim.to===2))return;size();anim=null;g={id:e.pointerId,x:e.clientX,y:e.clientY,X:X,ax:'',v:0,lx:e.clientX,lt:e.timeStamp,vy:0,ly:e.clientY,moving:Math.abs(V0)>1};V0=0;try{A.setPointerCapture(e.pointerId)}catch(x){}});
   A.addEventListener('pointermove',function(e){if(!g||e.pointerId!==g.id)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;
-    if(!g.ax){if(Math.hypot(dx,dy)<8)return;g.ax=-dy>Math.abs(dx)?'y':'x';if(g.ax==='y'){X=T=Math.round(X)}}
+    if(!g.ax){if(Math.hypot(dx,dy)<8)return;g.ax=-dy>Math.abs(dx)?'y':'x';if(g.ax==='y'){X=T=Math.round(X);cards()}} /* the record under the finger is the one that comes out */
     var dt=Math.max(1,e.timeStamp-g.lt);
     if(g.ax==='x'){var n=g.X-dx/(W*.72),m=R.length-1;X=n<0?n*.3:n>m?m+(n-m)*.3:n;g.v=g.v*.6+-(e.clientX-g.lx)/(W*.72)/dt*400}
     else{var was=P>=.5;P=Math.max(0,Math.min(1,-dy/(W*.62)));if(P>=.5!==was){buzz(12);label()}g.vy=g.vy*.6+(e.clientY-g.ly)/dt*.4}
