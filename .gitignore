@@ -1,0 +1,13 @@
+# secrets and account links
+.env*
+**/.vercel/
+
+# not part of this project
+reports/
+research_notes/
+
+# large review pictures and old hand-made restore points (git holds the versions now)
+stages/01_build/snapshots/
+stages/02_review/output/realism/
+stages/02_review/output/variations/*/shots/
+_archive/testalbum/
