@@ -14,11 +14,14 @@
   function state(){var m=mode();if(m==='none')return{mode:m,can:inside()};var t=tracks[cur],s=sides[side],p=Math.min(est(),t.dur),fl=pendingFlip;
     if(fl){t=tracks[s.to];p=t.dur}
     return{mode:m,can:true,id:album.id||'',fin:window.deckFinish?deckFinish.current:'',title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
-      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,vol:Math.round(vol*100),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title})}}
+      pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,vol:Math.round(vol*100),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title}),lyr:DEMO?'off':t.e?'explicit':expOf(album.id)===false?'clean':''}}
   function push(re){if(!ctl||!live)return;var s=state(),k=[s.mode,s.can,s.id,s.title,s.side,s.album,s.fin,s.vol].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
-    return post({state:s}).catch(function(){last=''})}
-  /* a seek or a resync moves the clock without changing anything else */
-  setInterval(function(){if(!ctl)return;push();if(mode()==='playing')idleAt=Date.now();else if(Date.now()-idleAt>3*36e5)stop()},500);
+    /* the phone counts on from here, so allow for the time this takes to arrive */
+    var t0=performance.now();sent=s.mode==='playing'?{p:s.pos,t:t0}:null;if(sent)s.pos=Math.min(s.dur,s.pos+lag);
+    return post({state:s}).then(function(){lag=Math.min(.15,(performance.now()-t0)*.0004)}).catch(function(){last=''})}
+  /* a seek, a stall or a resync moves the clock without changing anything else; the phone's karaoke needs to know */
+  var lag=0,sent=null;function moved(){var n=performance.now();return sent&&n-sent.t>3000&&mode()==='playing'&&Math.abs(est()-sent.p-(n-sent.t)/1000)>.35}
+  setInterval(function(){if(!ctl)return;if(moved())last='';push();if(mode()==='playing')idleAt=Date.now();else if(Date.now()-idleAt>3*36e5)stop()},500);
 
   /* ---- a tap. In a hidden tab the browser freezes animation and slows timers, so the arm is put where it is going first ---- */
   function run(c){var m=mode(),hid=document.hidden||performance.now()-lastT>250; /* lastT: the deck's last drawn frame. A covered window can stop drawing without being "hidden" */

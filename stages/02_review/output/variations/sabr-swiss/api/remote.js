@@ -39,7 +39,7 @@ const MODES=new Set(['none','playing','stopped','lifted','lowering','turning','f
 function rows(l){return(Array.isArray(l)?l:[]).slice(0,600).map(r=>typeof r==='string'?(ALB.test(r)?r:0):Array.isArray(r)&&ALB.test(r[0])?[r[0],str(r[1],140),str(r[2],140),COVER.test(r[3]||'')?str(r[3],300):'']:0).filter(Boolean)}
 function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',can:s.can===true,id:ALB.test(s.id||'')?s.id:'',fin:s.fin==='white'?'white':'black',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
   cover:COVER.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
-  pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],start:num(s.start,36000),all:Array.isArray(s.all)?s.all.slice(0,120).map(v=>num(v,36000)):[],brk:num(s.brk,120),vol:Number.isFinite(s.vol)?num(s.vol,100):null,names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
+  pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],start:num(s.start,36000),all:Array.isArray(s.all)?s.all.slice(0,120).map(v=>num(v,36000)):[],brk:num(s.brk,120),vol:Number.isFinite(s.vol)?num(s.vol,100):null,names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],lyr:/^(explicit|clean|off)$/.test(s.lyr)?s.lyr:'',re:str(s.re,20),at:Date.now()}}
 
 module.exports=async(req,res)=>{
   const json=(c,o)=>{res.statusCode=c;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(o))};

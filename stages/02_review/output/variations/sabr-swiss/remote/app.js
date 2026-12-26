@@ -6,7 +6,7 @@
     /* the code stays in the address, so a Home Screen icon made from this page opens already paired */
     history.replaceState(null,'',location.pathname+'#'+c)}
   function post(b){return fetch('/api/remote',{method:'POST',headers:{'Content-Type':'application/json','x-room':room,'x-as':'phone'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})}
-  function msg(h,p,o){o=o||{};cv=false;$('crate').hidden=true;$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry;$('go').hidden=!o.browse}
+  function msg(h,p,o){o=o||{};cv=false;karPaint('');$('crate').hidden=true;$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry;$('go').hidden=!o.browse}
   function text(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
   function away(){s=null;$('hi').hidden=true;if(!met())hiSeen=false;lockPaint('off');pickEnd();if($('box').open)$('box').close();if($('alb').open)$('alb').close();text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer. This remote picks it up by itself.',{retry:true})}
 
@@ -15,7 +15,7 @@
     if(m!=='off'&&m!=='putting')lockPaint(m);
     if(m==='off')return away();
     text('net',fails?'Reconnecting':'');
-    if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' is done':'');return crateMark()}
+    if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' is done':'');karPaint('');return crateMark()}
     if(m==='none'){if(s.can===false)return msg('Nearly there','Log in to SABR on your computer, then pick a record here.');return msg('No record on',s.can?'Pick one from your crates.':'Pick one on your computer and it shows up here.',{browse:s.can})}
     $('msg').hidden=true;$('crate').hidden=true;$('deck').hidden=false;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
@@ -29,7 +29,7 @@
     var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
     var up=m==='lifted',r=$('arm');r.className=up?'alt':'';r.disabled=b.disabled;text('armT',up?'Drop':'Lift');r.setAttribute('aria-label',up?'Drop needle':'Lift needle');
     $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to side B':'Flip');
-    volPaint();clock()}
+    volPaint();clock();karPaint(m)}
   /* every track on the album; a deck still open from before this was sent has only the side */
   function all(){return s.all&&s.all.length?s.all:s.segs}
   function sum(l){return l.reduce(function(a,b){return a+b},0)||1}
@@ -62,6 +62,12 @@
   $('play').onclick=function(){var p=s&&s.mode==='playing';tap(p?'pause':'play',p?'stopped':s.mode==='lifted'?'lowering':'playing')};
   $('arm').onclick=function(){var up=s&&s.mode==='lifted';tap(up?'lower':'lift',up?'lowering':'lifted')};
   $('flip').onclick=function(){tap('flip','turning')};
+
+  /* karaoke. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
+  var kar=false;
+  function karPaint(m){var has=s&&s.lyr!=='off'&&!!s.title,show=kar&&has&&!cv&&/^(playing|stopped|lifted|lowering)$/.test(m);$('ly').hidden=!has;$('ly').className=kar?'up':'';$('ly').setAttribute('aria-pressed',kar);
+    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt)}
+  $('ly').onclick=function(){kar=!kar;if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
   var V=$('v'),lv=null,held=false,sentAt=0,sendT=0,freeT=0;
@@ -226,13 +232,14 @@
     arm:{at:'arm',r:50,h:'Lift it to pause',p:'The record keeps turning with the needle up. Drop puts it back where it was.'},
     flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
     vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
+    lyr:{at:'ly',r:50,h:'Sing along',p:'The words light up as they’re sung, and the screen stays on.'},
     crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
     lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
     end:{h:'That’s everything',p:''}};
   function tourMay(){return s&&!pick&&s.can&&/^(none|done|playing|stopped|lifted)$/.test(s.mode)}
   /* asked for on every report from the deck, shown once */
   function greet(){if(met()||hiSeen||TT||!tourMay()||cv)return;hiSeen=true;$('hi').hidden=false;$('hiGo').focus({preventScroll:true})}
-  function tourOn(){met(1);$('hi').hidden=true;var no=/^(none|done)$/.test(s?s.mode:'none');TT=(no?['flick','pull','play','arm','flip','vol']:['play','arm','flip','vol','crates','flick','pull']).concat($('lk').hidden?[]:['lock'],['end']);
+  function tourOn(){met(1);$('hi').hidden=true;var no=/^(none|done)$/.test(s?s.mode:'none');TT=(no?['flick','pull','play','arm','flip','vol','lyr']:['play','arm','flip','vol','lyr','crates','flick','pull']).concat($('lk').hidden?[]:['lock'],['end']);
     if(!no)TT=TT.filter(function(k){return k!=='flick'&&k!=='pull'&&!(k==='play'&&s.mode==='playing')});
     ti=0;tk='';if(no)browse();else if(cv)shut();tick()}
   function tourOff(){TT=null;$('tip').hidden=$('spot').hidden=true;delete document.body.dataset.tip;met(1)}
@@ -241,6 +248,7 @@
   function tick(){if(!TT)return;var k=TT[ti],d=ST[k],e=d.at&&$(d.at),r=e&&e.getBoundingClientRect(),up=k==='end'||(r.width>0&&!(k==='vol'&&$('vol').className));
     if(tk===k&&d.ok&&d.ok())return next();
     if(k==='vol'&&!$('deck').hidden&&$('vol').className)return next();
+    if(k==='lyr'&&!$('deck').hidden&&s&&s.mode!=='putting'&&$('ly').hidden)return next();
     if(up&&(sheet.open||$('box').open||$('alb').open))up=false;if(k!=='flick'&&k!=='pull'&&(cv||!s||s.mode==='putting'))up=false;
     $('tip').hidden=!up;$('spot').hidden=!up||!e;if(up&&e)document.body.dataset.tip=k;else delete document.body.dataset.tip;if(!up)return;
     if(tk!==k){tk=k;tX=T;text('tipH',d.h);text('tipP',k==='end'?navigator.standalone||matchMedia('(display-mode: standalone)').matches?'Sit back and listen.':/iP(hone|ad|od)|Mac/.test(navigator.userAgent)?'Keep it a tap away: Share, then Add to Home Screen. It opens already connected.':'Keep it a tap away: in the browser’s menu, choose Add to Home screen. It opens already connected.':d.p);
@@ -254,7 +262,7 @@
   setInterval(tick,150);
   $('hiGo').onclick=tourOn;$('hiNo').onclick=function(){met(1);$('hi').hidden=true};$('tipGo').onclick=next;$('tipX').onclick=tourOff;$('again').onclick=function(){sheet.close();if(tourMay())tourOn()};
 
-  function hello(){var h=heard,c=room;return post({cmd:'hello'}).then(function(r){if(c!==room)return;off=r.now-Date.now();if(!r.on)return away();
+  function hello(){var h=heard,c=room,t0=Date.now();return post({cmd:'hello'}).then(function(r){if(c!==room)return;var n=Date.now();off=r.now-n+Math.min(150,(n-t0)/4); /* the reply's own trip */if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
     setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
   async function listen(c){
@@ -273,7 +281,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(lock)return;if(ac)ac.abort();ac=null}else{start();fresh()}});
   /* a Home Screen page is resumed, not reloaded, so an old copy could stay for days: on coming back, reload if the site has a newer one */
   var ver='';
-  function stamp(){return Promise.all(['/remote','/remote/app.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
+  function stamp(){return Promise.all(['/remote','/remote/app.js','/remote/karaoke.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
   /* a reload would switch the Lock Screen off, so it waits until that is off */
   function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();
