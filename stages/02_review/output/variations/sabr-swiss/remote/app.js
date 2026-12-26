@@ -278,7 +278,7 @@
   function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();
   $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
-  $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on the Phone remote card in SABR.';return}keep(c);msg('Connecting','Finding your record player.');start()};
+  $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on SABR’s Connect a phone or tablet card.';return}keep(c);msg('Connecting','Finding your record player.');start()};
   function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}
     if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar. Scan the code it shows with this phone’s camera, or type it here.',{pair:true})}
   addEventListener('hashchange',function(){var h=norm(location.hash);if(h.length===12&&h!==room)boot()});
