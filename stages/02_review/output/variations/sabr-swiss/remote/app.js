@@ -80,7 +80,7 @@
   /* Lock Screen and Dynamic Island. iOS gives those controls only to a page that is making sound, so while the switch is on this plays a silent minute on a loop.
      iOS draws its play/pause icon from that sound, not from playbackState, so the silence has to stop and start with the deck. It also keeps the page awake; paused for long, iOS puts the page to sleep.
      Off every time the page opens: starting it stops whatever else the phone is playing */
-  var MS=navigator.mediaSession,lock=false,au=null,sound=false,lKey='',lPos=null;
+  var MS=navigator.mediaSession,lock=false,au=null,sound=false,lKey='',lPos=null,skipOn=null;
   function silence(){var r=8000,n=r*60,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
     w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
   function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off'))}
@@ -91,13 +91,15 @@
     lock=true;sound=true;lKey='';lPos=null;try{navigator.audioSession.type='playback'}catch(e){}
     MS.setActionHandler('play',function(){var m=want||(s&&s.mode);if(m==='stopped'||m==='lifted'){sound=true;lockPlay();$('play').onclick()}});
     MS.setActionHandler('pause',function(){if((want||(s&&s.mode))==='playing')$('play').onclick()});
-    MS.setActionHandler('nexttrack',function(){if((want||(s&&s.mode))==='flip')$('flip').onclick()});
+    skipOn=null;
     /* the tap has to start the sound itself, or iOS refuses; then it follows the deck */
     au.play().then(function(){if(lock)lockPaint(s?want||s.mode:'off')}).catch(function(e){if(e.name!=='AbortError'&&lock)lockOff('Your phone didn’t allow it. Try the switch again.')});
     text('swP',SWP);lockUI()}
   function lockOff(why){lock=sound=false;au.pause();['play','pause','nexttrack'].forEach(function(k){MS.setActionHandler(k,null)});MS.metadata=null;MS.playbackState='none';try{MS.setPositionState();navigator.audioSession.type='auto'}catch(e){}
     text('swP',why||SWP);lockUI();if(document.hidden){if(ac)ac.abort();ac=null}else fresh()}
-  function lockPaint(m){if(!lock)return;
+  /* no skipping: iOS greys out every button without a handler, so back, the 15 second jumps and dragging the time bar never get one, and forward has one only while a side is waiting to be flipped */
+  function skipSet(on){if(on===skipOn)return;skipOn=on;MS.setActionHandler('nexttrack',on?function(){if((want||(s&&s.mode))==='flip')$('flip').onclick()}:null)}
+  function lockPaint(m){if(!lock)return;skipSet(m==='flip');
     var due=m==='flip'||m==='turning',AB=s&&'AB'[s.side]||'A',t=!s||m==='none'?['SABR','No record on','']:m==='done'?['That’s the record',s.artist,s.album]:m==='flip'?['Side '+AB+' is done','Skip to flip the record',s.album]:[s.title||s.album,s.artist,s.album];
     var k=t.join('|')+(s&&s.cover);if(k!==lKey){lKey=k;MS.metadata=new MediaMetadata({title:t[0]||'',artist:t[1]||'',album:t[2]||'',artwork:s&&s.cover?[{src:s.cover,sizes:'640x640'}]:[]})}
     var on=due||m==='playing'||m==='lowering';if(on!==sound||on===au.paused){sound=on;if(on)lockPlay();else au.pause();lPos=null}MS.playbackState=on?'playing':'paused';
