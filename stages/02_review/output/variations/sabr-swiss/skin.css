@@ -1,9 +1,8 @@
 /* The Swiss look over the app's own shelf: colour, type and corners only. Positions, motion, drag, keys and hints stay the app's. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anek+Devanagari:wght@500&display=swap');
 html[data-mode=dark],html[data-mode=dark] body{--sans:'Inter Tight',Arial,sans-serif;--serif:'Inter Tight',Arial,sans-serif;--mono:'Inter Tight',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#0a0a0a;--bg2:#0a0a0a;--fg:#f5f5f3;--muted:#a3a29e;--line:rgba(245,245,243,.28);--paper:#161615;--ink:#f5f5f3;--ink2:#a3a29e;--brass:#f5f5f3;--accent:#f5f5f3;--field:#161615;--shadow:rgba(0,0,0,.6);--panel:#121211;--hov:#d3d2ce;--slot:#2a2a29;
  --chalk:#121211;--fog:#0a0a0a;--stone:#1c1c1b;--ash:#a3a29e;--graphite:#d3d2ce;--foot2:#a3a29e}
 html[data-mode=light],html[data-mode=light] body{--sans:'Inter Tight',Arial,sans-serif;--serif:'Inter Tight',Arial,sans-serif;--mono:'Inter Tight',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#e4e4e1;--bg2:#e4e4e1;--fg:#0a0a0a;--muted:#5c5b58;--line:rgba(10,10,10,.28);--paper:#f5f5f3;--ink:#0a0a0a;--ink2:#5c5b58;--brass:#0a0a0a;--accent:#0a0a0a;--field:#f5f5f3;--shadow:rgba(0,0,0,.2);--panel:#f5f5f3;--hov:#2a2a29;--slot:#bdbcb8;
- --chalk:#f5f5f3;--fog:#e4e4e1;--stone:#bdbcb8;--ash:#6f6e6b;--graphite:#2a2a29;--foot2:#4c4b49}
+ --chalk:#f5f5f3;--fog:#e4e4e1;--stone:#bdbcb8;--ash:#5c5b58;--graphite:#2a2a29;--foot2:#4c4b49}
 html[data-mode]{background:var(--bg)!important;color:var(--fg)!important}
 /* the shadow sections use --ink for text: same value as --fg in both modes */
 body{letter-spacing:-.01em}
@@ -80,7 +79,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash .spName span{display:block!important}#splash .spName svg{display:block;width:100%;height:auto}
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
-#gate::before{position:fixed;left:-150px!important;top:auto!important;bottom:-150px!important;width:1000px!important;height:760px!important;translate:none!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important;background:url(img/play_persp_black.png) center bottom/contain no-repeat!important;filter:grayscale(1) brightness(1.12)!important}
+#gate::before{position:fixed;left:-150px!important;top:auto!important;bottom:-150px!important;width:1000px!important;height:760px!important;translate:none!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important;background:url(img/play_persp_black.webp) center bottom/contain no-repeat!important;filter:grayscale(1) brightness(1.12)!important}
 #gate::after{content:"The art\A of listening"!important;white-space:pre;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.04em;color:var(--fg);z-index:-1}
 #gate .gWrap{justify-content:flex-end!important;padding:0!important}
 #gate .gCol{width:min(600px,46vw)!important;min-height:100vh;border-radius:0!important;border:0!important;border-left:1px solid var(--fg)!important;background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:32px!important;gap:36px!important}

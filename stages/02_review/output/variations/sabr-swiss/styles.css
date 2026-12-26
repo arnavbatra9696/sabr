@@ -1,5 +1,4 @@
 /* SABR, Swiss direction. Design experiment only: nothing here is wired into site/. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anek+Devanagari:wght@500&display=swap');
 :root{--chalk:#f5f5f3;--fog:#e4e4e1;--stone:#bdbcb8;--ash:#6f6e6b;--graphite:#2a2a29;--ink:#0a0a0a;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--fog);color:var(--ink);font:500 17px/1.4 'Inter Tight',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
@@ -138,8 +137,8 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 .log .none{border-top:1px solid var(--fg);padding-top:24px;display:grid;grid-template-columns:200px 1fr;gap:64px;align-items:start}.log .none img{width:200px;height:200px;object-fit:cover}.log .none h2{margin:0 0 12px;font-size:44px;letter-spacing:-.045em}.log .none p{color:var(--ash);max-width:440px;margin-bottom:24px}.log .none .btn{width:240px}
 /* footer */
 .foot{height:auto;padding-bottom:20px}.foot .in{display:flex;justify-content:space-between;align-items:flex-start;padding-top:48px}.foot h2{font-size:min(88px,6.6vw);line-height:.9}
-.foot .cols{position:static;margin-top:72px;border-top:1px solid var(--fg);line-height:1.6}.foot .cols a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}.foot .cols a:hover{text-decoration-color:currentColor}.foot .cols li span{color:var(--ash)}
-.foot .nm p{color:var(--ash)}.foot .word{position:static;display:block;width:100%;margin:64px 0 20px;overflow:hidden}.foot .legal{position:static;color:var(--foot2);gap:32px}
+.foot .cols{position:static;margin-top:72px;border-top:1px solid var(--fg);line-height:1.6}.foot .cols a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}.foot .cols a:hover{text-decoration-color:currentColor}.foot .cols li span{color:var(--foot2)}
+.foot .nm p{color:var(--foot2)}.foot .word{position:static;display:block;width:100%;margin:64px 0 20px;overflow:hidden}.foot .legal{position:static;color:var(--foot2);gap:32px}
 .foot .cols{margin-top:48px}.foot .word{width:100%;margin:44px 0 18px}
 .log .row{grid-template-columns:72px minmax(170px,3fr) minmax(180px,5fr) 120px 350px}
 
@@ -235,3 +234,6 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 /* what is left of progress bars is a thin line */
 .xp i,.log .cr i{height:4px}
 @media(max-height:799px){.how .album h2{font-size:56px}.how .album .cap{margin-top:8px}.ctl{margin-top:16px}.sides{margin-top:24px}}
+
+/* links in the bar are at least 24px tall to hit */
+.nav a:not(.w),.nav button{padding:8px 0}

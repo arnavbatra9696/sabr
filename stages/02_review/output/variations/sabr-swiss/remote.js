@@ -78,7 +78,7 @@
       card.addEventListener('keydown',function(e){e.stopPropagation()});
       card.querySelector('.rmNew').onclick=function(){post({state:{mode:'off'}}).catch(function(){});stop();put('sabr:room',null);put('sabr:paired',null);seen=false;fails=0;fill();start();toast('Phones and widgets are disconnected. This is a new code.')};
       card.querySelector('form').onsubmit=async function(e){e.preventDefault();var i=card.querySelector('#rmWi'),c=norm(i.value);if(c.length!==12)return toast('The widget’s code has 12 characters.');
-        try{var r=await post({link:c});if(!r.ok)throw 0;put('sabr:paired','1');i.value='';toast('Widget linked. Tap Refresh on it.')}catch(x){toast('That didn’t go through. Try again.')}}}
+        try{var r=await post({link:c});if(!r.ok)throw 0;put('sabr:paired','1');i.value='';toast('Widget linked. Tap Refresh on it.')}catch(x){toast('Couldn’t link the widget. Check the code and your connection, then try again.')}}}
     try{await lib()}catch(e){return toast('Couldn’t load the QR code. Check your connection.')}
     fill();start();paintCard();if(!card.open)card.showModal()}
   function fill(){card.querySelector('.rmQr').innerHTML=qr(link());card.querySelector('.rmC').textContent=show(code());paintCard()}

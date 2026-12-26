@@ -28,7 +28,7 @@
   function today(){var L=ALBUMS.map(function(s){return s.split('|')[2]}).filter(function(id){return DB[id]});return L[(Math.floor(Date.now()/864e5)*37)%L.length]}
   function sent(){try{var r=sessionStorage.getItem('sabr:rec');return r&&DB[r]?r:null}catch(e){return null}}
   function paintNow(){var n=q(pg,'.now'),s=sent(),id=s||today(),m=id&&meta(id);if(!m)return;var d=DB[id],h=new Date().getHours();
-    q(n,'.k').textContent=s?'Someone sent you this':h>=17||h<5?'Tonight’s record. Everyone gets the same one':'Today’s record. Everyone gets the same one';
+    q(n,'.k').textContent=s?'Someone sent you this':h>=17||h<5?'Tonight’s record, the same for everyone':'Today’s record, the same for everyone';
     q(n,'h2').textContent=clean(m.name);q(n,'.by').textContent=m.artist+(d?', '+d.t.length+' tracks, '+Math.round(len(d)/6e4)+' min':'');
     q(n,'img').src=m.cover||'';var b=q(n,'.btn');b.innerHTML='Put it on<span>→</span>';b.onclick=function(){unsend();play(id)};n.hidden=false}
   function unsend(){try{sessionStorage.removeItem('sabr:rec')}catch(e){}}
@@ -62,7 +62,7 @@
     function run(){if(go&&on&&!id){last=performance.now();id=requestAnimationFrame(tick)}}
     function set(k){A=DB[k];if(!A)return;F=flipAt(A);D=A.t.map(function(t){return t[2]});sum=len(A);mid=D.slice(0,F).reduce(function(x,y){return x+y},0);S=cutSides(A,.0215,.034);
       var sc=Math.round(sum/1000);q(sec,'h2').textContent=(sc>=3600?(sc/3600|0)+' hr ':'')+((sc%3600)/60|0)+' min '+sc%60+' sec';
-      q(sec,'.cap').textContent=A.name+' by '+A.artist+', drawn to scale. '+A.t.length+' tracks, '+(F<A.t.length?'two sides, ':'')+'one order.';
+      q(sec,'.cap').textContent=A.name+' by '+A.artist+', drawn to scale. '+A.t.length+' tracks'+(F<A.t.length?' on two sides.':'.');
       L.forEach(function(d,j){var T=j?A.t.slice(F):A.t.slice(0,F);d.hidden=!T.length;q(d,'ol').innerHTML=T.map(function(t,i){return '<li data-i="'+(i+(j?F:0))+'"><span>'+'AB'[j]+(i+1)+'</span><b>'+esc(clean(t[0]))+'</b><span>'+mmss(t[2])+'</span></li>'}).join('')});
       q(sec,'.sides').classList.toggle('many',Math.max(F,A.t.length-F)>7);
       lab.style.backgroundImage='url("'+A.cover+'")';qa(sec,'.pick button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.id===k)});
@@ -78,7 +78,7 @@
 
   /* ---- the log ---- */
   function mini(a,part){if(!a.t)return '<div class="mini"></div>';return '<div class="mini" aria-hidden="true">'+cutSides(a,.12,.07).map(function(S){return '<svg viewBox="0 0 100 100"><circle class="v" cx="50" cy="50" r="50"/>'+S.bands.map(function(d){return '<g class="'+(d.i>part?'':d.i===part?'c':'p')+'">'+d.g.map(function(g){return '<circle cx="50" cy="50" r="'+(46-g.x*28).toFixed(1)+'"/>'}).join('')+'</g>'}).join('')+'<circle class="l" cx="50" cy="50" r="12"/></svg>'}).join('')+'</div>'}
-  function row(a,p1,p2,part,label){return '<div class="row"><img src="'+esc(a.cover||'')+'" alt="" loading="lazy"><div><h3>'+esc(clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div>'+mini(a,part)+'<div><p>'+esc(p1)+'</p><p>'+esc(p2)+'</p></div><div class="ac"><button type="button" class="btn line" data-play="'+a.id+'">'+label+'</button><button type="button" class="btn line" data-copy="'+a.id+'">Copy link</button>'+(a.t?'<button type="button" class="btn line" data-card="'+a.id+'">Save card</button>':'')+'</div></div>'}
+  function row(a,p1,p2,part,label){return '<div class="row"><img src="'+esc(a.cover||'')+'" alt="" loading="lazy"><div><h3>'+esc(clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div>'+mini(a,part)+'<div><p>'+esc(p1)+'</p><p>'+esc(p2)+'</p></div><div class="ac"><button type="button" class="btn line" data-play="'+a.id+'">'+label+'</button><button type="button" class="btn line" data-copy="'+a.id+'">Copy link</button>'+(a.t?'<button type="button" class="btn line" data-card="'+a.id+'">Save image</button>':'')+'</div></div>'}
   /* the profile, from the same numbers the app's own panel used. Previews earn nothing, so the demo has no level */
   var most=false,av=document.getElementById('rAv'),vt=document.getElementById('pfVaultT');
   function paintWho(){profPaint();var x=xpTotal(),L=lvlOf(x),w=q(pg,'.log .who'),b=q(pg,'.xp i'),a=q(w,'.av'),p=Math.round(L.into/L.need*100),name=document.getElementById('rName').textContent;
@@ -147,14 +147,15 @@
     /* both sides of the record, cut to scale, standing on the bottom margin */
     cutSides(a,.045,.045).forEach(function(S,k){var cx=48+130+k*284,cy=452;x.fillStyle='#1c1c1b';x.beginPath();x.arc(cx,cy,130,0,7);x.fill();x.lineWidth=1.6;x.strokeStyle='#f5f5f3';
       S.bands.forEach(function(d){d.g.forEach(function(g){x.beginPath();x.arc(cx,cy,122-g.x*70,0,7);x.stroke()})});x.fillStyle='#ff4a1c';x.beginPath();x.arc(cx,cy,40,0,7);x.fill();x.fillStyle='#0a0a0a';x.beginPath();x.arc(cx,cy,5,0,7);x.fill()});
-    c.toBlob(function(bl){var l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='sabr-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},4000);window.sabrDone&&sabrDone();toast('Card saved.')});return c}
+    c.toBlob(function(bl){var l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='sabr-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},4000);window.sabrDone&&sabrDone();toast('Image saved to your downloads.')});return c}
   window.sabrCard=card;
 
   /* ---- first screen for a new visitor: hear it before setting anything up ---- */
   function gate(){var st=q(document,'#gate .gStep[data-step="1"]');if(!st||q(st,'.gTry'))return;var b=document.createElement('button');b.type='button';b.className='gTry';b.textContent='Hear the demo first';b.onclick=function(){document.getElementById('gDemo').click()};q(st,'.gAct').append(b);
     var s=sent();if(s){var p=document.createElement('p');p.className='gSent';p.textContent='Someone sent you '+clean(DB[s].name)+' by '+DB[s].artist+'. It’s in the crates, and in the demo.';q(st,'.gLead').after(p)}}
 
-  function paintFoot(){q(foot,'.fc').innerHTML=CRATES.map(function(c){var C=crates[c.key],n=C&&C.loaded?C.all.filter(function(x){return !x.missing}).length:0;return '<li><a href="#crate-'+c.key+'">'+esc(c.title)+'</a>'+(n?' <span>'+n+'</span>':'')+'</li>'}).join('')}
+  /* written only when it changes: this runs on every body class change, and a rewrite would drop keyboard focus from the links */
+  var footWas='';function paintFoot(){var h=CRATES.map(function(c){var C=crates[c.key],n=C&&C.loaded?C.all.filter(function(x){return !x.missing}).length:0;return '<li><a href="#crate-'+c.key+'">'+esc(c.title)+'</a>'+(n?' <span>'+n+'</span>':'')+'</li>'}).join('');if(h!==footWas)q(foot,'.fc').innerHTML=footWas=h}
   if(!DEMO)sabrShadows.forEach(function(s){qa(s,'.conn').forEach(function(a){a.remove()})});
   demoLoad().catch(function(){return{}}).then(function(d){DB=d||{};gate();paintFoot();tell();setTimeout(paintFoot,4000);
     new MutationObserver(function(){if(document.body.dataset.view==='home'){paintFoot();tell()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});

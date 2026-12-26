@@ -11,7 +11,7 @@
     var l=document.getElementById('finLbl');if(l)l.innerHTML='Finish'+(light?'<small>Black only in light mode</small>':'');
     if(document.getElementById('finSeg')&&window.segKnob)segKnob(document.getElementById('finSeg'));
     shadows.forEach(function(s){s.querySelectorAll('[data-theme-btn]').forEach(function(b){b.textContent=light?'Dark mode':'Light mode'});
-      s.querySelectorAll('.hero .deck').forEach(function(d){d.dataset.f=f;d.querySelectorAll('.plate').forEach(function(i){i.src='/__skin/img/play_persp_'+f+'.png'});d.querySelector('.plate').alt=(f==='white'?'White':'Black')+' turntable with Love Deluxe by Sade playing'})})}
+      s.querySelectorAll('.hero .deck').forEach(function(d){d.dataset.f=f;d.querySelectorAll('.plate').forEach(function(i){i.src='/__skin/img/play_persp_'+f+'.webp'});d.querySelector('.plate').alt=(f==='white'?'White':'Black')+' turntable with Love Deluxe by Sade playing'})})}
   function theme(t){
     var was=root.dataset.mode;root.dataset.mode=t;try{localStorage.setItem('sabr:theme',t)}catch(e){}
     setTheme(t==='dark');
