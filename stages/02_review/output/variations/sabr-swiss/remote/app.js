@@ -1,4 +1,4 @@
-/* SABR's phone remote. Shows what the deck reports and sends taps; it holds no Spotify login and plays nothing itself. */
+/* SABR's phone remote. Shows what the deck reports and sends taps; it holds no Spotify login and plays no music itself. */
 (function(){
   var $=function(i){return document.getElementById(i)},room='',s=null,off=0,ac=null,want=null,wantT=0,fails=0,segKey='',heard=0;
   function norm(t){return String(t).toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'')}
@@ -8,10 +8,11 @@
   function post(b){return fetch('/api/remote',{method:'POST',headers:{'Content-Type':'application/json','x-room':room,'x-as':'phone'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})}
   function msg(h,p,o){o=o||{};$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry}
   function text(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
-  function away(){s=null;text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer and put a record on. This remote picks it up by itself.',{retry:true})}
+  function away(){s=null;lockPaint('off');text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer and put a record on. This remote picks it up by itself.',{retry:true})}
 
   function paint(){
     if(!s)return;var m=want||s.mode;
+    if(m!=='off')lockPaint(m);
     if(m==='off')return away();
     text('net',fails?'Reconnecting':'');
     if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
@@ -32,7 +33,8 @@
   function all(){return s.all&&s.all.length?s.all:s.segs}
   function sum(l){return l.reduce(function(a,b){return a+b},0)||1}
   function hms(t){t=Math.max(0,Math.round(t));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),r=('0'+t%60).slice(-2);return h?h+':'+('0'+m).slice(-2)+':'+r:m+':'+r}
-  function clock(){if(!s||$('deck').hidden)return;var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted',p=Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0)),x=s.before+p,T=sum(all()),at=s.mode==='done'?T:Math.min(T,(all()===s.all?s.start||0:0)+x);
+  function songAt(){var run=s.mode==='playing'&&want!=='stopped'&&want!=='lifted';return Math.min(s.dur,s.pos+(run?(Date.now()+off-s.at)/1000:0))}
+  function clock(){if(!s||$('deck').hidden)return;var p=songAt(),x=s.before+p,T=sum(all()),at=s.mode==='done'?T:Math.min(T,(all()===s.all?s.start||0:0)+x);
     $('fill').style.width=(at/T*100).toFixed(2)+'%';text('now',hms(at));text('all',hms(T));
     /* the next flip is where this side ends; the last side has none, and an older deck doesn't say where the side starts */
     var fp=all()===s.all&&s.side<s.sides-1&&s.mode!=='done'?(s.start||0)+sum(s.segs):0,pc=(fp/T*100).toFixed(2)+'%';$('fp').hidden=$('fl').hidden=!fp;
@@ -75,6 +77,37 @@
   V.addEventListener('mousedown',function(e){e.preventDefault();V.focus({preventScroll:true})});
   V.addEventListener('input',function(){volSet(+V.value)});
 
+  /* Lock Screen and Dynamic Island. iOS gives those controls only to a page that is making sound, so while the switch is on this plays a silent minute on a loop.
+     iOS draws its play/pause icon from that sound, not from playbackState, so the silence has to stop and start with the deck. It also keeps the page awake; paused for long, iOS puts the page to sleep.
+     Off every time the page opens: starting it stops whatever else the phone is playing */
+  var MS=navigator.mediaSession,lock=false,au=null,sound=false,lKey='',lPos=null;
+  function silence(){var r=8000,n=r*60,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+  function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off'))}
+  function lockPlay(){if(!au.paused)return;au.play().catch(function(e){if(e.name!=='AbortError'&&lock)lockOff('Your phone didn’t allow it. Try the switch again.')})}
+  function lockOn(){if(!au){au=new Audio(silence());au.loop=true;
+      /* a stop this page didn't ask for: a call, or another app started playing. Let it have the sound */
+      au.addEventListener('pause',function(){if(lock&&sound&&au.paused)lockOff('Off, because something else started playing.')})}
+    lock=true;sound=true;lKey='';lPos=null;try{navigator.audioSession.type='playback'}catch(e){}
+    MS.setActionHandler('play',function(){var m=want||(s&&s.mode);if(m==='stopped'||m==='lifted'){sound=true;lockPlay();$('play').onclick()}});
+    MS.setActionHandler('pause',function(){if((want||(s&&s.mode))==='playing')$('play').onclick()});
+    MS.setActionHandler('nexttrack',function(){if((want||(s&&s.mode))==='flip')$('flip').onclick()});
+    /* the tap has to start the sound itself, or iOS refuses; then it follows the deck */
+    au.play().then(function(){if(lock)lockPaint(s?want||s.mode:'off')}).catch(function(e){if(e.name!=='AbortError'&&lock)lockOff('Your phone didn’t allow it. Try the switch again.')});
+    text('swP',SWP);lockUI()}
+  function lockOff(why){lock=sound=false;au.pause();['play','pause','nexttrack'].forEach(function(k){MS.setActionHandler(k,null)});MS.metadata=null;MS.playbackState='none';try{MS.setPositionState();navigator.audioSession.type='auto'}catch(e){}
+    text('swP',why||SWP);lockUI();if(document.hidden){if(ac)ac.abort();ac=null}else fresh()}
+  function lockPaint(m){if(!lock)return;
+    var due=m==='flip'||m==='turning',AB=s&&'AB'[s.side]||'A',t=!s||m==='none'?['SABR','No record on','']:m==='done'?['That’s the record',s.artist,s.album]:m==='flip'?['Side '+AB+' is done','Skip to flip the record',s.album]:[s.title||s.album,s.artist,s.album];
+    var k=t.join('|')+(s&&s.cover);if(k!==lKey){lKey=k;MS.metadata=new MediaMetadata({title:t[0]||'',artist:t[1]||'',album:t[2]||'',artwork:s&&s.cover?[{src:s.cover,sizes:'640x640'}]:[]})}
+    var on=due||m==='playing'||m==='lowering';if(on!==sound||on===au.paused){sound=on;if(on)lockPlay();else au.pause();lPos=null}MS.playbackState=on?'playing':'paused';
+    /* only when it has moved from where the phone already thinks it is: a new song, a pause, a lifted needle */
+    if(s&&s.dur>0&&MS.setPositionState){var p=due||m==='done'?s.dur:Math.max(0,songAt()),n=Date.now(),g=lPos&&lPos.k===k&&lPos.d===s.dur?lPos.p+(on&&!due?(n-lPos.n)/1000:0):-9;if(Math.abs(g-p)>1.5){lPos={k:k,d:s.dur,p:p,n:n};try{MS.setPositionState({duration:s.dur,playbackRate:1,position:Math.min(s.dur,p)})}catch(e){}}}}
+  var SWP=$('swP').textContent,sheet=$('sheet');
+  if(MS&&window.MediaMetadata&&sheet.showModal){$('lk').hidden=false;lockUI();
+    $('lk').onclick=function(){sheet.showModal()};$('ok').onclick=function(){sheet.close()};$('sw').onclick=function(){lock?lockOff():lockOn()};
+    sheet.addEventListener('click',function(e){if(e.target===sheet){var r=sheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)sheet.close()}})}
+
   function hello(){var h=heard;return post({cmd:'hello'}).then(function(r){off=r.now-Date.now();if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
     setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
@@ -86,13 +119,14 @@
           if(e.indexOf('event: ready')===0){fails=0;hello()}
           else if(e.indexOf('data: ')===0){var n=JSON.parse(e.slice(6)),was=s&&s.mode;s=n;heard++;want=null;paint();if(was!==n.mode)$('say').textContent={playing:'Playing',stopped:'Paused',lifted:'Needle up',flip:'Time to flip',done:'Record finished'}[n.mode]||''}}}
       }catch(e){if(c.signal.aborted)return;fails++;if(s)text('net','Reconnecting');else if(fails===1)hello();await new Promise(function(r){setTimeout(r,Math.min(15000,1200*fails))})}}}
-  /* the line is open only while the remote is on screen */
-  function start(){if(ac)ac.abort();if(!room||document.hidden)return;ac=new AbortController();listen(ac)}
-  document.addEventListener('visibilitychange',function(){if(document.hidden){if(ac)ac.abort();ac=null}else{start();fresh()}});
+  /* the line is open only while the remote is on screen, or on the Lock Screen */
+  function start(){if(ac)ac.abort();if(!room||(document.hidden&&!lock))return;ac=new AbortController();listen(ac)}
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(lock)return;if(ac)ac.abort();ac=null}else{start();fresh()}});
   /* a Home Screen page is resumed, not reloaded, so an old copy could stay for days: on coming back, reload if the site has a newer one */
   var ver='';
   function stamp(){return Promise.all(['/remote','/remote/app.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
-  function fresh(){stamp().then(function(v){if(ver&&v!==ver)location.reload();ver=v}).catch(function(){})}
+  /* a reload would switch the Lock Screen off, so it waits until that is off */
+  function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();
   $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
   $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on the Phone remote card in SABR.';return}keep(c);msg('Connecting','Finding your record player.');start()};
