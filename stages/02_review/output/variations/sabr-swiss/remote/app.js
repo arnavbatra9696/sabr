@@ -6,23 +6,24 @@
     /* the code stays in the address, so a Home Screen icon made from this page opens already paired */
     history.replaceState(null,'',location.pathname+'#'+c)}
   function post(b){return fetch('/api/remote',{method:'POST',headers:{'Content-Type':'application/json','x-room':room,'x-as':'phone'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})}
-  function msg(h,p,o){o=o||{};$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry}
+  function msg(h,p,o){o=o||{};cv=false;$('crate').hidden=true;$('deck').hidden=true;$('msg').hidden=false;$('mH').textContent=h;$('mP').textContent=p;$('pair').hidden=!o.pair;$('retry').hidden=!o.retry;$('go').hidden=!o.browse}
   function text(i,t){var e=$(i);if(e.textContent!==t)e.textContent=t}
-  function away(){s=null;lockPaint('off');text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer and put a record on. This remote picks it up by itself.',{retry:true})}
+  function away(){s=null;$('hi').hidden=true;if(!met())hiSeen=false;lockPaint('off');pickEnd();if($('box').open)$('box').close();if($('alb').open)$('alb').close();text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer. This remote picks it up by itself.',{retry:true})}
 
   function paint(){
     if(!s)return;var m=want||s.mode;
-    if(m!=='off')lockPaint(m);
+    if(m!=='off'&&m!=='putting')lockPaint(m);
     if(m==='off')return away();
     text('net',fails?'Reconnecting':'');
-    if(m==='none')return msg('No record on','Pick one on your computer and it shows up here.');
-    $('msg').hidden=true;$('deck').hidden=false;
+    if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' is done':'');return crateMark()}
+    if(m==='none'){if(s.can===false)return msg('Nearly there','Log in to SABR on your computer, then pick a record here.');return msg('No record on',s.can?'Pick one from your crates.':'Pick one on your computer and it shows up here.',{browse:s.can})}
+    $('msg').hidden=true;$('crate').hidden=true;$('deck').hidden=false;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
     $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
     text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
-    text('song',m==='done'?'Pick the next one on your computer.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',say?'':s.artist);$('time').style.visibility=say?'hidden':'';
+    text('song',m==='putting'?'Putting it on':m==='done'?'Pick the next one from your crates.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',say?'':s.artist);$('time').style.visibility=say||m==='putting'?'hidden':'';
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
       var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';$('bar').appendChild(u)}a+=d});rings()}
     var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
@@ -42,11 +43,11 @@
   setInterval(clock,500);
 
   /* the record: SABR's own, with the same radii as the deck (site/index.html, "turntable geometry") */
-  var OUT=322,IN=130,PS=.95,ang=0,rim=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)');
+  var OUT=322,IN=130,PS=.95,ang=0,rim=0,spd=0,lastF=0,turnT=0,calm=matchMedia('(prefers-reduced-motion: reduce)'),cv=false;
   function rAt(f){return OUT-(OUT-IN)*f}
   function rings(){var t=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;$('gaps').innerHTML=s.segs.slice(0,-1).map(function(d){a+=d;var r=rAt(a/t)*PS;return '<circle r="'+r+'"/><circle class="lit" r="'+(r+2)+'"/>'}).join('')}
   /* 33 1/3 turns a minute, with the platter's own run-up and run-down; the record turns over once when the side does */
-  function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip)$/.test(m);
+  function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip|putting)$/.test(m);
     spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform=$('vinyl').style.transform='rotate('+ang.toFixed(2)+'deg)';
       /* the rim's dots are 2.2 degrees apart: at full speed a 60 Hz screen moves them more than half a gap a frame and they seem to run backwards, so they drift forward slower, as under a deck's strobe light */
       rim=(rim+spd*dt*.17)%360;$('plate').style.transform='rotate('+rim.toFixed(2)+'deg)'}
@@ -108,9 +109,150 @@
   var SWP=$('swP').textContent,sheet=$('sheet');
   if(MS&&window.MediaMetadata&&sheet.showModal){$('lk').hidden=false;lockUI();
     $('lk').onclick=function(){sheet.showModal()};$('ok').onclick=function(){sheet.close()};$('sw').onclick=function(){lock?lockOff():lockOn()};
-    sheet.addEventListener('click',function(e){if(e.target===sheet){var r=sheet.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)sheet.close()}})}
+}
+  [sheet,$('alb')].forEach(function(d){d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)d.close()})});
 
-  function hello(){var h=heard;return post({cmd:'hello'}).then(function(r){off=r.now-Date.now();if(!r.on)return away();
+  /* ---- the crates. The computer says which records are in them; names, covers and lengths come from the same file its demo uses, so none of this asks Spotify for anything but sleeve pictures ---- */
+  var DB=null,L=null,Lre='',parts={},Lat=0,Lt=0,tab='',pick=null,pickT=0,chosen=null;
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function fold(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'')}
+  function small(u){return u.replace('ab67616d0000b273','ab67616d00001e02')} /* Spotify's 300 px sleeve instead of the 640 */
+  function rec(r){var id=typeof r==='string'?r:r[0],d=DB[id];return d?{id:id,y:(d.date||'').slice(0,4),n:d.name,a:d.artist,c:d.cover||'',k:d.t.length,s:d.t.reduce(function(x,t){return x+t[2]/1000},0)}:typeof r==='string'?null:{id:id,n:r[1],a:r[2],c:r[3]}}
+  function note(t){$('bN').textContent=t||'';$('bN').hidden=!t}
+  function browse(){if(!s)return;if(s.can===false){text('net','Reload SABR on your computer to browse');return}cv=true;$('msg').hidden=$('deck').hidden=true;$('crate').hidden=false;$('cr').setAttribute('aria-label','Back');P=C=0;V0=0;
+    if(L)load(home(),true);else{cards();text('cT','Getting your crates');text('cA','');text('cM','')}paint();if(!L||Date.now()-Lat>6e4)ask()}
+  function shut(){cv=false;$('cr').setAttribute('aria-label','Browse your crates');$('crate').hidden=true;paint()}
+  function ask(){clearTimeout(Lt);parts={};Lre='';
+    Lt=setTimeout(function(){if(!L&&cv)text('cT','Crates didn’t load'),text('cA','Reload SABR on your computer, then open this again.')},9000);
+    Promise.all([DB||fetch('/assets/demo.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){DB=j.albums}),post({cmd:'crates'})]).then(function(r){if(!r[1].on)return away();Lre=r[1].id;listDone()}).catch(function(){clearTimeout(Lt);if(!L&&cv)text('cT','Crates didn’t load'),text('cA','Couldn’t get your crates. Check this phone’s internet connection.')})}
+  /* parts can arrive before the reply that says which request they answer */
+  function listIn(l){var p=parts[l.re]||(parts[l.re]=[]);p[l.i]=l;listDone()}
+  function listDone(){var p=parts[Lre];if(!DB||!p)return;var of=p.find(Boolean).of;for(var i=0;i<of;i++)if(!p[i])return;clearTimeout(Lt);
+    var o=[];p.forEach(function(x){if(!x.k)return;var c=o.find(function(y){return y.k===x.k});if(!c)o.push(c={k:x.k,t:x.t==='Your Crate'?'Yours':x.t.replace(/ Crate$/,''),r:[]});c.r=c.r.concat(x.rows.map(rec).filter(Boolean))});
+    var same=L&&JSON.stringify(L)===JSON.stringify(o);L=o;Lat=Date.now();parts={};if(!same&&cv)load(home(),true)}
+  /* ---- flicking through. X is where the crate is, in records; T where it is heading; P how far the front record is pulled out of its sleeve; C how far it has got from there to the platter ---- */
+  var X=0,V0=0,T=0,P=0,C=0,anim=null,R=[],els={},at={},front=-1,g=null,ct=0,W=1,big=0;
+  function onId(){var q=pick?pick.back:s;return q&&q.mode!=='none'&&q.mode!=='done'?q.id:''}
+  function buzz(n){if(navigator.vibrate)navigator.vibrate(n)}
+  /* open on the record that is on, in whichever crate holds it */
+  function home(){var id=onId(),c=[L.find(function(x){return x.k===tab})].concat(L).filter(Boolean),h=c.find(function(x){return x.r.some(function(r){return r.id===id})});return h||c[0]}
+  function load(c,open){if(!c)return text('cT','No crates yet');var i=c.r.findIndex(function(r){return r.id===onId()});tab=c.k;R=c.r;front=-1;for(var k in els)els[k].remove();els={};
+    T=Math.min(R.length-1,open&&i>=0?i:at[tab]||0);T=Math.max(0,T);X=open?T:T+Math.min(3,R.length-1-T);V0=0;$('cR').max=Math.max(0,R.length-1);
+    $('tabs').innerHTML=L.map(function(x){return '<button data-k="'+esc(x.k)+'" aria-pressed="'+(x===c)+'">'+esc(x.t)+'</button>'}).join('');
+    size();crateMark();if(!R.length){text('cT','Nothing in here yet');text('cA','');text('cM','')}
+    /* the record on the platter goes back in its sleeve */
+    if(open&&i>=0&&!calm.matches){P=C=1;$('crate').className='in';play(0,null)}else $('crate').className='';cards()}
+  function size(){W=$('cArt').offsetWidth*.76||1}
+  function crateMark(){if(!L)return;var i=R.findIndex(function(r){return r.id===onId()}),p=R.length>1?i/(R.length-1)*100:0;$('cP').hidden=$('cL').hidden=i<0;if(i>=0){$('cP').style.left=inset(p);$('cL').style.left='clamp(5.6em,'+p+'%,100% - 5.6em)'}label()}
+  function label(){var me=R[front]&&R[front].id===onId(),t=P>=.5&&g?'Let go':me?'On now':'Put it on';text('cGt',t);$('cGo').setAttribute('aria-label',me?'Back to the deck':'Put it on');$('cGo').disabled=!R[front]}
+  function face(i){var x=R[i];if(!x)return;if(front>=0&&g)buzz(5);front=i;at[tab]=i;text('cT',x.n);text('cA',x.a);
+    var hint=false;try{hint=!localStorage.getItem('sabr:pulled')}catch(e){}
+    text('cM',hint?'Pull the record up to put it on':[x.y,x.k?x.k+(x.k===1?' track':' tracks'):'',x.s?Math.round(x.s/60)+' min':''].filter(Boolean).join(', '));
+    text('cI',''+(i+1));text('cO',''+R.length);$('cVc').src=x.c?small(x.c):'';$('cR').value=i;$('cR').setAttribute('aria-valuetext',x.n+', '+x.a);label();
+    /* the sharp sleeve only for the one you stop on */
+    clearTimeout(big);big=setTimeout(function(){var e=els[i];if(e&&front===i&&x.c){var m=new Image();m.onload=function(){if(els[i]===e)e.firstChild.src=x.c};m.src=x.c}},260)}
+  function cards(){var n=R.length,f=Math.max(0,Math.min(n-1,Math.round(X)));if(n&&f!==front)face(f);
+    for(var k in els)if(Math.abs(k-X)>4.5){els[k].remove();delete els[k]}
+    for(var i=Math.max(0,Math.ceil(X-4));i<=Math.min(n-1,X+4);i++){var e=els[i];
+      if(!e){e=els[i]=document.createElement('div');e.className='sl';e.dataset.i=i;var m=new Image();m.alt='';m.draggable=false;m.decoding='async';if(R[i].c)m.src=small(R[i].c);e.appendChild(m);$('st').appendChild(e)}
+      var o=i-X,a=Math.max(-1,Math.min(1,o)),me=i===f,y=me?(P*.3+C*.7)*W:0;
+      e.style.transform='perspective('+(W*4).toFixed(0)+'px) translate3d('+((a*.84+(o-a)*.3)*W+a*C*W*.5).toFixed(1)+'px,'+y.toFixed(1)+'px,'+(-Math.abs(a)*W*.3).toFixed(1)+'px) rotateY('+(-a*44).toFixed(1)+'deg)';
+      e.style.zIndex=100-Math.round(Math.abs(o)*2);e.style.opacity=Math.max(0,1-C*1.5)*(Math.abs(o)>3?4-Math.abs(o):1);e.style.setProperty('--d',Math.min(.82,Math.abs(a)*.42+Math.max(0,Math.abs(o)-1)*.2).toFixed(3))}
+    /* the front record: tucked in while the crate moves, out by a fifth at rest, up as you pull, then on to the platter's exact size and place */
+    var r=Math.max(0,1-Math.abs(X-f)*3),z=.755+(1-.755)*C,vx=W*.235*r*(1-Math.min(1,P))*(1-C),vy=-W*.42*P*(1-C);ct=ct||0;
+    $('cV').style.visibility=n?'':'hidden';$('cV').style.transform='translate3d('+vx.toFixed(1)+'px,'+vy.toFixed(1)+'px,0) scale('+z.toFixed(4)+') rotate('+(ang+(P-C)*70).toFixed(1)+'deg)';
+    var p=n>1?Math.max(0,Math.min(1,X/(n-1)))*100:0;$('cF').style.width=$('cK').style.left=inset(p)}
+  /* the knob stays inside the bar's ends, as the volume's does */
+  function inset(p){return 'calc(11px + (100% - 22px)*'+(p/100).toFixed(4)+')'}
+  /* pull and landing run on one clock: 0 in the sleeve, 1 pulled out, 2 on the platter */
+  function play(to,then){var from=P+C;anim={from:from,to:to,t:0,d:Math.max(.18,Math.abs(to-from)*.3),then:then}}
+  var lf=0;(function run(t){requestAnimationFrame(run);var rt=(t-lf)/1000||0,dt=Math.min(.04,rt);lf=t;if(!cv||!R.length)return;
+    if(anim){anim.t+=Math.min(rt,1);/* real time, so a phone that drops frames still lands on time */var k=Math.min(1,anim.t/anim.d),e=1-Math.pow(1-k,3),v=anim.from+(anim.to-anim.from)*e;if(anim.to===2)e=k*k*(3-2*k),v=anim.from+(anim.to-anim.from)*e;P=Math.min(1,v);C=Math.max(0,v-1);if(k===1){var th=anim.then;anim=null;cards();if(th)return th()}}
+    if(!g){var w=11,f=T-X;V0+=(f*w*w-2*w*V0)*dt;X+=V0*dt;if(Math.abs(T-X)<.0005&&Math.abs(V0)<.005){X=T;V0=0;if(!anim&&!ct)return;ct=0}else ct=1}
+    cards()})(0);
+  function go(i,far){i=Math.max(0,Math.min(R.length-1,i));if(Math.abs(i-X)>far)X=i-Math.sign(i-X)*far;T=i;if(calm.matches){X=T;V0=0}ct=1}
+  /* one finger does it all: sideways flicks through, up pulls the record out */
+  var A=$('cArt');
+  A.addEventListener('pointerdown',function(e){if(e.button||g||!R.length||(anim&&anim.to===2))return;size();anim=null;g={id:e.pointerId,x:e.clientX,y:e.clientY,X:X,ax:'',v:0,lx:e.clientX,lt:e.timeStamp,vy:0,ly:e.clientY,moving:Math.abs(V0)>1};V0=0;try{A.setPointerCapture(e.pointerId)}catch(x){}});
+  A.addEventListener('pointermove',function(e){if(!g||e.pointerId!==g.id)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.ax){if(Math.hypot(dx,dy)<8)return;g.ax=-dy>Math.abs(dx)?'y':'x';if(g.ax==='y'){X=T=Math.round(X)}}
+    var dt=Math.max(1,e.timeStamp-g.lt);
+    if(g.ax==='x'){var n=g.X-dx/(W*.72),m=R.length-1;X=n<0?n*.3:n>m?m+(n-m)*.3:n;g.v=g.v*.6+-(e.clientX-g.lx)/(W*.72)/dt*400}
+    else{var was=P>=.5;P=Math.max(0,Math.min(1,-dy/(W*.62)));if(P>=.5!==was){buzz(12);label()}g.vy=g.vy*.6+(e.clientY-g.ly)/dt*.4}
+    g.lx=e.clientX;g.ly=e.clientY;g.lt=e.timeStamp;ct=1});
+  function up(e){if(!g||e.pointerId!==g.id)return;var q=g;g=null;ct=1;var idle=e.timeStamp-q.lt>90;
+    if(e.type==='pointercancel'){T=Math.max(0,Math.min(R.length-1,Math.round(X)));if(P)play(0);return label()}
+    if(q.ax==='x'){var v=idle?0:q.v,n=Math.round(X+v*.16);if(n===Math.round(q.X)&&Math.abs(v)>1.2)n+=Math.sign(v);T=Math.max(0,Math.min(R.length-1,n));V0=Math.max(-30,Math.min(30,v))}
+    else if(q.ax==='y'){if(P>=.5||(!idle&&q.vy<-.7&&P>.15)){try{localStorage.setItem('sabr:pulled','1')}catch(x){}put()}else play(0);label()}
+    else{T=Math.round(X);if(q.moving)return;var r=A.getBoundingClientRect(),o=e.clientX-r.left-r.width/2;if(Math.abs(o)>W*.52)go(T+Math.sign(o),9);else choose()}}
+  A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);
+  /* the bar under the title runs through the whole crate */
+  var B=$('cR'),bh=false;function barAt(e){var r=$('cB').getBoundingClientRect(),n=R.length-1;go(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-11)/(r.width-22)))*n),6)}
+  B.addEventListener('pointerdown',function(e){if(e.button)return;bh=true;try{B.setPointerCapture(e.pointerId)}catch(x){}barAt(e)});B.addEventListener('pointermove',function(e){if(bh)barAt(e)});
+  ['pointerup','pointercancel'].forEach(function(t){B.addEventListener(t,function(){bh=false})});B.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});B.addEventListener('mousedown',function(e){e.preventDefault();B.focus({preventScroll:true})});
+  B.addEventListener('input',function(){go(+B.value,6)});
+  addEventListener('resize',function(){if(cv){size();ct=1;cards()}});
+  /* the button and a tap ask first if music is playing; pulling the record out is deliberate enough not to */
+  function choose(){var x=R[front];if(!x||(anim&&anim.to===2))return;if(x.id===onId())return land();
+    if(s&&/^(playing|lowering)$/.test(s.mode)){text('aN','Put on '+x.n+'?');text('aW',s.album+' comes off. SABR keeps your place in it.');$('alb').showModal();$('aGo').focus()}else put()}
+  /* out of the sleeve, on to the platter, and the player takes over with the same record in the same place */
+  function land(){if(calm.matches)return done();play(2,done);function done(){$('deck').className='land';setTimeout(function(){$('deck').className=''},500);shut()}}
+  function put(){var x=R[front];if($('alb').open)$('alb').close();if(!x)return;if(x.id===onId())return land();
+    buzz(8);clearTimeout(wantT);want=null;pick={id:x.id,t:x.n,back:s};clearTimeout(pickT);pickT=setTimeout(pickFail,20000);
+    s={mode:'putting',can:true,id:x.id,album:x.n,title:'',artist:x.a,cover:x.c,side:0,sides:1,segs:[1],all:[],pos:0,dur:1,before:0,at:0,vol:s.vol};spd=60;land();
+    post({cmd:'pick',a:x.id}).then(function(r){if(!r.on)away()}).catch(pickFail)}
+  function grid(){var q=fold($('q').value.trim()),seen={},l=[];(q?L:L.filter(function(c){return c.k===tab})).forEach(function(c){c.r.forEach(function(x,i){if(seen[x.id])return;var h=fold(x.n+' '+x.a);if(q.split(/\s+/).every(function(w){return h.indexOf(w)>=0})){seen[x.id]=1;l.push('<button data-k="'+esc(c.k)+'" data-i="'+i+'"><img alt="" loading="lazy" decoding="async" src="'+esc(small(x.c))+'"><div><b>'+esc(x.n)+'</b><span>'+esc(x.a)+'</span></div></button>')}})});
+    $('grid').innerHTML=l.join('');note(l.length?'':'Nothing by that name in your crates.')}
+  function pickEnd(){pick=null;clearTimeout(pickT)}
+  function picked(){$('say').textContent=pick.t+' is on. Press play to drop the needle.';pickEnd()}
+  function pickFail(){if(!pick)return;var t=pick.t;s=pick.back;pickEnd();anim=null;P=C=0;cv=false;$('crate').hidden=true;$('cr').setAttribute('aria-label','Browse your crates');paint();if(!$('deck').hidden){text('net','That didn’t go on');return}msg('That didn’t go on','Look at SABR on your computer, then try '+t+' again.',{browse:true})}
+  $('cr').onclick=function(){if(!cv)return browse();R[front]&&R[front].id===onId()?land():shut()};$('go').onclick=browse;$('cGo').onclick=choose;$('aGo').onclick=put;$('aX').onclick=function(){$('alb').close()};
+  $('cD').onclick=function(){if(R.length<2)return;var i;do i=Math.floor(Math.random()*R.length);while(i===front);buzz(8);go(i,9)};
+  $('cS').onclick=function(){if(!L)return;$('q').value='';grid();$('box').showModal();$('list').scrollTop=0;$('q').focus()};$('bX').onclick=function(){$('box').close()};
+  $('q').oninput=function(){grid();$('list').scrollTop=0};$('bF').onsubmit=function(e){e.preventDefault();$('q').blur()};
+  $('grid').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('box').close();if(b.dataset.k!==tab)load(L.find(function(c){return c.k===b.dataset.k}));go(+b.dataset.i,8)};
+  $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b||b.dataset.k===tab)return;load(L.find(function(c){return c.k===b.dataset.k}));ct=1;$('tabs').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+
+  /* ---- the first time: a welcome, then the tour. Each step sits on the real control and moves on by itself once you have done it. Which record comes first decides the order: with nothing on, you start by picking one */
+  var TT=null,ti=0,tk='',tX=0,hiSeen=false;
+  function met(v){try{if(v)localStorage.setItem('sabr:met','1');return !!localStorage.getItem('sabr:met')}catch(e){return hiSeen}}
+  function real(){return s&&s.mode!=='putting'?s.mode:''}
+  var ST={
+    flick:{at:'cArt',f:'fx',h:'Flick through your records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
+    pull:{at:'cArt',f:'fy',h:'Pull one out to put it on',p:'Drag the record up out of its sleeve, then let go. It goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
+    play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
+    arm:{at:'arm',r:50,h:'Lift it to pause',p:'The record keeps turning with the needle up. Drop puts it back where it was.'},
+    flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
+    vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
+    crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
+    lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
+    end:{h:'That’s everything',p:''}};
+  function tourMay(){return s&&!pick&&s.can&&/^(none|done|playing|stopped|lifted)$/.test(s.mode)}
+  /* asked for on every report from the deck, shown once */
+  function greet(){if(met()||hiSeen||TT||!tourMay()||cv)return;hiSeen=true;$('hi').hidden=false;$('hiGo').focus({preventScroll:true})}
+  function tourOn(){met(1);$('hi').hidden=true;var no=/^(none|done)$/.test(s?s.mode:'none');TT=(no?['flick','pull','play','arm','flip','vol']:['play','arm','flip','vol','crates','flick','pull']).concat($('lk').hidden?[]:['lock'],['end']);
+    if(!no)TT=TT.filter(function(k){return k!=='flick'&&k!=='pull'&&!(k==='play'&&s.mode==='playing')});
+    ti=0;tk='';if(no)browse();else if(cv)shut();tick()}
+  function tourOff(){TT=null;$('tip').hidden=$('spot').hidden=true;delete document.body.dataset.tip;met(1)}
+  function next(){ti++;tk='';if(ti>=TT.length)return tourOff();tick()}
+  /* follows the control it is about, and steps aside whenever that control isn't on screen */
+  function tick(){if(!TT)return;var k=TT[ti],d=ST[k],e=d.at&&$(d.at),r=e&&e.getBoundingClientRect(),up=k==='end'||(r.width>0&&!(k==='vol'&&$('vol').className));
+    if(tk===k&&d.ok&&d.ok())return next();
+    if(k==='vol'&&!$('deck').hidden&&$('vol').className)return next();
+    if(up&&(sheet.open||$('box').open||$('alb').open))up=false;if(k!=='flick'&&k!=='pull'&&(cv||!s||s.mode==='putting'))up=false;
+    $('tip').hidden=!up;$('spot').hidden=!up||!e;if(up&&e)document.body.dataset.tip=k;else delete document.body.dataset.tip;if(!up)return;
+    if(tk!==k){tk=k;tX=T;text('tipH',d.h);text('tipP',k==='end'?navigator.standalone||matchMedia('(display-mode: standalone)').matches?'Sit back and listen.':/iP(hone|ad|od)|Mac/.test(navigator.userAgent)?'Keep it a tap away: Share, then Add to Home Screen. It opens already connected.':'Keep it a tap away: in the browser’s menu, choose Add to Home screen. It opens already connected.':d.p);
+      text('tipN',k==='end'?'':(ti+1)+' of '+(TT.length-1));$('tipX').style.visibility=k==='end'?'hidden':'';$('tipGo').style.visibility=d.only?'hidden':'';text('tipGo',k==='end'?'Done':'Next');$('spot').className=d.f||''}
+    var c=$('tip'),W=innerWidth,H=innerHeight,h=c.offsetHeight,w=c.offsetWidth,x,y;
+    if(!e){x=(W-w)/2;y=H-h-Math.max(16,H*.04)}
+    else{var q=d.r?8:0,b=$('spot').style;b.left=r.left-q+'px';b.top=r.top-q+'px';b.width=r.width+2*q+'px';b.height=r.height+2*q+'px';b.borderRadius=d.r===50?'50%':(d.r||4)+'px';
+      if(W>H){var left=r.left+r.width/2<W/2;x=left?Math.max(r.right+24,W*.75-w/2):Math.max(12,Math.min(W*.25-w/2,r.left-w-20));y=(H-h)/2;x=Math.min(x,W-w-12)}
+      else{x=(W-w)/2;y=r.top+r.height/2>H/2?r.top-h-24:r.bottom+24}}
+    c.style.left=x+'px';c.style.top=Math.max(12,Math.min(H-h-12,y))+'px'}
+  setInterval(tick,150);
+  $('hiGo').onclick=tourOn;$('hiNo').onclick=function(){met(1);$('hi').hidden=true};$('tipGo').onclick=next;$('tipX').onclick=tourOff;$('again').onclick=function(){sheet.close();if(tourMay())tourOn()};
+
+  function hello(){var h=heard,c=room;return post({cmd:'hello'}).then(function(r){if(c!==room)return;off=r.now-Date.now();if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
     setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
   async function listen(c){
@@ -119,7 +261,10 @@
         var rd=r.body.getReader(),d=new TextDecoder(),b='';
         for(;;){var x=await rd.read();if(x.done)break;b+=d.decode(x.value,{stream:true});var i;while((i=b.indexOf('\n\n'))>=0){var e=b.slice(0,i);b=b.slice(i+2);
           if(e.indexOf('event: ready')===0){fails=0;hello()}
-          else if(e.indexOf('data: ')===0){var n=JSON.parse(e.slice(6)),was=s&&s.mode;s=n;heard++;want=null;paint();if(was!==n.mode)$('say').textContent={playing:'Playing',stopped:'Paused',lifted:'Needle up',flip:'Time to flip',done:'Record finished'}[n.mode]||''}}}
+          else if(e.indexOf('data: ')===0){var n=JSON.parse(e.slice(6));if(n.list){listIn(n.list);continue}heard++;
+            /* until the computer has the picked record on, its reports are about the old one */
+            if(pick&&n.mode!=='off'){if(n.id!==pick.id||n.mode==='none'||n.mode==='done'){pick.back=n;continue}picked()}
+            var was=s&&s.mode;s=n;want=null;paint();greet();if(was!==n.mode)$('say').textContent={playing:'Playing',stopped:'Paused',lifted:'Needle up',flip:'Time to flip',done:'Record finished'}[n.mode]||''}}}
       }catch(e){if(c.signal.aborted)return;fails++;if(s)text('net','Reconnecting');else if(fails===1)hello();await new Promise(function(r){setTimeout(r,Math.min(15000,1200*fails))})}}}
   /* the line is open only while the remote is on screen, or on the Lock Screen */
   function start(){if(ac)ac.abort();if(!room||(document.hidden&&!lock))return;ac=new AbortController();listen(ac)}
@@ -133,7 +278,7 @@
   $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
   $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on the Phone remote card in SABR.';return}keep(c);msg('Connecting','Finding your record player.');start()};
   function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}
-    if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar, or Phone remote in the player’s settings. Scan the code there, or type it here.',{pair:true})}
+    if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar. Scan the code it shows with this phone’s camera, or type it here.',{pair:true})}
   addEventListener('hashchange',function(){var h=norm(location.hash);if(h.length===12&&h!==room)boot()});
   boot();
 })();

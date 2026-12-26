@@ -4,10 +4,11 @@
    GET  x-as: widget         -> the state once, as JSON, after asking the deck (a widget can't stream)
    POST {state}              -> the deck says what it is doing
    POST {cmd, wait}          -> a tap. wait: answer with the state the deck reports back (for the widget, which can't stream)
+   POST {list}               -> the deck answers 'crates' with its records, in parts. Passed on, never stored
    POST {link}               -> the deck adopts the code its owner's widget is showing */
 const {createHash}=require('crypto');
 const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
-const CODE=/^[0-9A-HJKMNP-TV-Z]{12}$/,CMDS=new Set(['hello','play','pause','lower','lift','flip','vol']),DAY=86400,OPEN_MS=270e3;
+const CODE=/^[0-9A-HJKMNP-TV-Z]{12}$/,CMDS=new Set(['hello','play','pause','lower','lift','flip','vol','crates','pick']),ALB=/^[A-Za-z0-9]{22}$/,COVER=/^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//,DAY=86400,OPEN_MS=270e3;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),key=c=>createHash('sha256').update('sabr:'+c).digest('hex').slice(0,32);
 
 /* ---- two stores with the same five verbs: Upstash when it is configured, memory for the local preview ---- */
@@ -30,13 +31,14 @@ const memory={get:async k=>M.get(k)??null,set:async(k,v)=>void M.set(k,v),pub:as
 /* a light brake per address and per warm instance, so one script can't use up the free plan */
 const hits=new Map();
 function busy(ip){const m=Math.floor(Date.now()/6e4),h=hits.get(ip);if(hits.size>5000)hits.clear();if(!h||h.m!==m){hits.set(ip,{m,n:1});return false}return ++h.n>150}
-async function body(req){if(req.body!==undefined)return typeof req.body==='string'?JSON.parse(req.body):req.body;
-  let s='';for await(const c of req){s+=c;if(s.length>16384)throw new Error('big')}return JSON.parse(s||'{}')}
+async function body(req){if(req.body!==undefined)return(typeof req.body==='string'?JSON.parse(req.body):req.body)||{};
+  let s='';for await(const c of req){s+=c;if(s.length>16384)throw new Error('big')}return JSON.parse(s||'{}')||{}}
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,hi)=>Number.isFinite(v)?Math.max(0,Math.min(hi,Math.round(v*10)/10)):0;
 const MODES=new Set(['none','playing','stopped','lifted','lowering','turning','flip','done','off']);
 /* only known fields, at known sizes, ever reach a phone */
-function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',fin:s.fin==='white'?'white':'black',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
-  cover:/^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
+function rows(l){return(Array.isArray(l)?l:[]).slice(0,600).map(r=>typeof r==='string'?(ALB.test(r)?r:0):Array.isArray(r)&&ALB.test(r[0])?[r[0],str(r[1],140),str(r[2],140),COVER.test(r[3]||'')?str(r[3],300):'']:0).filter(Boolean)}
+function clean(s){return{mode:MODES.has(s.mode)?s.mode:'none',can:s.can===true,id:ALB.test(s.id||'')?s.id:'',fin:s.fin==='white'?'white':'black',title:str(s.title,140),artist:str(s.artist,140),album:str(s.album,140),
+  cover:COVER.test(s.cover||'')?str(s.cover,300):'',side:num(s.side,1),sides:num(s.sides,2),n:num(s.n,200),of:num(s.of,200),
   pos:num(s.pos,36000),dur:num(s.dur,36000),before:num(s.before,36000),segs:Array.isArray(s.segs)?s.segs.slice(0,60).map(v=>num(v,36000)):[],start:num(s.start,36000),all:Array.isArray(s.all)?s.all.slice(0,120).map(v=>num(v,36000)):[],brk:num(s.brk,120),vol:Number.isFinite(s.vol)?num(s.vol,100):null,names:Array.isArray(s.names)?s.names.slice(0,60).map(v=>str(v,80)):[],re:str(s.re,20),at:Date.now()}}
 
 module.exports=async(req,res)=>{
@@ -61,13 +63,15 @@ module.exports=async(req,res)=>{
     let b;try{b=ask?{cmd:'hello',wait:true}:await body(req)}catch{return json(400,{error:'Bad request.'})}
     if(deck&&b.link){if(!CODE.test(b.link))return json(400,{error:'Bad code.'});await db.set('sabr:l:'+key(b.link),k,DAY*365);return json(200,{ok:true})}
     if(deck&&b.state){await db.save(sk,JSON.stringify(clean(b.state)),DAY,toPhone);return json(200,{ok:true})}
+    if(deck&&b.list){const l=b.list;await db.pub(toPhone,JSON.stringify({list:{re:str(l.re,20),i:num(l.i,200),of:num(l.of,200),k:str(l.k,20),t:str(l.t,60),rows:rows(l.rows)}}));return json(200,{ok:true})}
     if(!CMDS.has(b.cmd))return json(400,{error:'Bad request.'});
     if(b.cmd==='vol'&&!Number.isFinite(b.v))return json(400,{error:'Bad request.'});
+    if(b.cmd==='pick'&&!ALB.test(b.a||''))return json(400,{error:'Bad request.'});
     /* the deck's stream reopens every few minutes; a tap that lands in that gap gets a second and third try */
-    const id=Math.random().toString(36).slice(2,12),msg=JSON.stringify(b.cmd==='vol'?{cmd:'vol',id,v:num(b.v,100)}:{cmd:b.cmd,id});
+    const id=Math.random().toString(36).slice(2,12),msg=JSON.stringify(b.cmd==='vol'?{cmd:'vol',id,v:num(b.v,100)}:b.cmd==='pick'?{cmd:'pick',id,a:b.a}:{cmd:b.cmd,id});
     let n=0;for(let i=0;i<3&&!(n=await db.pub(toDeck,msg));i++)await sleep(500);
     if(!n)return json(200,{on:false,now:Date.now()});
-    if(!b.wait)return json(200,{on:true,now:Date.now()});
+    if(!b.wait)return json(200,{on:true,id,now:Date.now()});
     for(let i=0;i<12;i++){await sleep(250);const s=JSON.parse(await db.get(sk)||'null');if(s&&s.re===id)return json(200,{on:true,now:Date.now(),state:s})}
     return json(200,{on:false,now:Date.now()});
   }catch(e){console.warn('remote',e.message);if(!res.headersSent)json(502,{error:'The remote is having trouble. Try again.'});else res.end()}
