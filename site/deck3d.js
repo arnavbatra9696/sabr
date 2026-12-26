@@ -595,9 +595,8 @@ shadowy(platter);shadowy(recSpin);shadowy(base);shadowy(rest);shadowy(cue);plint
 /* ---------- finish: black (default) or white ----------
    White follows the AT-LP120XBT-USB WH product photos: a gloss white plinth, everything you touch in black or near-black
    (tonearm, arm base, rest, cue, anti-skate dial, 45 adapter, START/STOP key), legends and logo printed in dark grey.
-   Since 2026-12-09 both plinths are a satin metallic paint (the black one a dark graphite): metalness .45, a light clear coat;
-   the Cycles plate adds a fine flake (render_plate.py PLINTH=...:metal). Rougher and a step darker than the old gloss white, so
-   the top reads shaded rather than flat.
+   Since 2026-12-09 both plinths are a satin metallic paint (the black one a dark graphite) (metalness .45, a light clear coat; the Cycles plate adds a fine
+   flake, render_plate.py PLINTH=...:metal), a step darker than the old gloss white, so the top reads shaded rather than flat.
    Per the 3d-model checklist: near-white paint at or below #e0e0e0 (no self-glow), roughness .45+ on the big gloss top, and the black
    parts are paint (metalness .05), not half-metal. The platter, its strobe dots, the spindle and the feet are the same on both. Switching is live: materials change in place,
    the printed layers are redrawn, nothing is rebuilt. */
