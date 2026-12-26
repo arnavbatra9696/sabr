@@ -66,7 +66,7 @@
   /* karaoke. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
   var kar=false;
   function karPaint(m){var has=s&&s.lyr!=='off'&&!!s.title,show=kar&&has&&!cv&&/^(playing|stopped|lifted|lowering)$/.test(m);$('ly').hidden=!has;$('ly').className=kar?'up':'';$('ly').setAttribute('aria-pressed',kar);
-    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt)}
+    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt);glow.set(show,s&&s.cover,function(){return s&&s.mode==='playing'})}
   $('ly').onclick=function(){kar=!kar;if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
@@ -281,7 +281,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(lock)return;if(ac)ac.abort();ac=null}else{start();fresh()}});
   /* a Home Screen page is resumed, not reloaded, so an old copy could stay for days: on coming back, reload if the site has a newer one */
   var ver='';
-  function stamp(){return Promise.all(['/remote','/remote/app.js','/remote/karaoke.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
+  function stamp(){return Promise.all(['/remote','/remote/app.js','/remote/karaoke.js','/remote/glow.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
   /* a reload would switch the Lock Screen off, so it waits until that is off */
   function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();

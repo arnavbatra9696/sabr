@@ -64,7 +64,7 @@ async function load(s){const k=key(s);if(k===cur&&(!d||d.kind!=='fail'||Date.now
 function frame(){if(!on)return;requestAnimationFrame(frame);const s=state();if(!s)return;load(s);if(!d||!d.lines.length)return;
   const pos=at(),L=d.lines;let i=-1;
   if(d.kind==='synced'){for(let k=0;k<L.length;k++){if(L[k].t<=pos+.18)i=k;else break}}else i=Math.floor(Math.min(.999,pos/(s.dur||1))*L.length);
-  if(i!==idx){idx=i;for(let k=0;k<L.length;k++){const li=O.children[k],n=Math.abs(k-i);li.classList.toggle('now',k===i);li.classList.toggle('near',n===1||(i<0&&k===0));li.classList.toggle('past',k<i)}
+  if(i!==idx){idx=i;for(let k=0;k<L.length;k++){const li=O.children[k],n=Math.abs(k-i);li.classList.toggle('now',k===i);li.classList.toggle('near',n===1||(i<0&&k===0));li.classList.toggle('far',n===2||n===3);li.classList.toggle('past',k<i)}
     centre(true)}
   const W=d.kind==='synced'&&i>=0&&L[i].words;if(!W)return;const sp=O.children[i].children,t=pos+.06,nl=L.slice(i+1).find(x=>x.t>L[i].t),end=(nl?nl.t:L[i].t+6)-.08;
   for(let k=0;k<W.length;k++){const e=k+1<W.length?W[k+1].t:L[i].we??(L[i].end>W[k].t?L[i].end:Math.min(end,W[k].t+.9)),f=Math.max(0,Math.min(1,(t-W[k].t)/Math.max(.08,e-W[k].t))),p=Math.round(f*124-12);
