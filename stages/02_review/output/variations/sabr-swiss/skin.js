@@ -21,13 +21,13 @@
       else if(was==='light')deckFinish(localStorage.getItem('sabr:finish')||'black')}
     paint()}
   /* switching mode wipes up the window like a sleeve being pulled */
-  var wiped=-1e3;
+  var wiped=-1e3,wiping=null;
   function go(t){if(t===root.dataset.mode)return;
     if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return theme(t);
-    root.classList.add('wipe');document.startViewTransition(function(){theme(t)}).finished.finally(function(){root.classList.remove('wipe');wiped=performance.now()})}
-  /* while it wipes, the browser gives every click to the page itself: pass it on to what is really there */
-  addEventListener('click',function(e){if(e.target!==root||!e.isTrusted||!root.classList.contains('wipe')&&performance.now()-wiped>150)return;
-    setTimeout(function(){var n=document.elementFromPoint(e.clientX,e.clientY),m;while(n&&n.shadowRoot&&(m=n.shadowRoot.elementFromPoint(e.clientX,e.clientY))&&m!==n)n=m;n&&n!==root&&n.click&&n.click()},0)},true);
+    root.classList.add('wipe');var w=wiping=document.startViewTransition(function(){theme(t)});w.finished.finally(function(){if(wiping!==w)return;wiping=null;root.classList.remove('wipe');wiped=performance.now()})}
+  /* while it wipes, the browser gives every click to the page itself: finish the wipe at once, then pass the click on to what is really there */
+  addEventListener('click',function(e){if(e.target!==root||!e.isTrusted||!wiping&&performance.now()-wiped>150)return;
+    var over=wiping?wiping.finished:Promise.resolve();wiping&&wiping.skipTransition();over.finally(function(){var n=document.elementFromPoint(e.clientX,e.clientY),m;while(n&&n.shadowRoot&&(m=n.shadowRoot.elementFromPoint(e.clientX,e.clientY))&&m!==n)n=m;n&&n!==root&&n.click&&n.click()})},true);
   var MODE={get:function(){return root.dataset.mode},go:go,cue:'flick'};
   window.sabrTheme=theme;window.sabrShadows=shadows;window.sabrGo=function(){};theme(root.dataset.mode);
   /* the 3D deck arrives late: apply the lock again once it is there */
