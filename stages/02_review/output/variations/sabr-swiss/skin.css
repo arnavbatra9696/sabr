@@ -296,7 +296,7 @@ html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:
 
 /* the player's clock: the room's clock, readable from across it. Date and weather share one line so the deck keeps its place */
 #fInfo .fClock{grid-template-columns:auto auto;justify-content:center;column-gap:16px;row-gap:min(10px,1.1vh)}
-#fInfo .fClock b{grid-column:1/-1;font-size:clamp(64px,10.4vh,128px);font-weight:500;line-height:.86;letter-spacing:-.045em}
+#fInfo .fClock b{grid-column:1/-1;font-size:clamp(54px,7.6vh,88px);font-weight:500;line-height:.86;letter-spacing:-.045em}
 #fInfo .fClock span{font-size:14px}#fInfo #fDate:has(+[hidden]){grid-column:1/-1}
 
 /* the tracklist: the sleeve, then both sides drawn to scale. A line under each track is as long as the track, and fills as it plays */
