@@ -334,7 +334,7 @@
   function savUI(no){$('sv').setAttribute('aria-checked',savWant());text('svP',no?'This phone won’t let a web page keep its screen on. In Settings, set Auto-Lock to longer than 30 seconds.':bat?'After 32 seconds without a touch, while this phone is charging.':'Turn it on when you plug in: this phone doesn’t tell SABR when it’s charging. It comes up after 32 seconds without a touch, and the screen stays on.')}
   function savTurn(){$('sVi').style.transform=$('sLab').style.transform='rotate('+ang.toFixed(2)+'deg)';$('sPl').style.transform='rotate('+rim.toFixed(2)+'deg)'}
   function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'');
-    var on=/^(playing|lowering)$/.test(want||s.mode);$('sP').className=on?'alt':'';$('sP').setAttribute('aria-label',on?'Pause':'Play');$('sL').hidden=$('ly').disabled}
+    var on=/^(playing|lowering)$/.test(want||s.mode);$('sP').className=on?'alt':'';$('sP').setAttribute('aria-label',on?'Pause':'Play');$('sL').disabled=$('ly').disabled}
   function savGlow(){glow.set(sav||'kar' in document.body.dataset,s&&s.cover,function(){return s&&s.mode==='playing'})}
   function savShow(){sav=true;clearTimeout(savT);savFill();savTurn();var e=$('sav');e.hidden=false;e.prepend($('glow'));document.body.dataset.sav='';savGlow();e.offsetWidth;e.classList.add('up')}
   /* it goes on catching touches while it fades, so the touch that wakes the remote never lands on a button under it */
