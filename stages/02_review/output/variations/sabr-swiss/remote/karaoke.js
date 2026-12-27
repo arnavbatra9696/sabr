@@ -63,19 +63,42 @@ function good(s){const d=mem.get(key(s)),L=d&&d.kind==='synced'?d.lines.filter(l
 const $=i=>document.getElementById(i),V=$('kv'),O=$('kl'),N=$('kn'),calm=matchMedia('(prefers-reduced-motion: reduce)');
 let on=false,hold=false,cur='',d=null,idx=-2,free=false,wl=null,at=()=>0,state=()=>null,tok=0,again=0;
 function note(t){N.textContent=t;N.hidden=!t}
-function paint(){O.textContent='';O.style.transform='';V.scrollTop=0;idx=-2;free=false;V.className=d?d.kind:'';
+/* proper quotes and ellipses, on screen only: the words kept on the phone stay as LRCLIB has them */
+const neat=t=>t.replace(/\.{3,}/g,'…').replace(/['`´]/g,'’').replace(/(^|[\s(\[])"/g,'$1“').replace(/"/g,'”');
+/* where a long line breaks. The fewest rows that fit, then the breaks that leave them most even, with no word alone on a row when it can be helped, a break at a comma sooner than mid phrase, and none after a small word that belongs to the next one */
+const WEAK=/^(a|an|the|to|of|in|on|at|by|for|from|with|and|or|but|so|if|as|than|that|my|your|his|her|our|their|its|this|these|no|not|i|i’m|i’ll|i’ve|i’d|you’re|we|we’re|he|she|they|it’s|don’t|can’t|won’t|gonna|wanna|un|une|le|la|les|de|du|des|el|los|las|y|et|en)$/i;
+const END=/[,;:.!?…—)”]$/;
+function breaks(w,sp,W,txt){const n=w.length,sum=[0];w.forEach(x=>sum.push(sum[sum.length-1]+x));const len=(a,b)=>sum[b]-sum[a]+sp*(b-a-1);if(n<2||len(0,n)<=W)return[];
+  let R=1,a=0;for(let b=1;b<=n;b++)if(b-a>1&&len(a,b)>W){R++;a=b-1}
+  const goal=(len(0,n)-sp*(R-1))/R,C=[...Array(R+1)].map(()=>Array(n+1).fill(Infinity)),from=C.map(()=>[]);C[0][0]=0;
+  for(let r=1;r<=R;r++)for(let b=r;b<=n;b++)for(let a=r-1;a<b;a++){const l=len(a,b);if(C[r-1][a]===Infinity||(l>W&&b-a>1))continue;
+    let c=C[r-1][a]+((l-goal)/W)**2;if(b-a===1&&n>2)c+=l<W*.35?.4:.2;
+    if(b<n){const t=txt[b-1];if(END.test(t))c-=.07;else if(WEAK.test(t.replace(/^[(“’]+/,'')))c+=.1;
+      /* nor one word of a phrase cut off from the rest of it */
+      if(b-a>1&&END.test(txt[b-2]))c+=.08;if(b+1<n&&END.test(txt[b]))c+=.08}
+    if(c<C[r][b]){C[r][b]=c;from[r][b]=a}}
+  const out=[];for(let r=R,b=n;r>1;r--){b=from[r][b];out.unshift(b)}return out}
+/* set again whenever the room for the words or their size changes: turned, or the controls coming and going */
+let set='';
+function wrap(){const f=getComputedStyle(O).fontSize,k=V.clientWidth+f;if(k===set||!V.clientWidth||!O.children.length)return;const first=!set;set=k;
+  const L=[...O.children].filter(li=>li._w);L.forEach(li=>{li.classList.remove('loose');li.querySelectorAll('br').forEach(b=>b.remove())});if(!L.length)return;
+  const cs=getComputedStyle(L[0]),W=Math.floor(L[0].clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))-1,sp=parseFloat(f)*.26,all=L.map(li=>li._w.map(x=>x.offsetWidth));
+  L.forEach((li,i)=>{const w=all[i];if(w.some(x=>x>W))return li.classList.add('loose');breaks(w,sp,W,li._w.map(x=>x.textContent)).forEach(b=>li.insertBefore(document.createElement('br'),li._w[b]))});
+  O.style.transition='none';centre();O.offsetWidth;O.style.transition='';if(!first&&!calm.matches)O.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:600,easing:'ease-out'})}
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{set=''});
+function paint(){set='';O.textContent='';O.style.transform='';V.scrollTop=0;idx=-2;free=false;V.className=d?d.kind:'';
   note(!d?'Finding the words':{instr:'Instrumental',none:'No lyrics for this one yet',fail:'Couldn’t get the words. Check this phone’s internet connection.'}[d.kind]||'');if(!d||!d.lines.length)return;
-  d.lines.forEach(l=>{const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}else if(l.words)l.words.forEach(x=>{const w=document.createElement('span');w.textContent=x.w.trim();li.append(w,' ')});else li.textContent=l.text||'\u00a0';O.append(li)});
+  d.lines.forEach(l=>{const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}else if(l.text){li.dir='auto';li._w=(l.words?l.words.map(x=>x.w.trim()):l.text.split(/\s+/)).map(t=>{const w=document.createElement(l.words?'span':'bdi');w.textContent=neat(t);li.append(w,' ');return w})}else li.textContent='\u00a0';O.append(li)});
   const c=document.createElement('li');c.className='src';c.textContent='Lyrics from LRCLIB';O.append(c)}
 async function load(s){const k=key(s);if(k===cur&&(!d||d.kind!=='fail'||Date.now()<again))return;cur=k;d=null;paint();const t=++tok,r=await get(s);if(t!==tok)return;d=r;again=Date.now()+15000;paint();
   /* the next song on this side is ready before it starts; a guess at its artist, so only a sure find is kept */
   const nx=(s.names||[])[s.n];if(nx&&s.segs[s.n])setTimeout(()=>{const q=Object.assign({},s,{title:nx,dur:s.segs[s.n]});if(!mem.has(key(q)))get(q).then(x=>{if(x.kind!=='synced'){mem.delete(key(q));store()}})},1500)}
-function frame(){if(!on)return;requestAnimationFrame(frame);const s=state();if(!s)return;load(s);if(!d||!d.lines.length)return;
+function frame(){if(!on)return;requestAnimationFrame(frame);const s=state();if(!s)return;load(s);if(!d||!d.lines.length)return;wrap();
   const pos=at(),L=d.lines;let i=-1;
   if(d.kind==='synced'){for(let k=0;k<L.length;k++){if(L[k].t<=pos+.18)i=k;else break}}else i=Math.floor(Math.min(.999,pos/(s.dur||1))*L.length);
   if(i!==idx){idx=i;for(let k=0;k<L.length;k++){const li=O.children[k],n=Math.abs(k-i);li.classList.toggle('now',k===i);li.classList.toggle('near',n===1||(i<0&&k===0));li.classList.toggle('far',n===2||n===3);li.classList.toggle('past',k<i)}
     centre(true)}
-  const W=d.kind==='synced'&&i>=0&&L[i].words;if(!W)return;const sp=O.children[i].children,t=pos+.06,nl=L.slice(i+1).find(x=>x.t>L[i].t),end=(nl?nl.t:L[i].t+6)-.08;
+  const W=d.kind==='synced'&&i>=0&&L[i].words;if(!W)return;const sp=O.children[i]._w,t=pos+.06,nl=L.slice(i+1).find(x=>x.t>L[i].t),end=(nl?nl.t:L[i].t+6)-.08;
   for(let k=0;k<W.length;k++){const e=k+1<W.length?W[k+1].t:L[i].we??(L[i].end>W[k].t?L[i].end:Math.min(end,W[k].t+.9)),f=Math.max(0,Math.min(1,(t-W[k].t)/Math.max(.08,e-W[k].t))),p=Math.round(f*124-12);
     if(sp[k]._p!==p){sp[k]._p=p;sp[k].style.setProperty('--p',p+'%');sp[k].classList.toggle('on',f>0&&f<1)}}}
 /* the line being sung sits in the middle; untimed words follow the song until a finger takes over */

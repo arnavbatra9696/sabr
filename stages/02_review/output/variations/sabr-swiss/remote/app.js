@@ -75,9 +75,11 @@
   function bareMay(){return karUp()&&!sav&&s&&(want||s.mode)==='playing'&&!TT&&!sheet.open&&!$('box').open&&!$('alb').open&&$('hi').hidden&&!$('splash')}
   function stage(){var d=$('deck').getBoundingClientRect(),a=$('art'),w=a.offsetWidth,W=innerWidth,H=innerHeight,low=W>H&&H<=520,top=low?46:document.querySelector('header>svg').getBoundingClientRect().bottom+20,
       z=Math.min(W-44,H-top-(low?14:24),w*1.25),y=Math.max(H/2,top+z/2),q=$('deck').style;
-    q.setProperty('--mx',(W/2-d.left-a.offsetLeft-w/2).toFixed(1)+'px');q.setProperty('--my',(y-d.top-a.offsetTop-w/2).toFixed(1)+'px');q.setProperty('--ms',(z/w).toFixed(4))}
+    q.setProperty('--mx',(W/2-d.left-a.offsetLeft-w/2).toFixed(1)+'px');q.setProperty('--my',(y-d.top-a.offsetTop-w/2).toFixed(1)+'px');q.setProperty('--ms',(z/w).toFixed(4));
+    /* the words may run past the record, to the same side margins as everything else, clear of the island */
+    var m=W>H?Math.max(32,parseFloat(getComputedStyle($('kh')).right)||0):20;q.setProperty('--kw',Math.min(W-2*m,1100)+'px')}
   function bare(v){if(v===isBare())return;if(v){stage();document.body.dataset.bare='';if(khN<2){khN++;clearTimeout(khT);khT=setTimeout(function(){if(isBare()){$('kh').className='up';khT=setTimeout(function(){$('kh').className=''},3500)}},900)}}else{delete document.body.dataset.bare;clearTimeout(khT);$('kh').className=''}}
-  function bareTick(){if(!bareMay()){if(!karUp())bareNew=false;return bare(false)}if(isBare())return;if(bareNew||Date.now()-tapT>5000){bareNew=false;bare(true)}}
+  function bareTick(){if(!bareMay()){if(!karUp())bareNew=false;return bare(false)}if(isBare())return stage(); /* measured again each time, so a turn of the phone that settles late still ends up centred */if(bareNew||Date.now()-tapT>5000){bareNew=false;bare(true)}}
   /* the tap that brings the controls back must not also press the one that appears under it */
   function bareTap(){tapT=Date.now();if(!isBare())return;bare(false);document.body.dataset.kw='';clearTimeout(kwT);kwT=setTimeout(function(){delete document.body.dataset.kw},400)}
   addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY};if(!isBare())tapT=Date.now()},true);
