@@ -37,7 +37,14 @@ function lyrEst(d){
 
 /* s: the deck's state, for its title, artist, album, length and which version is on (lyr: explicit, clean or not known) */
 const mem=new Map(),key=s=>s.title+'|'+s.album+'|'+Math.round(s.dur);
-async function ask(q,path){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch('https://lrclib.net/api/'+path+'?'+new URLSearchParams(q),{signal:c.signal});return r.ok?await r.json():r.status===404?null:undefined}catch{return undefined}finally{clearTimeout(t)}}
+/* words already found stay on the phone, the last 40 songs, so playing a record again asks for nothing */
+try{JSON.parse(localStorage.getItem('sabr:words')||'[]').forEach(([k,d])=>mem.set(k,d))}catch{}
+function store(){try{localStorage.setItem('sabr:words',JSON.stringify([...mem].filter(([,d])=>d.lines.length).slice(-40)))}catch{}}
+/* LRCLIB allows about one request a second from a home, and SABR on the computer shares that. So these go one at a time, spaced out, and when it says wait, they wait as long as it says */
+let line=Promise.resolve();const rest=ms=>new Promise(r=>setTimeout(r,ms));
+function ask(q,path){const p=line.then(async()=>{for(let n=0;n<4;n++){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);let hold=1200;
+  try{const r=await fetch('https://lrclib.net/api/'+path+'?'+new URLSearchParams(q),{signal:c.signal});if(r.ok)return await r.json();if(r.status===404)return null;if(r.status!==429)return;hold=Math.min(10,+r.headers.get('retry-after')||1)*1000+400+600*Math.random()*(n+1)}catch{return}finally{clearTimeout(t)}
+  await rest(hold)}});line=p.catch(()=>{}).then(()=>rest(1200));return p}
 async function find(s){const k=key(s);if(mem.has(k))return mem.get(k);
   const want=s.lyr,name=lyrClean(s.title),artist=(s.artist||'').split(',')[0].trim(),has=x=>x&&(x.syncedLyrics||x.plainLyrics||x.instrumental);let j=null,answered=0;
   const rank=x=>{const v=lyrVer(x);return(want&&v&&v!==want?10:0)+(x.syncedLyrics?0:x.plainLyrics?1:2)+Math.abs((x.duration||0)-s.dur)/100};
@@ -48,7 +55,12 @@ async function find(s){const k=key(s);if(mem.has(k))return mem.get(k);
   if(!has(j)){r=await ask({q:name+' '+artist},'search');if(r!==undefined){answered++;j=pick(r,7)||j}}
   const d=j&&j.syncedLyrics?{kind:'synced',lines:lrcParse(j.syncedLyrics)}:j&&j.plainLyrics?{kind:'plain',lines:j.plainLyrics.split(/\r?\n/).map(text=>({text:text.trim()}))}:j&&j.instrumental?{kind:'instr',lines:[]}:{kind:answered?'none':'fail',lines:[]};
   /* a bare note mark is an instrumental break: the same dots as a long quiet */
-  if(d.kind==='synced'){d.lines.forEach(l=>{if(/^[\s\u2669-\u266f]+$/.test(l.text)){l.text='';l.gap=true;delete l.words}});lyrEst(d)}if(d.kind!=='fail')mem.set(k,d);return d}
+  if(d.kind==='synced'){d.lines.forEach(l=>{if(/^[\s\u2669-\u266f]+$/.test(l.text)){l.text='';l.gap=true;delete l.words}});lyrEst(d)}if(d.kind!=='fail'){mem.set(k,d);store()}return d}
+
+/* one question at a time for each song, whoever asks. look() says whether there are words to sing: true, false, or nothing yet, and calls back once it knows. It gives the computer a head start on a new song, and tries again later if there was no answer */
+const run=new Map(),wait=new Map();
+function get(s){const k=key(s);if(mem.has(k))return Promise.resolve(mem.get(k));if(!run.has(k))run.set(k,find(s).finally(()=>run.delete(k)));return run.get(k)}
+function look(s,done){const k=key(s);if(mem.has(k))return mem.get(k).lines.some(l=>l.text);if(!run.has(k)&&!(Date.now()<wait.get(k))){wait.set(k,Date.now()+20000);setTimeout(()=>get(s).then(r=>{done();if(r.kind==="fail")setTimeout(done,20000)}),2500)}}
 
 /* ---- on screen. The page gives it the state and the song's position; it draws only while it is open */
 const $=i=>document.getElementById(i),V=$('kv'),O=$('kl'),N=$('kn'),calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,9 +70,9 @@ function paint(){O.textContent='';O.style.transform='';V.scrollTop=0;idx=-2;free
   note(!d?'Finding the words':{instr:'Instrumental',none:'No lyrics for this one yet',fail:'Couldn’t get the words. Check this phone’s internet connection.'}[d.kind]||'');if(!d||!d.lines.length)return;
   d.lines.forEach(l=>{const li=document.createElement('li');if(l.gap){li.className='gap';li.innerHTML='<i></i><i></i><i></i>'}else if(l.words)l.words.forEach(x=>{const w=document.createElement('span');w.textContent=x.w.trim();li.append(w,' ')});else li.textContent=l.text||'\u00a0';O.append(li)});
   const c=document.createElement('li');c.className='src';c.textContent='Lyrics from LRCLIB';O.append(c)}
-async function load(s){const k=key(s);if(k===cur&&(!d||d.kind!=='fail'||Date.now()<again))return;cur=k;d=null;paint();const t=++tok,r=await find(s);if(t!==tok)return;d=r;again=Date.now()+15000;paint();
+async function load(s){const k=key(s);if(k===cur&&(!d||d.kind!=='fail'||Date.now()<again))return;cur=k;d=null;paint();const t=++tok,r=await get(s);if(t!==tok)return;d=r;again=Date.now()+15000;paint();
   /* the next song on this side is ready before it starts; a guess at its artist, so only a sure find is kept */
-  const nx=(s.names||[])[s.n];if(nx&&s.segs[s.n])setTimeout(()=>{const q=Object.assign({},s,{title:nx,dur:s.segs[s.n]});if(!mem.has(key(q)))find(q).then(x=>{if(x.kind!=='synced')mem.delete(key(q))})},1500)}
+  const nx=(s.names||[])[s.n];if(nx&&s.segs[s.n])setTimeout(()=>{const q=Object.assign({},s,{title:nx,dur:s.segs[s.n]});if(!mem.has(key(q)))get(q).then(x=>{if(x.kind!=='synced'){mem.delete(key(q));store()}})},1500)}
 function frame(){if(!on)return;requestAnimationFrame(frame);const s=state();if(!s)return;load(s);if(!d||!d.lines.length)return;
   const pos=at(),L=d.lines;let i=-1;
   if(d.kind==='synced'){for(let k=0;k<L.length;k++){if(L[k].t<=pos+.18)i=k;else break}}else i=Math.floor(Math.min(.999,pos/(s.dur||1))*L.length);
@@ -75,5 +87,5 @@ V.addEventListener('pointerdown',()=>{free=true},{passive:true});addEventListene
 /* singing along means not touching the phone, so keep its screen on */
 async function wake(){try{if(on&&!wl&&!document.hidden){const l=await navigator.wakeLock.request('screen');if(!on)return l.release();wl=l;l.addEventListener('release',()=>{wl=null})}}catch{}}
 document.addEventListener('visibilitychange',wake);
-window.karaoke={set(v,s,p){state=s;at=p;if(v===on)return;on=v;if(v){wake();idx=-2;frame()}else if(wl)wl.release()}};
+window.karaoke={look,set(v,s,p){state=s;at=p;if(v===on)return;on=v;if(v){wake();idx=-2;frame()}else if(wl)wl.release()}};
 })();

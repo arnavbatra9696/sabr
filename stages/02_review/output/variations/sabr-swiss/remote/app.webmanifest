@@ -1,0 +1,23 @@
+{
+ "name": "SABR remote",
+ "short_name": "SABR",
+ "id": "/remote",
+ "start_url": "/remote",
+ "scope": "/remote",
+ "display": "standalone",
+ "background_color": "#0a0a0a",
+ "theme_color": "#0a0a0a",
+ "icons": [
+  {
+   "src": "/remote/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/remote/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

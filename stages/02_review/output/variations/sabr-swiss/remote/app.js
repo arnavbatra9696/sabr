@@ -27,7 +27,6 @@
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
       var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';$('bar').appendChild(u)}a+=d});rings()}
     var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
-    var up=m==='lifted',r=$('arm');r.className=up?'alt':'';r.disabled=b.disabled;text('armT',up?'Drop':'Lift');r.setAttribute('aria-label',up?'Drop needle':'Lift needle');
     $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to side B':'Flip');
     volPaint();clock();karPaint(m)}
   /* every track on the album; a deck still open from before this was sent has only the side */
@@ -60,12 +59,11 @@
   function tap(cmd,to){if(navigator.vibrate)navigator.vibrate(8);want=to;clearTimeout(wantT);var h=heard;wantT=setTimeout(function(){want=null;heard===h?away():paint()},4500);paint();
     post({cmd:cmd}).then(function(r){if(!r.on){want=null;away()}}).catch(function(){want=null;paint();$('say').textContent='That didn’t go through. Try again.';text('net','Didn’t go through')})}
   $('play').onclick=function(){var p=s&&s.mode==='playing';tap(p?'pause':'play',p?'stopped':s.mode==='lifted'?'lowering':'playing')};
-  $('arm').onclick=function(){var up=s&&s.mode==='lifted';tap(up?'lower':'lift',up?'lowering':'lifted')};
   $('flip').onclick=function(){tap('flip','turning')};
 
-  /* karaoke. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
+  /* karaoke. The button lights up only once the words to the song that's on have been found, and a song without any gives the record back. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
   var kar=false;
-  function karPaint(m){var has=s&&s.lyr!=='off'&&!!s.title,show=kar&&has&&!cv&&/^(playing|stopped|lifted|lowering)$/.test(m);$('ly').hidden=!has;$('ly').className=kar?'up':'';$('ly').setAttribute('aria-pressed',kar);
+  function karPaint(m){var ok=s&&s.lyr!=='off'&&!!s.title&&/^(playing|stopped|lifted|lowering)$/.test(m),got=ok?karaoke.look(s,paint):null,can=got===true||(kar&&got===undefined),show=kar&&can&&!cv;$('ly').disabled=!can;text('lyT',got===false?'No lyrics':'Lyrics');$('ly').className=show?'up':'';$('ly').setAttribute('aria-pressed',!!show);
     if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
   $('ly').onclick=function(){kar=!kar;if(navigator.vibrate)navigator.vibrate(8);paint()};
 
@@ -114,7 +112,7 @@
     if(s&&s.dur>0&&MS.setPositionState){var p=due||m==='done'?s.dur:Math.max(0,songAt()),n=Date.now(),g=lPos&&lPos.k===k&&lPos.d===s.dur?lPos.p+(on&&!due?(n-lPos.n)/1000:0):-9;if(Math.abs(g-p)>1.5){lPos={k:k,d:s.dur,p:p,n:n};try{MS.setPositionState({duration:s.dur,playbackRate:1,position:Math.min(s.dur,p)})}catch(e){}}}}
   var SWP=$('swP').textContent,sheet=$('sheet');
   if(MS&&window.MediaMetadata&&sheet.showModal){$('lk').hidden=false;lockUI();
-    $('lk').onclick=function(){sheet.showModal()};$('ok').onclick=function(){sheet.close()};$('sw').onclick=function(){lock?lockOff():lockOn()};
+    $('lk').onclick=function(){sheet.showModal();sheet.focus()};$('ok').onclick=function(){sheet.close()};$('sw').onclick=function(){lock?lockOff():lockOn()};
 }
   [sheet,$('alb')].forEach(function(d){d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)d.close()})});
 
@@ -126,7 +124,7 @@
   function rec(r){var id=typeof r==='string'?r:r[0],d=DB[id];return d?{id:id,y:(d.date||'').slice(0,4),n:d.name,a:d.artist,c:d.cover||'',k:d.t.length,s:d.t.reduce(function(x,t){return x+t[2]/1000},0)}:typeof r==='string'?null:{id:id,n:r[1],a:r[2],c:r[3]}}
   function note(t){$('bN').textContent=t||'';$('bN').hidden=!t}
   /* on a phone the title is large and has one line: a long one steps down before it is cut */
-  function fit(id){var e=$(id),z;e.style.fontSize='';if(!matchMedia('(orientation:landscape) and (max-height:520px),(orientation:portrait)').matches)return;z=parseFloat(getComputedStyle(e).fontSize);while(z>24&&e.scrollHeight>e.clientHeight+4)e.style.fontSize=(z-=2)+'px'}
+  function fit(id){var e=$(id),z;e.style.fontSize='';if(!matchMedia('(orientation:landscape) and (max-height:520px),(orientation:portrait)').matches)return;z=parseFloat(getComputedStyle(e).fontSize);while(z>24&&e.scrollWidth>e.clientWidth+1)e.style.fontSize=(z-=2)+'px'}
   addEventListener('resize',function(){fit('title');fit('cT')});
   function browse(){if(!s)return;if(s.can===false){text('net','Reload SABR on your computer to browse');return}cv=true;$('msg').hidden=$('deck').hidden=true;$('crate').hidden=false;$('cr').setAttribute('aria-label','Back');P=C=0;V0=0;
     if(L)load(home(),true);else{cards();text('cT','Getting your crates');text('cA','');text('cM','')}paint();if(!L||Date.now()-Lat>6e4)ask()}
@@ -231,18 +229,17 @@
   var ST={
     flick:{at:'cArt',f:'fx',h:'Flick through your records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
     pull:{at:'cArt',f:'fy',h:'Pull one out to put it on',p:'Drag up on the sleeve and its record slides out. Let go, and it goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
-    play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
-    arm:{at:'arm',r:50,h:'Lift it to pause',p:'The record keeps turning with the needle up. Drop puts it back where it was.'},
+    play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
     flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
     vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
-    lyr:{at:'ly',r:50,h:'Sing along',p:'The words light up as they’re sung, and the screen stays on.'},
+    lyr:{at:'ly',r:50,h:'Sing along',p:'This lights up when a song has lyrics. The words follow the singing, and the screen stays on.'},
     crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
     lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
     end:{h:'That’s everything',p:''}};
   function tourMay(){return s&&!pick&&s.can&&/^(none|done|playing|stopped|lifted)$/.test(s.mode)}
   /* asked for on every report from the deck, shown once */
   function greet(){if(met()||hiSeen||TT||!tourMay()||cv)return;hiSeen=true;$('hi').hidden=false;$('hiGo').focus({preventScroll:true})}
-  function tourOn(){met(1);$('hi').hidden=true;var no=/^(none|done)$/.test(s?s.mode:'none');TT=(no?['flick','pull','play','arm','flip','vol','lyr']:['play','arm','flip','vol','lyr','crates','flick','pull']).concat($('lk').hidden?[]:['lock'],['end']);
+  function tourOn(){met(1);$('hi').hidden=true;var no=/^(none|done)$/.test(s?s.mode:'none');TT=(no?['flick','pull','play','flip','vol','lyr']:['play','flip','vol','lyr','crates','flick','pull']).concat($('lk').hidden?[]:['lock'],['end']);
     if(!no)TT=TT.filter(function(k){return k!=='flick'&&k!=='pull'&&!(k==='play'&&s.mode==='playing')});
     ti=0;tk='';if(no)browse();else if(cv)shut();tick()}
   function tourOff(){TT=null;$('tip').hidden=$('spot').hidden=true;delete document.body.dataset.tip;met(1)}
@@ -251,7 +248,7 @@
   function tick(){if(!TT)return;var k=TT[ti],d=ST[k],e=d.at&&$(d.at),r=e&&e.getBoundingClientRect(),up=k==='end'||(r.width>0&&!(k==='vol'&&$('vol').className));
     if(tk===k&&d.ok&&d.ok())return next();
     if(k==='vol'&&!$('deck').hidden&&$('vol').className)return next();
-    if(k==='lyr'&&!$('deck').hidden&&s&&s.mode!=='putting'&&$('ly').hidden)return next();
+    if(k==='lyr'&&!$('deck').hidden&&s&&s.mode!=='putting'&&$('ly').disabled)return next();
     if(up&&(sheet.open||$('box').open||$('alb').open))up=false;if(k!=='flick'&&k!=='pull'&&(cv||!s||s.mode==='putting'))up=false;
     $('tip').hidden=!up;$('spot').hidden=!up||!e;if(up&&e)document.body.dataset.tip=k;else delete document.body.dataset.tip;if(!up)return;
     if(tk!==k){tk=k;tX=T;text('tipH',d.h);text('tipP',k==='end'?navigator.standalone||matchMedia('(display-mode: standalone)').matches?'Sit back and listen.':/iP(hone|ad|od)|Mac/.test(navigator.userAgent)?'Keep it a tap away: Share, then Add to Home Screen. It opens already connected.':'Keep it a tap away: in the browser’s menu, choose Add to Home screen. It opens already connected.':d.p);
@@ -301,6 +298,12 @@
       setTimeout(end,calm.matches?300:570)}
     var iv=setInterval(function(){var d=Date.now()-t0,c=$('cover');if(d>5000||(d>1400&&(s?!$('deck').hidden&&!c.hidden?c.complete:true:$('mH').textContent!=='Connecting')))leave()},80);
     e.onclick=leave})();
+  /* ---- the small things an app does: a ring only for keyboards, no long-press menu, a list you can scroll clear of the keyboard, and a keyboard that leaves when you do */
+  addEventListener('keydown',function(e){if(/^(Tab|Arrow)/.test(e.key))document.documentElement.dataset.kb=''},true);addEventListener('pointerdown',function(){delete document.documentElement.dataset.kb},true);
+  addEventListener('contextmenu',function(e){if(e.target.tagName!=='INPUT')e.preventDefault()});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){$('list').style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height)+'px')});
+  $('list').addEventListener('touchmove',function(){if(document.activeElement===$('q'))$('q').blur()},{passive:true});
+
   /* ---- the screensaver: after 32 seconds without a touch, while the phone charges. Android says when it is charging; an iPhone or iPad never tells a web page,
      so there the switch in the Lock Screen sheet stands in for it, off until turned on. While it may come up the screen is kept on, because a phone's own lock can come
      sooner than 32 seconds; ten minutes after the music stops the phone may sleep again. A side that needs flipping brings the controls back by itself */
