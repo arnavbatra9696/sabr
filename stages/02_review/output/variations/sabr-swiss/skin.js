@@ -6,11 +6,12 @@
   function paint(){
     var light=root.dataset.mode==='light',f=finish();
     document.querySelectorAll('.sabrSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)});
+    shadows.forEach(function(s){s.querySelectorAll('.nav .mode').forEach(function(g){g.dataset.on=root.dataset.mode;g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)})})});
     document.querySelectorAll('.sabrSeg .sg').forEach(function(g){window.segKnob&&segKnob(g)});
     document.querySelectorAll('#finSeg button').forEach(function(b){b.disabled=light&&b.dataset.f!==LIGHT_FINISH;b.setAttribute('aria-pressed',b.dataset.f===f)});
     var l=document.getElementById('finLbl');if(l)l.innerHTML='Finish'+(light?'<small>Black only in light mode</small>':'');
     if(document.getElementById('finSeg')&&window.segKnob)segKnob(document.getElementById('finSeg'));
-    shadows.forEach(function(s){s.querySelectorAll('[data-theme-btn]').forEach(function(b){b.textContent=light?'Dark mode':'Light mode'});
+    shadows.forEach(function(s){
       s.querySelectorAll('.hero .deck').forEach(function(d){d.dataset.f=f;d.querySelectorAll('.plate').forEach(function(i){i.src='/__skin/img/play_persp_'+f+'.webp'});d.querySelector('.plate').alt=(f==='white'?'White':'Black')+' turntable with Love Deluxe by Sade playing'})})}
   function theme(t){
     var was=root.dataset.mode;root.dataset.mode=t;try{localStorage.setItem('sabr:theme',t)}catch(e){}
@@ -34,11 +35,13 @@
   var get=function(u){return fetch('/__skin/'+u).then(function(r){return r.text()})};
   var p=await Promise.all([get('index.html'),get('styles.css')]);
   var doc=new DOMParser().parseFromString(p[0],'text/html'),css=p[1].replace(/@import.*\n/,'').replace(/:root\{[^}]*\}/,':host{display:block}').replace(/\nhtml\{/,'\n:host{').replace(/url\(img/g,'url(/__skin/img');
+  /* the header's mode switch: both choices in view, the filled one is on */
+  var MODES='<button type="button" data-t="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.4A7.2 7.2 0 0 1 7.6 3.2a7.2 7.2 0 1 0 9.2 9.2Z" fill="currentColor"/></svg></button><button type="button" data-t="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.6v2.6M10 15.8v2.6M1.6 10h2.6M15.8 10h2.6M4.06 4.06 5.9 5.9M14.1 14.1l1.84 1.84M4.06 15.94 5.9 14.1M14.1 5.9l1.84-1.84" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>';
   function host(ids,before,after){
     var d=document.createElement('div');d.className='swiss';var s=d.attachShadow({mode:'open'});
     s.innerHTML='<style>'+css+'</style>'+ids.map(function(i){return doc.getElementById(i).outerHTML.replace(/src="img/g,'src="/__skin/img')}).join('');
     before?before.before(d):after.after(d);sabrDraw(s);shadows.push(s);
-    s.querySelectorAll('.nav a:last-child').forEach(function(a){var b=document.createElement('button');b.type='button';b.dataset.themeBtn='';b.onclick=function(){go(root.dataset.mode==='dark'?'light':'dark')};a.before(b)});
+    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;g.onclick=function(e){var b=e.target.closest('button');b&&go(b.dataset.t)};a.before(g)});
     s.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');if(h[0]!=='#')return;e.preventDefault();sabrGo(h.slice(1))});
     return s}
   var home=document.getElementById('home');

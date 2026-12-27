@@ -235,9 +235,6 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 .xp i,.log .cr i{height:4px}
 @media(max-height:799px){.how .album h2{font-size:56px}.how .album .cap{margin-top:8px}.ctl{margin-top:16px}.sides{margin-top:24px}}
 
-/* links in the bar are at least 24px tall to hit */
-.nav a:not(.w),.nav button{padding:8px 0}
-
 /* the hero cuts the deck at the bottom of the window. At rest that edge is the window's own, so it stays crisp.
    Once the page scrolls, a fade grows up from the cut, always solid at the cut itself, so the deck sinks into the page and the slice never shows.
    Without scroll timelines the fade is always there */
@@ -245,3 +242,24 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
  background:linear-gradient(to top,var(--bg) 3%,color-mix(in srgb,var(--bg) 95%,transparent) 12%,color-mix(in srgb,var(--bg) 80%,transparent) 26%,color-mix(in srgb,var(--bg) 55%,transparent) 43%,color-mix(in srgb,var(--bg) 28%,transparent) 62%,color-mix(in srgb,var(--bg) 9%,transparent) 81%,transparent)}
 @supports (animation-timeline:scroll()){.hero::after{animation:sink linear both;animation-timeline:scroll(root block);animation-range:0 30vh}}
 @keyframes sink{from{transform:scaleY(0)}35%{transform:scaleY(.62)}to{transform:none}}
+
+/* ===== the header. Three jobs, three looks: links go somewhere, the switch changes the mode, the outlined button connects Spotify.
+   A link is as tall as the header; hovering draws a bar along the header's own line, and the page you are on keeps its bar in vermilion */
+.hero .nav,.nav{gap:0;font-weight:500}
+.nav a:not(.w):not(.btn){position:relative;display:flex;align-items:center;height:72px;padding:0 16px}
+.nav a:not(.w):hover,.nav a[aria-current]{text-decoration:none}
+.nav a:not(.btn):not(.w)::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:4px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.nav a:not(.btn):not(.w):hover::after,.nav a:not(.btn)[aria-current]::after{transform:none}
+.nav a:not(.btn)[aria-current]::after{background:var(--pop)}
+.nav a:not(.btn):not(.w):active::after{transform:scaleX(.7);transition-duration:.1s}
+.nav a:not(.btn):focus-visible{outline-offset:-8px}.nav .w:focus-visible{outline-offset:6px}
+.nav .mode{position:relative;display:flex;margin-left:16px;box-shadow:inset 0 0 0 1.5px currentColor}
+.nav .mode::before{content:"";position:absolute;left:0;top:0;width:40px;height:40px;background:var(--fg);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.nav .mode[data-on=light]::before{transform:translateX(100%)}
+.nav .mode button{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;transition:color .2s,background .2s}
+.nav .mode button[aria-pressed=true]{color:var(--bg);cursor:default}
+.nav .mode button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.nav .mode button[aria-pressed=false]:active{background:color-mix(in srgb,var(--fg) 28%,transparent)}
+.nav .mode svg{width:20px;height:20px;display:block}
+.nav .conn.btn{height:40px;padding:0 16px;margin-left:12px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.nav a::after,.nav .mode::before{transition:none!important}}
