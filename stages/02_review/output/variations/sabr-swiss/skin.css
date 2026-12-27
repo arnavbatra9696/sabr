@@ -235,3 +235,35 @@ body.splashing #film0 *{animation-play-state:paused!important}
 /* the finished card always fits or scrolls */
 #finale{overflow-y:auto;overscroll-behavior:contain}
 @media(max-height:799px){#finale{padding:12px!important}#finale .fcard{padding:18px 32px!important}#finale #vu{width:150px!important}#finale #note{height:44px!important;min-height:0!important;margin-top:8px!important}#finale .xp{margin:8px 0!important}#finale .finDemo{margin:8px 0!important}#finale .row{margin-top:12px!important}}
+
+/* ---- depth: every control is a key with a face, a front wall and a contact shadow, and it goes down when pressed ---- */
+html[data-mode=dark],html[data-mode=dark] body{--p1:#fdfdfb;--p2:#e3e3df;--pw:#92918c;--pt:#0a0a0a;--ph:#fff;--s1:#464643;--s2:#343432;--sw:#1f1f1e;--sh:rgba(255,255,255,.2);--cast:rgba(0,0,0,.7);--w0:#5b5a56;--w1:#a09f9a;--well:#181817;--welldk:#000;--wellhi:rgba(255,255,255,.14);--welledge:#6f6e6b;--etch:rgba(127,127,122,.45);--lift:1.06;--lift2:1.22}
+html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:#5f5e5a;--pt:#f5f5f3;--ph:rgba(255,255,255,.28);--s1:#fcfcfa;--s2:#eeeeeb;--sw:#a9a8a3;--sh:#fff;--cast:rgba(20,20,18,.3);--w0:#8d8c87;--w1:#5c5b57;--well:#cfcecb;--welldk:rgba(20,20,18,.32);--wellhi:rgba(255,255,255,.8);--welledge:#85847f;--etch:rgba(127,127,122,.35);--lift:1.3;--lift2:1.03}
+.crateSec .play.play,.gBtn.gBtn:not(.gGhost),#tmCard .nx.nx,#finale .fcard .btn.solid{--d:5px;background:linear-gradient(var(--p1),var(--p2))!important;color:var(--pt)!important;box-shadow:inset 0 1px 0 var(--ph),0 var(--d) 0 var(--pw),0 calc(var(--d) + 5px) 10px -1px var(--cast)!important}
+.crateSec .arrow.arrow,.cAdd.cAdd,.gBtn.gGhost.gGhost,#railShow#railShow,#eject#eject,.pSetBtn.pSetBtn,#needleBtn#needleBtn,.sabrKeep .btn.btn,#finale .fcard .btn:not(.solid),.chips.chips button,#sabrRemote .btn,dialog .btn:not(.solid){--d:4px;background:linear-gradient(var(--s1),var(--s2))!important;color:var(--fg)!important;border:0!important;box-shadow:inset 0 1px 0 var(--sh),0 var(--d) 0 var(--sw),0 calc(var(--d) + 4px) 9px -1px var(--cast)!important}
+:is(.crateSec .play,.crateSec .arrow,.gBtn,#tmCard .nx,#finale .btn,.cAdd,#railShow,#eject,.pSetBtn,#needleBtn,.chips button,dialog .btn){transition:translate .12s ease-out,box-shadow .12s ease-out,filter .2s,opacity .2s!important}
+:is(.crateSec .play,.gBtn:not(.gGhost),#tmCard .nx,#finale .btn.solid):hover{filter:brightness(var(--lift))}
+:is(.crateSec .arrow,.gBtn.gGhost,#finale .btn:not(.solid),.cAdd,#railShow,#eject,.pSetBtn,#needleBtn,.chips button,dialog .btn:not(.solid)):hover:not(:disabled){filter:brightness(var(--lift2))}
+:is(.crateSec .play.play,.gBtn.gBtn:not(.gGhost),#tmCard .nx.nx,#finale .fcard .btn.solid):active{translate:0 4px;transform:none!important;box-shadow:inset 0 1px 0 var(--ph),0 1px 0 var(--pw),0 2px 3px var(--cast)!important}
+:is(.crateSec .arrow.arrow,.cAdd.cAdd,.gBtn.gGhost.gGhost,#railShow#railShow,#eject#eject,.pSetBtn.pSetBtn,#needleBtn#needleBtn,#finale .fcard .btn:not(.solid),.chips.chips button,dialog .btn:not(.solid)):active:not(:disabled){translate:0 3px;transform:none!important;box-shadow:inset 0 1px 0 var(--sh),0 1px 0 var(--sw),0 2px 3px var(--cast)!important}
+.crateSec .arrow:disabled{opacity:.4!important;translate:0 3px;box-shadow:inset 0 1px 0 var(--sh),0 1px 0 var(--sw)!important}
+.chips{gap:6px!important;padding-bottom:6px}.chips button{margin-left:0!important}
+.chips.chips button.on{translate:0 3px;background:linear-gradient(var(--p2),var(--p1))!important;color:var(--pt)!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.28),0 1px 0 var(--sw)!important}
+#eject svg,.pSetBtn svg,#needleBtn svg,#railShow svg{filter:drop-shadow(0 1px 0 var(--etch))}
+#gate input.input,#gate input[type=text],#addRec input,dialog input[type=search]{background:var(--well)!important;box-shadow:inset 0 2px 5px var(--welldk),inset 0 0 0 1px var(--welledge)!important;border-color:transparent!important}
+.sabrSeg .sg,.sabrSnd .sg,#setPanel .spSeg .sg{background:var(--well)!important;box-shadow:inset 0 2px 4px var(--welldk),0 1px 0 var(--wellhi)!important}
+@media(prefers-reduced-motion:reduce){.crateSec .play,.crateSec .arrow,.gBtn,.chips button,#eject,.pSetBtn,#needleBtn{transition:none!important}}
+/* two-way switches in the sidebar and settings: a key sitting in a cut-out */
+.sabrSeg .sg,.sabrSnd .sg,#setPanel .spSeg .sg{padding:3px 3px 6px!important;border:0!important}
+.rFoot .sg button.sg button,.rFoot :is(.sabrSeg,.sabrSnd) .sg button{border:0!important;margin:0!important;background:none!important;color:var(--fg)!important}
+.rFoot :is(.sabrSeg,.sabrSnd) .sg button[aria-pressed=true],#setPanel .spSeg .sg>i{background:linear-gradient(var(--p1),var(--p2))!important;box-shadow:inset 0 1px 0 var(--ph),0 3px 0 var(--pw),0 5px 5px var(--cast)!important}
+.rFoot :is(.sabrSeg,.sabrSnd) .sg button[aria-pressed=true],#setPanel .spSeg .sg button[aria-pressed=true]{color:var(--pt)!important}
+#addRec input,dialog input[type=search],#gate input{border-radius:0!important}
+.rFoot .rLinks{display:grid!important;grid-template-columns:auto auto;justify-content:start;gap:4px 28px!important}.rFoot .rLinks>*{white-space:nowrap;text-align:left}
+#finale .row{row-gap:16px!important;margin-bottom:4px}
+.crateSec .btn.solid.solid:not(.play),dialog .btn.solid,#meBtn#meBtn{--d:4px;border:0!important;background:linear-gradient(var(--p1),var(--p2))!important;color:var(--pt)!important;box-shadow:inset 0 1px 0 var(--ph),0 var(--d) 0 var(--pw),0 calc(var(--d) + 4px) 9px -1px var(--cast)!important;transition:translate .12s ease-out,box-shadow .12s ease-out,filter .2s,opacity .2s!important}
+:is(.crateSec .btn.solid:not(.play),dialog .btn.solid,#meBtn):hover{filter:brightness(var(--lift))}
+:is(.crateSec .btn.solid.solid:not(.play),dialog .btn.solid,#meBtn#meBtn):active{translate:0 3px;transform:none!important;box-shadow:inset 0 1px 0 var(--ph),0 1px 0 var(--pw),0 2px 3px var(--cast)!important}
+#setPanel .btn[aria-pressed]::before{background:var(--well)!important;box-shadow:inset 0 2px 3px var(--welldk),0 1px 0 var(--wellhi)!important}
+#setPanel .btn[aria-pressed]::after{background:linear-gradient(var(--s1),var(--s2))!important;box-shadow:inset 0 1px 0 var(--sh),0 2px 0 var(--sw),0 3px 3px var(--cast)!important}
+#setPanel .btn[aria-pressed=true]::before{background:var(--fg)!important}

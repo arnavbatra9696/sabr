@@ -35,6 +35,9 @@
   var get=function(u){return fetch('/__skin/'+u).then(function(r){return r.text()})};
   var p=await Promise.all([get('index.html'),get('styles.css')]);
   var doc=new DOMParser().parseFromString(p[0],'text/html'),css=p[1].replace(/@import.*\n/,'').replace(/:root\{[^}]*\}/,':host{display:block}').replace(/\nhtml\{/,'\n:host{').replace(/url\(img/g,'url(/__skin/img');
+  /* a key drops when pressed, which can leave the pointer just above it: that still counts as a click */
+  (function(){var k,r;document.addEventListener('pointerdown',function(e){k=e.target.closest&&e.target.closest('button,.btn');r=k&&k.getBoundingClientRect()},true);
+    document.addEventListener('click',function(e){var b=k;k=null;if(!b||!e.isTrusted||!e.detail||b.contains(e.target)||b.disabled||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.top+6)return;e.stopPropagation();e.preventDefault();b.click()},true)})();
   /* the header's mode switch: both choices in view, the filled one is on */
   var MODES='<button type="button" data-t="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.4A7.2 7.2 0 0 1 7.6 3.2a7.2 7.2 0 1 0 9.2 9.2Z" fill="currentColor"/></svg></button><button type="button" data-t="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.6v2.6M10 15.8v2.6M1.6 10h2.6M15.8 10h2.6M4.06 4.06 5.9 5.9M14.1 14.1l1.84 1.84M4.06 15.94 5.9 14.1M14.1 5.9l1.84-1.84" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>';
   function host(ids,before,after){
