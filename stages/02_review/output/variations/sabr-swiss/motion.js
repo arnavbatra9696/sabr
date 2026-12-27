@@ -37,10 +37,9 @@
       hold:function(){qa(ic('hold'),'rect')[1].animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:2000,easing:'linear'})},
       flip:function(){var a=turn;turn+=180;flip.animate([{transform:'perspective(400px) rotateY('+a+'deg)'},{transform:'perspective(400px) rotateY('+turn+'deg)'}],{duration:900,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'})},
       run:function(){run.play()}};
-    var K=['order','hold','flip','run'],ready=false;
-    qa(sec,'li').forEach(function(li,i){var t=0;li.addEventListener('pointerenter',function(){var n=Date.now();if(!ready||n-t<(K[i]==='hold'?2000:1300))return;t=n;act[K[i]]()})});
-    seen(sec,function(){K.forEach(function(k,i){setTimeout(act[k],250+i*350)});setTimeout(function(){ready=true},2600);
-      inView(sec,function(v){v?run.play():run.pause()})},.4)})();
+    var K=['order','flip','hold','run'],done=[];
+    qa(sec,'li').forEach(function(li,i){var t=0;li.addEventListener('pointerenter',function(){var n=Date.now();if(!done[i]||n-t<(K[i]==='hold'?2000:1300))return;t=n;act[K[i]]()});
+      seen(li,function(){act[K[i]]();setTimeout(function(){done[i]=true},1300);if(K[i]==='run')inView(li,function(v){v?run.play():run.pause()})},.55)})})();
 
   /* shelf: titles rise, then the crate deals its sleeves out of one stack. Waits for the covers of crates that load late */
   qa(document,'.crateSec').forEach(function(sec){var type=lines(q(sec,'h2')),cr=q(sec,'.crate');sec.classList.add('undealt');

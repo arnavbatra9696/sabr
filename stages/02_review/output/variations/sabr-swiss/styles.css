@@ -263,3 +263,28 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 .nav .mode svg{width:20px;height:20px;display:block}
 .nav .conn.btn{height:40px;padding:0 16px;margin-left:12px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.nav a::after,.nav .mode::before{transition:none!important}}
+
+/* ---- the camera move, driven by scroll (film.js) ---- */
+.film{position:relative;overflow:hidden;pointer-events:none}
+.film .cam{position:absolute;inset:-12px;animation:drift 17s ease-in-out infinite alternate paused}.film.on .cam{animation-play-state:running}
+.film :is(canvas,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--crop,50%) 50%}.film img{transition:opacity .32s linear}
+.film i{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+/* house rules: the film stays put on the left, the rules go past it */
+.how .rules{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 calc(var(--g)*3);align-content:start;align-items:start}
+.how .rules{scroll-margin-top:72px}
+.rules .film{position:sticky;top:72px;height:calc(100vh - 72px);margin-left:calc(var(--m)*-1)}
+.how .rules .say{grid-column:2}.how .rules .lead{max-width:none;padding-top:64px}
+.how .rules ol{display:block}
+.how .rules li,.how .rules li:nth-child(even){height:calc(82vh - 60px);min-height:440px;display:flex;flex-direction:column;justify-content:center}
+.how .rules li:last-child{height:calc(100vh - 72px)}
+.how .rules h3{font-size:44px;letter-spacing:-.045em;margin-top:32px}.how .rules li p{font-size:21px;line-height:1.3;letter-spacing:-.02em;margin-top:12px;max-width:380px;text-wrap:balance}
+/* footer: headline left, the needle comes in on the right */
+.foot .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--g)*3);padding-top:0;align-items:stretch}
+.foot .in>div:first-child{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding-top:64px}
+.foot .film{height:min(620px,68vh);margin-right:calc(var(--m)*-1);background:var(--bg)}.foot h2{font-size:min(80px,5.4vw)}
+/* an empty log */
+.log .arm{display:block;width:calc(100% + var(--m)*2);height:min(520px,56vh);margin:40px calc(var(--m)*-1) 0;object-fit:cover;object-position:50% 46%}
+@media(prefers-reduced-motion:reduce){.film .cam{animation:none}}
+/* pictures run to the window's edge, so the header covers its margins too */
+.pg .nav{box-shadow:calc(var(--m)*-1) 0 0 var(--bg),var(--m) 0 0 var(--bg)}
