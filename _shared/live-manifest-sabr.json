@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T16:04:08.120Z",
- "deployment": "https://sabr-selects-qt1g899qo-arnav21.vercel.app",
+ "at": "2026-12-27T16:09:55.185Z",
+ "deployment": "https://sabr-selects-ff57qj8na-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -249,7 +249,7 @@
   "__skin/setup/stop4.webp": "165da742ebde362505ef09331014f3d3",
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
   "__skin/share.png": "8389692fefb38b45dc34063b21de6a0a",
-  "__skin/skin.css": "834be275fb5f6096c3b1cbb24f2c34d3",
+  "__skin/skin.css": "a97733b7d37a34f577dbafdc1726c1be",
   "__skin/skin.js": "41b268e87f4a4c4b6db5772f1f4597eb",
   "__skin/sound.js": "794780c4d5b36dfac8d755e7b86c9e66",
   "__skin/styles.css": "b7c95f10b8f259bd5d1bcdbdc8decfff",
