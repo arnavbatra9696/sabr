@@ -42,7 +42,7 @@
     s.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');if(h[0]!=='#')return;e.preventDefault();sabrGo(h.slice(1))});
     return s}
   var home=document.getElementById('home');
-  host(['hero'],document.getElementById('crates'));
+  host(['hero'],document.getElementById('crates'));shadows[0].host.classList.add('whole');
   host(['foot'],null,document.getElementById('foot'));
   host(['page'],document.getElementById('toaster'));var pd=shadows[2].host;pd.id='sabrPage';pd.className='';pd.hidden=true;pd.setAttribute('role','dialog');pd.setAttribute('aria-modal','true');pd.setAttribute('aria-label','SABR');
   var b=document.querySelector('.rBrand span');b.innerHTML='<i data-sabr="word"></i>';sabrDraw(document.querySelector('.rBrand'));
