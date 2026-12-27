@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T13:47:22.143Z",
- "deployment": "https://sabr-selects-3kldg75u5-arnav21.vercel.app",
+ "at": "2026-12-27T13:55:27.976Z",
+ "deployment": "https://sabr-selects-1799c0zju-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -43,7 +43,7 @@
   "assets/tex/rubber_n.webp": "2ffd484b435fbcd65526011dbeba9db8",
   "deck3d.js": "29426e1a6f6450b5f99089b1fbd1a91c",
   "discover.json": "07b301dd262df1c31d06890264f53d9d",
-  "index.html": "5dd86825997e3fb1f144365249824fd5",
+  "index.html": "e172a95971046ac80cbd4f89ce44bd25",
   "remote/app.js": "04f198ac8ebb3bcb2a886ead73e50d80",
   "remote/app.webmanifest": "09f78fd991b424d2371682898cceae49",
   "remote/deck/arm_black.webp": "ae0e131ac0d67690bb10e28669b19e18",
@@ -75,10 +75,10 @@
   "__skin/img/play_persp_black.webp": "7bbc17f8a61cea93c9bb55d347312fc3",
   "__skin/img/play_persp_white.webp": "389075cdff2642f78c079502ddcd5504",
   "__skin/img/signature.png": "f1aab363e2c826f33a8ea7317210a4a5",
-  "__skin/index.html": "03e6e96489f45e6d272113a92d2667d1",
+  "__skin/index.html": "4d2694f1ada086bc7f58df35564a8d9d",
   "__skin/mark.js": "2b9741faebe3d5b7c86859e5a6363802",
   "__skin/motion.js": "25bf76a1c5319711a947f567b21b7949",
-  "__skin/pages.js": "1ba96ac8e089bafd8c430d9a9a3b987d",
+  "__skin/pages.js": "9a29a2efecc7dc24d9807e2105290e3d",
   "__skin/remote.js": "d197b58aec05cf9fb80385a159c4e53f",
   "__skin/ruido/chunk-47Q2M7PZ.js": "476cdcfed1a003f77739f77f8d5735c1",
   "__skin/ruido/chunk-6DPI7X7L.js": "da4c7513724c8dca7828a7c2e8692fab",
@@ -249,9 +249,10 @@
   "__skin/setup/stop4.webp": "165da742ebde362505ef09331014f3d3",
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
   "__skin/share.png": "e56f255c338292f9e219656c4a5bc158",
-  "__skin/skin.css": "cb82b12ac5354dd7c4248dbd939022d2",
-  "__skin/skin.js": "df727ff5812e2896a4b3397bf6179e78",
+  "__skin/skin.css": "8d4adc6c05c9e24f63d3dd9d73da73df",
+  "__skin/skin.js": "f1d0beb97fa997c00abd84ab49d0e693",
   "__skin/sound.js": "a12576909a19ae555cdf7cae7e7a9395",
-  "__skin/styles.css": "f70aebb4288bfd8d0dc36fe5e8ab1927"
+  "__skin/styles.css": "b0ff6e0f072f426c71e40db756a869aa",
+  "__skin/you.js": "25d6a92fbc4d30cc36cfabb78b7055a1"
  }
 }
