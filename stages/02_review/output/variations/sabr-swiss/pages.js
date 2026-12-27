@@ -30,10 +30,21 @@
     d.t.forEach(function(t,i){if(i===F)side=x;else if(i)cuts+='<u style="left:'+(x/T*100).toFixed(2)+'%"></u>';if(p&&i===p.track)at=x+(p.pos||0)*1000;x+=t[2]});if(full)at=T;
     var f=side?(side/T*100).toFixed(2):0;
     el.innerHTML='<div class="bar" aria-hidden="true"><i style="width:'+(at/T*100).toFixed(2)+'%"></i>'+cuts+(f?'<b style="left:'+f+'%"></b>':'')+'</div><div class="tm"><span>'+(at?mmss(at):'0:00')+'</span>'+(f?'<span class="fl" style="left:'+f+'%">'+(at&&at<side?'Flip in '+mmss(side-at):at?'Side B':'Flip at '+mmss(side))+'</span>':'')+'<span>'+mmss(T)+'</span></div>'}
-  /* light from the cover, behind the record: the colours come from the player's own glow. Dark mode only, where light shows */
+  /* light spilling off the cover, behind the record. Each bit takes its colour from the nearest edge of the sleeve and reaches as far as a slow noise lets it,
+     so it hugs the square, breaks up, and falls differently for every album. Dark mode only, where light shows */
+  function spill(img,seed){var N=200,P=.36,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),G=palFrom(img,true).glowRGB,E=8,i,j;
+    c.width=c.height=N;x.imageSmoothingQuality='high';x.drawImage(img,0,0,E*4,E*4);x.drawImage(c,0,0,E*4,E*4,0,40,E,E);var e=x.getImageData(0,40,E,E).data,o=x.createImageData(N,N),D=o.data;
+    function r(a,b){var t=Math.sin(a*127.1+b*311.7+seed)*43758.5453;return t-Math.floor(t)}
+    function mix(a,b,t){return a+(b-a)*t}
+    function n(a,b){var u=Math.floor(a),w=Math.floor(b),f=a-u,g=b-w;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(r(u,w),r(u+1,w),f),mix(r(u,w+1),r(u+1,w+1),f),g)}
+    function edge(u,v,k){u=u*(E-1);v=v*(E-1);var a=Math.min(E-2,Math.floor(u)),b=Math.min(E-2,Math.floor(v)),q=function(X,Y){return e[(Y*E+X)*4+k]/255};return mix(mix(q(a,b),q(a+1,b),u-a),mix(q(a,b+1),q(a+1,b+1),u-a),v-b)}
+    for(j=0;j<N;j++)for(i=0;i<N;i++){var u=(i+.5)/N*(1+2*P)-P,v=(j+.5)/N*(1+2*P)-P,cu=Math.max(0,Math.min(1,u)),cv=Math.max(0,Math.min(1,v)),d=Math.hypot(u-cu,v-cv);if(d>=P)continue;
+      var m=n(u*2.3+9,v*2.3+9)*.7+n(u*5.1+40,v*5.1+40)*.3;m=Math.max(0,Math.min(1,(m-.22)*1.8));
+      var A=Math.exp(-Math.pow(d/(.035+.17*m),1.15))*(.25+.75*m)*Math.pow(1-d/P,1.5),C=[0,1,2].map(function(k){return edge(cu,cv,k)*.6+mix(mix(G[0][k],G[1%G.length][k],cu),mix(G[2%G.length][k],G[3%G.length][k],cu),cv)*.55}),t=.72/Math.max(.3,C[0],C[1],C[2]),p=(j*N+i)*4;
+      D[p]=C[0]*t*255;D[p+1]=C[1]*t*255;D[p+2]=C[2]*t*255;D[p+3]=A*165+(r(i,j)-.5)*2}
+    x.putImageData(o,0,0);return c.toDataURL()}
   function lit(el,src){if(!el||el.dataset.src===src)return;el.dataset.src=src||'';el.classList.remove('on');if(!src)return;var i=new Image();i.crossOrigin='anonymous';
-    i.onload=function(){if(el.dataset.src!==src)return;try{var g=palFrom(i,true).glowRGB,c=function(k){return 'rgb('+g[k%g.length].map(function(v){return Math.round(v*255)}).join(' ')+' / '};
-      el.style.background='radial-gradient(38% 38% at 40% 42%,'+c(0)+'.62),transparent),radial-gradient(36% 36% at 63% 45%,'+c(1)+'.55),transparent),radial-gradient(34% 34% at 45% 64%,'+c(2)+'.5),transparent),radial-gradient(30% 30% at 62% 62%,'+c(3)+'.45),transparent)';el.classList.add('on')}catch(e){}};i.src=src}
+    i.onload=function(){if(el.dataset.src!==src)return;try{for(var h=0,k=0;k<src.length;k++)h=(h*31+src.charCodeAt(k))%997;el.style.background='url('+spill(i,h)+') 0 0/100% 100%';el.classList.add('on')}catch(e){}};i.src=src}
 
   window.sabrPages={line:line,lit:lit,play:play,meta:meta,len:len,esc:esc,clean:clean,db:function(){return DB},ready:function(){return Object.keys(DB).length>0}};
 
