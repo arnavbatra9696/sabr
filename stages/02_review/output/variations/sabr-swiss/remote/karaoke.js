@@ -56,9 +56,12 @@ const run=new Map(),wait=new Map();
 function get(s){const k=key(s);if(mem.has(k))return Promise.resolve(mem.get(k));if(!run.has(k))run.set(k,find(s).finally(()=>run.delete(k)));return run.get(k)}
 function look(s,done){const k=key(s);if(mem.has(k))return mem.get(k).lines.some(l=>l.text);if(!run.has(k)&&!(Date.now()<wait.get(k))){wait.set(k,Date.now()+20000);setTimeout(()=>get(s).then(r=>{done();if(r.kind==="fail")setTimeout(done,20000)}),2500)}}
 
+/* timed line by line, enough of it, and inside the song's length: good enough to be the main thing on screen */
+function good(s){const d=mem.get(key(s)),L=d&&d.kind==='synced'?d.lines.filter(l=>l.text):[];return L.length>3&&L[L.length-1].t<s.dur+2}
+
 /* ---- on screen. The page gives it the state and the song's position; it draws only while it is open */
 const $=i=>document.getElementById(i),V=$('kv'),O=$('kl'),N=$('kn'),calm=matchMedia('(prefers-reduced-motion: reduce)');
-let on=false,cur='',d=null,idx=-2,free=false,wl=null,at=()=>0,state=()=>null,tok=0,again=0;
+let on=false,hold=false,cur='',d=null,idx=-2,free=false,wl=null,at=()=>0,state=()=>null,tok=0,again=0;
 function note(t){N.textContent=t;N.hidden=!t}
 function paint(){O.textContent='';O.style.transform='';V.scrollTop=0;idx=-2;free=false;V.className=d?d.kind:'';
   note(!d?'Finding the words':{instr:'Instrumental',none:'No lyrics for this one yet',fail:'Couldn’t get the words. Check this phone’s internet connection.'}[d.kind]||'');if(!d||!d.lines.length)return;
@@ -78,8 +81,8 @@ function frame(){if(!on)return;requestAnimationFrame(frame);const s=state();if(!
 /* the line being sung sits in the middle; untimed words follow the song until a finger takes over */
 function centre(glide){const li=O.children[Math.max(0,idx)];if(!li)return;const y=li.offsetTop+li.offsetHeight/2-V.clientHeight/2;if(d.kind==='plain'){if(!free)V.scrollTo({top:Math.max(0,y),behavior:glide&&!calm.matches?'smooth':'auto'})}else O.style.transform='translateY('+(-y).toFixed(1)+'px)'}
 V.addEventListener('pointerdown',()=>{free=true},{passive:true});addEventListener('resize',()=>{if(on&&d)centre()});
-/* singing along means not touching the phone, so keep its screen on */
-async function wake(){try{if(on&&!wl&&!document.hidden){const l=await navigator.wakeLock.request('screen');if(!on)return l.release();wl=l;l.addEventListener('release',()=>{wl=null})}}catch{}}
+/* asked for by hand, the words keep the screen on, because singing along means not touching the phone. When they came up by themselves the phone may sleep as usual */
+async function wake(){try{if(on&&hold&&!wl&&!document.hidden){const l=await navigator.wakeLock.request('screen');if(!on||!hold)return l.release();wl=l;l.addEventListener('release',()=>{wl=null})}}catch{}}
 document.addEventListener('visibilitychange',wake);
-window.karaoke={look,set(v,s,p){state=s;at=p;if(v===on)return;on=v;if(v){wake();idx=-2;frame()}else if(wl)wl.release()}};
+window.karaoke={look,good,set(v,s,p,h){state=s;at=p;hold=!!h;if(v===on){if(v&&hold)wake();return}on=v;if(v){wake();idx=-2;frame()}else if(wl)wl.release()}};
 })();

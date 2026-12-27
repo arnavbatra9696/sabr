@@ -62,10 +62,14 @@
   $('flip').onclick=function(){tap('flip','turning')};
 
   /* karaoke. The button lights up only once the words to the song that's on have been found, and a song without any gives the record back. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
-  var kar=false;
-  function karPaint(m){var ok=s&&s.lyr!=='off'&&!!s.title&&/^(playing|stopped|lifted|lowering)$/.test(m),got=ok?karaoke.look(s,paint):null,can=got===true||(kar&&got===undefined),show=kar&&can&&!cv;$('ly').disabled=!can;text('lyT',got===false?'No lyrics':'Lyrics');$('ly').className=show?'up':'';$('ly').setAttribute('aria-pressed',!!show);
-    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
-  $('ly').onclick=function(){kar=!kar;if(navigator.vibrate)navigator.vibrate(8);paint()};
+  /* kar: true, opened by hand; false, sent away by hand, which is remembered; null, neither: then words that are timed well come up by themselves once the song plays, and other words wait behind the button */
+  var kar=null;try{if(localStorage.getItem('sabr:kar')==='0')kar=false}catch(e){}
+  function karUp(){return 'kar' in document.body.dataset}
+  function karPaint(m){var ok=s&&s.lyr!=='off'&&!!s.title&&/^(playing|stopped|lifted|lowering)$/.test(m),got=ok?karaoke.look(s,paint):null,up=karUp(),good=got===true&&karaoke.good(s),
+      can=got===true||(got===undefined&&(kar||up)),show=can&&!cv&&(kar===true||(kar===null&&((good&&(up||m==='playing'))||(got===undefined&&up))));
+    $('ly').disabled=!can;text('lyT',got===false?'No lyrics':'Lyrics');$('ly').className=show?'up':good?'good':'';$('ly').setAttribute('aria-pressed',!!show);
+    if(show)document.body.dataset.kar=good||(got===undefined&&document.body.dataset.kar==='big')?'big':'';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt,kar===true);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
+  $('ly').onclick=function(){kar=!karUp();try{kar?localStorage.removeItem('sabr:kar'):localStorage.setItem('sabr:kar','0')}catch(e){}if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
   var V=$('v'),lv=null,held=false,sentAt=0,sendT=0,freeT=0;
@@ -251,7 +255,7 @@
     play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
     flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
     vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
-    lyr:{at:'ly',r:50,h:'Sing along',p:'This lights up when a song has lyrics. The screen stays on while they’re open.'},
+    lyr:{at:'ly',r:50,h:'Sing along',p:'When a song’s lyrics are timed, they come up by themselves. Tap here to swap between the words and the record.'},
     crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
     lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
     end:{h:'That’s everything',p:''}};
@@ -330,7 +334,7 @@
   try{savOn=localStorage.getItem('sabr:saver')}catch(e){}
   function savWant(){return savOn===null?!!bat:savOn==='1'}
   function savPow(){return savWant()&&(!bat||bat.charging)}
-  function savMay(){return savPow()&&s&&/^(playing|stopped|lifted|lowering|turning)$/.test(want||s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!('kar' in document.body.dataset)&&!document.hidden}
+  function savMay(){return savPow()&&s&&/^(playing|stopped|lifted|lowering|turning)$/.test(want||s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!(kar&&karUp())&&!document.hidden}
   function savUI(no){$('sv').setAttribute('aria-checked',savWant());text('svP',no?'This phone won’t let a web page keep its screen on. In Settings, set Auto-Lock to longer than 30 seconds.':bat?'After 32 seconds without a touch, while this phone is charging.':'Turn it on when you plug in: this phone doesn’t tell SABR when it’s charging. It comes up after 32 seconds without a touch, and the screen stays on.')}
   function savTurn(){$('sVi').style.transform=$('sLab').style.transform='rotate('+ang.toFixed(2)+'deg)';$('sPl').style.transform='rotate('+rim.toFixed(2)+'deg)'}
   function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'');
@@ -347,7 +351,7 @@
   setInterval(savTick,500);
   ['pointerdown','pointermove','wheel','keydown','focusin'].forEach(function(k){addEventListener(k,function(e){lastT=playT=Date.now();if(k==='keydown'&&sav){e.preventDefault();e.stopPropagation();savHide()}},{capture:true,passive:k!=='keydown'})});
   ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,function(e){if(!e.target.closest('#sC button'))savHide()})});
-  $('sP').onclick=function(){if(!sav)return;$('play').onclick();savFill()};$('sL').onclick=function(){if(!sav)return;savHide();$('ly').onclick()};
+  $('sP').onclick=function(){if(!sav)return;$('play').onclick();savFill()};$('sL').onclick=function(){if(!sav)return;savHide();if(karUp()){kar=true;paint()}else $('ly').onclick()};
   document.addEventListener('visibilitychange',function(){lastT=Date.now();if(document.hidden)savHide();else savTick()});
   $('sv').onclick=function(){savOn=savWant()?'0':'1';try{localStorage.setItem('sabr:saver',savOn)}catch(e){}playT=Date.now();savUI();savWake()};
   savUI();if(navigator.getBattery)navigator.getBattery().then(function(b){bat=b;b.addEventListener('chargingchange',function(){lastT=Date.now();savTick()});savUI()}).catch(function(){});
