@@ -82,7 +82,7 @@
     var d=document.createElement('div');d.className='swiss';var s=d.attachShadow({mode:'open'});
     s.innerHTML='<style>'+css+'</style>'+ids.map(function(i){return doc.getElementById(i).outerHTML.replace(/src="img/g,'src="/__skin/img')}).join('');
     before?before.before(d):after.after(d);sabrDraw(s);shadows.push(s);
-    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;toggle(g,MODE);a.before(g)});
+    s.querySelectorAll('.nav .tools').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;toggle(g,MODE);a.prepend(g)});
     /* Enter and Space belong to the button or link in focus; the shelf's shortcuts would take them, as they can't see inside this part */
     s.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.stopPropagation()});
     s.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');if(h[0]!=='#')return;e.preventDefault();sabrGo(h.slice(1))});

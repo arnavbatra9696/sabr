@@ -184,6 +184,16 @@
     return{ready:ready,key:function(e){if(!IT.length||!bin.contains(pg.activeElement))return;var k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();var L=live(),i=Math.max(0,Math.min(L.length-1,Math.round(to)+k));L[i].el.focus({preventScroll:true})},got:function(){return got}}})();
   window.sabrThree=Three;
 
+  /* the header's key sits on the page you are on. Opening a page slides it there from Crates */
+  var Tabs=(function(){var T=sabrShadows.map(function(s){return q(s,'.nav .keys')}).filter(Boolean);
+    function put(t,jump){var a=q(t,'[aria-current]')||t.querySelector('a'),k=t.key;qa(t,'a').forEach(function(x){x.classList.toggle('on',x===a)});if(!a.offsetWidth)return;
+      if(jump)k.style.transition='none';k.style.translate=a.offsetLeft+'px 0';k.style.width=a.offsetWidth+'px';if(jump){k.offsetWidth;k.style.transition=''}}
+    T.forEach(function(t){t.key=document.createElement('i');t.key.className='key';t.prepend(t.key);new ResizeObserver(function(){if(!t.w)put(t,true)}).observe(t);put(t,true)});
+    return function(p,fresh){var t=q(pg,'.nav .keys'),L=qa(t,'a');
+      function mark(){L.forEach(function(a){a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+      clearTimeout(t.w);t.w=0;if(!fresh||still){mark();return put(t,still)}
+      L.forEach(function(a){a.removeAttribute('aria-current')});put(t,true);mark();t.w=setTimeout(function(){t.w=0;put(t)},380)}})();
+
   /* ---- routes: #how, #how-rules, #how-setup, #log. Back button and Esc close ---- */
   /* one page, three parts. The album plays only while it is on screen */
   var calm=function(){return still?'auto':'smooth'};
@@ -192,10 +202,10 @@
     if(t==='album')return box.scrollTo({top:0,behavior:jump?'auto':calm()});
     s.scrollIntoView({block:'start',behavior:jump?'auto':calm()});s.style.outline='none';s.focus({preventScroll:true})}
   var behind=['home','rail','rMe','railShow'].map(function(i){return document.getElementById(i)}).filter(Boolean);
-  function open(r){var p=r.split('-'),fresh=box.hidden||q(pg,'[data-p='+p[0]+']').hidden;if(box.hidden){back=document.activeElement;box.hidden=false;behind.forEach(function(x){x.inert=true});root.style.overflow='hidden';
+  function open(r){var p=r.split('-'),shut=box.hidden,fresh=box.hidden||q(pg,'[data-p='+p[0]+']').hidden;if(box.hidden){back=document.activeElement;box.hidden=false;behind.forEach(function(x){x.inert=true});root.style.overflow='hidden';
       if(!still)box.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],{duration:550,easing:'cubic-bezier(.76,0,.24,1)'})}
     if(fresh||p[0]!=='how')box.scrollTop=0;qa(pg,'main').forEach(function(m){m.hidden=m.dataset.p!==p[0]});box.setAttribute('aria-label',p[0]==='log'?'Your log':p[0]==='you'?'For you':'How it plays');
-    qa(pg,'.nav a').forEach(function(a){a.getAttribute('href')==='#'+p[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+    Tabs(p[0],shut);
     var h=q(pg,'main:not([hidden]) h1');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});
     if(p[0]==='how')part(p[1]||'album',fresh);else{Album.show(false);if(p[0]==='you')window.sabrYou&&sabrYou();else{paintNow();paintLog()}}}
   function close(quiet){if(box.hidden)return;Album.show(false);box.hidden=true;behind.forEach(function(x){x.inert=false});root.style.overflow='';

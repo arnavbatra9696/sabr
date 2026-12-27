@@ -14,7 +14,6 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 
 .nav{position:absolute;z-index:5;top:0;left:var(--m);right:var(--m);height:72px;display:grid;grid-template-columns:repeat(12,1fr);gap:var(--g);align-items:center;border-bottom:1px solid var(--ink);font-size:16px}
 .nav .w{grid-column:1/3;width:112px}.nav a:nth-of-type(2){grid-column:8}.nav a:nth-of-type(3){grid-column:9/11}.nav a:nth-of-type(4){grid-column:11/13;justify-self:end}.nav>*{grid-row:1}.nav button{grid-column:10/12;justify-self:start}.nav button:hover{text-decoration:underline;text-underline-offset:5px}
-.nav a:not(.w):hover{text-decoration:underline;text-underline-offset:5px}
 
 .hero h1{position:absolute;left:calc(var(--m) - 10px);top:100px;font-size:204px;z-index:1}
 .hero .deck{position:absolute;z-index:2;width:1180px;left:392px;top:350px;filter:grayscale(1) brightness(1.17) contrast(1.04)}
@@ -108,7 +107,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 .btn.line:hover{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 100%/100% 100%;color:var(--chalk)}.btn.line:active{opacity:.8}
 .hero .say .btn{width:290px}
 /* nav */
-.hero .nav,.nav{display:flex!important;gap:32px}.nav .w{width:112px;margin-right:auto}.nav a,.nav button{white-space:nowrap}.nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.hero .nav,.nav{display:flex!important;gap:32px}.nav .w{width:112px;margin-right:auto}.nav a,.nav button{white-space:nowrap}
 /* the record for right now: one you were sent, one you left on the platter, or today's */
 .now{position:absolute;z-index:3;top:100px;right:var(--m);width:min(404px,31cqw);display:grid;grid-template-columns:min(132px,10cqw) 1fr;gap:44px;align-items:start}.now[hidden]{display:none}
 .now .slv{position:relative;aspect-ratio:1}.now .slv img{position:relative;width:100%;height:100%;object-fit:cover}
@@ -142,7 +141,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 .log .none{display:block;color:var(--ash);border-top:1px solid var(--line);padding-top:14px;max-width:none}
 
 /* the needle's colour: the track playing now, the track you stopped on, the page you are on */
-.nav a[aria-current]{text-decoration-color:var(--pop)}
+
 
 /* Arnav's handwritten signature, from his portfolio footer. A mask, so it takes the ink colour of the mode */
 .foot .cols a.me{display:block;width:104px;height:65px;margin:2px 0 10px -1px;background:var(--fg);-webkit-mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;mask:url(/__skin/img/signature.png) 0 0/100% 100% no-repeat;transition:background .2s}
@@ -232,17 +231,19 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 @supports (animation-timeline:scroll()){.hero::after{animation:sink linear both;animation-timeline:scroll(root block);animation-range:0 30vh}}
 @keyframes sink{from{transform:scaleY(0)}35%{transform:scaleY(.62)}to{transform:none}}
 
-/* ===== the header. Three jobs, three looks: links go somewhere, the switch changes the mode, the outlined button connects Spotify.
-   A link is as tall as the header; hovering draws a bar along the header's own line, and the page you are on keeps its bar in vermilion */
-.hero .nav,.nav{gap:0;font-weight:500}
-.nav a:not(.w):not(.btn){position:relative;display:flex;align-items:center;height:72px;padding:0 16px}
-.nav a:not(.w):hover,.nav a[aria-current]{text-decoration:none}
-.nav a:not(.btn):not(.w)::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:4px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s cubic-bezier(.16,1,.3,1)}
-.nav a:not(.btn):not(.w):hover::after,.nav a:not(.btn)[aria-current]::after{transform:none}
-.nav a:not(.btn)[aria-current]::after{background:var(--pop)}
-.nav a:not(.btn):not(.w):active::after{transform:scaleX(.7);transition-duration:.1s}
-.nav a:not(.btn):focus-visible{outline-offset:-8px}.nav .w:focus-visible{outline-offset:6px}
-.nav .mode{position:relative;display:flex;margin-left:16px;box-shadow:inset 0 0 0 1.5px currentColor}
+/* ===== the header. The logo, a row of keys for the pages, and the two controls. No line: the keys hold it together.
+   The raised key marks the page you are on, with a vermilion lamp along its foot. It slides when you change page */
+.nav{border-bottom:0;font-weight:500}.hero .nav,.nav{display:grid!important;grid-template-columns:1fr auto 1fr;gap:24px}
+.nav .w{grid-column:1;justify-self:start;margin:0}.nav .keys{grid-column:2;position:relative;display:flex;height:40px;padding:0 3px;background:var(--well);box-shadow:inset 0 2px 4px var(--welldk),0 1px 0 var(--wellhi)}
+.nav .tools{grid-column:3;justify-self:end;display:flex;align-items:center}
+.nav .keys a{position:relative;grid-column:auto;display:flex;align-items:center;height:40px;padding:0 18px 3px;color:color-mix(in srgb,var(--fg) 72%,transparent);transition:color .2s,translate .12s ease-out}
+.nav .keys a:hover,.nav .keys a.on{color:var(--fg);text-decoration:none}.nav .keys a:active{translate:0 1px}
+.nav .key{pointer-events:none}.nav .keys .key{position:absolute;left:0;top:3px;height:31px;background:linear-gradient(var(--s1),var(--s2));box-shadow:inset 0 1px 0 var(--sh),0 3px 0 var(--sw),0 5px 5px var(--cast);transition:translate .42s cubic-bezier(.16,1,.3,1),width .42s cubic-bezier(.16,1,.3,1)}
+.pg .nav .keys .key::after{content:"";position:absolute;left:18px;right:18px;bottom:3px;height:2px;background:var(--pop)}
+.nav .keys a:focus-visible{outline-offset:-5px}.nav .w:focus-visible{outline-offset:6px}
+/* pages scroll away under the header instead of being cut by it */
+.pg .nav::after{content:"";position:absolute;top:100%;left:calc(var(--m)*-1);right:calc(var(--m)*-1);height:24px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.nav .mode{position:relative;display:flex;box-shadow:inset 0 0 0 1.5px currentColor}
 .nav .mode::before{content:"";position:absolute;left:0;top:0;width:40px;height:40px;background:var(--fg);transition:transform .3s cubic-bezier(.16,1,.3,1)}
 .nav .mode[data-on=light]::before{transform:translateX(100%)}
 .nav .mode button{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;transition:color .2s,background .2s}
@@ -251,7 +252,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 .nav .mode button[aria-pressed=false]:active{background:color-mix(in srgb,var(--fg) 28%,transparent)}
 .nav .mode svg{width:20px;height:20px;display:block}
 .nav .conn.btn{height:40px;padding:0 16px;margin-left:12px;font-weight:600}
-@media(prefers-reduced-motion:reduce){.nav a::after,.nav .mode::before{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.nav .keys .key,.nav .keys a{transition:none!important}}
 
 /* ---- the camera move, driven by scroll (film.js) ---- */
 .film{position:relative;overflow:hidden;pointer-events:none}
