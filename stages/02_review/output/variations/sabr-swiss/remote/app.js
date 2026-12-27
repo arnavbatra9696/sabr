@@ -281,7 +281,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(lock)return;if(ac)ac.abort();ac=null}else{start();fresh()}});
   /* a Home Screen page is resumed, not reloaded, so an old copy could stay for days: on coming back, reload if the site has a newer one */
   var ver='';
-  function stamp(){return Promise.all(['/remote','/remote/app.js','/remote/karaoke.js','/remote/glow.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
+  function stamp(){return Promise.all(['/remote','/remote/app.js','/remote/lyrics.js','/remote/karaoke.js','/remote/glow.js'].map(function(u){return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?r.headers.get('etag')||'':Promise.reject()})})).then(function(l){return l.join()})}
   /* a reload would switch the Lock Screen off, so it waits until that is off */
   function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();

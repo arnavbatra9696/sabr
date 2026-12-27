@@ -18,6 +18,11 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('A turntable for your Spotify.','A record player for your Spotify.');
   cut('Try the demo','Hear the demo');cut('Set up the full version','Connect Spotify');
   cut('Set the needle down','Drop the needle');cut('set the needle down','drop the needle');cut('setting the needle down','dropping the needle');
+  /* lyrics: SABR picks the LRCLIB entry with remote/lyrics.js, which the phone remote uses too. The old picks are cleared from the browser once */
+  {const a=s.indexOf("  const H={},name=lyrClean(t.title)"),b=s.indexOf("  const d=j?.syncedLyrics?{kind:'synced'",a);if(a<0||b<0)throw new Error('page.js: lyrics');
+    s=s.slice(0,a)+"  const {j,answered}=await sabrWords({title:t.title,name:lyrClean(t.title),artist:(t.artists?.[0]||album?.artist||'').split(',')[0].trim(),who:(t.artists||[]).join(',')||album?.artist||'',album:album?.name||'',dur:t.dur,want},\n    async(q,path)=>{try{const r=await fetch('https://lrclib.net/api/'+path+'?'+new URLSearchParams(q),{signal:AbortSignal.timeout(6000)});return r.ok?await r.json():r.status===404?null:undefined}catch{return undefined}},lyrVer);\n"+s.slice(b)}
+  cut('async function lyrGet(t){',fs.readFileSync(here+'/remote/lyrics.js','utf8')+'async function lyrGet(t){');
+  cut('ftb:lyrc4:','ftb:lyrc5:');cut('ftb:lyrIdx4','ftb:lyrIdx5');cut("['ftb:lyrIdx3','ftb:lyrc3:']","['ftb:lyrIdx3','ftb:lyrc3:'],['ftb:lyrIdx4','ftb:lyrc4:']");cut('lyrc4?:|','lyrc[45]?:|');
   /* analog's hero photo is hidden here, so don't fetch it first */
   s=s.replace(/<link rel="preload" href="assets\/img\/hero-window\.webp"[^>]*>\r?\n?/,'');
   s=s.replace(/href="assets\/img\/favicon\.svg"/,'href="/'+base+'/favicon.svg"');
