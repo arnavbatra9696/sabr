@@ -1,6 +1,6 @@
 {
- "at": "2026-12-26T09:59:32.938Z",
- "deployment": "https://sabr-selects-5g4om6f0n-arnav21.vercel.app",
+ "at": "2026-12-27T12:21:45.596Z",
+ "deployment": "https://sabr-selects-a77qahvhz-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -94,9 +94,9 @@
   "__skin/ruido/layers.js": "887027c51d191b7d548e198b8fa63d15",
   "__skin/ruido/LICENSE": "9e44238467dbf4ffead452ee12f9a059",
   "__skin/share.png": "221304996f4f17a241fdc1816f22418d",
-  "__skin/skin.css": "f15af0457dbedce466c5a82619c48651",
-  "__skin/skin.js": "09d4b3599594e3975c3c64cc15343b1d",
+  "__skin/skin.css": "4efeb8d5539851787ddbab409639956d",
+  "__skin/skin.js": "3130f8117490b5a27252ae57b225e4b1",
   "__skin/sound.js": "a12576909a19ae555cdf7cae7e7a9395",
-  "__skin/styles.css": "c3e7967e498d27e005f1b421bbdb5574"
+  "__skin/styles.css": "c44d77c6468ee1eeb14ff86500c0b42f"
  }
 }
