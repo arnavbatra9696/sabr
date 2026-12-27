@@ -1,7 +1,7 @@
 /* the light behind the record in karaoke: SABR's own (site/index.html, palFrom and the "glow" shader), so change both together.
    palFrom reads the cover's colours and is copied word for word. The shader is SABR's orb view with nothing playing to it: the
    phone can't hear the music, so the light breathes slowly, as SABR's does without beat sync. highp, because phones round mediump
-   hard enough to break the smoke up. Drawn at two fifths size and 30 times a second, and only while karaoke is open */
+   hard enough to break the smoke up. Drawn at two fifths size and 30 times a second, and only while karaoke or the screensaver is open */
 (function(){
 function palFrom(img,dark){
   const N=48,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,N,N);
@@ -110,7 +110,7 @@ function build(){try{
   ['R','T','E','ST','CA','O','OC'].forEach(function(k){U[k]=gl.getUniformLocation(p,k)});
   gl.uniform3fv(U.O,[-.2,.12,.46,.22,.08,.44,-.1,-.2,.4,.14,-.2,.36])}catch(e){console.warn('glow',e);gl=null}}
 /* it sits behind the record, wherever this screen puts it */
-function place(){var r=document.getElementById('art').getBoundingClientRect(),w=r.width*1.9;if(!w)return;cv.style.width=cv.style.height=w+'px';cv.style.left=r.left+r.width/2-w/2+'px';cv.style.top=r.top+r.height/2-w/2+'px';
+function place(){var r=document.getElementById('sav' in document.body.dataset?'sArt':'art').getBoundingClientRect(),w=r.width*1.9;if(!w)return;cv.style.width=cv.style.height=w+'px';cv.style.left=r.left+r.width/2-w/2+'px';cv.style.top=r.top+r.height/2-w/2+'px';
   var n=Math.max(8,Math.round(w*.42));if(cv.width!==n)cv.width=cv.height=n}
 function draw(t){var c=now4,mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),wh=mx>.5?Math.max(0,(mn/mx-.6)/.4):0;
   gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,calm.matches?0:t/1000%1000);gl.uniform1f(U.E,E);gl.uniform1f(U.ST,ST%600);gl.uniform1f(U.CA,calm.matches?0:.006*(1+.5*wh));gl.uniform3fv(U.OC,now4);gl.drawArrays(gl.TRIANGLES,0,3)}

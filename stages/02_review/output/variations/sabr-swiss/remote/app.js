@@ -47,10 +47,10 @@
   function rAt(f){return OUT-(OUT-IN)*f}
   function rings(){var t=s.segs.reduce(function(a,b){return a+b},0)||1,a=0;$('gaps').innerHTML=s.segs.slice(0,-1).map(function(d){a+=d;var r=rAt(a/t)*PS;return '<circle r="'+r+'"/><circle class="lit" r="'+(r+2)+'"/>'}).join('')}
   /* 33 1/3 turns a minute, with the platter's own run-up and run-down; the record turns over once when the side does */
-  function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||$('deck').hidden)return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip|putting)$/.test(m);
+  function spin(t){requestAnimationFrame(spin);var dt=Math.min(.1,(t-lastF)/1000||0);lastF=t;if(!s||($('deck').hidden&&!sav))return;var m=want||s.mode,on=/^(playing|lifted|lowering|flip|putting)$/.test(m);
     spd+=((on?200:0)-spd)*Math.min(1,dt*(on?2.6:1.8));if(!calm.matches&&spd>.2){ang=(ang+spd*dt)%360;$('lab').style.transform=$('vinyl').style.transform='rotate('+ang.toFixed(2)+'deg)';
       /* the rim's dots are 2.2 degrees apart: at full speed a 60 Hz screen moves them more than half a gap a frame and they seem to run backwards, so they drift forward slower, as under a deck's strobe light */
-      rim=(rim+spd*dt*.17)%360;$('plate').style.transform='rotate('+rim.toFixed(2)+'deg)'}
+      rim=(rim+spd*dt*.17)%360;$('plate').style.transform='rotate('+rim.toFixed(2)+'deg)';if(sav)savTurn()}
     if(m==='turning'){if(!turnT)turnT=t}else if(turnT&&t-turnT>2600)turnT=0;
     var k=turnT&&!calm.matches?Math.min(1,(t-turnT)/2600):0,e=k*k*(3-2*k),h=Math.sin(Math.PI*k);
     $('rec').style.zIndex=k&&k<1?2:'';$('rec').style.transform=k&&k<1?'translateZ(calc(var(--u)*'+(230*h).toFixed(1)+')) rotateX('+(180*e).toFixed(2)+'deg)'+(e>.5?' rotateX(180deg)':''):''}
@@ -66,7 +66,7 @@
   /* karaoke. Off while a side waits to be flipped, so the record is back when you need it; the demo plays 30 second clips, so it has none */
   var kar=false;
   function karPaint(m){var has=s&&s.lyr!=='off'&&!!s.title,show=kar&&has&&!cv&&/^(playing|stopped|lifted|lowering)$/.test(m);$('ly').hidden=!has;$('ly').className=kar?'up':'';$('ly').setAttribute('aria-pressed',kar);
-    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt);glow.set(show,s&&s.cover,function(){return s&&s.mode==='playing'})}
+    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
   $('ly').onclick=function(){kar=!kar;if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
@@ -90,7 +90,7 @@
   var MS=navigator.mediaSession,lock=false,au=null,sound=false,lKey='',lPos=null,skipOn=null;
   function silence(){var r=8000,n=r*60,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
     w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
-  function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off'))}
+  function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off')+', and screensaver')}
   function lockPlay(){if(!au.paused)return;au.play().catch(function(e){if(e.name!=='AbortError'&&lock)lockOff('Your phone didn’t allow it. Try the switch again.')})}
   function lockOn(){if(!au){au=new Audio(silence());au.loop=true;
       /* a stop this page didn't ask for: a call, or another app started playing. Let it have the sound */
@@ -301,5 +301,31 @@
       setTimeout(end,calm.matches?300:570)}
     var iv=setInterval(function(){var d=Date.now()-t0,c=$('cover');if(d>5000||(d>1400&&(s?!$('deck').hidden&&!c.hidden?c.complete:true:$('mH').textContent!=='Connecting')))leave()},80);
     e.onclick=leave})();
+  /* ---- the screensaver: after 32 seconds without a touch, while the phone charges. Android says when it is charging; an iPhone or iPad never tells a web page,
+     so there the switch in the Lock Screen sheet stands in for it, off until turned on. While it may come up the screen is kept on, because a phone's own lock can come
+     sooner than 32 seconds; ten minutes after the music stops the phone may sleep again. A side that needs flipping brings the controls back by itself */
+  var sav=false,savOn=null,bat=null,lastT=Date.now(),playT=Date.now(),wl=null,wlAsk=false,savT=0,SAVE=32000;
+  try{savOn=localStorage.getItem('sabr:saver')}catch(e){}
+  function savWant(){return savOn===null?!!bat:savOn==='1'}
+  function savPow(){return savWant()&&(!bat||bat.charging)}
+  function savMay(){return savPow()&&s&&!want&&/^(playing|stopped|lifted|lowering|turning)$/.test(s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!('kar' in document.body.dataset)&&!document.hidden}
+  function savUI(no){$('sv').setAttribute('aria-checked',savWant());text('svP',no?'This phone won’t let a web page keep its screen on. In Settings, set Auto-Lock to longer than 30 seconds.':bat?'After 32 seconds without a touch, while this phone is charging.':'Turn it on when you plug in: this phone doesn’t tell SABR when it’s charging. It comes up after 32 seconds without a touch, and the screen stays on.')}
+  function savTurn(){$('sVi').style.transform=$('sLab').style.transform='rotate('+ang.toFixed(2)+'deg)';$('sPl').style.transform='rotate('+rim.toFixed(2)+'deg)'}
+  function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'')}
+  function savGlow(){glow.set(sav||'kar' in document.body.dataset,s&&s.cover,function(){return s&&s.mode==='playing'})}
+  function savShow(){sav=true;clearTimeout(savT);savFill();savTurn();var e=$('sav');e.hidden=false;e.prepend($('glow'));document.body.dataset.sav='';savGlow();e.offsetWidth;e.classList.add('up')}
+  /* it goes on catching touches while it fades, so the touch that wakes the remote never lands on a button under it */
+  function savHide(){if(!sav)return;sav=false;var e=$('sav');delete document.body.dataset.sav;document.body.appendChild($('glow'));savGlow();e.classList.remove('up');savT=setTimeout(function(){e.hidden=true},400)}
+  function savWake(){var up=savPow()&&s&&!document.hidden&&Date.now()-playT<600000;
+    if(!up){if(wl)wl.release();return}
+    if(wl||wlAsk)return;if(!navigator.wakeLock)return savUI(true);wlAsk=true;
+    navigator.wakeLock.request('screen').then(function(l){wlAsk=false;wl=l;l.addEventListener('release',function(){if(wl===l)wl=null});savUI()}).catch(function(){wlAsk=false;if(!document.hidden)savUI(true)})}
+  function savTick(){if(s&&s.mode==='playing')playT=Date.now();savWake();if(sav){if(!savMay())savHide();else savFill()}else if(Date.now()-lastT>=SAVE&&savMay())savShow()}
+  setInterval(savTick,500);
+  ['pointerdown','pointermove','wheel','keydown','focusin'].forEach(function(k){addEventListener(k,function(e){lastT=playT=Date.now();if(k==='keydown'&&sav){e.preventDefault();e.stopPropagation();savHide()}},{capture:true,passive:k!=='keydown'})});
+  ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,savHide)});$('sav').addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&(e.movementX||e.movementY))savHide()});
+  document.addEventListener('visibilitychange',function(){lastT=Date.now();if(document.hidden)savHide();else savTick()});
+  $('sv').onclick=function(){savOn=savWant()?'0':'1';try{localStorage.setItem('sabr:saver',savOn)}catch(e){}playT=Date.now();savUI();savWake()};
+  savUI();if(navigator.getBattery)navigator.getBattery().then(function(b){bat=b;b.addEventListener('chargingchange',function(){lastT=Date.now();savTick()});savUI()}).catch(function(){});
   boot();
 })();
