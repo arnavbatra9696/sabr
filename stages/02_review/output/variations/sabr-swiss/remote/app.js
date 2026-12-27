@@ -68,7 +68,7 @@
   function karPaint(m){var ok=s&&s.lyr!=='off'&&!!s.title&&/^(playing|stopped|lifted|lowering)$/.test(m),got=ok?karaoke.look(s,paint):null,up=karUp(),good=got===true&&karaoke.good(s),
       can=got===true||(got===undefined&&(kar||up)),show=can&&!cv&&(kar===true||(kar===null&&((good&&(up||m==='playing'))||(got===undefined&&up))));
     $('ly').disabled=!can;text('lyT',got===false?'No lyrics':'Lyrics');$('ly').className=show?'up':good?'good':'';$('ly').setAttribute('aria-pressed',!!show);
-    if(show)document.body.dataset.kar=good||(got===undefined&&document.body.dataset.kar==='big')?'big':'';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt,kar===true);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
+    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt,kar===true);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
   $('ly').onclick=function(){kar=!karUp();try{kar?localStorage.removeItem('sabr:kar'):localStorage.setItem('sabr:kar','0')}catch(e){}if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */

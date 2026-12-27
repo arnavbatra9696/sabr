@@ -180,13 +180,8 @@ header:has(~#none[data-off]:not([hidden])) #cr{display:none!important}#nC{grid-r
 @media(orientation:landscape){#nS,#nC{grid-column:2;min-width:0;position:relative;top:2.5dvh}#nS{grid-row:5}#nC{grid-row:7;margin-top:var(--s5)}}
 @media(orientation:landscape) and (max-height:520px){#nS,#nC{top:0}#nC{margin-top:var(--g)}#nC button{min-height:var(--small);font-size:var(--f4)}}
 @media(prefers-reduced-motion:reduce){#nS img{animation:none}}
-/* well-timed words are the main thing on screen: larger, and the stage grows over the album's title, so they sit in the middle. Nothing under the title moves */
-#ctl #ly.good{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}#title{transition:opacity .3s ease-out}
-@media(orientation:portrait){body[data-kar=big]{--k:min(10.6vw,72px)}body[data-kar=big] #title{opacity:0}body[data-kar=big] #kar{bottom:-36px}body[data-kar=big] #song{font-weight:600;color:var(--fg)}body[data-kar=big] #kl{font-size:clamp(28px,var(--k),72px)}}
-@media(orientation:portrait) and (max-height:620px){body[data-kar=big] #kar{bottom:-30px}}@media(orientation:portrait) and (min-width:700px){body[data-kar=big] #kar{bottom:-50px}}
-@media(orientation:landscape){body[data-kar=big] #kl{font-size:clamp(28px,var(--w)*.112,72px)}body[data-kar=big] #kl li{padding-inline:var(--s2)}}
-/* sideways on a phone the words take the wider side */
-@media(orientation:landscape) and (max-height:520px){body[data-kar=big]{--c:min(300px,100vw - 2*var(--x) - var(--w) - var(--gap));--ww:calc(100vw - 2*var(--x) - var(--c) - var(--gap))}body[data-kar=big] #deck{grid-template-columns:var(--ww) var(--c)}body[data-kar=big] header:has(~#deck:not([hidden])){right:var(--x)}body[data-kar=big] #kl{font-size:clamp(26px,var(--ww)*.094,52px)}}
+/* words timed well enough to come up by themselves, sent away by hand: the button is a step brighter */
+#ctl #ly.good{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}
 /* search covers the header, so it carries the logo itself, in the same place */
 #bF>svg{grid-column:1/-1;width:66px;height:16px;margin:0 auto var(--s2)}
 @media(orientation:landscape) and (max-height:520px){#bF{grid-template-columns:auto minmax(0,1fr) auto;padding-top:var(--s3)}#bF>svg{grid-column:auto;margin:0}}
