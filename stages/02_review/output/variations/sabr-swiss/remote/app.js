@@ -355,7 +355,7 @@
   try{savOn=localStorage.getItem('sabr:saver')}catch(e){}
   function savWant(){return savOn===null?!!bat:savOn==='1'}
   function savPow(){return savWant()&&(!bat||bat.charging)}
-  function savMay(){return savPow()&&s&&/^(playing|stopped|lifted|lowering|turning)$/.test(want||s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!(kar&&karUp())&&!document.hidden}
+  function savMay(){return savPow()&&s&&/^(playing|stopped|lifted|lowering|turning)$/.test(want||s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!karUp()&&!document.hidden}
   function savUI(no){$('sv').setAttribute('aria-checked',savWant());text('svP',no?'This phone won’t let a web page keep its screen on. In Settings, set Auto-Lock to longer than 30 seconds.':bat?'After 32 seconds without a touch, while this phone is charging.':'Turn it on when you plug in: this phone doesn’t tell SABR when it’s charging. It comes up after 32 seconds without a touch, and the screen stays on.')}
   function savTurn(){$('sVi').style.transform=$('sLab').style.transform='rotate('+ang.toFixed(2)+'deg)';$('sPl').style.transform='rotate('+rim.toFixed(2)+'deg)'}
   function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'');
@@ -368,7 +368,8 @@
     if(!up){if(wl)wl.release();return}
     if(wl||wlAsk)return;if(!navigator.wakeLock)return savUI(true);wlAsk=true;
     navigator.wakeLock.request('screen').then(function(l){wlAsk=false;wl=l;l.addEventListener('release',function(){if(wl===l)wl=null});savUI()}).catch(function(){wlAsk=false;if(!document.hidden)savUI(true)})}
-  function savTick(){if(s&&s.mode==='playing')playT=Date.now();savWake();if(sav){if(!savMay())savHide();else savFill()}else if(Date.now()-lastT>=SAVE&&savMay())savShow()}
+  /* never over the words, however they came up; the 32 seconds start again once they leave */
+  function savTick(){if(s&&s.mode==='playing')playT=Date.now();if(karUp())lastT=Date.now();savWake();if(sav){if(!savMay())savHide();else savFill()}else if(Date.now()-lastT>=SAVE&&savMay())savShow()}
   setInterval(savTick,500);
   ['pointerdown','pointermove','wheel','keydown','focusin'].forEach(function(k){addEventListener(k,function(e){lastT=playT=Date.now();if(k==='keydown'&&sav){e.preventDefault();e.stopPropagation();savHide()}},{capture:true,passive:k!=='keydown'})});
   ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,function(e){if(!e.target.closest('#sC button'))savHide()})});
