@@ -7,7 +7,7 @@
     var light=root.dataset.mode==='light',f=finish();
     document.querySelectorAll('.sabrSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)});
     shadows.forEach(function(s){s.querySelectorAll('.nav .mode').forEach(function(g){g.set&&g.set(root.dataset.mode);g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)})})});
-    document.querySelectorAll('.sabrSeg .sg').forEach(function(g){window.segKnob&&segKnob(g)});
+    document.querySelectorAll('.sabrSeg .sg').forEach(function(g){g.set&&g.set(root.dataset.mode)});
     document.querySelectorAll('#finSeg button').forEach(function(b){b.disabled=light&&b.dataset.f!==LIGHT_FINISH;b.setAttribute('aria-pressed',b.dataset.f===f)});
     var l=document.getElementById('finLbl');if(l)l.innerHTML='Finish'+(light?'<small>Black only in light mode</small>':'');
     if(document.getElementById('finSeg')&&window.segKnob)segKnob(document.getElementById('finSeg'));
@@ -21,14 +21,19 @@
       else if(was==='light')deckFinish(localStorage.getItem('sabr:finish')||'black')}
     paint()}
   /* switching mode wipes up the window like a sleeve being pulled */
+  var wiped=-1e3;
   function go(t){if(t===root.dataset.mode)return;
     if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return theme(t);
-    root.classList.add('wipe');document.startViewTransition(function(){theme(t)}).finished.finally(function(){root.classList.remove('wipe')})}
+    root.classList.add('wipe');document.startViewTransition(function(){theme(t)}).finished.finally(function(){root.classList.remove('wipe');wiped=performance.now()})}
+  /* while it wipes, the browser gives every click to the page itself: pass it on to what is really there */
+  addEventListener('click',function(e){if(e.target!==root||!e.isTrusted||!root.classList.contains('wipe')&&performance.now()-wiped>150)return;
+    setTimeout(function(){var n=document.elementFromPoint(e.clientX,e.clientY),m;while(n&&n.shadowRoot&&(m=n.shadowRoot.elementFromPoint(e.clientX,e.clientY))&&m!==n)n=m;n&&n!==root&&n.click&&n.click()},0)},true);
+  var MODE={get:function(){return root.dataset.mode},go:go,cue:'flick'};
   window.sabrTheme=theme;window.sabrShadows=shadows;window.sabrGo=function(){};theme(root.dataset.mode);
   /* the 3D deck arrives late: apply the lock again once it is there */
   (function wait(n){if(window.deckFinish){theme(root.dataset.mode)}else if(n)setTimeout(function(){wait(n-1)},200)})(100);
   function seg(id){var d=document.createElement('div');d.className='spSeg sabrSeg';d.innerHTML='<span id="'+id+'">Mode</span><div class="sg" role="group" aria-labelledby="'+id+'"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button></div>';
-    d.addEventListener('click',function(e){var b=e.target.closest('button');if(b){e.stopPropagation();go(b.dataset.t)}});return d}
+    d.addEventListener('click',function(e){e.stopPropagation()});toggle(d.querySelector('.sg'),{words:true,get:MODE.get,go:go,cue:'flick'});return d}
   var fr=document.getElementById('finRow');if(fr){fr.before(seg('sabrM1'));fr.addEventListener('click',function(){setTimeout(paint)})}
   document.getElementById('setBtn')&&document.getElementById('setBtn').addEventListener('click',function(){setTimeout(paint)});
   document.querySelector('.rFoot').prepend(seg('sabrM2'));
@@ -43,12 +48,15 @@
   /* it works like the real thing: the key goes down under the pointer, crosses with a snap past the middle, knocks against its stop
      and comes back up. Only then does the page change, because the wipe would hide the key. It can be dragged too.
      --x is where the key is (0 dark, 1 light), --z how far it is pressed */
-  function toggle(g){
-    var W=38,x=root.dataset.mode==='light'?1:0,v=0,to=x,z=0,zt=0,hit=true,raf=0,last=0,down=null,skip=false,timer,calm=matchMedia('(prefers-reduced-motion: reduce)');
-    var k=document.createElement('i');k.className='key';k.setAttribute('aria-hidden','true');k.innerHTML='<span>'+[].map.call(g.querySelectorAll('svg'),function(s){return '<b>'+s.outerHTML+'</b>'}).join('')+'</span>';g.append(k);
-    function draw(){g.style.setProperty('--x',x.toFixed(4));g.style.setProperty('--z',z.toFixed(3))}
+  function toggle(g,o){
+    var W=38,B=[].slice.call(g.querySelectorAll('button')),val=function(b){return b.dataset.t||b.dataset.s},V=B.map(val),x=V.indexOf(o.get()),P=null,v=0,to=x,z=0,zt=0,hit=true,raf=0,last=0,down=null,skip=false,timer,calm=matchMedia('(prefers-reduced-motion: reduce)');
+    var k=document.createElement('em');k.className='key';k.setAttribute('aria-hidden','true');k.innerHTML='<span>'+B.map(function(b){return '<b>'+b.innerHTML+'</b>'}).join('')+'</span>';g.classList.add('sw');g.append(k);
+    /* the header's halves are a fixed size; words are as wide as they are, so there the key changes width on the way */
+    function fit(){if(!o.words||!B[0].offsetWidth)return;P=B.map(function(b,i){var p=[b.offsetLeft,b.offsetWidth];k.firstChild.children[i].style.cssText='left:'+p[0]+'px;width:'+p[1]+'px';return p});W=P[1][0]-P[0][0]||38;k.style.top=B[0].offsetTop+'px';k.style.height=B[0].offsetHeight+'px'}
+    if(o.words)new ResizeObserver(function(){fit();draw()}).observe(g);
+    function draw(){if(P){var l=P[0][0]+(P[1][0]-P[0][0])*x;k.style.setProperty('--l',l.toFixed(2)+'px');k.style.width=(P[0][1]+(P[1][1]-P[0][1])*x).toFixed(2)+'px'}g.style.setProperty('--x',x.toFixed(4));g.style.setProperty('--z',z.toFixed(3))}
     function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
-    function land(speed){hit=true;zt=down?1:0;if(speed<2)return;window.sabrCue&&sabrCue('flick');
+    function land(speed){hit=true;zt=down?1:0;if(speed<2)return;window.sabrCue&&sabrCue(o.cue);
       g.animate([{translate:'0 0'},{translate:(to?1.5:-1.5)+'px 0',offset:.3},{translate:'0 0'}],{duration:130,easing:'ease-out'})}
     function step(t){raf=0;var d=Math.min(.034,(t-last)/1000);last=t;
       for(var n=Math.max(1,Math.ceil(d/.004)),i=0,h=d/n;i<n;i++){
@@ -56,24 +64,25 @@
         z+=(zt-z)*(1-Math.exp(-h/(zt>z?.018:.034)))}
       if(!(down&&down.drag)&&Math.abs(v)<.02&&Math.abs(x-to)<.002){x=to;v=0}if(Math.abs(z-zt)<.004)z=zt;
       draw();if(v||x!==to&&!(down&&down.drag)||z!==zt)wake()}
-    function flick(t){clearTimeout(timer);if(calm.matches){go(t);return}
-      to=t==='light'?1:0;hit=false;zt=1;wake();
-      (function wait(){timer=setTimeout(function(){hit&&!down?timer=setTimeout(function(){go(t)},70):wait()},16)})()}
-    g.set=function(t){if(hit&&!down){to=x=t==='light'?1:0;v=0;draw()}};
+    function flick(t){clearTimeout(timer);if(calm.matches){o.go(t);return}
+      to=V.indexOf(t);hit=false;zt=1;wake();
+      (function wait(){timer=setTimeout(function(){hit&&!down?timer=setTimeout(function(){o.go(t)},70):wait()},16)})()}
+    g.set=function(t){if(hit&&!down){to=x=V.indexOf(t);v=0;fit();draw()}};
     g.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button');skip=false;down={id:e.pointerId,at:e.clientX,from:x,drag:false};if(calm.matches)return;zt=1;
       /* pressing the far side takes up the slack: the key leans that way before it goes */
-      if(b&&hit){var s=b.dataset.t==='light'?1:0;if(s!==to)x+=(s-x)*.07}wake()});
+      if(b&&hit){var s=B.indexOf(b);if(s!==to)x+=(s-x)*.07}wake()});
     g.addEventListener('pointermove',function(e){if(!down||e.pointerId!==down.id)return;var m=(e.clientX-down.at)/W;if(!down.drag){if(Math.abs(m)<.12||calm.matches)return;down.drag=true;hit=false;clearTimeout(timer);g.setPointerCapture(e.pointerId)}
       var p=Math.max(0,Math.min(1,down.from+m));x=p-.1*Math.sin(p*Math.PI*2);v=0;draw()});
-    function up(e){if(!down||e.pointerId!==down.id)return;var d=down;down=null;if(d.drag){skip=true;setTimeout(function(){skip=false});flick(e.type==='pointerup'?(x>.5?'light':'dark'):root.dataset.mode)}else if(hit){zt=0;wake()}}
+    function up(e){if(!down||e.pointerId!==down.id)return;var d=down;down=null;if(d.drag){skip=true;setTimeout(function(){skip=false});flick(e.type==='pointerup'?V[x>.5?1:0]:o.get())}else if(hit){zt=0;wake()}}
     addEventListener('pointerup',up);addEventListener('pointercancel',up);
-    g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||skip)return;if(b.dataset.t===root.dataset.mode&&hit)return;flick(b.dataset.t)});
-    draw()}
+    g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||skip)return;if(val(b)===o.get()&&hit)return;flick(val(b))});
+    fit();draw()}
+  window.sabrSwitch=toggle;
   function host(ids,before,after){
     var d=document.createElement('div');d.className='swiss';var s=d.attachShadow({mode:'open'});
     s.innerHTML='<style>'+css+'</style>'+ids.map(function(i){return doc.getElementById(i).outerHTML.replace(/src="img/g,'src="/__skin/img')}).join('');
     before?before.before(d):after.after(d);sabrDraw(s);shadows.push(s);
-    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;toggle(g);a.before(g)});
+    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;toggle(g,MODE);a.before(g)});
     /* Enter and Space belong to the button or link in focus; the shelf's shortcuts would take them, as they can't see inside this part */
     s.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.stopPropagation()});
     s.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');if(h[0]!=='#')return;e.preventDefault();sabrGo(h.slice(1))});

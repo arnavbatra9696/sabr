@@ -256,8 +256,8 @@ html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:
 /* two-way switches in the sidebar and settings: a key sitting in a cut-out */
 .sabrSeg .sg,.sabrSnd .sg,#setPanel .spSeg .sg{padding:3px 3px 6px!important;border:0!important}
 .rFoot .sg button.sg button,.rFoot :is(.sabrSeg,.sabrSnd) .sg button{border:0!important;margin:0!important;background:none!important;color:var(--fg)!important}
-.rFoot :is(.sabrSeg,.sabrSnd) .sg button[aria-pressed=true],#setPanel .spSeg .sg>i{background:linear-gradient(var(--p1),var(--p2))!important;box-shadow:inset 0 1px 0 var(--ph),0 3px 0 var(--pw),0 5px 5px var(--cast)!important}
-.rFoot :is(.sabrSeg,.sabrSnd) .sg button[aria-pressed=true],#setPanel .spSeg .sg button[aria-pressed=true]{color:var(--pt)!important}
+.rFoot .sg:not(.sw) button[aria-pressed=true],#setPanel .spSeg .sg>i{background:linear-gradient(var(--p1),var(--p2))!important;box-shadow:inset 0 1px 0 var(--ph),0 3px 0 var(--pw),0 5px 5px var(--cast)!important}
+.rFoot .sg:not(.sw) button[aria-pressed=true],#setPanel .spSeg .sg button[aria-pressed=true]{color:var(--pt)!important}
 #addRec input,dialog input[type=search],#gate input{border-radius:0!important}
 .rFoot .rLinks{display:grid!important;grid-template-columns:auto auto;justify-content:start;gap:4px 28px!important}.rFoot .rLinks>*{white-space:nowrap;text-align:left}
 #finale .row{row-gap:16px!important;margin-bottom:4px}
@@ -270,3 +270,13 @@ html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:
 
 /* round keys: what drives the record is round here as it is on the remote; everything else stays square */
 .crateSec .arrow.arrow{border-radius:50%!important}
+
+/* the sliding key from the header's switch, with words on it. skin.js moves it: --l where it is, --z how far it is pressed */
+.sg.sw{position:relative!important;touch-action:none;-webkit-user-select:none;user-select:none}.sg.sw>i{display:none!important}
+:is(.rFoot,#setPanel) .spSeg .sg.sw button,:is(.rFoot,#setPanel) .spSeg .sg.sw button[aria-pressed=true]{background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--fg) 72%,transparent)!important}:is(.rFoot,#setPanel) .spSeg .sg.sw button[aria-pressed=false]:hover{color:var(--fg)!important}
+.sg.sw .key{position:absolute;left:0;z-index:2;overflow:hidden;pointer-events:none;font:500 14px var(--sans);color:var(--pt);background:linear-gradient(var(--p1),var(--p2));translate:var(--l,0) calc(var(--z)*2.5px);box-shadow:inset 0 1px 0 var(--ph),0 calc(3px - var(--z)*2.5px) 0 var(--pw),0 calc(5px - var(--z)*4px) calc(5px - var(--z)*3px) var(--cast)}
+#setPanel .sg.sw .key{font-size:12px}.sg.sw .key::after{content:"";position:absolute;inset:0;background:#000;opacity:calc(var(--z)*.1)}
+.sg.sw .key span{position:absolute;inset:0;translate:calc(var(--l,0px)*-1) 0}.sg.sw .key b{position:absolute;top:0;bottom:0;display:grid;place-items:center;font-weight:500}
+.sg.sw button:focus-visible{outline:2px solid var(--fg)!important;outline-offset:-4px!important}.sg.sw button[aria-pressed=true]:focus-visible{outline:0!important}.sg.sw:has(button[aria-pressed=true]:focus-visible) .key{outline:2px solid var(--fg);outline-offset:3px}
+/* the other Settings switches: the key sits inside its slot, like Mode */
+#setPanel .spSeg .sg>i{top:3px!important;bottom:6px!important;height:auto!important}
