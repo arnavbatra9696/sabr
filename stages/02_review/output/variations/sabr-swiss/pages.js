@@ -133,6 +133,57 @@
     q(pg,'.log .body').innerHTML=H}
   q(pg,'.log').addEventListener('click',function(e){var b=e.target.closest('[data-play],[data-copy],[data-card],[data-sort]');if(!b)return;if(b.dataset.sort){most=b.dataset.sort==='1';paintLog();return q(pg,'[data-sort="'+(most?1:0)+'"]').focus()}if(b.dataset.card)return card(b.dataset.card);b.dataset.play?play(b.dataset.play):copy(b.dataset.copy)});
 
+  /* ---- getting set up: a crate you flip through with the pointer. Three clicks fill the slots and go where the app keeps picks, so they are the first
+     records in Your Crate after signing in. Someone already signed in can play with it; nothing of theirs is written ---- */
+  var Three=(function(){
+    var sec=q(pg,'.three'),bin=q(sec,'.bin'),cap=q(sec,'.cap'),h=q(sec,'h2'),sub=q(sec,'.say>p'),go=q(sec,'.say .btn'),slot=qa(sec,'.slots li'),IT=[],got=[],f=0,to=0,raf=0,last=0,W=1,S=1,seenIt=false,busy=0,shut=0;
+    var mine=!DEMO&&!!jget('ftb:me'),fixed=false;
+    function store(){if(mine||fixed)return;var P=got.map(function(a){return a.pick||[a.name,a.artist,a.id].join('|').replace(/[\r\n]/g,' ')}),sh=got.map(function(a){return a.al}).filter(Boolean);
+      VAULT.put('ftb:picks',JSON.stringify(P));if(sh.length===got.length){VAULT.put('ftb:shelf:yours',JSON.stringify(sh));VAULT.put('ftb:picksSig',P.join('||'))}else VAULT.put('ftb:picksSig','')}
+    function item(id){var d=DB[id];return{id:id,name:d.name,artist:d.artist,img:(d.cover||'').replace('ab67616d0000b273','ab67616d00001e02'),al:{id:id,name:d.name,artist:d.artist,year:(d.date||'').slice(0,4),date:d.date||'',cover:d.cover}}}
+    function live(){return IT.filter(function(x){return !x.out})}
+    function say(){var n=got.length,t=n>2?'Your crate is ready':n===2?'One more':n?'Two more':'Pick three you’d never skip';
+      if(h.textContent!==t){h.textContent=t;if(!still)h.animate([{opacity:0,transform:'translateY(.18em)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})}
+      sub.textContent=n>2?(mine?'You’re signed in, so yours stays as it is.':'Connect Spotify to play it. Two minutes, once.'):'They start your own crate.';
+      if(n>2&&go.hidden&&!still)go.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});go.hidden=n<3;
+      if(mine){go.href='#crates';go.firstChild.textContent='Open the crates'}
+      bin.classList.toggle('full',n>2);wake();slot.forEach(function(li,i){li.classList.toggle('next',i===n)})}
+    function fill(i){var li=slot[i],a=got[i];li.innerHTML='';if(!a)return;var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Put '+a.name+' back');b.disabled=fixed;var im=new Image();im.alt='';im.src=a.img;b.append(im);b.onclick=function(){back_(i)};li.append(b)}
+    function back_(i){if(busy)return;var a=got.splice(i,1)[0],x=IT.find(function(x){return x.id===a.id});if(x)x.out=false;store();slot.forEach(function(_,k){fill(k)});say();window.sabrCue&&sabrCue('close');wake();var n=x&&bin.contains(x.el)?x.el:null;if(n&&pg.activeElement===null)n.focus({preventScroll:true})}
+    function take(x){if(!x||x.out||busy||got.length>2)return;var i=got.length,from=x.el.getBoundingClientRect(),end=slot[i].getBoundingClientRect(),kb=pg.activeElement===x.el;x.out=true;got.push(x);store();
+      var L=live();to=Math.max(0,Math.min(L.length-1,to));wake();window.sabrCue&&sabrCue('open');if(kb&&got.length<3&&L[Math.round(to)])L[Math.round(to)].el.focus({preventScroll:true});
+      function land(){fill(i);say();window.sabrCue&&sabrCue(i===2?'done':'clack');if(kb&&i===2)go.focus({preventScroll:true})}
+      if(still)return land();
+      busy++;var im=new Image();im.src=x.img;im.className='fly';im.alt='';im.style.width=im.style.height=end.width+'px';pg.append(im);var k=from.width/end.width,mx=(from.left+end.left)/2,my=Math.min(from.top,end.top)-30;
+      im.animate([{transform:'translate('+from.left+'px,'+from.top+'px) scale('+k+')'},{transform:'translate('+(from.left+(end.left-from.left)*.18)+'px,'+(from.top-46)+'px) scale('+k*1.02+') rotate(-2deg)',offset:.26,easing:'cubic-bezier(.5,0,.2,1)'},{transform:'translate('+end.left+'px,'+end.top+'px) scale(1)'}],{duration:640,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished.then(function(){busy--;land();im.remove();
+        slot[i].animate([{transform:'none'},{transform:'translateY(3px)',offset:.35},{transform:'none'}],{duration:180,easing:'ease-out'})})}
+    function wake(){if(!raf&&IT.length){last=performance.now();raf=requestAnimationFrame(step)}}
+    function step(t){raf=0;var d=Math.min(.05,(t-last)/1000),L=live(),m=still?1:1-Math.exp(-d*11),mv=0;last=t;f+=(to-f)*m;mv=Math.abs(to-f);var g2=got.length>2?1:0;shut+=(g2-shut)*m*.7;mv=Math.max(mv,Math.abs(g2-shut));
+      L.forEach(function(x,i){if(x.p==null)x.p=i;x.p+=(i-x.p)*m;mv=Math.max(mv,Math.abs(i-x.p))});draw(L);if(mv>.002)raf=requestAnimationFrame(step)}
+    function draw(L){var n=L.length,g=(W-S*1.9)/Math.max(1,n-1);IT.forEach(function(x){x.el.style.visibility=x.out?'hidden':'';if(x.out)x.el.tabIndex=-1});
+      L.forEach(function(x){var e=x.p-f,c=Math.max(-1,Math.min(1,e)),A=Math.abs(c);c+=((x.p<(n-1)/2?-1:1)-c)*shut;A=Math.abs(c);
+        var X=S*.95+x.p*g+c*S*.42*(1-shut*.7);x.el.style.transform='translate3d('+X.toFixed(1)+'px,0,'+(-S*.32*A).toFixed(1)+'px) rotateY('+(-c*62).toFixed(2)+'deg)';x.el.style.zIndex=200-Math.round(Math.abs(e)*4);x.el.style.setProperty('--dim',(A*.34+Math.min(.36,Math.abs(e)*.022)+shut*.25).toFixed(3))});
+      var o=L[Math.max(0,Math.min(n-1,Math.round(f)))];if(o){if(cap._o!==o||o.el.tabIndex){cap._o=o;q(cap,'b').textContent=o.name;q(cap,'span').textContent=o.artist;L.forEach(function(x){x.el.tabIndex=x===o?0:-1})}
+        var w=cap.offsetWidth,m0=bin.offsetLeft;cap.style.translate=Math.max(0,Math.min(W+2*m0-w,S*.95+f*g+m0-w/2)).toFixed(1)+'px 0'}}
+    function size(){W=bin.clientWidth;S=(q(bin,'button')||bin).offsetWidth||1;if(W)draw(live())}
+    function build(){if(IT.length)return;var A=ALBUMS.map(function(s){return s.split('|')[2]}).filter(function(id){return DB[id]&&DB[id].cover}),N=Math.min(24,A.length),P=mine?[]:picks();if(!N)return;
+      /* spread over the whole crate, a different handful each visit */
+      var st=Math.floor(Math.random()*A.length),ids=[];for(var i=0;i<N;i++){var id=A[(st+Math.floor(i*A.length/N))%A.length];if(ids.indexOf(id)<0)ids.push(id)}
+      fixed=P.length>3;P.slice(0,3).forEach(function(s){var z=s.split('|');if(z[2]&&DB[z[2]]){var a=item(z[2]);a.pick=s;got.push(a)}else got.push({id:z[2]||s,name:z[0],artist:z[1]||'',pick:s,img:((jget('ftb:shelf:yours',[])||[]).find(function(y){return y&&y.id===z[2]})||{}).cover||''})});
+      IT=ids.filter(function(id){return !got.some(function(a){return a.id===id})}).map(item);
+      IT.forEach(function(x){var b=x.el=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('aria-label','Pick '+x.name+' by '+x.artist);var im=new Image();im.alt='';im.draggable=false;im.src=x.img;b.append(im);
+        b.onclick=function(e){if(!e.detail)take(x)};b.onfocus=function(){to=live().indexOf(x);wake()};bin.append(b)});
+      slot.forEach(function(_,i){fill(i)});say();new ResizeObserver(size).observe(bin);size();
+      if(!still){f=0;to=Math.floor(IT.length*.42);wake()}else{f=to=Math.floor(IT.length*.42);size()}}
+    function at(e){var r=bin.getBoundingClientRect(),n=live().length;return Math.max(0,Math.min(n-1,(e.clientX-r.left-S*.95)/((W-S*1.9)/Math.max(1,n-1))))}
+    bin.addEventListener('pointermove',function(e){if(got.length>2)return;to=at(e);wake()});
+    bin.addEventListener('pointerleave',function(){to=Math.round(to);wake()});
+    bin.addEventListener('click',function(e){if(e.detail)take(live()[Math.round(f)])});
+    function ready(){if(seenIt&&Object.keys(DB).length)build()}
+    new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){seenIt=true;ready()}},{rootMargin:'0px 0px -15% 0px'}).observe(sec);
+    return{ready:ready,key:function(e){if(!IT.length||!bin.contains(pg.activeElement))return;var k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();var L=live(),i=Math.max(0,Math.min(L.length-1,Math.round(to)+k));L[i].el.focus({preventScroll:true})},got:function(){return got}}})();
+  window.sabrThree=Three;
+
   /* ---- routes: #how, #how-rules, #how-setup, #log. Back button and Esc close ---- */
   /* one page, three parts. The album plays only while it is on screen */
   var calm=function(){return still?'auto':'smooth'};
@@ -160,7 +211,7 @@
   /* while a page is open the shelf's own keys stay quiet */
   addEventListener('keydown',function(e){if(box.hidden)return;
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return close()}
-    e.stopImmediatePropagation()},true);
+    Three.key(e);e.stopImmediatePropagation()},true);
 
   /* ---- sharing a record: a link, or a card with the album drawn to scale ---- */
   async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Bricolage Grotesque"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
@@ -184,7 +235,7 @@
   /* written only when it changes: this runs on every body class change, and a rewrite would drop keyboard focus from the links */
   var footWas='';function paintFoot(){var h=CRATES.map(function(c){var C=crates[c.key],n=C&&C.loaded?C.all.filter(function(x){return !x.missing}).length:0;return '<li><a href="#crate-'+c.key+'">'+esc(c.title)+'</a>'+(n?' <span>'+n+'</span>':'')+'</li>'}).join('');if(h!==footWas)q(foot,'.fc').innerHTML=footWas=h}
   if(!DEMO)sabrShadows.forEach(function(s){qa(s,'.conn').forEach(function(a){a.remove()})});
-  demoLoad().catch(function(){return{}}).then(function(d){DB=d||{};gate();paintFoot();tell();setTimeout(paintFoot,4000);
+  demoLoad().catch(function(){return{}}).then(function(d){DB=d||{};Three.ready();gate();paintFoot();tell();setTimeout(paintFoot,4000);
     new MutationObserver(function(){if(document.body.dataset.view==='home'){paintFoot();tell()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});
     var r=location.hash.slice(1);if(/^(how(-rules|-setup)?|log|you)$/.test(r)&&document.body.dataset.view==='home')open(r)});
 })();

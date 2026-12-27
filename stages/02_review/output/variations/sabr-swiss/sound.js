@@ -48,12 +48,13 @@ wrap('hwSnd', (kind, pan = 0, vol = 1) => { if (kind === 'press' || kind === 'le
 
 /* ---- 2. touch ---- */
 const RULES = [
+  ['.bin button,.slots button', null],                                                 // a sleeve sounds as it leaves and as it lands, in pages.js
   ['.sabrSeg button,.sabrSnd button', null],                                           // these sound when their key lands, in skin.js
   ['[data-theme-btn]', 'mode'],
   ['#needleBtn,#eject,.crateSec .play,.arrow,.sleeve,[data-play],.now .btn', null],         // the sleeve and the deck make their own sound
   ['.pick button,.sort button', 'tab'],
   ['[data-copy],[data-card],[data-a=cid]', null],                                      // these sound when the work is done, below
-  ['a[href^="#how"],a[href^="#log"],#railShow,#meBtn,#setBtn', 'open'],
+  ['a[href^="#how"],a[href^="#log"],#railShow,#meBtn,.rGo,#setBtn', 'open'],
   ['#railHide,#pfX,.gBack', 'close'],
   ['.btn,.gBtn', 'press'],
   ['button,a[href],[role=button],summary', 'tap'],
