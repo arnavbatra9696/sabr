@@ -8,7 +8,7 @@ html[data-mode]{background:var(--bg)!important;color:var(--fg)!important}
 body{letter-spacing:-.01em}
 body::before,#film,#hero,#home>#foot{display:none!important}
 #home{padding:0!important}#crates{padding:0 32px}
-.swiss{width:100%;overflow:hidden}.swiss.whole{overflow:visible;overflow-x:clip}
+.swiss{width:100%;overflow:hidden}
 #home *,#rail *,#tlPrev *,dialog *{font-style:normal!important}
 .crateSec{max-width:none!important;min-height:900px;padding-bottom:40px;scroll-margin:0}
 .crateSec.isEmpty{min-height:0}
