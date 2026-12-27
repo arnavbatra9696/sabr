@@ -217,10 +217,19 @@ body[data-m=done] #ctl #dGo{display:block;grid-column:1/-1;width:auto;height:var
 #sLab{inset:calc(50% - var(--u)*99);background:var(--pop)}#sLab::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#111 0 1.6%,#d9d3c6 2% 3.2%,transparent 3.6%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 #sNp{width:var(--w);min-width:0;color:var(--q)}#sNp p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--f3);line-height:24px}#sNp p:first-child{font-size:clamp(24px,var(--w)*.075,40px);line-height:1.25;font-weight:700;color:var(--fg)}
 #sC{display:flex;justify-content:center;gap:var(--s4);margin-top:calc(-1*var(--s2))}#sC button{width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--mut)}#sC svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#sP svg{fill:currentColor;stroke:none}#sP .b,#sP.alt .a{display:none}#sP.alt .b{display:block}
-/* one centre line whichever way it is held. A phone on its side has little height, so the words sit under the record with a control on each side of them; the microphone stays, dim, when there are no words, to keep the two sides even */
+/* one centre line whichever way it is held. Sideways the record takes the height and the width goes to its two sides, which match: the album and the artist
+   at one size, each with one control under it. The microphone stays, dim, when there are no words, so the sides stay even */
 #sL:disabled{display:none}
-@media(orientation:landscape){#sav{--w:min(50dvh,680px)}}
-@media(orientation:landscape) and (max-height:520px){#sav{--w:calc(100dvh - 148px);padding-block:0}#sav>div{grid-template-columns:52px auto 52px;column-gap:var(--s4);row-gap:16px;justify-content:center;align-items:center}#sav svg.lg{grid-area:1/1/2/-1;width:78px}#sArt{grid-area:2/1/3/-1}#sNp{grid-area:3/2;width:auto;max-width:calc(100vw - 2*var(--x) - 160px);text-align:center}#sNp p{line-height:20px;font-size:var(--f4)}#sNp p:first-child{font-size:22px;line-height:28px}#sC{display:contents}#sL{grid-area:3/1}#sP{grid-area:3/3}#sL:disabled{display:grid;opacity:.3}}
+@media(orientation:landscape){#sav{--w:min(100dvh - 190px,54vw,680px);padding-block:0}
+#sav>div{width:calc(100vw - 2*max(var(--x),32px));grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto 1fr 1fr;gap:0 clamp(16px,3vw,40px)}
+#sav svg.lg{grid-area:1/2;width:clamp(78px,8vw,110px);margin-bottom:clamp(12px,3.4dvh,28px)}#sArt{grid-area:2/2/4/3}:is(#sNp,#sC){display:contents}
+#sav #sNp p{align-self:end;max-width:100%;font-size:clamp(18px,2.9vw,34px);line-height:1.2;font-weight:700;letter-spacing:-.008em;text-align:center;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}#sav #sNp #sT{grid-area:2/1}#sav #sNp #sA{grid-area:2/3}
+#sC button{align-self:start;margin-top:var(--s2)}#sL{grid-area:3/1}#sP{grid-area:3/3}#sL:disabled{display:grid;opacity:.3}}
+@media(orientation:landscape) and (max-height:520px){#sav{--w:min(100dvh - 76px,54vw)}}
+/* sideways, the sleeves behind run off the left edge of the screen instead of stopping short of it */
+@media(orientation:landscape){#st{overflow:visible;clip-path:inset(-60px 0 -60px -240px)}}
+/* sideways, search uses the whole width too: two columns of sleeves */
+@media(orientation:landscape) and (min-width:560px){#box{width:100%}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s5)}}
 @keyframes savD{0%,100%{transform:translate(-5px,-6px)}25%{transform:translate(5px,-2px)}50%{transform:translate(3px,6px)}75%{transform:translate(-4px,3px)}}
 @media(prefers-reduced-motion:reduce){#sav>div{animation-timing-function:step-end}}
 #sheet #sv{margin-top:var(--s4)}@media(orientation:landscape) and (max-height:520px){#sheet[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s5);width:min(720px,100vw - 24px);padding:var(--s3) var(--s4)}#sheet #sv{grid-area:1/2;margin:0}#sheet #swP{grid-area:2/1}#sheet #svP{grid-area:2/2}#sheet :is(#ok,#again){margin:var(--s3) 0 0;min-height:var(--small)}#sheet #ok{grid-area:3/1}#sheet #again{grid-area:3/2}}
