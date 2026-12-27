@@ -163,7 +163,7 @@ Needs: a calm human voice, a plain working voice, and **Devanagari support**, si
 Rules:
 - Serif is for what a person would say. Sans is for what the interface says.
 - Titles, headings and page names in title case: capitals on the words that matter, small ones ("of", "to", "and") low, as in "The Art of Listening" (owner, 2026-12-27). Buttons, controls and sentences in sentence case. Album names as the artist spells them. No tracked uppercase labels.
-- SABR titles are set in Mona Sans, widest and heaviest (125, 900). Everything else is Hanken Grotesk.
+- SABR titles are set in Mona Sans, widest and heaviest (125, 900). Lyrics and karaoke are Bricolage Grotesque (owner, 2026-12-27). Everything else is Hanken Grotesk.
 - Generous leading and wide margins. Slow to read is fine, since the product is slow on purpose.
 - Test every display line in both English and Hindi before choosing a family.
 - Scale to start from (desktop only): 12 / 14 / 16 / 22 / 32 / 48 / 72.

@@ -324,3 +324,6 @@ body.tlOpen #sleeveback .slv i{translate:42% 0}
 @media(prefers-reduced-motion:reduce){#sleeveback .slv i,#tlX#tlX{transition:none}}
 body.focus #sleeveback .scrollCue{bottom:0;margin-bottom:0}
 #sleeveback .scrollCue::before{background-image:none}
+
+/* lyrics and karaoke keep their own face (owner, 2026-12-27) */
+#lyrList,#lyrList li,#lyrList li *,#lyrics .lyrState{font-style:normal!important;font-family:'Bricolage Grotesque','Hanken Grotesk',Arial,sans-serif!important}
