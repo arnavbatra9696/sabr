@@ -109,7 +109,7 @@
   var MS=navigator.mediaSession,lock=false,au=null,sound=false,lKey='',lPos=null,skipOn=null;
   function silence(){var r=8000,n=r*60,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
     w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
-  function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off')+', and screensaver')}
+  function lockUI(){$('sw').setAttribute('aria-checked',lock);$('lk').className=lock?'up':'';$('lk').setAttribute('aria-label','Lock Screen controls, '+(lock?'on':'off')+', screensaver and light or dark')}
   function lockPlay(){if(!au.paused)return;au.play().catch(function(e){if(e.name!=='AbortError'&&lock)lockOff('Your phone didn’t allow it. Try the switch again.')})}
   function lockOn(){if(!au){au=new Audio(silence());au.loop=true;
       /* a stop this page didn't ask for: a call, or another app started playing. Let it have the sound */
@@ -374,6 +374,9 @@
   ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,function(e){if(!e.target.closest('#sC button'))savHide()})});
   $('sP').onclick=function(){if(!sav)return;$('play').onclick();savFill()};$('sL').onclick=function(){if(!sav)return;savHide();if(karUp()){kar=true;paint()}else $('ly').onclick()};
   document.addEventListener('visibilitychange',function(){lastT=Date.now();if(document.hidden)savHide();else savTick()});
+  /* light, dark, or whatever the phone is set to */
+  function modeUI(){var m=sabrMode();document.querySelectorAll('#md button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m)})}
+  $('md').onclick=function(e){var b=e.target.closest('button');if(!b)return;sabrMode(b.dataset.m);modeUI()};addEventListener('sabrmode',function(){modeUI();paint()});modeUI();
   $('sv').onclick=function(){savOn=savWant()?'0':'1';try{localStorage.setItem('sabr:saver',savOn)}catch(e){}playT=Date.now();savUI();savWake()};
   savUI();if(navigator.getBattery)navigator.getBattery().then(function(b){bat=b;b.addEventListener('chargingchange',function(){lastT=Date.now();savTick()});savUI()}).catch(function(){});
   boot();
