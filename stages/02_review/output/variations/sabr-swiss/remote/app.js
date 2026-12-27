@@ -22,7 +22,7 @@
     $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
-    text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);
+    var t0=$('title').textContent;text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);if($('title').textContent!==t0)fit('title');
     text('song',m==='putting'?'Putting it on':m==='done'?'Pick the next one from your crates.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',say?'':s.artist);$('time').style.visibility=say||m==='putting'?'hidden':'';
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
       var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';$('bar').appendChild(u)}a+=d});rings()}
@@ -75,7 +75,7 @@
   function volSend(){clearTimeout(sendT);sendT=0;sentAt=Date.now();post({cmd:'vol',v:lv}).catch(function(){})}
   function volSet(x){x=Math.max(0,Math.min(100,Math.round(x)));clearTimeout(freeT);if(!held)freeT=setTimeout(volFree,2500);if(x===lv)return;lv=x;volPaint();if(!sendT)sendT=setTimeout(volSend,Math.max(0,400-(Date.now()-sentAt)))}
   function volFree(){if(held)return;lv=null;volPaint()}
-  function volAt(e){var r=V.getBoundingClientRect();volSet((e.clientX-r.left-11)/(r.width-22)*100)}
+  function volAt(e){var r=V.getBoundingClientRect();volSet((e.clientX-r.left-8)/(r.width-16)*100)}
   V.addEventListener('pointerdown',function(e){if(e.button)return;held=true;try{V.setPointerCapture(e.pointerId)}catch(x){}volAt(e)});
   V.addEventListener('pointermove',function(e){if(held)volAt(e)});
   ['pointerup','pointercancel'].forEach(function(t){V.addEventListener(t,function(){if(!held)return;held=false;clearTimeout(freeT);freeT=setTimeout(volFree,2500)})});
@@ -125,6 +125,9 @@
   function small(u){return u.replace('ab67616d0000b273','ab67616d00001e02')} /* Spotify's 300 px sleeve instead of the 640 */
   function rec(r){var id=typeof r==='string'?r:r[0],d=DB[id];return d?{id:id,y:(d.date||'').slice(0,4),n:d.name,a:d.artist,c:d.cover||'',k:d.t.length,s:d.t.reduce(function(x,t){return x+t[2]/1000},0)}:typeof r==='string'?null:{id:id,n:r[1],a:r[2],c:r[3]}}
   function note(t){$('bN').textContent=t||'';$('bN').hidden=!t}
+  /* sideways on a phone the title is large and has one line: a long one steps down before it is cut */
+  function fit(id){var e=$(id),z;e.style.fontSize='';if(!matchMedia('(orientation:landscape) and (max-height:520px)').matches)return;z=parseFloat(getComputedStyle(e).fontSize);while(z>24&&e.scrollHeight>e.clientHeight+4)e.style.fontSize=(z-=2)+'px'}
+  addEventListener('resize',function(){fit('title');fit('cT')});
   function browse(){if(!s)return;if(s.can===false){text('net','Reload SABR on your computer to browse');return}cv=true;$('msg').hidden=$('deck').hidden=true;$('crate').hidden=false;$('cr').setAttribute('aria-label','Back');P=C=0;V0=0;
     if(L)load(home(),true);else{cards();text('cT','Getting your crates');text('cA','');text('cM','')}paint();if(!L||Date.now()-Lat>6e4)ask()}
   function shut(){cv=false;$('cr').setAttribute('aria-label','Browse your crates');$('crate').hidden=true;paint()}
@@ -151,9 +154,9 @@
   function size(){W=$('cArt').offsetWidth*.76||1}
   function crateMark(){if(!L)return;var i=R.findIndex(function(r){return r.id===onId()}),p=R.length>1?i/(R.length-1)*100:0;$('cP').hidden=$('cL').hidden=i<0;if(i>=0){$('cP').style.left=inset(p);$('cL').style.left='clamp(5.6em,'+p+'%,100% - 5.6em)'}label()}
   function label(){var me=R[front]&&R[front].id===onId(),t=P>=.5&&g?'Let go':me?'On now':'Put it on';text('cGt',t);$('cGo').setAttribute('aria-label',me?'Back to the deck':'Put it on');$('cGo').disabled=!R[front]}
-  function face(i){var x=R[i];if(!x)return;if(front>=0&&g)buzz(5);front=i;at[tab]=i;text('cT',x.n);text('cA',x.a);
+  function face(i){var x=R[i];if(!x)return;if(front>=0&&g)buzz(5);front=i;at[tab]=i;text('cT',x.n);fit('cT');text('cA',x.a);
     var hint=false;try{hint=!localStorage.getItem('sabr:pulled')}catch(e){}
-    text('cM',hint?'Pull the record up to put it on':[x.y,x.k?x.k+(x.k===1?' track':' tracks'):'',x.s?Math.round(x.s/60)+' min':''].filter(Boolean).join(', '));
+    text('cM',hint?'Pull up to put it on':[x.y,x.k?x.k+(x.k===1?' track':' tracks'):'',x.s?Math.round(x.s/60)+' min':''].filter(Boolean).join(', '));
     text('cI',''+(i+1));text('cO',''+R.length);$('cVc').src=x.c?small(x.c):'';$('cR').value=i;$('cR').setAttribute('aria-valuetext',x.n+', '+x.a);label();
     /* the sharp sleeve only for the one you stop on */
     clearTimeout(big);big=setTimeout(function(){var e=els[i];if(e&&front===i&&x.c){var m=new Image();m.onload=function(){if(els[i]===e)e.firstChild.src=x.c};m.src=x.c}},260)}
@@ -163,13 +166,13 @@
       if(!e){e=els[i]=document.createElement('div');e.className='sl';e.dataset.i=i;var m=new Image();m.alt='';m.draggable=false;m.decoding='async';if(R[i].c)m.src=small(R[i].c);e.appendChild(m);$('st').appendChild(e)}
       var o=i-X,a=Math.max(-1,Math.min(1,o)),me=i===f,y=me?(P*.3+C*.7)*W:0;
       e.style.transform='perspective('+(W*4).toFixed(0)+'px) translate3d('+((a*.84+(o-a)*.3)*W+a*C*W*.5).toFixed(1)+'px,'+y.toFixed(1)+'px,'+(-Math.abs(a)*W*.3).toFixed(1)+'px) rotateY('+(-a*44).toFixed(1)+'deg)';
-      e.style.zIndex=100-Math.round(Math.abs(o)*2);e.style.opacity=Math.max(0,1-C*1.5)*(Math.abs(o)>3?4-Math.abs(o):1);e.style.setProperty('--d',Math.min(.82,Math.abs(a)*.42+Math.max(0,Math.abs(o)-1)*.2).toFixed(3))}
-    /* the front record: tucked in while the crate moves, out by a fifth at rest, up as you pull, then on to the platter's exact size and place */
-    var r=Math.max(0,1-Math.abs(X-f)*3),z=.755+(1-.755)*C,vx=W*.235*r*(1-Math.min(1,P))*(1-C),vy=-W*.42*P*(1-C);ct=ct||0;
-    $('cV').style.visibility=n?'':'hidden';$('cV').style.transform='translate3d('+vx.toFixed(1)+'px,'+vy.toFixed(1)+'px,0) scale('+z.toFixed(4)+') rotate('+(ang+(P-C)*70).toFixed(1)+'deg)';
+      e.style.zIndex=100-Math.round(Math.abs(o)*2);e.style.opacity=Math.max(0,1-C*1.5)*(Math.abs(o)>3?4-Math.abs(o):1);e.style.setProperty('--d',Math.min(.86,Math.abs(a)*.62+Math.max(0,Math.abs(o)-1)*.2).toFixed(3))}
+    /* the front record: out of sight while you browse, up out of its sleeve as you pull, then on to the platter's exact size and place */
+    var z=.755+(1-.755)*C,vy=-W*.42*P*(1-C);ct=ct||0;
+    $('cV').style.visibility=n&&P+C>.001?'':'hidden';$('cV').style.transform='translate3d(0,'+vy.toFixed(1)+'px,0) scale('+z.toFixed(4)+') rotate('+(ang+(P-C)*70).toFixed(1)+'deg)';
     var p=n>1?Math.max(0,Math.min(1,X/(n-1)))*100:0;$('cF').style.width=$('cK').style.left=inset(p)}
   /* the knob stays inside the bar's ends, as the volume's does */
-  function inset(p){return 'calc(11px + (100% - 22px)*'+(p/100).toFixed(4)+')'}
+  function inset(p){return 'calc(8px + (100% - 16px)*'+(p/100).toFixed(4)+')'}
   /* pull and landing run on one clock: 0 in the sleeve, 1 pulled out, 2 on the platter */
   function play(to,then){var from=P+C;anim={from:from,to:to,t:0,d:Math.max(.18,Math.abs(to-from)*.3),then:then};
     /* a phone too busy to draw still gets there */
@@ -195,7 +198,7 @@
     else{T=Math.round(X);if(q.moving)return;var r=A.getBoundingClientRect(),o=e.clientX-r.left-r.width/2;if(Math.abs(o)>W*.52)go(T+Math.sign(o),9);else choose()}}
   A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);
   /* the bar under the title runs through the whole crate */
-  var B=$('cR'),bh=false;function barAt(e){var r=$('cB').getBoundingClientRect(),n=R.length-1;go(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-11)/(r.width-22)))*n),6)}
+  var B=$('cR'),bh=false;function barAt(e){var r=$('cB').getBoundingClientRect(),n=R.length-1;go(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-8)/(r.width-16)))*n),6)}
   B.addEventListener('pointerdown',function(e){if(e.button)return;bh=true;try{B.setPointerCapture(e.pointerId)}catch(x){}barAt(e)});B.addEventListener('pointermove',function(e){if(bh)barAt(e)});
   ['pointerup','pointercancel'].forEach(function(t){B.addEventListener(t,function(){bh=false})});B.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});B.addEventListener('mousedown',function(e){e.preventDefault();B.focus({preventScroll:true})});
   B.addEventListener('input',function(){go(+B.value,6)});
@@ -227,7 +230,7 @@
   function real(){return s&&s.mode!=='putting'?s.mode:''}
   var ST={
     flick:{at:'cArt',f:'fx',h:'Flick through your records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
-    pull:{at:'cArt',f:'fy',h:'Pull one out to put it on',p:'Drag the record up out of its sleeve, then let go. It goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
+    pull:{at:'cArt',f:'fy',h:'Pull one out to put it on',p:'Drag up on the sleeve and its record slides out. Let go, and it goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
     play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
     arm:{at:'arm',r:50,h:'Lift it to pause',p:'The record keeps turning with the needle up. Drop puts it back where it was.'},
     flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
