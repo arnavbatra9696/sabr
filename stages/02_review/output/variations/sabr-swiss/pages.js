@@ -25,7 +25,17 @@
     active=C;select(C,i);await new Promise(function(r){setTimeout(r,still?80:650)});openFromShelf(C)}
   async function copy(id){var u=link(id);try{await navigator.clipboard.writeText(u);window.sabrDone&&sabrDone();toast('Link copied. It opens SABR with this record ready.')}catch(e){toast(u,8000)}}
 
-  window.sabrPages={play:play,meta:meta,len:len,esc:esc,clean:clean,db:function(){return DB},ready:function(){return Object.keys(DB).length>0}};
+  /* the album as the remote draws it: one line, a cut between tracks, the orange mark where you turn it over */
+  function line(el,id,full){var d=DB[id];el.hidden=!d;if(!d)return;var T=len(d),F=flipAt(d),p=jget('ftb:pos:'+id,null),x=0,at=0,side=0,cuts='';
+    d.t.forEach(function(t,i){if(i===F)side=x;else if(i)cuts+='<u style="left:'+(x/T*100).toFixed(2)+'%"></u>';if(p&&i===p.track)at=x+(p.pos||0)*1000;x+=t[2]});if(full)at=T;
+    var f=side?(side/T*100).toFixed(2):0;
+    el.innerHTML='<div class="bar" aria-hidden="true"><i style="width:'+(at/T*100).toFixed(2)+'%"></i>'+cuts+(f?'<b style="left:'+f+'%"></b>':'')+'</div><div class="tm"><span>'+(at?mmss(at):'0:00')+'</span>'+(f?'<span class="fl" style="left:'+f+'%">'+(at&&at<side?'Flip in '+mmss(side-at):at?'Side B':'Flip at '+mmss(side))+'</span>':'')+'<span>'+mmss(T)+'</span></div>'}
+  /* light from the cover, behind the record: the colours come from the player's own glow. Dark mode only, where light shows */
+  function lit(el,src){if(!el||el.dataset.src===src)return;el.dataset.src=src||'';el.classList.remove('on');if(!src)return;var i=new Image();i.crossOrigin='anonymous';
+    i.onload=function(){if(el.dataset.src!==src)return;try{var g=palFrom(i,true).glowRGB,c=function(k){return 'rgb('+g[k%g.length].map(function(v){return Math.round(v*255)}).join(' ')+' / '};
+      el.style.background='radial-gradient(38% 38% at 40% 42%,'+c(0)+'.62),transparent),radial-gradient(36% 36% at 63% 45%,'+c(1)+'.55),transparent),radial-gradient(34% 34% at 45% 64%,'+c(2)+'.5),transparent),radial-gradient(30% 30% at 62% 62%,'+c(3)+'.45),transparent)';el.classList.add('on')}catch(e){}};i.src=src}
+
+  window.sabrPages={line:line,lit:lit,play:play,meta:meta,len:len,esc:esc,clean:clean,db:function(){return DB},ready:function(){return Object.keys(DB).length>0}};
 
   /* ---- the record for right now, at the top of the log ---- */
   function open_(){var pre=lsKey('ftb:pos:'),sp=spinsGet();return Object.keys(localStorage).filter(function(k){return k.indexOf(pre)===0&&localStorage.getItem(k)}).map(function(k){var id=k.slice(pre.length);return{id:id,at:(sp[id]||{}).last||0,where:ls.get('ftb:prog:'+id)}}).filter(function(o){return o.where&&meta(o.id)}).sort(function(a,b){return b.at-a.at})}
@@ -34,7 +44,7 @@
   function paintNow(){var n=q(pg,'.now'),s=sent(),id=s||today(),m=id&&meta(id);if(!m)return;var d=DB[id],h=new Date().getHours();
     q(n,'.k').textContent=s?'Someone sent you this':h>=17||h<5?'Tonight’s record, the same for everyone':'Today’s record, the same for everyone';
     q(n,'h2').textContent=clean(m.name);q(n,'.by').textContent=m.artist+(d?', '+d.t.length+' tracks, '+Math.round(len(d)/6e4)+' min':'');
-    q(n,'img').src=m.cover||'';var b=q(n,'.btn');b.innerHTML='Put it on<span>→</span>';b.onclick=function(){unsend();play(id)};n.hidden=false}
+    q(n,'img').src=m.cover||'';line(q(n,'.line'),id);lit(q(n,'.lit'),m.cover);var b=q(n,'.btn');b.innerHTML='Put it on<span>→</span>';b.onclick=function(){unsend();play(id)};n.hidden=false}
   function unsend(){try{sessionStorage.removeItem('sabr:rec')}catch(e){}}
   /* a shared link: one quiet prompt once the shelf is up. The hero and shelf stay as they are */
   var told=false;function tell(){var s=sent();if(!s||told||document.body.dataset.view!=='home'||document.body.classList.contains('splashing'))return;told=true;

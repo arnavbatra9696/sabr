@@ -329,3 +329,19 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 /* the disc in "flip" */
 .coin{font-size:104px;width:100%;aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(30deg)}.coin>div{position:relative;width:100%;height:100%;transform-style:preserve-3d}.coin svg{position:absolute;inset:0}
 @media(prefers-reduced-motion:reduce){.btn,.btn.line,.sort button{transition:none}}
+
+/* ---- shared with the remote: the album line, round keys for what drives the record, and light from the cover ---- */
+.line .bar{position:relative;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 20%,transparent)}
+.line .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fg)}.line .bar u{position:absolute;top:0;width:3px;height:3px;margin-left:-1.5px;background:var(--bg)}
+.line .bar b{position:absolute;z-index:1;top:-6px;width:3px;height:15px;margin-left:-1.5px;border-radius:2px;background:var(--pop);box-shadow:0 0 0 2px var(--bg)}
+.line .tm{position:relative;display:flex;justify-content:space-between;margin-top:12px;font-size:15px;line-height:1.2;color:var(--ash);font-variant-numeric:tabular-nums}.line .fl{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--fg)}
+.now .line{max-width:520px;margin-top:32px}.line.sm{max-width:300px;margin-top:12px}.line.sm .tm{display:none}
+.log .now .btn{margin-top:32px}.log.you .now .go{margin-top:36px;gap:52px}.log.you .now .go .btn{margin:0}
+.rnd{display:flex;align-items:center;gap:14px;font-weight:600;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.rnd svg{--k:0 5px 0 var(--sw),0 9px 10px -1px var(--cast);width:56px;height:56px;padding:15px;border-radius:50%;background:linear-gradient(var(--s1),var(--s2));box-shadow:inset 0 1px 0 var(--sh),var(--k);fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:translate .12s ease-out,box-shadow .12s ease-out,filter .2s}
+.rnd:hover svg{filter:brightness(var(--lift2))}.rnd:active svg{translate:0 4px;--k:0 1px 0 var(--sw),0 2px 3px var(--cast)}
+.now .slv{isolation:isolate}.now .lit{position:absolute;z-index:-1;inset:-62%;opacity:0;transition:opacity 1.2s ease-out;pointer-events:none}.now .lit.on{opacity:.8;animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.52}}
+:host-context(html[data-mode=light]) .now .lit{display:none}
+main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.now .lit.on{animation:none;opacity:.65}.rnd svg{transition:none}}
