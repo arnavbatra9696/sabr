@@ -248,4 +248,15 @@
   demoLoad().catch(function(){return{}}).then(function(d){DB=d||{};Three.ready();gate();paintFoot();tell();setTimeout(paintFoot,4000);
     new MutationObserver(function(){if(document.body.dataset.view==='home'){paintFoot();tell()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});
     var r=location.hash.slice(1);if(/^(how(-rules|-setup)?|log|you)$/.test(r)&&document.body.dataset.view==='home')open(r)});
+
+  /* ---- the player's tracklist: the sleeve on top, tracks numbered by side (A1, B1), each line as long as its track ---- */
+  (function(){var ul=document.getElementById('tracklist'),sb=document.getElementById('sleeveback'),slv=document.createElement('div');slv.className='slv';slv.setAttribute('aria-hidden','true');slv.innerHTML='<i></i><img alt="">';sb.insertBefore(slv,document.getElementById('kicker'));
+    var note=document.createElement('span');sb.querySelector('.foot').append(note);
+    function sec(t){return t.split(':').reduce(function(n,x){return n*60+(+x||0)},0)}
+    function dress(){if(!ul.children.length)return;var c=album&&album.cover;slv.hidden=!c;if(c)slv.lastChild.src=c;
+      var side='',k=0,max=1,rows=[];[].forEach.call(ul.children,function(li){if(li.dataset.i==null){side=side?'B':'A';k=0;return}k++;if(side)q(li,'.n').textContent=side+k;var n=sec(q(li,'.d').textContent);max=Math.max(max,n);rows.push([li,n])});
+      rows.forEach(function(r){r[0].style.setProperty('--l',(r[1]/max).toFixed(3))});
+      /* the demo's long note moves to the foot, beside the time left */
+      var m=q(sb,'.artist .meta'),t=m&&m.firstChild,x=t?t.nodeValue.split('. The demo'):[];note.textContent='';if(x[1]){t.nodeValue=x[0];note.textContent='Demo: up to '+(x[1].match(/\d+/)||[30])[0]+' seconds of each'}}
+    new MutationObserver(dress).observe(ul,{childList:true});dress()})();
 })();

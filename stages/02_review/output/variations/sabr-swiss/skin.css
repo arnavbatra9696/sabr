@@ -293,3 +293,34 @@ html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:
 .crateHead h2,#gate .gStep h1,#sabrRemote h2,#splash .spTag,#gate::after{font-family:'Mona Sans','Arial Black',Arial,sans-serif!important;font-weight:900!important;font-stretch:125%!important;letter-spacing:-.018em!important;line-height:.94!important}
 .crateHead h2{font-size:min(82px,5.4vw,9.2vh)!important}#gate .gStep h1{font-size:46px!important}#gate .gStep[data-step="3"] h1{font-size:38px!important}#sabrRemote h2{font-size:34px!important;text-wrap:balance}
 #splash .spTag,#gate::after{font-size:clamp(52px,6.2vw,96px)!important;line-height:.9!important}
+
+/* the player's clock: the room's clock, readable from across it. Date and weather share one line so the deck keeps its place */
+#fInfo .fClock{grid-template-columns:auto auto;justify-content:center;column-gap:16px;row-gap:min(10px,1.1vh)}
+#fInfo .fClock b{grid-column:1/-1;font-size:clamp(64px,10.4vh,128px);font-weight:500;line-height:.86;letter-spacing:-.045em}
+#fInfo .fClock span{font-size:14px}#fInfo #fDate:has(+[hidden]){grid-column:1/-1}
+
+/* the tracklist: the sleeve, then both sides drawn to scale. A line under each track is as long as the track, and fills as it plays */
+body.focus #sleeveback{display:flex!important;flex-direction:column;width:clamp(440px,34vw,600px);scrollbar-gutter:auto;scrollbar-width:none;outline:0;background-image:none;padding-top:var(--fy);padding-bottom:0}
+#sleeveback>*{flex:none}
+#sleeveback .slv{position:relative;width:clamp(104px,14.5vh,176px);aspect-ratio:1;margin-bottom:clamp(16px,2.2vh,30px)}
+#sleeveback .slv img{position:relative;display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 10px 24px -8px rgba(0,0,0,.55)}
+#sleeveback .slv i{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 3%,#bdbcb8 3.5% 17%,#0a0a0a 17.5% 19%,transparent 19.5%),conic-gradient(from 20deg,transparent,rgba(245,245,243,.2) 12%,transparent 25% 50%,rgba(245,245,243,.2) 62%,transparent 75%),repeating-radial-gradient(circle,#2a2a29 0 1px,#0c0c0c 1px 3px);box-shadow:0 0 0 1px rgba(245,245,243,.2);transition:translate .7s .18s cubic-bezier(.16,1,.3,1)}
+body.tlOpen #sleeveback .slv i{translate:42% 0}
+#sleeveback h1{font-size:clamp(28px,2.7vw,44px);font-weight:600;letter-spacing:-.03em;margin:0 0 8px}
+#sleeveback .artist{margin-bottom:clamp(18px,2.8vh,36px);flex-wrap:nowrap}#sleeveback .artist .meta{flex:none}
+#sleeveback #tracklist li.side-h{font:600 20px/1 var(--sans)!important;letter-spacing:-.02em!important;padding:clamp(18px,2.6vh,34px) 0 8px;align-items:baseline}
+#sleeveback #tracklist li.side-h:first-child{padding-top:0}#sleeveback #tracklist li.side-h .sd{font-size:14px;letter-spacing:0}
+#sleeveback #tracklist li[data-i]{grid-template-columns:28px 1fr auto;gap:0 8px;margin:0;padding:clamp(7px,1vh,10px) 0 clamp(10px,1.4vh,14px);border-radius:0;background:none}
+#sleeveback #tracklist li .n{text-align:left}
+#sleeveback #tracklist li[data-i]{font-size:clamp(16px,1.75vh,20px)}
+#sleeveback #tracklist li[data-i]::before,#sleeveback #tracklist li.cur::after{content:"";position:absolute;left:36px;top:auto;bottom:4px;height:2px;border-radius:0;width:calc((100% - 36px)*var(--l,1));background:color-mix(in srgb,var(--ink) 20%,transparent)}
+#sleeveback #tracklist li.cur::after{width:calc((100% - 36px)*var(--l,1)*var(--p,0));background:#ff4a1c}
+#sleeveback #tracklist li.done::before{background:color-mix(in srgb,var(--ink) 55%,transparent)}
+#sleeveback #tracklist li.done,#sleeveback #tracklist li.done :is(.n,.d){color:var(--ink2)}
+#sleeveback #tracklist li.cur{font-weight:600}#sleeveback #tracklist li.cur :is(.n,.d){color:var(--ink);font-weight:600}
+#sleeveback .foot{margin-top:auto;padding-top:16px;margin-bottom:var(--fy)}
+#tlX#tlX{--d:4px;top:var(--fy);right:var(--dp);height:40px;padding:0 14px;border-radius:0!important;font:600 14px var(--sans);background:linear-gradient(var(--s1),var(--s2))!important;color:var(--fg)!important;box-shadow:inset 0 1px 0 var(--sh),0 var(--d) 0 var(--sw),0 8px 9px -1px var(--cast)!important;transition:translate .12s ease-out,box-shadow .12s ease-out,filter .2s}
+#tlX#tlX:hover{filter:brightness(var(--lift2))}#tlX#tlX:active{translate:0 3px;transform:none;box-shadow:inset 0 1px 0 var(--sh),0 1px 0 var(--sw),0 2px 3px var(--cast)!important}
+@media(prefers-reduced-motion:reduce){#sleeveback .slv i,#tlX#tlX{transition:none}}
+body.focus #sleeveback .scrollCue{bottom:0;margin-bottom:0}
+#sleeveback .scrollCue::before{background-image:none}
