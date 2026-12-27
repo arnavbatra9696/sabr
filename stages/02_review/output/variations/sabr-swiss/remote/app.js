@@ -185,10 +185,14 @@
   function load(c,open){if(!c)return text('cT','No crates yet');var i=c.r.findIndex(function(r){return r.id===onId()});tab=c.k;R=c.r;front=-1;for(var k in els)els[k].remove();els={};
     T=Math.min(R.length-1,open&&i>=0?i:at[tab]||0);T=Math.max(0,T);X=open?T:T+Math.min(3,R.length-1-T);V0=0;$('cR').max=Math.max(0,R.length-1);
     $('tabs').innerHTML=L.map(function(x){return '<button data-k="'+esc(x.k)+'" aria-pressed="'+(x===c)+'">'+esc(x.t)+'</button>'}).join('');
-    size();crateMark();if(!R.length){text('cT','Nothing in here yet');text('cA','');text('cM','')}
+    size();if(open||SW!==innerWidth)slot();crateMark();if(!R.length){text('cT','Nothing in here yet');text('cA','');text('cM','')}
     /* the record on the platter goes back in its sleeve */
     if(open&&i>=0&&!calm.matches){P=C=1;$('crate').className='in';play(0,null)}else $('crate').className='';cards()}
-  function size(){W=$('cArt').offsetWidth*.76||1}
+  var DX=0,DY=0,FN=.3,NX=.84,SW=0;
+  function size(){var a=$('cArt'),l=innerWidth>innerHeight;W=(l?a.offsetHeight:a.offsetWidth*.92)||1;FN=l?Math.max(.5,Math.min(.8,(innerWidth/2/W-1.2)/2)):.3;NX=l?1:.84}
+  /* where the player keeps its platter, seen from the middle of the sleeves, so a record can fly between the two */
+  function slot(){SW=innerWidth;var a=$('cArt').getBoundingClientRect(),d=$('deck').hidden,b;$('crate').hidden=true;$('deck').hidden=false;b=$('art').getBoundingClientRect();$('deck').hidden=d;$('crate').hidden=false;
+    DX=b.width?b.left+b.width/2-a.left-a.width/2:0;DY=b.width?b.top+b.height/2-a.top-a.height/2:0}
   function crateMark(){if(!L)return;var i=R.findIndex(function(r){return r.id===onId()}),p=R.length>1?i/(R.length-1)*100:0;$('cP').hidden=$('cL').hidden=i<0;if(i>=0){$('cP').style.left=inset(p);$('cL').style.left='clamp(5.6em,'+p+'%,100% - 5.6em)'}label()}
   function label(){var me=R[front]&&R[front].id===onId(),t=P>=.5&&g?'Let go':me?'On now':'Put it on';text('cGt',t);$('cGo').setAttribute('aria-label',me?'Back to the deck':'Put it on');$('cGo').disabled=!R[front]}
   function face(i){var x=R[i];if(!x)return;if(front>=0&&g)buzz(5);front=i;at[tab]=i;text('cT',x.n);fit('cT');text('cA',x.a);
@@ -202,11 +206,11 @@
     for(var i=Math.max(0,Math.ceil(X-4));i<=Math.min(n-1,X+4);i++){var e=els[i];
       if(!e){e=els[i]=document.createElement('div');e.className='sl';e.dataset.i=i;var m=new Image();m.alt='';m.draggable=false;m.decoding='async';if(R[i].c)m.src=small(R[i].c);e.appendChild(m);$('st').appendChild(e)}
       var o=i-X,a=Math.max(-1,Math.min(1,o)),me=i===f,y=me?(P*.3+C*.7)*W:0;
-      e.style.transform='perspective('+(W*4).toFixed(0)+'px) translate3d('+((a*.84+(o-a)*.3)*W+a*C*W*.5).toFixed(1)+'px,'+y.toFixed(1)+'px,'+(-Math.abs(a)*W*.3).toFixed(1)+'px) rotateY('+(-a*44).toFixed(1)+'deg)';
+      e.style.transform='perspective('+(W*4).toFixed(0)+'px) translate3d('+((a*NX+(o-a)*FN)*W+a*C*W*.5).toFixed(1)+'px,'+y.toFixed(1)+'px,'+(-Math.abs(a)*W*.3).toFixed(1)+'px) rotateY('+(-a*44).toFixed(1)+'deg)';
       e.style.zIndex=100-Math.round(Math.abs(o)*2);e.style.opacity=Math.max(0,1-C*1.5)*(Math.abs(o)>3?4-Math.abs(o):1);e.style.setProperty('--d',Math.min(.86,Math.abs(a)*.62+Math.max(0,Math.abs(o)-1)*.2).toFixed(3))}
     /* the front record: out of sight while you browse, up out of its sleeve as you pull, then on to the platter's exact size and place */
-    var z=.755+(1-.755)*C,vy=-W*.42*P*(1-C);ct=ct||0;
-    $('cV').style.visibility=n&&P+C>.001?'':'hidden';$('cV').style.transform='translate3d(0,'+vy.toFixed(1)+'px,0) scale('+z.toFixed(4)+') rotate('+(ang+(P-C)*70).toFixed(1)+'deg)';
+    var z0=Math.min(1,.93*W/($('cV').offsetWidth||W)),z=z0+(1-z0)*C,vy=-W*.42*P*(1-C)+DY*C;ct=ct||0;
+    $('cV').style.visibility=n&&P+C>.001?'':'hidden';$('cV').style.transform='translate3d('+(DX*C).toFixed(1)+'px,'+vy.toFixed(1)+'px,0) scale('+z.toFixed(4)+') rotate('+(ang+(P-C)*70).toFixed(1)+'deg)';
     var p=n>1?Math.max(0,Math.min(1,X/(n-1)))*100:0;$('cF').style.width=$('cK').style.left=inset(p)}
   /* the knob stays inside the bar's ends, as the volume's does */
   function inset(p){return 'calc(8px + (100% - 16px)*'+(p/100).toFixed(4)+')'}
@@ -239,7 +243,7 @@
   B.addEventListener('pointerdown',function(e){if(e.button)return;bh=true;try{B.setPointerCapture(e.pointerId)}catch(x){}barAt(e)});B.addEventListener('pointermove',function(e){if(bh)barAt(e)});
   ['pointerup','pointercancel'].forEach(function(t){B.addEventListener(t,function(){bh=false})});B.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false});B.addEventListener('mousedown',function(e){e.preventDefault();B.focus({preventScroll:true})});
   B.addEventListener('input',function(){go(+B.value,6)});
-  addEventListener('resize',function(){if(cv){size();ct=1;cards()}});
+  addEventListener('resize',function(){if(cv){size();if(SW!==innerWidth)slot();ct=1;cards()}});
   /* the button and a tap ask first if music is playing; pulling the record out is deliberate enough not to */
   function choose(){var x=R[front];if(!x||(anim&&anim.to===2))return;if(x.id===onId())return land();
     if(s&&/^(playing|lowering)$/.test(s.mode)){text('aN','Put on '+x.n+'?');text('aW',s.album+' comes off. SABR keeps your place in it.');$('alb').showModal();$('aGo').focus()}else put()}

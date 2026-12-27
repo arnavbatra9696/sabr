@@ -226,8 +226,22 @@ body[data-m=done] #ctl #dGo{display:block;grid-column:1/-1;width:auto;height:var
 #sav #sNp p{align-self:end;max-width:100%;font-size:clamp(18px,2.9vw,34px);line-height:1.2;font-weight:700;letter-spacing:-.008em;text-align:center;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}#sav #sNp #sT{grid-area:2/1}#sav #sNp #sA{grid-area:2/3}
 #sC button{align-self:start;margin-top:var(--s2)}#sL{grid-area:3/1}#sP{grid-area:3/3}#sL:disabled{display:grid;opacity:.3}}
 @media(orientation:landscape) and (max-height:520px){#sav{--w:min(100dvh - 76px,54vw)}}
-/* sideways, the sleeves behind run off the left edge of the screen instead of stopping short of it */
-@media(orientation:landscape){#st{overflow:visible;clip-path:inset(-60px 0 -60px -240px)}}
+/* ---- the crate's own shape: the sleeves are the screen. Upright they are larger; sideways they stand in the middle and fan out to both edges, with
+   the bar under them and one row below it: which crate, what it is, what to do with it. The record still flies to the player's platter (slot, in app.js) */
+#crate{--s:calc(var(--w)*.92)}
+@media(orientation:landscape){#crate#crate{--s:min(100dvh - var(--t) - var(--b) - 364px,38vw);--row:44px;width:100%;column-gap:var(--s4);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto;align-content:center;padding-top:32px}
+#crate #cArt{grid-area:1/1/2/-1;width:100vw;height:var(--s);margin-inline:calc(-1*var(--x))}#crate #st{inset:-70px 0 -30px;overflow:visible}#crate #st>*{top:calc(70px + var(--s)/2)}
+#crate#crate :is(#cT,#cA,#cM,#cB,#cN,#cC,#tabs){top:0;margin:0}#crate#crate :is(#cT,#cA,#cM){grid-column:2;text-align:center;justify-self:center;max-width:100%}
+#crate#crate #cB{grid-area:2/1/3/-1;margin:60px 44px 52px;align-self:center}#crate#crate #cN{grid-area:2/1/3/-1;align-self:center;margin:60px 0 52px;line-height:3px;pointer-events:none}#crate #cL{display:none}
+#crate#crate #cT{grid-row:3;-webkit-line-clamp:1}#crate#crate #cA{grid-row:4}#crate#crate #cM{grid-row:5}
+#crate#crate #tabs{grid-area:3/1/6/2;align-self:center;justify-self:start;height:var(--row);max-width:100%;padding:var(--s1)}
+#crate#crate #cC{grid-area:3/3/6/4;align-self:center;justify-self:end;display:flex;gap:10px;padding:0}#crate#crate #cC button{width:var(--row);height:var(--row)}#crate#crate #cC svg{width:22px;height:22px}#crate#crate #cC span{display:none}
+#crate#crate #cC #cGo{order:0;width:auto;min-width:112px;border-radius:calc(var(--row)/2);padding:0 18px}#crate#crate #cC #cGo svg{display:none}#crate#crate #cC #cGo span{display:block;position:static;transform:none;color:var(--bg);font-size:var(--f4);font-weight:600}}
+@media(orientation:landscape) and (min-height:520.02px){#crate#crate{--row:52px}#crate#crate #cC #cGo{min-width:136px}#crate#crate #cC #cGo span{font-size:var(--f3)}#crate#crate #cT{font-size:34px}}
+@media(orientation:landscape) and (max-height:520px){#crate#crate{--s:calc(100dvh - var(--t) - var(--b) - 200px);padding-top:42px;align-content:start}#crate#crate #cB,#crate#crate #cN{margin-block:32px 26px}#crate#crate #cT{font-size:24px;line-height:28px}#crate#crate #cA{font-size:var(--f4);line-height:20px;min-height:20px}#crate#crate #cM{font-size:var(--f5);line-height:18px;min-height:18px}#tabs button{font-size:var(--f5)}
+header:has(~#crate:not([hidden])){top:16px!important;left:var(--x)!important;right:var(--x)!important;width:auto!important}header:has(~#crate:not([hidden]))>svg{margin:0 auto!important}}
+/* a narrower phone hasn't room for three across: the title has its own row */
+@media(orientation:landscape) and (max-width:800px){#crate#crate{--row:40px;--s:calc(100dvh - var(--t) - var(--b) - 200px);padding-top:34px;grid-template-columns:minmax(0,1fr) auto}#crate#crate :is(#cT,#cA){grid-column:1/-1}#crate#crate #cB,#crate#crate #cN{margin-block:20px 14px}#crate#crate #cM{display:none}#crate#crate #tabs{grid-area:5/1;margin-top:10px}#crate#crate #cC{grid-area:5/2;margin-top:10px}}
 /* sideways, search uses the whole width too: two columns of sleeves */
 @media(orientation:landscape) and (min-width:560px){#box{width:100%}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s5)}}
 @keyframes savD{0%,100%{transform:translate(-5px,-6px)}25%{transform:translate(5px,-2px)}50%{transform:translate(3px,6px)}75%{transform:translate(-4px,3px)}}
