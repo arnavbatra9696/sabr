@@ -232,7 +232,7 @@
     play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
     flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
     vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
-    lyr:{at:'ly',r:50,h:'Sing along',p:'This lights up when a song has lyrics. The words follow the singing, and the screen stays on.'},
+    lyr:{at:'ly',r:50,h:'Sing along',p:'This lights up when a song has lyrics. The screen stays on while they’re open.'},
     crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
     lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
     end:{h:'That’s everything',p:''}};
