@@ -23,5 +23,5 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   s=s.replace(/href="assets\/img\/favicon\.svg"/,'href="/'+base+'/favicon.svg"');
   cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records front to back. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>.');
   if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
-  s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/skin.js"></script>';
+  s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/setup.js"></script><script src="/'+base+'/skin.js"></script>';
   return i<0?s+add:s.slice(0,i)+add+s.slice(i)};

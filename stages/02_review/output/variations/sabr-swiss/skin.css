@@ -79,7 +79,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash .spName span{display:block!important}#splash .spName svg{display:block;width:100%;height:auto}
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
-#gate::before{position:fixed;left:-150px!important;top:auto!important;bottom:-150px!important;width:1000px!important;height:760px!important;translate:none!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important;background:url(img/play_persp_black.webp) center bottom/contain no-repeat!important;filter:grayscale(1) brightness(1.12)!important}
+#gate::before{display:none!important}
 #gate::after{content:"The art\A of listening"!important;white-space:pre;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.04em;color:var(--fg);z-index:-1}
 #gate .gWrap{justify-content:flex-end!important;padding:0!important}
 #gate .gCol{width:min(600px,46vw)!important;min-height:100vh;border-radius:0!important;border:0!important;border-left:1px solid var(--fg)!important;background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:32px!important;gap:36px!important}
@@ -121,10 +121,7 @@ html.wipe::view-transition-new(root){animation:sabrWipe .7s cubic-bezier(.76,0,.
 #splash.out{transition:opacity .2s linear .38s,visibility 0s linear .58s!important}
 #splash.out .spName span{animation:sabrOut .36s cubic-bezier(.7,0,.84,0) both!important}
 @keyframes sabrOut{from{transform:none;opacity:1}to{transform:translateY(-105%);opacity:1}}
-#gate::before{animation:sabrDeck 1.1s cubic-bezier(.16,1,.3,1) .15s both}
-@keyframes sabrDeck{from{transform:translateY(45%)}to{transform:none}}
-body.splashing #gate::before{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){#gate::before,#splash.out .spName span{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#splash.out .spName span{animation:none!important}}
 
 /* ===== v2 ===== */
 html[data-mode=dark],html[data-mode=dark] body{--slab:#1f1f1e;--dk:#2f2f2d;--dl:#4a4a47}
@@ -211,3 +208,20 @@ html[data-mode] body{--s-sec:168px}
 #sabrRemote{padding:40px}#sabrRemote .rmGrid{gap:40px}#sabrRemote p{margin-bottom:16px}
 #sabrRemote .rmW{margin-top:40px;padding-top:0;border-top:0}#sabrRemote .rmW div{gap:8px;margin-top:8px}
 #sabrRemote input,#sabrRemote .rmW button{padding:0 16px}
+
+/* ---- setup: a camera move through the record player, one close-up per step (setup.js) ---- */
+#film0{position:fixed;left:0;top:0;bottom:0;width:calc(100vw - min(600px,46vw));overflow:hidden;z-index:-2;pointer-events:none;opacity:0;transition:opacity .9s linear}
+#film0.up{opacity:1}
+#film0 .cam{position:absolute;inset:-14px;transition:translate 1.4s cubic-bezier(.16,1,.3,1);animation:sabrDrift 17s ease-in-out infinite alternate}
+#film0 :is(canvas,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--setupCrop,42%) 50%;transition:object-position 1.25s cubic-bezier(.65,0,.35,1)}#film0 img{opacity:0}
+/* in a narrow window the crop follows the subject */
+#gate[data-at="2"]{--setupCrop:72%}#gate[data-at="3"]{--setupCrop:66%}#gate[data-at="4"]{--setupCrop:36%}
+#film0 i{position:absolute;inset:-110px;opacity:.09;mix-blend-mode:overlay;animation:sabrGrain .9s steps(1) infinite}
+html[data-mode=light] #film0 i{opacity:.07}
+@keyframes sabrDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes sabrGrain{0%{transform:none}17%{transform:translate(-62px,38px)}34%{transform:translate(44px,-71px)}50%{transform:translate(-28px,-52px)}67%{transform:translate(73px,24px)}84%{transform:translate(-81px,-19px)}}
+body.splashing #film0 *{animation-play-state:paused!important}
+/* the headline belongs to the first picture: it lifts away as the camera moves in, and comes back with it */
+#gate::after{transition:transform .8s cubic-bezier(.65,0,.35,1),clip-path .8s cubic-bezier(.65,0,.35,1);clip-path:inset(-10% -10% -10% -10%)}
+#gate:is([data-at="2"],[data-at="3"],[data-at="4"])::after{transform:translateY(-60%);clip-path:inset(60% -10% 60% -10%);transition-duration:.55s}
+@media(prefers-reduced-motion:reduce){#film0 *{animation:none!important}#gate::after{transition:none}}
