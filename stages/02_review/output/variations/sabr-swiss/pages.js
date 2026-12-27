@@ -162,7 +162,7 @@
       L.forEach(function(x,i){if(x.p==null)x.p=i;x.p+=(i-x.p)*m;mv=Math.max(mv,Math.abs(i-x.p))});draw(L);if(mv>.002)raf=requestAnimationFrame(step)}
     function draw(L){var n=L.length,g=(W-S*1.9)/Math.max(1,n-1);IT.forEach(function(x){x.el.style.visibility=x.out?'hidden':'';if(x.out)x.el.tabIndex=-1});
       L.forEach(function(x){var e=x.p-f,c=Math.max(-1,Math.min(1,e)),A=Math.abs(c);c+=((x.p<(n-1)/2?-1:1)-c)*shut;A=Math.abs(c);
-        var X=S*.95+x.p*g+c*S*.42*(1-shut*.7);x.el.style.transform='translate3d('+X.toFixed(1)+'px,0,'+(-S*.32*A).toFixed(1)+'px) rotateY('+(-c*62).toFixed(2)+'deg)';x.el.style.zIndex=200-Math.round(Math.abs(e)*4);x.el.style.setProperty('--dim',(A*.34+Math.min(.36,Math.abs(e)*.022)+shut*.25).toFixed(3))});
+        var X=S*.95+x.p*g+c*S*.42*(1-shut*.7);x.el.style.transform='translate3d('+X.toFixed(1)+'px,0,'+(-S*.32*A).toFixed(1)+'px) rotateY('+(-c*62).toFixed(2)+'deg)';x.el.style.zIndex=200-Math.round(Math.abs(shut>.4?x.p-(n-1)/2:e)*4);x.el.style.setProperty('--dim',(A*.34+Math.min(.36,Math.abs(e)*.022)+shut*.25).toFixed(3))});
       var o=L[Math.max(0,Math.min(n-1,Math.round(f)))];if(o){if(cap._o!==o||o.el.tabIndex){cap._o=o;q(cap,'b').textContent=o.name;q(cap,'span').textContent=o.artist;L.forEach(function(x){x.el.tabIndex=x===o?0:-1})}
         var w=cap.offsetWidth,m0=bin.offsetLeft;cap.style.translate=Math.max(0,Math.min(W+2*m0-w,S*.95+f*g+m0-w/2)).toFixed(1)+'px 0'}}
     function size(){W=bin.clientWidth;S=(q(bin,'button')||bin).offsetWidth||1;if(W)draw(live())}
