@@ -225,3 +225,13 @@ body.splashing #film0 *{animation-play-state:paused!important}
 #gate::after{transition:transform .8s cubic-bezier(.65,0,.35,1),clip-path .8s cubic-bezier(.65,0,.35,1);clip-path:inset(-10% -10% -10% -10%)}
 #gate:is([data-at="2"],[data-at="3"],[data-at="4"])::after{transform:translateY(-60%);clip-path:inset(60% -10% 60% -10%);transition-duration:.55s}
 @media(prefers-reduced-motion:reduce){#film0 *{animation:none!important}#gate::after{transition:none}}
+
+/* the finished card asks about a record that isn't in their crate (you.js) */
+.sabrKeep{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 4px;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent)}
+.sabrKeep[hidden]{display:none}.sabrKeep p{margin:0;font:600 17px/1.2 var(--sans);letter-spacing:-.02em}.sabrKeep div{display:flex;gap:8px;flex:none}
+.sabrKeep .btn{height:40px!important;min-height:0!important;padding:0 14px!important;border-radius:0!important;box-shadow:inset 0 0 0 1.5px currentColor!important;background:none!important;color:inherit!important;font-weight:600!important}
+.sabrKeep .btn:hover{background:var(--ink)!important;color:var(--bg)!important}
+@media(max-height:799px){.sabrKeep{margin:8px 0 0;padding:8px 0}}
+/* the finished card always fits or scrolls */
+#finale{overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:799px){#finale{padding:12px!important}#finale .fcard{padding:18px 32px!important}#finale #vu{width:150px!important}#finale #note{height:44px!important;min-height:0!important;margin-top:8px!important}#finale .xp{margin:8px 0!important}#finale .finDemo{margin:8px 0!important}#finale .row{margin-top:12px!important}}

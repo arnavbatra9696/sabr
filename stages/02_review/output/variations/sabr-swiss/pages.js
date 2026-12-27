@@ -14,14 +14,18 @@
   function link(id){return location.origin+'/'+(DB[id]?'?record='+id:'')}
 
   /* ---- putting a record on, from anywhere ---- */
-  async function play(id){
+  async function play(id,al){
     if(!box.hidden)close(true);
     var C=null;for(var k in crates)if((crates[k].all||[]).some(function(x){return x.id===id&&!x.missing})){C=crates[k];break}
     var i=C?C.albs.findIndex(function(x){return x.id===id}):-1;
-    if(i<0){var m=meta(id);if(!m)return toast("That record isn't on the shelf.");if(typeof midRecord==='function'&&midRecord()&&album&&album.id!==id)return toast('Finish or lift the record that is on first.');openedFrom=C;return openAlbum(m)}
+    if(i<0){var m=al||meta(id);if(!m)return toast("That record isn't on the shelf.");if(typeof midRecord==='function'&&midRecord()&&album&&album.id!==id)return toast('Finish or lift the record that is on first.');
+      if(mounted&&album&&album.id===id&&!finished){hideMini();docked=false;show('player');updateTrackUI();return updateNeedleBtn()}
+      if(mounted)stopAll();openedFrom=null;return openAlbum(m)}
     railGo('crate-'+C.key);await new Promise(function(r){setTimeout(r,still?80:750)});
     active=C;select(C,i);await new Promise(function(r){setTimeout(r,still?80:650)});openFromShelf(C)}
   async function copy(id){var u=link(id);try{await navigator.clipboard.writeText(u);window.sabrDone&&sabrDone();toast('Link copied. It opens SABR with this record ready.')}catch(e){toast(u,8000)}}
+
+  window.sabrPages={play:play,meta:meta,len:len,esc:esc,clean:clean,db:function(){return DB},ready:function(){return Object.keys(DB).length>0}};
 
   /* ---- the record for right now, at the top of the log ---- */
   function open_(){var pre=lsKey('ftb:pos:'),sp=spinsGet();return Object.keys(localStorage).filter(function(k){return k.indexOf(pre)===0&&localStorage.getItem(k)}).map(function(k){var id=k.slice(pre.length);return{id:id,at:(sp[id]||{}).last||0,where:ls.get('ftb:prog:'+id)}}).filter(function(o){return o.where&&meta(o.id)}).sort(function(a,b){return b.at-a.at})}
@@ -118,20 +122,20 @@
   var behind=['home','rail','rMe','railShow'].map(function(i){return document.getElementById(i)}).filter(Boolean);
   function open(r){var p=r.split('-'),fresh=box.hidden||q(pg,'[data-p='+p[0]+']').hidden;if(box.hidden){back=document.activeElement;box.hidden=false;behind.forEach(function(x){x.inert=true});root.style.overflow='hidden';
       if(!still)box.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],{duration:550,easing:'cubic-bezier(.76,0,.24,1)'})}
-    if(fresh||p[0]==='log')box.scrollTop=0;qa(pg,'main').forEach(function(m){m.hidden=m.dataset.p!==p[0]});box.setAttribute('aria-label',p[0]==='log'?'Your log':'How it plays');
+    if(fresh||p[0]!=='how')box.scrollTop=0;qa(pg,'main').forEach(function(m){m.hidden=m.dataset.p!==p[0]});box.setAttribute('aria-label',p[0]==='log'?'Your log':p[0]==='you'?'For you':'How it plays');
     qa(pg,'.nav a').forEach(function(a){a.getAttribute('href')==='#'+p[0]?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
     var h=q(pg,'main:not([hidden]) h1');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});
-    if(p[0]==='how')part(p[1]||'album',fresh);else{Album.show(false);paintNow();paintLog()}}
+    if(p[0]==='how')part(p[1]||'album',fresh);else{Album.show(false);if(p[0]==='you')window.sabrYou&&sabrYou();else{paintNow();paintLog()}}}
   function close(quiet){if(box.hidden)return;Album.show(false);box.hidden=true;behind.forEach(function(x){x.inert=false});root.style.overflow='';
-    if(/^#(how|log)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);if(!quiet&&back&&back.focus)back.focus({preventScroll:true})}
+    if(/^#(how|log|you)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);if(!quiet&&back&&back.focus)back.focus({preventScroll:true})}
   window.sabrGo=function(to){
-    if(/^(how(-rules|-setup)?|log)$/.test(to)){if(location.hash!=='#'+to)history[box.hidden?'pushState':'replaceState']({sabr:to},'','#'+to);return open(to)}
+    if(/^(how(-rules|-setup)?|log|you)$/.test(to)){if(location.hash!=='#'+to)history[box.hidden?'pushState':'replaceState']({sabr:to},'','#'+to);return open(to)}
     close(true);
     if(to==='connect'){sessionStorage.setItem('ftb:toApp','1');return logout()}
     if(to==='crates')return railGo('crate-mine');
     if(to.indexOf('crate-')===0)return railGo(to);
     scrollTo({top:0,behavior:still?'auto':'smooth'})};
-  addEventListener('popstate',function(){var r=location.hash.slice(1);/^(how|log)/.test(r)?open(r):close()});
+  addEventListener('popstate',function(){var r=location.hash.slice(1);/^(how|log|you)/.test(r)?open(r):close()});
   /* while a page is open the shelf's own keys stay quiet */
   addEventListener('keydown',function(e){if(box.hidden)return;
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return close()}
@@ -161,5 +165,5 @@
   if(!DEMO)sabrShadows.forEach(function(s){qa(s,'.conn').forEach(function(a){a.remove()})});
   demoLoad().catch(function(){return{}}).then(function(d){DB=d||{};gate();paintFoot();tell();setTimeout(paintFoot,4000);
     new MutationObserver(function(){if(document.body.dataset.view==='home'){paintFoot();tell()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});
-    var r=location.hash.slice(1);if(/^(how(-rules|-setup)?|log)$/.test(r)&&document.body.dataset.view==='home')open(r)});
+    var r=location.hash.slice(1);if(/^(how(-rules|-setup)?|log|you)$/.test(r)&&document.body.dataset.view==='home')open(r)});
 })();

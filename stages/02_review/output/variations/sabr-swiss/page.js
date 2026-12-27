@@ -2,7 +2,7 @@
 const fs=require('fs');
 module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   const cut=(a,b)=>{if(!s.includes(a))throw new Error('page.js: not found: '+a.slice(0,60));s=s.split(a).join(b)};
-  const HEAD='<script>document.documentElement.dataset.mode=(function(){try{return localStorage.getItem("sabr:theme")==="light"?"light":"dark"}catch(e){return"dark"}})();(function(){try{var u=new URL(location.href),r=u.searchParams.get("record");if(!r)return;if(/^[A-Za-z0-9]{22}$/.test(r))sessionStorage.setItem("sabr:rec",r);u.searchParams.delete("record");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}})()</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anek+Devanagari:wght@500&display=swap"><link rel="stylesheet" href="/'+base+'/skin.css"></head>';
+  const HEAD='<script>/* said no to the extra permission: still logged in, so drop the error before the app reads it as a failed login */(function(){try{var u=new URL(location.href);if(u.searchParams.get("error")&&sessionStorage.getItem("sabr:bring")){sessionStorage.setItem("sabr:bring","no");history.replaceState(null,"",u.pathname)}}catch(e){}})();document.documentElement.dataset.mode=(function(){try{return localStorage.getItem("sabr:theme")==="light"?"light":"dark"}catch(e){return"dark"}})();(function(){try{var u=new URL(location.href),r=u.searchParams.get("record");if(!r)return;if(/^[A-Za-z0-9]{22}$/.test(r))sessionStorage.setItem("sabr:rec",r);u.searchParams.delete("record");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}})()</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anek+Devanagari:wght@500&display=swap"><link rel="stylesheet" href="/'+base+'/skin.css"></head>';
   const a=s.indexOf('<div id="splash"'),b=s.indexOf('<script>',a);if(a<0||b<0)throw new Error('page.js: splash');
   s=s.slice(0,a)+fs.readFileSync(here+'/splash.html','utf8')+s.slice(b);
   /* the name, everywhere a listener reads it. Storage and backup keys keep the old name, so backups still restore */
@@ -15,6 +15,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('Use Save a backup in your profile now.','Open Your log and choose Save a backup.');
   cut("I'll reconnect as soon as I can.",'Trying to reconnect.');
   cut("I'll walk you through it.",'SABR walks you through it.');
+  cut('<li>Touch your saved music</li>','<li>Change your saved music</li>');
   cut('A turntable for your Spotify.','A record player for your Spotify.');
   cut('Try the demo','Hear the demo');cut('Set up the full version','Connect Spotify');
   cut('Set the needle down','Drop the needle');cut('set the needle down','drop the needle');cut('setting the needle down','dropping the needle');
