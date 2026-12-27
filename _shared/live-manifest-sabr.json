@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T15:13:19.925Z",
- "deployment": "https://sabr-selects-hwzkbsx6a-arnav21.vercel.app",
+ "at": "2026-12-27T15:28:42.325Z",
+ "deployment": "https://sabr-selects-qukqsiro7-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -75,10 +75,10 @@
   "__skin/img/play_persp_black.webp": "7bbc17f8a61cea93c9bb55d347312fc3",
   "__skin/img/play_persp_white.webp": "389075cdff2642f78c079502ddcd5504",
   "__skin/img/signature.png": "f1aab363e2c826f33a8ea7317210a4a5",
-  "__skin/index.html": "47d7b3f777b620b5ff03f8f9dec70d2e",
+  "__skin/index.html": "ddcbceed7c83faac6952551aa4948360",
   "__skin/mark.js": "917c8371e55da71d99ea1a7c3cd763d0",
   "__skin/motion.js": "eecb64e6382ac447259db88e33212670",
-  "__skin/pages.js": "b9b7463e4dfd4624f875e8c8131ab3d1",
+  "__skin/pages.js": "97df5d62f3ed79de1f9955db3fa0f5d7",
   "__skin/remote.js": "d197b58aec05cf9fb80385a159c4e53f",
   "__skin/ruido/chunk-47Q2M7PZ.js": "476cdcfed1a003f77739f77f8d5735c1",
   "__skin/ruido/chunk-6DPI7X7L.js": "da4c7513724c8dca7828a7c2e8692fab",
@@ -250,9 +250,9 @@
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
   "__skin/share.png": "8389692fefb38b45dc34063b21de6a0a",
   "__skin/skin.css": "f3b9e928b2fc941afe1948c17d324f9c",
-  "__skin/skin.js": "736f22a5a823a5140d7905d088861a1f",
+  "__skin/skin.js": "f62c223eacae387d7da1d146740460ac",
   "__skin/sound.js": "794780c4d5b36dfac8d755e7b86c9e66",
-  "__skin/styles.css": "c069b91227338001d437c5db9d9de482",
+  "__skin/styles.css": "1db82b666d8ca68a06143824ca9e016f",
   "__skin/you.js": "a464690365aaf35f267222a42da81c11"
  }
 }
