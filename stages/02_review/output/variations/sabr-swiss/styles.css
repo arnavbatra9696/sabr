@@ -81,7 +81,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 .hero .deck[data-f=black]{filter:grayscale(1) brightness(1.12)}
 /* the hero is always one window tall; type and deck scale to whichever of width or height is tighter (cq units, so an open sidebar counts too) */
 .hero{height:100vh;height:100dvh;min-height:520px;container-type:size}
-.hero h1{--fs:min(14.83cqw,22.67cqh);font-size:var(--fs);left:calc(var(--m) - var(--fs)*.05);top:calc(72px + min(28px,3.1cqh));white-space:nowrap}
+.hero h1{--fs:min(14.83cqw,22.67cqh);font-size:var(--fs);left:calc(var(--m) - var(--fs)*.01);top:calc(72px + min(28px,3.1cqh));white-space:nowrap}
 .hero .deck{--w:min(85.8cqw,131.1cqh);width:var(--w);left:auto;right:calc(var(--w)*-.112);top:auto;bottom:clamp(var(--w)*-.334,61.1cqh - var(--w)*.8,var(--w)*-.17)}
 @container (max-height:640px){.hero .say p{font-size:18px;margin-bottom:16px}.hero .say small{margin-top:10px}}
 @container (max-width:1240px){.hero .nav{display:flex;gap:32px}.hero .nav .w{margin-right:auto}}
@@ -231,10 +231,10 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 @supports (animation-timeline:scroll()){.hero::after{animation:sink linear both;animation-timeline:scroll(root block);animation-range:0 30vh}}
 @keyframes sink{from{transform:scaleY(0)}35%{transform:scaleY(.62)}to{transform:none}}
 
-/* ===== the header. The logo, a row of keys for the pages, and the two controls. No line: the keys hold it together.
+/* ===== the header. The logo stands over the headline; the keys and the two controls stand together at the right, over the turntable. No line.
    The raised key marks the page you are on, with a vermilion lamp along its foot. It slides when you change page */
-.nav{border-bottom:0;font-weight:500}.hero .nav,.nav{display:grid!important;grid-template-columns:1fr auto 1fr;gap:24px}
-.nav .w{grid-column:1;justify-self:start;margin:0}.nav .keys{grid-column:2;position:relative;display:flex;height:40px;padding:0 3px;background:var(--well);box-shadow:inset 0 2px 4px var(--welldk),0 1px 0 var(--wellhi)}
+.nav{border-bottom:0;font-weight:500}.hero .nav,.nav{display:grid!important;grid-template-columns:1fr auto auto;gap:12px}
+.nav .w{grid-column:1;justify-self:start;margin:0;width:144px}.nav .keys{grid-column:2;position:relative;display:flex;height:40px;padding:0 3px;background:var(--well);box-shadow:inset 0 2px 4px var(--welldk),0 1px 0 var(--wellhi)}
 .nav .tools{grid-column:3;justify-self:end;display:flex;align-items:center}
 .nav .keys a{position:relative;grid-column:auto;display:flex;align-items:center;height:40px;padding:0 18px 3px;color:color-mix(in srgb,var(--fg) 72%,transparent);transition:color .2s,translate .12s ease-out}
 .nav .keys a:hover,.nav .keys a.on{color:var(--fg);text-decoration:none}.nav .keys a:active{translate:0 1px}
