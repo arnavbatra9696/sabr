@@ -311,10 +311,11 @@
   try{savOn=localStorage.getItem('sabr:saver')}catch(e){}
   function savWant(){return savOn===null?!!bat:savOn==='1'}
   function savPow(){return savWant()&&(!bat||bat.charging)}
-  function savMay(){return savPow()&&s&&!want&&/^(playing|stopped|lifted|lowering|turning)$/.test(s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!('kar' in document.body.dataset)&&!document.hidden}
+  function savMay(){return savPow()&&s&&/^(playing|stopped|lifted|lowering|turning)$/.test(want||s.mode)&&!TT&&!pick&&!g&&!$('splash')&&$('hi').hidden&&!sheet.open&&!$('box').open&&!$('alb').open&&!('kar' in document.body.dataset)&&!document.hidden}
   function savUI(no){$('sv').setAttribute('aria-checked',savWant());text('svP',no?'This phone won’t let a web page keep its screen on. In Settings, set Auto-Lock to longer than 30 seconds.':bat?'After 32 seconds without a touch, while this phone is charging.':'Turn it on when you plug in: this phone doesn’t tell SABR when it’s charging. It comes up after 32 seconds without a touch, and the screen stays on.')}
   function savTurn(){$('sVi').style.transform=$('sLab').style.transform='rotate('+ang.toFixed(2)+'deg)';$('sPl').style.transform='rotate('+rim.toFixed(2)+'deg)'}
-  function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'')}
+  function savFill(){if($('sCo').getAttribute('src')!==s.cover){if(s.cover)$('sCo').src=s.cover;$('sCo').hidden=!s.cover}if($('sGa').innerHTML!==$('gaps').innerHTML)$('sGa').innerHTML=$('gaps').innerHTML;text('sT',s.album||s.title);text('sA',s.artist||'');
+    var on=/^(playing|lowering)$/.test(want||s.mode);$('sP').className=on?'alt':'';$('sP').setAttribute('aria-label',on?'Pause':'Play');$('sL').hidden=$('ly').disabled}
   function savGlow(){glow.set(sav||'kar' in document.body.dataset,s&&s.cover,function(){return s&&s.mode==='playing'})}
   function savShow(){sav=true;clearTimeout(savT);savFill();savTurn();var e=$('sav');e.hidden=false;e.prepend($('glow'));document.body.dataset.sav='';savGlow();e.offsetWidth;e.classList.add('up')}
   /* it goes on catching touches while it fades, so the touch that wakes the remote never lands on a button under it */
@@ -326,7 +327,8 @@
   function savTick(){if(s&&s.mode==='playing')playT=Date.now();savWake();if(sav){if(!savMay())savHide();else savFill()}else if(Date.now()-lastT>=SAVE&&savMay())savShow()}
   setInterval(savTick,500);
   ['pointerdown','pointermove','wheel','keydown','focusin'].forEach(function(k){addEventListener(k,function(e){lastT=playT=Date.now();if(k==='keydown'&&sav){e.preventDefault();e.stopPropagation();savHide()}},{capture:true,passive:k!=='keydown'})});
-  ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,savHide)});$('sav').addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&(e.movementX||e.movementY))savHide()});
+  ['pointerup','pointercancel'].forEach(function(k){$('sav').addEventListener(k,function(e){if(!e.target.closest('#sC button'))savHide()})});
+  $('sP').onclick=function(){if(!sav)return;$('play').onclick();savFill()};$('sL').onclick=function(){if(!sav)return;savHide();$('ly').onclick()};
   document.addEventListener('visibilitychange',function(){lastT=Date.now();if(document.hidden)savHide();else savTick()});
   $('sv').onclick=function(){savOn=savWant()?'0':'1';try{localStorage.setItem('sabr:saver',savOn)}catch(e){}playT=Date.now();savUI();savWake()};
   savUI();if(navigator.getBattery)navigator.getBattery().then(function(b){bat=b;b.addEventListener('chargingchange',function(){lastT=Date.now();savTick()});savUI()}).catch(function(){});
