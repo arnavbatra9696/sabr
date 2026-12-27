@@ -112,7 +112,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 /* the record for right now: one you were sent, one you left on the platter, or today's */
 .now{position:absolute;z-index:3;top:100px;right:var(--m);width:min(404px,31cqw);display:grid;grid-template-columns:min(132px,10cqw) 1fr;gap:44px;align-items:start}.now[hidden]{display:none}
 .now .slv{position:relative;aspect-ratio:1}.now .slv img{position:relative;width:100%;height:100%;object-fit:cover}
-.now .dsc{position:absolute;inset:2%;border-radius:50%;background:var(--disc) center/100% 100%;transform:translateX(22%);transition:transform .6s cubic-bezier(.16,1,.3,1)}.now:hover .dsc{transform:translateX(34%) rotate(50deg)}
+.now .dsc{position:absolute;inset:2%;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 12%,#ffffff2e 19%,#fff0 27% 60%,#ffffff1f 69%,#fff0 78%),radial-gradient(closest-side,#0a0a0a 0 3%,#e4e4e1 3.6% 33%,#0c0c0c 33.6% 38%,#fff0 38.6% 97%,#ffffff40 98.6%,#fff0 100%),repeating-radial-gradient(closest-side,#101010 0 .9%,#232322 1.5% 1.9%);box-shadow:0 18px 40px -12px #000a;transform:translateX(22%);transition:transform .6s cubic-bezier(.16,1,.3,1)}.now:hover .dsc{transform:translateX(34%) rotate(50deg)}
 .now .k,.now .by{font-size:15px;line-height:1.35;color:var(--ash)}.now h2{font-size:24px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}.now .btn{margin-top:12px;height:40px}
 /* pages */
 .pg{position:relative;min-height:100vh;padding:0 var(--m) 48px;background:var(--fog);color:var(--ink)}
