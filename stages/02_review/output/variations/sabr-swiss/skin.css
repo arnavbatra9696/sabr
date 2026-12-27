@@ -1,7 +1,7 @@
 /* The Swiss look over the app's own shelf: colour, type and corners only. Positions, motion, drag, keys and hints stay the app's. */
-html[data-mode=dark],html[data-mode=dark] body{--sans:'Inter Tight',Arial,sans-serif;--serif:'Inter Tight',Arial,sans-serif;--mono:'Inter Tight',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#0a0a0a;--bg2:#0a0a0a;--fg:#f5f5f3;--muted:#a3a29e;--line:rgba(245,245,243,.28);--paper:#161615;--ink:#f5f5f3;--ink2:#a3a29e;--brass:#f5f5f3;--accent:#f5f5f3;--field:#161615;--shadow:rgba(0,0,0,.6);--panel:#121211;--hov:#d3d2ce;--slot:#2a2a29;
+html[data-mode=dark],html[data-mode=dark] body{--sans:'Bricolage Grotesque',Arial,sans-serif;--serif:'Bricolage Grotesque',Arial,sans-serif;--mono:'Bricolage Grotesque',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#0a0a0a;--bg2:#0a0a0a;--fg:#f5f5f3;--muted:#a3a29e;--line:rgba(245,245,243,.28);--paper:#161615;--ink:#f5f5f3;--ink2:#a3a29e;--brass:#f5f5f3;--accent:#f5f5f3;--field:#161615;--shadow:rgba(0,0,0,.6);--panel:#121211;--hov:#d3d2ce;--slot:#2a2a29;
  --chalk:#121211;--fog:#0a0a0a;--stone:#1c1c1b;--ash:#a3a29e;--graphite:#d3d2ce;--foot2:#a3a29e}
-html[data-mode=light],html[data-mode=light] body{--sans:'Inter Tight',Arial,sans-serif;--serif:'Inter Tight',Arial,sans-serif;--mono:'Inter Tight',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#e4e4e1;--bg2:#e4e4e1;--fg:#0a0a0a;--muted:#5c5b58;--line:rgba(10,10,10,.28);--paper:#f5f5f3;--ink:#0a0a0a;--ink2:#5c5b58;--brass:#0a0a0a;--accent:#0a0a0a;--field:#f5f5f3;--shadow:rgba(0,0,0,.2);--panel:#f5f5f3;--hov:#2a2a29;--slot:#bdbcb8;
+html[data-mode=light],html[data-mode=light] body{--sans:'Bricolage Grotesque',Arial,sans-serif;--serif:'Bricolage Grotesque',Arial,sans-serif;--mono:'Bricolage Grotesque',Arial,sans-serif;--m:32px;--g:24px;--ease:cubic-bezier(.2,.8,.2,1);--bg:#e4e4e1;--bg2:#e4e4e1;--fg:#0a0a0a;--muted:#5c5b58;--line:rgba(10,10,10,.28);--paper:#f5f5f3;--ink:#0a0a0a;--ink2:#5c5b58;--brass:#0a0a0a;--accent:#0a0a0a;--field:#f5f5f3;--shadow:rgba(0,0,0,.2);--panel:#f5f5f3;--hov:#2a2a29;--slot:#bdbcb8;
  --chalk:#f5f5f3;--fog:#e4e4e1;--stone:#bdbcb8;--ash:#5c5b58;--graphite:#2a2a29;--foot2:#4c4b49}
 html[data-mode]{background:var(--bg)!important;color:var(--fg)!important}
 /* the shadow sections use --ink for text: same value as --fg in both modes */
@@ -14,15 +14,15 @@ body::before,#film,#hero,#home>#foot{display:none!important}
 .crateSec.isEmpty{min-height:0}
 .crateHead{border-top:1px solid var(--fg)!important;padding-top:26px!important;margin-bottom:34px!important;align-items:flex-start!important}
 .crateHead .ch{align-items:flex-start;gap:20px}
-.crateHead h2{font:600 88px/.88 var(--sans)!important;letter-spacing:-.045em!important}
+.crateHead h2{font:600 88px/.88 var(--sans)!important;letter-spacing:-.026em!important}
 .cmeta{font-size:17px!important;letter-spacing:-.01em!important;padding-top:4px;max-width:300px;line-height:1.3!important}
 .rec .sleeve,.rec .gloss,.rec .gloss::after{border-radius:0!important}
 .vinyl{--lab:#e4e4e1!important}
 .rec.on .sleeve{box-shadow:0 26px 40px -22px rgba(0,0,0,.5)!important}
 .crateSec .deckinfo{max-width:760px!important}
 .capL .no{font-size:15px!important}.capL .no::before{display:none}
-.capL .ct{font:600 44px/.98 var(--sans)!important;letter-spacing:-.045em!important}
-.capL .ca{font:500 19px/1.3 var(--sans)!important;color:var(--fg)!important;letter-spacing:-.02em}
+.capL .ct{font:600 44px/.98 var(--sans)!important;letter-spacing:-.026em!important}
+.capL .ca{font:500 19px/1.3 var(--sans)!important;color:var(--fg)!important;letter-spacing:-.015em}
 .capL .why{font-size:16px!important}.cs{font-size:14px!important}
 .arrow{width:56px!important;height:56px!important;border-radius:0!important;border:1px solid var(--fg)!important;color:var(--fg)!important}
 .arrow:hover:not(:disabled){background:var(--fg)!important;color:var(--bg)!important}
@@ -41,7 +41,7 @@ body::before,#film,#hero,#home>#foot{display:none!important}
 .rList a,.rIcon,.rList .cov i,.rOut2,.rHint kbd,.rAcct{border-radius:0!important}
 .rList .cov i{transform:none!important;box-shadow:-1px 0 0 var(--panel)!important;background-color:var(--slot)!important}
 .rList .cov i:nth-child(1){left:0!important}.rList .cov i:nth-child(2){left:6px!important}.rList .cov i:nth-child(3){left:12px!important}
-.rList .t{font-weight:600!important;font-size:16px!important;letter-spacing:-.02em}.rList .m{font-size:13px!important}
+.rList .t{font-weight:600!important;font-size:16px!important;letter-spacing:-.015em}.rList .m{font-size:13px!important}
 .rAcct .av,.meBtn,.rMe .av{border-radius:0!important;box-shadow:none!important;color:var(--bg)!important}
 #railShow{border-radius:0!important;background:var(--panel)!important;border:1px solid var(--fg)!important;box-shadow:none!important;color:var(--fg)!important;backdrop-filter:none!important}
 #tlPrev .fcard,.tpList li,dialog>*{border-radius:0!important}
@@ -51,7 +51,7 @@ body.railOff:not(.atShelf) #railShow,body.railOff:not(.atShelf) .rMe{opacity:0!i
 .capL .ct{padding-inline:.08em}
 #player *,#pBar *,#pTop *,#fInfo *,#fProg *{font-style:normal!important}
 #player button,#pBar button,#pTop button,#needleBtn,#eject,.pSetBtn{border-radius:0!important}
-#fProg b,#fHi{font-weight:600!important;letter-spacing:-.045em!important}
+#fProg b,#fHi{font-weight:600!important;letter-spacing:-.026em!important}
 .cEmpty{border:1px solid var(--fg)!important;border-radius:0!important}.cEmpty p{color:var(--fg)!important}
 .crateSec:has(.chips button) .crateHead{padding-top:20px!important;margin-bottom:22px!important}
 #fProg b,#fHi{padding-inline:.08em}
@@ -72,7 +72,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 /* splash */
 #splash{display:block!important;background:var(--bg)!important;color:var(--fg)!important}
 #splash .sp{display:block!important;position:absolute;inset:32px}
-#splash .spTag{position:absolute;left:-4px;top:-8px;margin:0!important;font:600 clamp(64px,7.8vw,112px)/.88 var(--sans)!important;letter-spacing:-.04em!important;color:inherit!important}
+#splash .spTag{position:absolute;left:-4px;top:-8px;margin:0!important;font:600 clamp(64px,7.8vw,112px)/.88 var(--sans)!important;letter-spacing:-.022em!important;color:inherit!important}
 #splash .spRec{position:absolute!important;right:0;top:0;width:112px!important;box-shadow:none!important;border-radius:50%}
 #splash .spRec::after{display:none}#splash .spDisc{background:none!important}
 #splash .spName{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(4,1fr);gap:1.2%;overflow:hidden;line-height:0!important}
@@ -80,14 +80,14 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
 #gate::before{display:none!important}
-#gate::after{content:"The art\A of listening"!important;white-space:pre;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.04em;color:var(--fg);z-index:-1}
+#gate::after{content:"The art\A of listening"!important;white-space:pre;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.022em;color:var(--fg);z-index:-1}
 #gate .gWrap{justify-content:flex-end!important;padding:0!important}
 #gate .gCol{width:min(600px,46vw)!important;min-height:100vh;border-radius:0!important;border:0!important;border-left:1px solid var(--fg)!important;background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:32px!important;gap:36px!important}
 #gate *{font-style:normal!important}
 .gBrand img{display:none}.gBrand span{display:block;width:112px}.gBrand i{display:block}
-#gate .gStep h1{font:600 64px/.92 var(--sans)!important;letter-spacing:-.045em!important}
+#gate .gStep h1{font:600 64px/.92 var(--sans)!important;letter-spacing:-.026em!important}
 #gate .gLead{font-size:19px!important;line-height:1.35!important;letter-spacing:-.015em}
-#gate .gNeeds b,#gate .gHow li>div>b,#gate .gDemo b{font-size:18px!important;font-weight:600!important;letter-spacing:-.02em}
+#gate .gNeeds b,#gate .gHow li>div>b,#gate .gDemo b{font-size:18px!important;font-weight:600!important;letter-spacing:-.015em}
 #gate .gNeeds span:not(.gDot),#gate .gHow span,#gate .gDemo span{font-size:15px!important}
 #gate .gNeeds,#gate .gHow{border-top-color:var(--fg)!important}
 .gBtn,.gMini,.gPicks .sl,.gNote,.gCopyRow code,#gate input,#gate .gDemo,.gHow li::before,.gSteps i,.gDot,.gX{border-radius:0!important}
@@ -134,7 +134,7 @@ html[data-mode] body,html[data-mode]{--disc:radial-gradient(closest-side,var(--b
 #sabrPage{position:fixed;inset:0;z-index:900;overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}#sabrPage[hidden]{display:none}
 #toaster{z-index:1000!important}
 .gTry{font:600 15px var(--sans);color:var(--fg);background:none;border:1.5px solid var(--fg);height:40px;padding:0 14px;cursor:pointer}
-.gTry{border:0;height:56px;text-decoration:underline;text-underline-offset:5px;font-size:17px}.gSent{font:600 19px/1.35 var(--sans);letter-spacing:-.02em;margin:0;border-top:1px solid var(--fg);padding-top:14px}
+.gTry{border:0;height:56px;text-decoration:underline;text-underline-offset:5px;font-size:17px}.gSent{font:600 19px/1.35 var(--sans);letter-spacing:-.015em;margin:0;border-top:1px solid var(--fg);padding-top:14px}
 #gate .gStep[data-step="1"] .gAct{display:flex;align-items:center;gap:12px}
 .rFoot .rLinks{display:flex;gap:16px;padding:0 8px;font:500 15px var(--sans)}.rFoot .rLinks a{padding:0!important;color:inherit}.rFoot .rLinks a:hover{text-decoration:underline;text-underline-offset:4px}
 
@@ -148,7 +148,7 @@ html[data-mode] body,html[data-mode]{--disc:radial-gradient(closest-side,var(--b
 .rFoot .rLinks button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.rFoot .rLinks button:hover{text-decoration:underline;text-underline-offset:4px}
 #sabrRemote{margin:auto;width:min(720px,calc(100vw - 64px));padding:28px;background:var(--panel);color:var(--fg);border:1px solid var(--fg);border-radius:0;font:500 17px/1.4 var(--sans);letter-spacing:-.01em}
 #sabrRemote::backdrop{background:rgba(0,0,0,.7)}
-#sabrRemote .rmTop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}#sabrRemote h2{margin:0;font:600 48px/.95 var(--sans);letter-spacing:-.045em}
+#sabrRemote .rmTop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}#sabrRemote h2{margin:0;font:600 48px/.95 var(--sans);letter-spacing:-.026em}
 #sabrRemote p{margin:0 0 14px}#sabrRemote .rmGrid{display:grid;grid-template-columns:260px 1fr;gap:28px}#sabrRemote .rmQr svg{display:block;width:100%}
 #sabrRemote button{font:500 15px var(--sans);color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 #sabrRemote .rmSt.ok{font-weight:600}#sabrRemote .rmS{margin:0;font-size:15px;color:var(--muted)}#sabrRemote .rmS b{color:var(--fg);font-weight:500}#sabrRemote .rmC{font:600 26px/1.3 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0;user-select:all}
@@ -173,14 +173,14 @@ html[data-mode] body{--s-sec:168px}
 .crateSec .playrow{margin-top:24px!important}
 /* the empty crate: no box. The invitation hangs off the golden line */
 .cEmpty{border:0!important;margin:0 0 0 38.2%!important;padding:0!important;justify-items:start!important;text-align:left!important;gap:24px!important}
-.cEmpty p{font:600 40px/1.05 var(--sans)!important;letter-spacing:-.04em;max-width:12em}
+.cEmpty p{font:600 40px/1.05 var(--sans)!important;letter-spacing:-.022em;max-width:12em}
 @media(max-height:799px){
  .crateHead,.crateSec:has(.chips button) .crateHead{margin-bottom:24px!important}
  .crateSec .deckinfo{margin-top:-16px!important}.crateSec .playrow{margin-top:16px!important}}
 /* now playing: the same sleeve-and-record as the buttons. Text on the sleeve, the orange record half out of it with the cover as its label */
 #mini{right:32px!important;bottom:20px!important;gap:0!important;padding:0!important;max-width:none!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 #mini .mtxt{position:relative;z-index:1;justify-content:center;gap:4px;height:64px;min-width:168px;max-width:264px;padding:0 24px 0 16px;background:var(--panel);border:1px solid var(--fg);transition:background-color .2s,color .2s}
-#mini b{font:600 17px/1.2 var(--sans)!important;letter-spacing:-.02em}
+#mini b{font:600 17px/1.2 var(--sans)!important;letter-spacing:-.015em}
 #mini span{font:500 14px/1.2 var(--sans)!important;letter-spacing:-.01em!important;margin:0}
 #mini .mdisc{width:56px;height:56px;margin-left:-20px;transition:translate .45s cubic-bezier(.16,1,.3,1)}
 #mini:hover .mdisc,#mini:focus-visible .mdisc{translate:8px 0}
@@ -228,7 +228,7 @@ body.splashing #film0 *{animation-play-state:paused!important}
 
 /* the finished card asks about a record that isn't in their crate (you.js) */
 .sabrKeep{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 4px;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent)}
-.sabrKeep[hidden]{display:none}.sabrKeep p{margin:0;font:600 17px/1.2 var(--sans);letter-spacing:-.02em}.sabrKeep div{display:flex;gap:8px;flex:none}
+.sabrKeep[hidden]{display:none}.sabrKeep p{margin:0;font:600 17px/1.2 var(--sans);letter-spacing:-.015em}.sabrKeep div{display:flex;gap:8px;flex:none}
 .sabrKeep .btn{height:40px!important;min-height:0!important;padding:0 14px!important;border-radius:0!important;box-shadow:inset 0 0 0 1.5px currentColor!important;background:none!important;color:inherit!important;font-weight:600!important}
 .sabrKeep .btn:hover{background:var(--ink)!important;color:var(--bg)!important}
 @media(max-height:799px){.sabrKeep{margin:8px 0 0;padding:8px 0}}

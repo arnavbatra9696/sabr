@@ -152,12 +152,12 @@
     e.stopImmediatePropagation()},true);
 
   /* ---- sharing a record: a link, or a card with the album drawn to scale ---- */
-  async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Inter Tight"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
+  async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Bricolage Grotesque"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
     var c=document.createElement('canvas');c.width=1200;c.height=630;var x=c.getContext('2d'),W=1104;x.fillStyle='#0a0a0a';x.fillRect(0,0,1200,630);x.fillStyle='#f5f5f3';x.textBaseline='alphabetic';
     x.save();x.translate(986,48);x.scale(.4,.4);'sabr'.split('').forEach(function(k){x.fill(new Path2D(sabrPaths[k]),'evenodd');x.translate(105,0)});x.restore();
-    x.font='500 26px "Inter Tight",Arial';x.fillText(done?'Played front to back':pre?'Previewed front to back':'On the platter',48,78);
-    var n=clean(a.name),fs=104;do{x.font='600 '+fs+'px "Inter Tight",Arial';fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
-    x.fillStyle='#a3a29e';x.font='500 30px "Inter Tight",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
+    x.font='500 26px "Bricolage Grotesque",Arial';x.fillText(done?'Played front to back':pre?'Previewed front to back':'On the platter',48,78);
+    var n=clean(a.name),fs=104;do{x.font='600 '+fs+'px "Bricolage Grotesque",Arial';fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
+    x.fillStyle='#a3a29e';x.font='500 30px "Bricolage Grotesque",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
     /* the needle, in the corner */
     if(shot)x.drawImage(shot,130,560,1430,817,640,310,560,320);
     /* both sides of the record, cut to scale, standing on the bottom margin */
