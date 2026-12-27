@@ -98,10 +98,10 @@
   function link(){return location.origin+'/remote#'+code()}
   function lib(){return window.qrcode?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='/remote/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
   function paintCard(){if(!card)return;var p=card.querySelector('.rmSt');var on=seen&&!adding&&fails<2;p.textContent=fails>1?'Can’t reach the remote service. Trying again.':'Waiting for your phone or tablet.';
-    if(card.classList.contains('on')!==on){card.classList.toggle('on',on);card.querySelector('h2').textContent=on?'You’re connected':'Connect a phone or tablet';if(on&&card.open)card.querySelector('.rmDone').focus()}}
+    if(card.classList.contains('on')!==on){card.classList.toggle('on',on);card.querySelector('h2').textContent=on?'You’re Connected':'Connect a Phone or Tablet';if(on&&card.open)card.querySelector('.rmDone').focus()}}
   async function open(){
     if(!card){card=document.createElement('dialog');card.id='sabrRemote';card.setAttribute('aria-labelledby','rmH');
-      card.innerHTML='<div class="rmTop"><h2 id="rmH">Connect a phone or tablet</h2><button type="button" class="rmX" aria-label="Close">Close</button></div>'+
+      card.innerHTML='<div class="rmTop"><h2 id="rmH">Connect a Phone or Tablet</h2><button type="button" class="rmX" aria-label="Close">Close</button></div>'+
         '<div class="rmGrid"><div class="rmQr"></div><div><ol class="rmO"><li>Open the camera on your phone or tablet.</li><li>Point it at this code and tap the link.</li><li>Your phone shows you the rest.</li></ol><p class="rmSt" role="status"></p>'+
         '<p class="rmS">No camera? Open <b>'+location.host+'/remote</b> and type</p><p class="rmC"></p></div></div>'+
         '<div class="rmOk"><p>Pick records, play, pause and flip from where you’re sitting. Keep SABR open on this computer: the music plays here.</p><div><button type="button" class="rmDone">Done</button><button type="button" class="rmMore">Connect another</button><button type="button" class="rmNew">Disconnect all</button></div></div>'+
@@ -124,7 +124,7 @@
   setInterval(function(){if(get('sabr:paired')||get('sabr:asked')){if(ask)ask.remove(),ask=null;return}
     var ok=document.body.dataset.view==='player'&&!document.querySelector('dialog[open]');played=ok&&mode()==='playing'?played+1:ask?played:0;
     if(ask){ask.hidden=!ok;return}if(played<12||document.hidden)return;
-    ask=document.createElement('aside');ask.id='sabrAsk';ask.setAttribute('aria-label','Phone remote');ask.innerHTML='<h2>Sit back</h2><p>Pick records, play and flip from your phone or tablet.</p><div><button type="button">Connect</button><button type="button">Not now</button></div>';
+    ask=document.createElement('aside');ask.id='sabrAsk';ask.setAttribute('aria-label','Phone remote');ask.innerHTML='<h2>Sit Back</h2><p>Pick records, play and flip from your phone or tablet.</p><div><button type="button">Connect</button><button type="button">Not now</button></div>';
     var b=ask.querySelectorAll('button');b[0].onclick=function(e){e.stopPropagation();open()};b[1].onclick=function(e){e.stopPropagation();put('sabr:asked','1');ask.remove();ask=null};document.body.appendChild(ask)},1000);
   var css=document.createElement('style');css.textContent='#sabrRemote .rmO{margin:0 0 24px;padding:0;list-style:none;counter-reset:r}#sabrRemote .rmO li{counter-increment:r;display:grid;grid-template-columns:32px 1fr;padding:4px 0}#sabrRemote .rmO li::before{content:counter(r);font-weight:600;color:var(--muted)}#sabrRemote h2{max-width:11em}#sabrRemote .rmOk{display:none}#sabrRemote.on .rmOk{display:block}#sabrRemote.on :is(.rmGrid,.rmW){display:none}#sabrRemote .rmOk p{max-width:34em;margin-bottom:32px}#sabrRemote .rmOk div{display:flex;align-items:center;gap:24px}'+
     '#sabrRemote .rmDone,#sabrAsk button:first-child{height:48px;padding:0 24px;background:var(--fg);color:var(--bg);font:600 15px var(--sans);border:1px solid var(--fg);text-decoration:none;cursor:pointer}'+

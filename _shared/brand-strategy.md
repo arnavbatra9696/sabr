@@ -157,12 +157,13 @@ Needs: a calm human voice, a plain working voice, and **Devanagari support**, si
 | Voice | Suggestion | Job |
 |---|---|---|
 | Display serif | **Newsreader** or **Source Serif 4**. Fallback for Devanagari: **Tiro Devanagari Hindi** | Album titles, headings, the mission line. Warm and bookish without antiquing |
-| Sans | **Bricolage Grotesque**, on the site and the remote (owner, 2026-12-27). Fallback for Devanagari: **Anek Devanagari** | Everything: titles, interface, buttons, labels |
+| Sans | **Hanken Grotesk**, on the site and the remote (2026-12-27, after the owner asked for a better pairing). Fallback for Devanagari: **Anek Devanagari** | Everything: titles, interface, buttons, labels |
 | Mono (small use) | **JetBrains Mono** or **IBM Plex Mono** | Track numbers, times, setup codes |
 
 Rules:
 - Serif is for what a person would say. Sans is for what the interface says.
-- Sentence case everywhere. No tracked uppercase labels.
+- Titles, headings and page names in title case: capitals on the words that matter, small ones ("of", "to", "and") low, as in "The Art of Listening" (owner, 2026-12-27). Buttons, controls and sentences in sentence case. Album names as the artist spells them. No tracked uppercase labels.
+- SABR titles are set in Mona Sans, widest and heaviest (125, 900). Everything else is Hanken Grotesk.
 - Generous leading and wide margins. Slow to read is fine, since the product is slow on purpose.
 - Test every display line in both English and Hindi before choosing a family.
 - Scale to start from (desktop only): 12 / 14 / 16 / 22 / 32 / 48 / 72.

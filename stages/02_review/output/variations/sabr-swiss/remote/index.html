@@ -15,11 +15,11 @@ if(!i){l.rel='manifest';l.href='/remote/app.webmanifest';h.appendChild(l);return
 var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),r=devicePixelRatio;[[a,b,'portrait'],[b,a,'landscape']].forEach(function(s){var c=document.createElement('canvas');c.width=s[0]*r;c.height=s[1]*r;var x=c.getContext('2d');x.fillStyle=document.documentElement.dataset.mode==='light'?'#e4e4e1':'#0a0a0a';x.fillRect(0,0,c.width,c.height);
 var k=document.createElement('link');k.rel='apple-touch-startup-image';k.media='(device-width:'+a+'px) and (device-height:'+b+'px) and (-webkit-device-pixel-ratio:'+r+') and (orientation:'+s[2]+')';k.href=c.toDataURL();h.appendChild(k)})})();
 </script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500..700&display=swap">
 <style>
 :root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
-/* type: Bricolage Grotesque, the same as SABR on the computer. Its notched joins echo the logo's cuts, its letters are hard
-   to mistake for one another, and its optical sizes open up the small captions by themselves. Lyrics and titles are 700 */
+/* type: Hanken Grotesk, the same as SABR on the computer. It is calm and narrow, so covers and titles lead, and its letters are hard
+   to mistake for one another. Lyrics and titles are 700 */
 /* ---- the system. Every screen of the remote is built from these and nothing else ----
    space: 4 8 16 24 40 (--s1 to --s5). type: 24 title, 20 card title, 17 body, 15 second line and small buttons, 13 captions.
    the line being sung in karaoke is the one larger size, 21 to 44 with the screen.
@@ -27,7 +27,7 @@ var k=document.createElement('link');k.rel='apple-touch-startup-image';k.media='
    rhythm: title, 8, text, 24, buttons, 8 between buttons. a label sits 8 under its button and 16 above whatever follows */
 :root{--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--f1:24px;--f2:20px;--f3:17px;--f4:15px;--f5:13px;--big:56px;--small:44px;--card:28px}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
-html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 /* spacing borrowed from iOS players: the record leads, small type, plain round controls, and free height is shared between the gaps instead of pooling in one.
    --w is the platter: as wide as the phone allows, but never so tall that the rest has to scroll. iOS fades the top of the page under the status bar, so the logo starts well below it */
 :root{--t:max(20px,calc(env(safe-area-inset-top)*1.6));--b:max(18px,env(safe-area-inset-bottom));--x:max(28px,env(safe-area-inset-left),env(safe-area-inset-right));--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 424px,520px);--u:calc(var(--w)/684)}

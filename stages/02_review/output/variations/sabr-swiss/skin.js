@@ -92,9 +92,9 @@
   host(['foot'],null,document.getElementById('foot'));
   host(['page'],document.getElementById('toaster'));var pd=shadows[2].host;pd.id='sabrPage';pd.className='';pd.hidden=true;pd.setAttribute('role','dialog');pd.setAttribute('aria-modal','true');pd.setAttribute('aria-label','SABR');
   var b=document.querySelector('.rBrand span');b.innerHTML='<i data-sabr="word"></i>';sabrDraw(document.querySelector('.rBrand'));
-  (function(){var a=document.querySelector('.rFoot>a'),d=document.createElement('div');d.className='rLinks';d.innerHTML='<a href="#you">For you</a>';d.onclick=function(e){var l=e.target.closest('a');if(l){e.preventDefault();e.stopPropagation();sabrGo(l.hash.slice(1))}};a.replaceWith(d);
+  (function(){var a=document.querySelector('.rFoot>a'),d=document.createElement('div');d.className='rLinks';d.innerHTML='<a href="#you">For You</a>';d.onclick=function(e){var l=e.target.closest('a');if(l){e.preventDefault();e.stopPropagation();sabrGo(l.hash.slice(1))}};a.replaceWith(d);
     /* your name is the way to Your log, where the level, XP and logging out are */
-    var r=document.getElementById('rAcct'),b=document.createElement('button');b.type='button';b.className='rGo';b.setAttribute('aria-label','Your log');b.onclick=function(e){e.stopPropagation();sabrGo('log')};r.append(b)})();document.title='SABR: The Art of Listening';
+    var r=document.getElementById('rAcct'),b=document.createElement('button');b.type='button';b.className='rGo';b.setAttribute('aria-label','Your Log');b.onclick=function(e){e.stopPropagation();sabrGo('log')};r.append(b)})();document.title='SABR: The Art of Listening';
   document.querySelectorAll('.gBrand span').forEach(function(e){e.innerHTML='<i data-sabr="word"></i>';sabrDraw(e)});paint();
   document.body.classList.add('swissOn');
   ['pages.js','you.js','motion.js','film.js','remote.js'].forEach(function(f){var ms=document.createElement('script');ms.async=false;ms.src='/__skin/'+f;document.body.appendChild(ms)});
