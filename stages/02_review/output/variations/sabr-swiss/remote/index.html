@@ -18,7 +18,7 @@ var k=document.createElement('link');k.rel='apple-touch-startup-image';k.media='
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap">
 <style>
 :root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
-/* type: Bricolage Grotesque, the remote's own (SABR on the computer stays in Inter Tight). Its notched joins echo the logo's cuts, its letters are hard
+/* type: Bricolage Grotesque, the same as SABR on the computer. Its notched joins echo the logo's cuts, its letters are hard
    to mistake for one another, and its optical sizes open up the small captions by themselves. Lyrics and titles are 700 */
 /* ---- the system. Every screen of the remote is built from these and nothing else ----
    space: 4 8 16 24 40 (--s1 to --s5). type: 24 title, 20 card title, 17 body, 15 second line and small buttons, 13 captions.
@@ -242,6 +242,8 @@ body[data-m=done] #ctl #dGo{display:block;grid-column:1/-1;width:auto;height:var
 #crate#crate #cC{grid-area:3/3/6/4;align-self:center;justify-self:end;display:flex;gap:10px;padding:0}#crate#crate #cC button{width:var(--row);height:var(--row)}#crate#crate #cC svg{width:22px;height:22px}#crate#crate #cC span{display:none}
 #crate#crate #cC #cGo{order:0;width:auto;min-width:112px;border-radius:calc(var(--row)/2);padding:0 18px}#crate#crate #cC #cGo svg{display:none}#crate#crate #cC #cGo span{display:block;position:static;transform:none;color:var(--bg);font-size:var(--f4);font-weight:600}}
 @media(orientation:landscape) and (min-height:520.02px){#crate#crate{--row:52px}#crate#crate #cC #cGo{min-width:136px}#crate#crate #cC #cGo span{font-size:var(--f3)}#crate#crate #cT{font-size:34px}}
+/* tablets: the sleeve takes the height. 254px is everything that isn't sleeve: header, line, words and a little air */
+@media(orientation:landscape) and (min-height:640px){#crate#crate{--row:60px;--s:min(100dvh - var(--t) - var(--b) - 254px,48vw);padding-top:36px}#crate#crate #cB,#crate#crate #cN{margin-block:42px 30px}#crate#crate #cT{font-size:38px;line-height:44px}#crate#crate #cC #cGo{min-width:160px}#crate#crate #tabs{min-width:264px}}
 @media(orientation:landscape) and (max-height:520px){#crate#crate{--s:calc(100dvh - var(--t) - var(--b) - 200px);padding-top:42px;align-content:start}#crate#crate #cB,#crate#crate #cN{margin-block:32px 26px}#crate#crate #cT{font-size:24px;line-height:28px}#crate#crate #cA{font-size:var(--f4);line-height:20px;min-height:20px}#crate#crate #cM{font-size:var(--f5);line-height:18px;min-height:18px}#tabs button{font-size:var(--f5)}
 header:has(~#crate:not([hidden])){top:16px!important;left:var(--x)!important;right:var(--x)!important;width:auto!important}header:has(~#crate:not([hidden]))>svg{margin:0 auto!important}}
 /* a narrower phone hasn't room for three across: the title has its own row */
