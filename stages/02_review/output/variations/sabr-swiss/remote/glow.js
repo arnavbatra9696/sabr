@@ -98,7 +98,7 @@ void main(){
   vec3 col=mix(D,As,smoothstep(0.,.5,I));col=mix(col,L,smoothstep(.82,1.,I)*.6);
   vec3 o=col*I3+L*(1.-exp(-wb*.45))*.049*vig;
   o+=L*dust(q,22.,vec2(ST*.07,-ST*.16),w1-.5,.09,.28)*smoothstep(.08,.6,I)*.12;
-  o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(1.5/255.)*vig;
+  o+=(h(gl_FragCoord.xy+fract(T*7.)*61.)-.5)*(3./255.)*min(1.,vig*8.); /* finer than SABR: on a light page the steps in the fade showed as rings */
   o=max(o,0.);gl_FragColor=vec4(o,min(1.,max(o.r,max(o.g,o.b))));
 }`;
 function build(){try{
