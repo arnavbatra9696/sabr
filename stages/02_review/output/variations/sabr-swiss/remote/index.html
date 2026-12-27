@@ -3,9 +3,11 @@
 <title>SABR remote</title><meta name="description" content="A remote for the record playing on SABR."><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0a0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SABR"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/__skin/favicon.svg"><link rel="apple-touch-icon" href="/remote/icon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap">
 <style>
 :root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
+/* type: Bricolage Grotesque, the remote's own (SABR on the computer stays in Inter Tight). Its notched joins echo the logo's cuts, its letters are hard
+   to mistake for one another, and its optical sizes open up the small captions by themselves. Lyrics and titles are 700 */
 /* ---- the system. Every screen of the remote is built from these and nothing else ----
    space: 4 8 16 24 40 (--s1 to --s5). type: 24 title, 20 card title, 17 body, 15 second line and small buttons, 13 captions.
    the line being sung in karaoke is the one larger size, 21 to 44 with the screen.
@@ -13,13 +15,13 @@
    rhythm: title, 8, text, 24, buttons, 8 between buttons. a label sits 8 under its button and 16 above whatever follows */
 :root{--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--f1:24px;--f2:20px;--f3:17px;--f4:15px;--f5:13px;--big:56px;--small:44px;--card:28px}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
-html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Inter Tight',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+html{background:var(--bg);color:var(--fg);font:500 17px/1.35 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 /* spacing borrowed from iOS players: the record leads, small type, plain round controls, and free height is shared between the gaps instead of pooling in one.
    --w is the platter: as wide as the phone allows, but never so tall that the rest has to scroll. iOS fades the top of the page under the status bar, so the logo starts well below it */
 :root{--t:max(20px,calc(env(safe-area-inset-top)*1.6));--b:max(18px,env(safe-area-inset-bottom));--x:max(28px,env(safe-area-inset-left),env(safe-area-inset-right));--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 424px,520px);--u:calc(var(--w)/684)}
 html{overflow-x:hidden}body{min-height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:var(--t) var(--x) var(--b);text-align:center}
 header{position:relative;z-index:215;flex:none;height:16px}header svg{width:66px;height:16px;display:block;margin:0 auto}#net{position:absolute;left:0;right:0;top:20px;font-size:var(--f5);line-height:1;color:var(--mut)}
-h1{font-weight:600;font-size:var(--f1);line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0 .04em .06em}
+h1{font-weight:700;font-size:var(--f1);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0 .04em .06em}
 :is(#deck,#crate){flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(24px,1fr) auto minmax(24px,1.1fr) auto minmax(20px,1.2fr) auto auto minmax(0,.8fr);max-height:calc(var(--w) + 560px);margin-block:auto}
 /* the record on its platter, cut out of SABR's own 3D deck rendered from straight above (bake-top.js). 1 unit = 1/1000 of that deck's width, --u; the platter is 684 across, centred on 400,400 */
 :is(#art,#cArt){grid-row:2;position:relative;width:var(--w);height:var(--w);margin-inline:auto}
@@ -62,8 +64,6 @@ button.on{background:var(--fg);color:var(--bg);font-weight:600}
 form{display:flex;flex-direction:column;gap:var(--s2)}input{height:var(--big);padding:0 var(--s4);background:var(--slab);border:1px solid var(--line);font-size:var(--f2);text-transform:uppercase;width:100%;text-align:center}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:900px),(orientation:landscape){h1{-webkit-line-clamp:1}}
-@media(max-height:760px) and (orientation:portrait){:root{--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 380px)}:is(#deck,#crate){grid-template-rows:minmax(16px,1fr) auto minmax(16px,1.1fr) auto minmax(16px,1.2fr) auto auto minmax(0,.8fr)}:is(#bar,#cB){margin-top:22px}:is(#ctl,#cC){grid-template-columns:60px 76px 60px}:is(#ctl,#cC) button{width:60px;height:60px}:is(#ctl,#cC) :is(#play,#cGo){width:76px;height:76px}:is(#vol,#tabs){margin-top:22px}}
-@media(max-height:600px) and (orientation:portrait){:root{--w:min(100vw - 2*var(--x),100dvh - var(--t) - var(--b) - 352px)}h1{font-size:21px}:is(#song,#cA),:is(#who,#cM){font-size:var(--f4)}:is(#bar,#cB){margin-top:16px}:is(#vol,#tabs){margin-top:16px}}
 /* sideways, iPhone and iPad: the record on the left; on the right everything lines up on one left edge, Play first. :is(#np,#cNp)'s parts are laid out one by one */
 @media(orientation:landscape){:root{--w:min(44vw,100dvh - 40px)}body{max-width:none;position:relative}header{position:absolute;top:22px;left:var(--x);right:var(--x)}
 :is(#deck,#crate){max-height:none;margin:0;justify-content:center;grid-template-columns:var(--w) minmax(0,440px);column-gap:40px;grid-template-rows:1fr repeat(7,max-content) 1fr}:is(#art,#cArt){grid-area:1/1/-1/2;align-self:center}:is(#np,#cNp){display:contents}/* 2.5% below true centre (5% was too much): beside a circle, a centred column looks high */
@@ -131,12 +131,22 @@ header:has(~:is(#deck,#crate):not([hidden])),header:has(~#hi:not([hidden])){top:
 #glow{position:fixed;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s ease}body[data-kar] #glow{opacity:.6}
 #deck{position:relative}#kar{display:none;grid-area:1/1/4/2;position:absolute;inset:0;z-index:3;animation:up .4s ease-out}body[data-kar] #kar{display:block}
 #kv{position:absolute;inset:0 calc(-1*var(--s2));overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}#kv.plain{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-#kl{list-style:none;position:relative;transition:transform .7s cubic-bezier(.22,1,.36,1);font-weight:600;font-size:clamp(21px,var(--w)*.083,44px);line-height:1.2;letter-spacing:-.025em}#kl li{padding:0 var(--s2) .62em;opacity:0;transition:opacity .6s ease,filter .6s ease;text-wrap:balance;overflow-wrap:anywhere}#kl li.far{opacity:.14;filter:blur(.12em)}#kl li.near{opacity:.34;filter:blur(.07em)}#kl li.now{opacity:.95;filter:none}
+#kl{list-style:none;position:relative;transition:transform .7s cubic-bezier(.22,1,.36,1);font-weight:700;font-size:clamp(23px,var(--k,var(--w)*.09),46px);line-height:1.2;letter-spacing:-.008em}#kl li{padding:0 var(--s2) .62em;opacity:0;transition:opacity .6s ease,filter .6s ease;text-wrap:balance;overflow-wrap:anywhere}#kl li.far{opacity:.14;filter:blur(.12em)}#kl li.near{opacity:.34;filter:blur(.07em)}#kl li.now{opacity:.95;filter:none}
 #kl span{display:inline-block}#kl .now span{--p:-12%;--hi:var(--fg);--glow:transparent;filter:drop-shadow(0 0 .44em var(--glow));color:transparent;background:linear-gradient(90deg,var(--hi) calc(var(--p) - 12%),rgba(245,245,243,.34) calc(var(--p) + 12%));-webkit-background-clip:text;background-clip:text;transition:--glow .6s ease,transform .35s cubic-bezier(.22,1,.36,1)}#kl .now span.on{--glow:rgba(245,245,243,.55);transform:translateY(-.09em);transition:--glow .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
 #kl .gap{display:flex;justify-content:center;gap:.4em;padding-block:.3em .92em}#kl .gap i{width:.32em;height:.32em;border-radius:50%;background:var(--fg);opacity:.5}#kl .gap.now i{animation:kd 1.5s ease-in-out infinite}#kl .gap.now i:nth-child(2){animation-delay:.2s}#kl .gap.now i:nth-child(3){animation-delay:.4s}@keyframes kd{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 #kl .src{font-size:var(--f5);font-weight:500;letter-spacing:0;opacity:.6!important;filter:none!important;color:var(--mut)}#kv.plain #kl{padding:30% 0 40%;font-size:clamp(18px,var(--w)*.06,30px)}#kv.plain #kl li{opacity:.6;filter:none}#kv.plain #kl li.now{opacity:.95}
 #kn{position:absolute;inset:0;display:grid;place-content:center;padding:0 var(--s4);color:var(--mut);text-wrap:balance}
-@media(orientation:landscape){#kar{grid-area:1/1/-1/2}}@media(prefers-reduced-motion:reduce){#kl,#kl li,#art::after,#glow,#kl .now span,#kl .now span.on{transition:none;transform:none}#kar,#kl .gap.now i{animation:none}}
+@media(orientation:landscape){#kar{grid-area:1/1/-1/2}#kl li{padding-inline:calc(var(--w)*.09)}}@media(prefers-reduced-motion:reduce){#kl,#kl li,#art::after,#glow,#kl .now span,#kl .now span.on{transition:none;transform:none}#kar,#kl .gap.now i{animation:none}}
+/* upright. The same four groups and one gap as sideways: --p is what the parts add up to, the record takes what is left after five fair gaps, and
+   the gaps share the rest. The record stands further in than the lines under it, so it has air on every side */
+@media(orientation:portrait){:root{--p:254px;--h:calc(100dvh - var(--t) - var(--b) - var(--p));--min:25px;--w:min(100vw - 84px,var(--h) - 5*var(--min),520px);--g:clamp(14px,(var(--h) - var(--w))/5,56px);--big1:76px;--mid:60px;--k:min(8.2vw,46px)}
+:is(#deck,#crate){max-height:none;margin:0;align-content:center;grid-template-rows:var(--g) auto var(--g) auto var(--g) auto auto}
+:is(#deck,#crate) :is(#title,#cT){font-size:30px;line-height:36px;padding:0;-webkit-line-clamp:1}:is(#deck,#crate) :is(#song,#cA){margin-top:4px;line-height:22px;min-height:22px}:is(#deck,#crate) :is(#who,#cM){margin-top:0;font-size:var(--f4);line-height:20px;min-height:20px}
+:is(#deck,#crate) :is(#bar,#cB){margin-top:var(--g)}:is(#deck,#crate) :is(#time,#cN){margin-top:10px;line-height:16px}
+:is(#deck,#crate) :is(#ctl,#cC){grid-template-columns:var(--mid) var(--big1) var(--mid);gap:clamp(24px,8vw,40px);padding-bottom:18px}:is(#ctl,#cC) button{width:var(--mid);height:var(--mid)}:is(#ctl,#cC) svg{width:26px;height:26px}:is(#ctl,#cC) :is(#play,#cGo){width:var(--big1);height:var(--big1)}:is(#ctl,#cC) :is(#play,#cGo) svg{width:34px;height:34px}#cC #cGo svg{width:36px!important;height:36px!important}#cC #cGo span{top:calc(100% + 2px)}
+#deck #vol{margin-top:calc(var(--g) - 11px)}#crate #tabs{margin-top:calc(var(--g) - 5px);height:38px;padding:3px}#vol>svg:first-of-type{margin-left:-3px}#vol>svg:last-of-type{margin-left:2px}}
+@media(orientation:portrait) and (max-height:620px){:root{--p:226px;--min:16px;--big1:62px;--mid:50px}:is(#deck,#crate) :is(#title,#cT){font-size:26px;line-height:30px}:is(#deck,#crate) :is(#song,#cA){font-size:var(--f4);line-height:20px;min-height:20px;margin-top:2px}:is(#deck,#crate) :is(#who,#cM){font-size:var(--f5);line-height:18px;min-height:18px}:is(#deck,#crate) :is(#time,#cN){margin-top:7px}}
+@media(orientation:portrait) and (min-width:700px){:root{--p:310px;--big1:100px;--mid:76px}:is(#deck,#crate) :is(#title,#cT){font-size:44px;line-height:50px}:is(#deck,#crate) :is(#song,#cA){font-size:var(--f2);line-height:26px;margin-top:6px}:is(#deck,#crate) :is(#who,#cM){font-size:var(--f3);line-height:24px}:is(#ctl,#cC) svg{width:32px;height:32px}:is(#ctl,#cC) :is(#play,#cGo) svg{width:44px;height:44px}}
 /* search covers the header, so it carries the logo itself, in the same place */
 #bF>svg{grid-column:1/-1;width:66px;height:16px;margin:0 auto var(--s2)}
 @media(orientation:landscape) and (max-height:520px){#bF{grid-template-columns:auto minmax(0,1fr) auto;padding-top:var(--s3)}#bF>svg{grid-column:auto;margin:0}}
