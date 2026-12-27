@@ -7,7 +7,7 @@ import { tone, noise, struck, knock, thud } from '/__skin/ruido/layers.js';
 import { room, hall } from '/__skin/ruido/effects.js';
 const small = room({ mix: .1 }), wide = hall({ decay: 1.6, mix: .22, damping: .6 });
 /* trims in dB. Measured (loudest 30 ms): the needle is at -20, a switch press at -30. Body sits about 8 dB under the sound it supports, touch at or under a switch press */
-const TRIM = { felt: 16, body: 10, ring: 3, press: 11, tap: 13, tab: 13, open: 1, close: 1, mode: -2, done: 1 };
+const TRIM = { felt: 16, body: 10, ring: 3, press: 11, tap: 13, tab: 13, open: 1, close: 1, mode: -2, flick: -2, done: 1 };
 const cue = (layers, o = {}) => ({ layers, room: 0, vary: { pitch: .012, level: .1 }, ...o });
 const wood = (frequency, decay, peak, o = {}) => struck({ frequency, material: 'wood', decay, peak, ...o });
 /* E and B, the notes the side-end chime already plays */
@@ -24,11 +24,13 @@ const defs = {
   tab: cue([wood(E5, .06, .06), knock(260, { decay: .02, peak: .05 })]),
   open: cue([paper(900, 2600, .16, .09), wood(E4, .09, .05, { offset: .1 })], { effects: [small] }),
   close: cue([paper(2400, 800, .15, .08), wood(246.94, .09, .05, { offset: .1 })], { effects: [small] }),
+  /* the header switch: its key meets the stop, then the page wipes. Same two sounds as mode, the knock first */
+  flick: cue([knock(170, { decay: .05, peak: .16 }), paper(500, 2200, .3, .1)], { effects: [small] }),
   mode: cue([paper(500, 2200, .3, .1), knock(150, { decay: .05, peak: .12, offset: .3 })], { effects: [small] }),
   done: cue([wood(E5, .1, .06), struck({ frequency: B5, material: 'glass', decay: .35, peak: .03, offset: .09 })], { effects: [small] }),
 };
 export const cues = Object.fromEntries(Object.entries(defs).map(([k, d]) => [k, defineCue({ ...d, gain: 10 ** (TRIM[k] / 20) })]));
-export const LEVEL = { felt: .5, body: .5, ring: .5, press: .5, tap: .4, tab: .4, open: .5, close: .5, mode: .5, done: .5 };
+export const LEVEL = { felt: .5, body: .5, ring: .5, press: .5, tap: .4, tab: .4, open: .5, close: .5, mode: .5, flick: .5, done: .5 };
 let on = true; try { on = localStorage.getItem('sabr:sound') !== 'off' } catch {}
 setEnabled(on);
 export const log = [];                                  // the last few sounds, for tests
@@ -45,6 +47,7 @@ wrap('hwSnd', (kind, pan = 0, vol = 1) => { if (kind === 'press' || kind === 'le
 
 /* ---- 2. touch ---- */
 const RULES = [
+  ['.nav .mode button', null],                                                         // sounds when its key lands, below
   ['[data-theme-btn],.sabrSeg button', 'mode'],
   ['#needleBtn,#eject,.crateSec .play,.arrow,.sleeve,[data-play],.now .btn', null],         // the sleeve and the deck make their own sound
   ['.pick button,.sort button', 'tab'],
@@ -71,6 +74,7 @@ addEventListener('click', touch, true);
 /* Escape on an open page puts it away */
 let wasOpen = false; const pg = document.getElementById('sabrPage');
 if (pg) new MutationObserver(() => { const o = !pg.hidden; if (wasOpen && !o && performance.now() - (hits.at(-1) ?? -1e9) > 300 && performance.now() - own > 300 && navigator.userActivation?.hasBeenActive && on) put('close'); wasOpen = o }).observe(pg, { attributes: true, attributeFilter: ['hidden'] });
+window.sabrCue = n => { if (on) put(n) };
 window.sabrDone = () => { if (on) put('done') };
 
 /* ---- the switch, next to Mode in the sidebar ---- */

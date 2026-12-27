@@ -318,8 +318,15 @@ h1,h2{font-weight:600;letter-spacing:-.04em;line-height:.88}
 .clock button{position:relative;height:32px;padding:0 11px;margin-left:8px;font-weight:600;text-decoration:none!important}.clock button:active{translate:0 3px;box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--wall)}
 /* the mode switch: a key sliding in a cut-out */
 .nav .mode{background:var(--well);box-shadow:inset 0 2px 4px var(--welldk),0 1px 0 var(--wellhi)}
-.nav .mode::before{left:3px;top:3px;width:36px;height:31px;background:linear-gradient(var(--p1),var(--p2));box-shadow:inset 0 1px 0 var(--ph),0 3px 0 var(--pw),0 5px 5px var(--cast)}
-.nav .mode[data-on=light]::before{transform:translateX(38px)}.nav .mode button{padding-bottom:3px}.nav .mode button[aria-pressed=true]{color:var(--pt)}.nav .mode button[aria-pressed=false]:is(:hover,:active){background:none;color:var(--pop)}
+.nav .mode::before{display:none}.nav .mode{touch-action:none;-webkit-user-select:none;user-select:none}
+.nav .mode .key{position:absolute;left:3px;top:3px;width:36px;height:31px;overflow:hidden;pointer-events:none;color:var(--pt);background:linear-gradient(var(--p1),var(--p2));translate:calc(var(--x)*38px) calc(var(--z)*2.5px);box-shadow:inset 0 1px 0 var(--ph),0 calc(3px - var(--z)*2.5px) 0 var(--pw),0 calc(5px - var(--z)*4px) calc(5px - var(--z)*3px) var(--cast)}
+.nav .mode .key::after{content:"";position:absolute;inset:0;background:#000;opacity:calc(var(--z)*.1)}
+/* the symbols on the key are the ones in the slot, in the key's own ink, so each turns over exactly where the edge crosses it */
+.nav .mode .key span{position:absolute;left:-3px;top:-3px;display:flex;translate:calc(var(--x)*-38px) 0}.nav .mode .key b{width:40px;height:40px;padding-bottom:3px;display:grid;place-items:center}
+/* the keyboard's outline stays inside its own half, or goes round the key */
+.nav .mode button:focus-visible{outline-offset:-4px}.nav .mode button[aria-pressed=true]:focus-visible{outline:0}.nav .mode:has(button[aria-pressed=true]:focus-visible) .key{outline:2px solid var(--fg);outline-offset:3px}
+.nav .mode :is(button,b):first-of-type{padding-left:2px}.nav .mode :is(button,b):last-of-type{padding-right:2px}
+.nav .mode button{padding-bottom:3px;color:color-mix(in srgb,var(--fg) 72%,transparent)}.nav .mode button[aria-pressed=true]{color:color-mix(in srgb,var(--fg) 72%,transparent)}.nav .mode button[aria-pressed=false]:is(:hover,:active){background:none;color:var(--fg)}
 .nav .mode svg{filter:drop-shadow(0 1px 0 var(--etch))}
 .btn span{filter:drop-shadow(0 1px 0 var(--etch))}
 /* fields and bars are cut into the surface */

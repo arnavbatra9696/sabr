@@ -6,7 +6,7 @@
   function paint(){
     var light=root.dataset.mode==='light',f=finish();
     document.querySelectorAll('.sabrSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)});
-    shadows.forEach(function(s){s.querySelectorAll('.nav .mode').forEach(function(g){g.dataset.on=root.dataset.mode;g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)})})});
+    shadows.forEach(function(s){s.querySelectorAll('.nav .mode').forEach(function(g){g.set&&g.set(root.dataset.mode);g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===root.dataset.mode)})})});
     document.querySelectorAll('.sabrSeg .sg').forEach(function(g){window.segKnob&&segKnob(g)});
     document.querySelectorAll('#finSeg button').forEach(function(b){b.disabled=light&&b.dataset.f!==LIGHT_FINISH;b.setAttribute('aria-pressed',b.dataset.f===f)});
     var l=document.getElementById('finLbl');if(l)l.innerHTML='Finish'+(light?'<small>Black only in light mode</small>':'');
@@ -40,11 +40,42 @@
     document.addEventListener('click',function(e){var b=k;k=null;if(!b||!e.isTrusted||!e.detail||b.contains(e.target)||b.disabled||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.top+6)return;e.stopPropagation();e.preventDefault();b.click()},true)})();
   /* the header's mode switch: both choices in view, the filled one is on */
   var MODES='<button type="button" data-t="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.4A7.2 7.2 0 0 1 7.6 3.2a7.2 7.2 0 1 0 9.2 9.2Z" fill="currentColor"/></svg></button><button type="button" data-t="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.6v2.6M10 15.8v2.6M1.6 10h2.6M15.8 10h2.6M4.06 4.06 5.9 5.9M14.1 14.1l1.84 1.84M4.06 15.94 5.9 14.1M14.1 5.9l1.84-1.84" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>';
+  /* it works like the real thing: the key goes down under the pointer, crosses with a snap past the middle, knocks against its stop
+     and comes back up. Only then does the page change, because the wipe would hide the key. It can be dragged too.
+     --x is where the key is (0 dark, 1 light), --z how far it is pressed */
+  function toggle(g){
+    var W=38,x=root.dataset.mode==='light'?1:0,v=0,to=x,z=0,zt=0,hit=true,raf=0,last=0,down=null,skip=false,timer,calm=matchMedia('(prefers-reduced-motion: reduce)');
+    var k=document.createElement('i');k.className='key';k.setAttribute('aria-hidden','true');k.innerHTML='<span>'+[].map.call(g.querySelectorAll('svg'),function(s){return '<b>'+s.outerHTML+'</b>'}).join('')+'</span>';g.append(k);
+    function draw(){g.style.setProperty('--x',x.toFixed(4));g.style.setProperty('--z',z.toFixed(3))}
+    function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+    function land(speed){hit=true;zt=down?1:0;if(speed<2)return;window.sabrCue&&sabrCue('flick');
+      g.animate([{translate:'0 0'},{translate:(to?1.5:-1.5)+'px 0',offset:.3},{translate:'0 0'}],{duration:130,easing:'ease-out'})}
+    function step(t){raf=0;var d=Math.min(.034,(t-last)/1000);last=t;
+      for(var n=Math.max(1,Math.ceil(d/.004)),i=0,h=d/n;i<n;i++){
+        if(!(down&&down.drag)){v+=(170*(to-x)-(hit?16:5)*v)*h;x+=v*h;if((to&&x>=1)||(!to&&x<=0)){var s=Math.abs(v);x=to;v*=-.09;if(!hit)land(s)}}
+        z+=(zt-z)*(1-Math.exp(-h/(zt>z?.018:.034)))}
+      if(!(down&&down.drag)&&Math.abs(v)<.02&&Math.abs(x-to)<.002){x=to;v=0}if(Math.abs(z-zt)<.004)z=zt;
+      draw();if(v||x!==to&&!(down&&down.drag)||z!==zt)wake()}
+    function flick(t){clearTimeout(timer);if(calm.matches){go(t);return}
+      to=t==='light'?1:0;hit=false;zt=1;wake();
+      (function wait(){timer=setTimeout(function(){hit&&!down?timer=setTimeout(function(){go(t)},70):wait()},16)})()}
+    g.set=function(t){if(hit&&!down){to=x=t==='light'?1:0;v=0;draw()}};
+    g.addEventListener('pointerdown',function(e){if(e.button)return;var b=e.target.closest('button');skip=false;down={id:e.pointerId,at:e.clientX,from:x,drag:false};if(calm.matches)return;zt=1;
+      /* pressing the far side takes up the slack: the key leans that way before it goes */
+      if(b&&hit){var s=b.dataset.t==='light'?1:0;if(s!==to)x+=(s-x)*.07}wake()});
+    g.addEventListener('pointermove',function(e){if(!down||e.pointerId!==down.id)return;var m=(e.clientX-down.at)/W;if(!down.drag){if(Math.abs(m)<.12||calm.matches)return;down.drag=true;hit=false;clearTimeout(timer);g.setPointerCapture(e.pointerId)}
+      var p=Math.max(0,Math.min(1,down.from+m));x=p-.1*Math.sin(p*Math.PI*2);v=0;draw()});
+    function up(e){if(!down||e.pointerId!==down.id)return;var d=down;down=null;if(d.drag){skip=true;setTimeout(function(){skip=false});flick(e.type==='pointerup'?(x>.5?'light':'dark'):root.dataset.mode)}else if(hit){zt=0;wake()}}
+    addEventListener('pointerup',up);addEventListener('pointercancel',up);
+    g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||skip)return;if(b.dataset.t===root.dataset.mode&&hit)return;flick(b.dataset.t)});
+    draw()}
   function host(ids,before,after){
     var d=document.createElement('div');d.className='swiss';var s=d.attachShadow({mode:'open'});
     s.innerHTML='<style>'+css+'</style>'+ids.map(function(i){return doc.getElementById(i).outerHTML.replace(/src="img/g,'src="/__skin/img')}).join('');
     before?before.before(d):after.after(d);sabrDraw(s);shadows.push(s);
-    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;g.onclick=function(e){var b=e.target.closest('button');b&&go(b.dataset.t)};a.before(g)});
+    s.querySelectorAll('.nav a:last-child').forEach(function(a){var g=document.createElement('div');g.className='mode sabrSeg';g.setAttribute('role','group');g.setAttribute('aria-label','Mode');g.innerHTML=MODES;toggle(g);a.before(g)});
+    /* Enter and Space belong to the button or link in focus; the shelf's shortcuts would take them, as they can't see inside this part */
+    s.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('button,a'))e.stopPropagation()});
     s.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href');if(h[0]!=='#')return;e.preventDefault();sabrGo(h.slice(1))});
     return s}
   var home=document.getElementById('home');
