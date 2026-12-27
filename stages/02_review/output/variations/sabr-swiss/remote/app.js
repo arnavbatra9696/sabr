@@ -17,7 +17,7 @@
     text('net',fails?'Reconnecting':'');
     if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' is done':'');karPaint('');return crateMark()}
     if(m==='none')return empty();
-    $('msg').hidden=$('none').hidden=true;$('crate').hidden=true;$('deck').hidden=false;
+    $('msg').hidden=$('none').hidden=true;$('crate').hidden=true;$('deck').hidden=false;document.body.dataset.m=m;
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
     $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');
     var AB='AB'[s.side]||'A',two=s.sides>1;
@@ -68,7 +68,22 @@
   function karPaint(m){var ok=s&&s.lyr!=='off'&&!!s.title&&/^(playing|stopped|lifted|lowering)$/.test(m),got=ok?karaoke.look(s,paint):null,up=karUp(),good=got===true&&karaoke.good(s),
       can=got===true||(got===undefined&&(kar||up)),show=can&&!cv&&(kar===true||(kar===null&&((good&&(up||m==='playing'))||(got===undefined&&up))));
     $('ly').disabled=!can;text('lyT',got===false?'No lyrics':'Lyrics');$('ly').className=show?'up':good?'good':'';$('ly').setAttribute('aria-pressed',!!show);
-    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt,kar===true);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'})}
+    if(show)document.body.dataset.kar='';else delete document.body.dataset.kar;karaoke.set(show,function(){return s},songAt,kar===true);glow.set(show||sav,s&&s.cover,function(){return s&&s.mode==='playing'});if(show&&!up)bareNew=true;bareTick()}
+  /* ---- karaoke alone on the screen: no controls while it plays. They come back with a tap, or when it stops, and leave five seconds after the last touch ---- */
+  var bareNew=false,tapT=0,kwT=0,khT=0,khN=0,dn=null;
+  function isBare(){return 'bare' in document.body.dataset}
+  function bareMay(){return karUp()&&!sav&&s&&(want||s.mode)==='playing'&&!TT&&!sheet.open&&!$('box').open&&!$('alb').open&&$('hi').hidden&&!$('splash')}
+  function stage(){var d=$('deck').getBoundingClientRect(),a=$('art'),w=a.offsetWidth,W=innerWidth,H=innerHeight,low=W>H&&H<=520,top=low?46:document.querySelector('header>svg').getBoundingClientRect().bottom+20,
+      z=Math.min(W-44,H-top-(low?14:24),w*1.25),y=Math.max(H/2,top+z/2),q=$('deck').style;
+    q.setProperty('--mx',(W/2-d.left-a.offsetLeft-w/2).toFixed(1)+'px');q.setProperty('--my',(y-d.top-a.offsetTop-w/2).toFixed(1)+'px');q.setProperty('--ms',(z/w).toFixed(4))}
+  function bare(v){if(v===isBare())return;if(v){stage();document.body.dataset.bare='';if(khN<2){khN++;clearTimeout(khT);khT=setTimeout(function(){if(isBare()){$('kh').className='up';khT=setTimeout(function(){$('kh').className=''},3500)}},900)}}else{delete document.body.dataset.bare;clearTimeout(khT);$('kh').className=''}}
+  function bareTick(){if(!bareMay()){if(!karUp())bareNew=false;return bare(false)}if(isBare())return;if(bareNew||Date.now()-tapT>5000){bareNew=false;bare(true)}}
+  /* the tap that brings the controls back must not also press the one that appears under it */
+  function bareTap(){tapT=Date.now();if(!isBare())return;bare(false);document.body.dataset.kw='';clearTimeout(kwT);kwT=setTimeout(function(){delete document.body.dataset.kw},400)}
+  addEventListener('pointerdown',function(e){dn={x:e.clientX,y:e.clientY};if(!isBare())tapT=Date.now()},true);
+  addEventListener('pointerup',function(e){if(dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<12)bareTap();else tapT=Date.now();dn=null},true);
+  ['keydown','focusin','input'].forEach(function(k){addEventListener(k,function(){if(!sav)bareTap()},true)});
+  addEventListener('resize',function(){if(isBare())stage()});setInterval(bareTick,300);
   $('ly').onclick=function(){kar=!karUp();try{kar?localStorage.removeItem('sabr:kar'):localStorage.setItem('sabr:kar','0')}catch(e){}if(navigator.vibrate)navigator.vibrate(8);paint()};
 
   /* volume: follows the finger at once and tells the deck at most every 400 ms, then once more where it stopped. The deck's own changes move it too, except while it is being held */
@@ -237,7 +252,7 @@
   function pickEnd(){pick=null;clearTimeout(pickT)}
   function picked(){$('say').textContent=pick.t+' is on. Press play to drop the needle.';pickEnd()}
   function pickFail(){if(!pick)return;var t=pick.t;s=pick.back;pickEnd();anim=null;P=C=0;cv=false;$('crate').hidden=true;$('cr').setAttribute('aria-label','Browse your crates');paint();if(!$('deck').hidden){text('net','That didn’t go on');return}if(s&&s.mode==='none'){nErr='Look at SABR on your computer, then try '+t+' again.';return empty()}msg('That didn’t go on','Look at SABR on your computer, then try '+t+' again.',{browse:true})}
-  $('cr').onclick=function(){if(!cv)return browse();R[front]&&R[front].id===onId()?land():shut()};$('go').onclick=browse;$('cGo').onclick=choose;$('aGo').onclick=function(){put()};$('nGo').onclick=browse;$('nD').onclick=function(){var l=every(),i=lately()[0];if(pick||!l.length)return;if(l.length>1)l=l.filter(function(x){return x.id!==i});put(l[Math.floor(Math.random()*l.length)],$('nD'))};
+  $('cr').onclick=function(){if(!cv)return browse();R[front]&&R[front].id===onId()?land():shut()};$('go').onclick=browse;$('cGo').onclick=choose;$('aGo').onclick=function(){put()};$('nGo').onclick=$('dGo').onclick=browse;$('nD').onclick=function(){var l=every(),i=lately()[0];if(pick||!l.length)return;if(l.length>1)l=l.filter(function(x){return x.id!==i});put(l[Math.floor(Math.random()*l.length)],$('nD'))};
   $('nS').onclick=function(e){var b=e.target.closest('button[data-id]');if(!b||pick)return;var x=every().find(function(r){return r.id===b.dataset.id});if(x)put(x,b)};$('aX').onclick=function(){$('alb').close()};
   $('cD').onclick=function(){if(R.length<2)return;var i;do i=Math.floor(Math.random()*R.length);while(i===front);buzz(8);go(i,9)};
   $('cS').onclick=function(){if(!L)return;$('q').value='';grid();$('box').showModal();$('list').scrollTop=0;$('q').focus()};$('bX').onclick=function(){$('box').close()};
@@ -342,7 +357,7 @@
   function savGlow(){glow.set(sav||'kar' in document.body.dataset,s&&s.cover,function(){return s&&s.mode==='playing'})}
   function savShow(){sav=true;clearTimeout(savT);savFill();savTurn();var e=$('sav');e.hidden=false;e.prepend($('glow'));document.body.dataset.sav='';savGlow();e.offsetWidth;e.classList.add('up')}
   /* it goes on catching touches while it fades, so the touch that wakes the remote never lands on a button under it */
-  function savHide(){if(!sav)return;sav=false;var e=$('sav');delete document.body.dataset.sav;document.body.appendChild($('glow'));savGlow();e.classList.remove('up');savT=setTimeout(function(){e.hidden=true},400)}
+  function savHide(){if(!sav)return;sav=false;tapT=Date.now();var e=$('sav');delete document.body.dataset.sav;document.body.appendChild($('glow'));savGlow();e.classList.remove('up');savT=setTimeout(function(){e.hidden=true},400)}
   function savWake(){var up=savPow()&&s&&!document.hidden&&Date.now()-playT<600000;
     if(!up){if(wl)wl.release();return}
     if(wl||wlAsk)return;if(!navigator.wakeLock)return savUI(true);wlAsk=true;
