@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T13:10:45.117Z",
- "deployment": "https://sabr-selects-g7ao3bq8c-arnav21.vercel.app",
+ "at": "2026-12-27T13:15:35.200Z",
+ "deployment": "https://sabr-selects-oc2i9vhfe-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -69,14 +69,15 @@
   "remote/qrcode.js": "6e6189e2b177b3d014321edad68fd73c",
   "vercel.json": "be5e5e5eaede136a938eab14ce76c1a7",
   "__skin/favicon.svg": "74f141b4217d67f574e8db7254bbaab3",
+  "__skin/film.js": "10c143cef59ac800967caf250c3dc943",
   "__skin/img/label.png": "1f6250887cb22737b0e07d814399a469",
   "__skin/img/play_persp_black.webp": "7bbc17f8a61cea93c9bb55d347312fc3",
   "__skin/img/play_persp_white.webp": "389075cdff2642f78c079502ddcd5504",
   "__skin/img/signature.png": "f1aab363e2c826f33a8ea7317210a4a5",
-  "__skin/index.html": "437e48246bf7482114b5df20a55f04ca",
+  "__skin/index.html": "03e6e96489f45e6d272113a92d2667d1",
   "__skin/mark.js": "2b9741faebe3d5b7c86859e5a6363802",
-  "__skin/motion.js": "cf3af7cf26e43d053c3f98234aa0f9c0",
-  "__skin/pages.js": "e647cd7fb3a4ebc256951bc249b54cdb",
+  "__skin/motion.js": "25bf76a1c5319711a947f567b21b7949",
+  "__skin/pages.js": "1ba96ac8e089bafd8c430d9a9a3b987d",
   "__skin/remote.js": "d197b58aec05cf9fb80385a159c4e53f",
   "__skin/ruido/chunk-47Q2M7PZ.js": "476cdcfed1a003f77739f77f8d5735c1",
   "__skin/ruido/chunk-6DPI7X7L.js": "da4c7513724c8dca7828a7c2e8692fab",
@@ -246,10 +247,10 @@
   "__skin/setup/stop3.webp": "1fa2ba7cb3dd7ab61c41a661cca19e3e",
   "__skin/setup/stop4.webp": "165da742ebde362505ef09331014f3d3",
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
-  "__skin/share.png": "221304996f4f17a241fdc1816f22418d",
+  "__skin/share.png": "e56f255c338292f9e219656c4a5bc158",
   "__skin/skin.css": "cb82b12ac5354dd7c4248dbd939022d2",
-  "__skin/skin.js": "5a29d1756e7d07e9a451b45ff0832b56",
+  "__skin/skin.js": "df727ff5812e2896a4b3397bf6179e78",
   "__skin/sound.js": "a12576909a19ae555cdf7cae7e7a9395",
-  "__skin/styles.css": "f2a2c926dc22c620da75ab2664dce6b9"
+  "__skin/styles.css": "f70aebb4288bfd8d0dc36fe5e8ab1927"
  }
 }
