@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T13:56:51.646Z",
- "deployment": "https://sabr-selects-9d1p580es-arnav21.vercel.app",
+ "at": "2026-12-27T14:01:08.861Z",
+ "deployment": "https://sabr-selects-3tpy4gx84-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -44,7 +44,7 @@
   "deck3d.js": "29426e1a6f6450b5f99089b1fbd1a91c",
   "discover.json": "07b301dd262df1c31d06890264f53d9d",
   "index.html": "e172a95971046ac80cbd4f89ce44bd25",
-  "remote/app.js": "5cbd6fac06f0e5b57ee7bb644daf725a",
+  "remote/app.js": "2a5ccae20d7180328723b36ecbfbd7c2",
   "remote/app.webmanifest": "09f78fd991b424d2371682898cceae49",
   "remote/deck/arm_black.webp": "ae0e131ac0d67690bb10e28669b19e18",
   "remote/deck/arm_white.webp": "d366df68abb38529916ec037cfe7ff42",
@@ -64,7 +64,7 @@
   "remote/glow.js": "c937f9fd76c31f84ffa8d51e3e0739a6",
   "remote/icon-512.png": "bde8bded23be737398a00695b60e0a0f",
   "remote/icon.png": "fc4c9a9da3cc5f6b33b413321e9e2a4c",
-  "remote/index.html": "81cae25c7897901c88c4dbcde2c4f1ff",
+  "remote/index.html": "d6c4eee7f6e3db45df857233cd665093",
   "remote/karaoke.js": "211e3c5e036fbd70b1ee519bbcef2aed",
   "remote/lyrics.js": "a194a93bc22d86bbe86915aed461449d",
   "remote/qrcode.js": "6e6189e2b177b3d014321edad68fd73c",
