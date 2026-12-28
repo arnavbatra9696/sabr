@@ -13,7 +13,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
    .replace(/([>\s"])analog(?=[\s<",']|\?)(?!')/g,'$1SABR').replace(/ analog's requests/g," SABR's requests");
   s=s.replace(/The Shelf · analog/g,'SABR: The Art of Listening');
   /* the owner's call, 2026-12-28: SABR's own words never say "front to back" or "a record player for Spotify" */
-  cut('A record player for Spotify that plays albums front to back, the way they were sequenced. Pull a record from the crate and it plays straight through, no skipping.','SABR plays an album in order and stops at the end of each side until you turn the record over. No skipping, no scrubbing.');
+  cut('A record player for Spotify that plays albums front to back, the way they were sequenced. Pull a record from the crate and it plays straight through, no skipping.','SABR is a turntable in your browser. Whole albums play in order through Spotify, and each side stops until you turn the record over. No skipping, no scrubbing.');
   cut('A record player for Spotify that plays albums front to back, no skipping.','SABR plays an album in order and stops at the end of each side until you turn the record over.');
   cut("name:'Front to Back',getOAuthToken","name:'SABR',getOAuthToken");
   cut('played front to back`','played to the end`');cut(' record front to back`',' record, played to the end`');cut('${C.title}, front to back`','${C.title}, played to the end`');
@@ -57,7 +57,12 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   /* analog's hero photo is hidden here, so don't fetch it first */
   s=s.replace(/<link rel="preload" href="assets\/img\/hero-window\.webp"[^>]*>\r?\n?/,'');
   s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/'+base+'/icon.png"><script>/* dark steel for a dark screen, light steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon-dark.png"</script>');
-  cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>.');
-  if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
+  /* search engines read the page as a phone does, so this notice says what SABR is and links to the About page */
+  cut('<div id="desktopOnly" role="note"><div>','<div id="desktopOnly" role="note"><div><i class="steel" aria-hidden="true"></i>');
+  cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>. <a href="/about" style="color:inherit;text-underline-offset:4px">About SABR</a>');
+  if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png?v=2').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
+  /* for search engines and AI assistants: see seo/ */
+  cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
+  s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');
   s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/setup.js"></script><script src="/'+base+'/skin.js"></script>';
   return i<0?s+add:s.slice(0,i)+add+s.slice(i)};

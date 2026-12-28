@@ -27,6 +27,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 | `pages.js`, `motion.js`, `sound.js` | the pages' behaviour, motion and sound |
 | `kern.js` | sets every large title letter by letter and lines up its left edge. The hero headline is set by hand in `index.html` |
 | `remote.js`, `remote/`, `api/remote.js` | the phone remote. Change its state fields in all three together |
+| `about/`, `seo/` | the About page at `/about`; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
 | `build.js`, `live.js` | make the deployable copy; run the local preview |
 
 ## Work on SABR
@@ -43,7 +44,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 
 - Voice and look: the [SABR Brand Guidelines](https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS), on the site and remote since 2026-12-28; background in [brand-strategy.md](_shared/brand-strategy.md). Keep the hero, shelf and player as they are.
 - Logo files and the icon renderer are in `_shared/logo/`; the guideline sources and PDF are in `_shared/brand-guidelines/`.
-- Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is only for home screens and notifications: light steel in light mode, dark steel in dark mode. The flat icon is for browser tabs.
+- Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is for home screens, notifications, and on the site at 48 px and up near the name (owner, 2026-12-28): light steel in light mode, dark steel in dark mode. The flat icon is for browser tabs.
 - SABR's own words never say "front to back" or "a record player for Spotify".
 - Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
 - Desktop only: phone widths show a desktop-only message. The remote at `/remote` is the exception.
