@@ -42,6 +42,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 ## Standing rules
 
 - Voice and look: the [SABR Brand Guidelines](https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS), on the site and remote since 2026-12-28; background in [brand-strategy.md](_shared/brand-strategy.md). Keep the hero, shelf and player as they are.
+- Logo files and the icon renderer are in `_shared/logo/`; the guideline sources and PDF are in `_shared/brand-guidelines/`.
 - Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is only for home screens and notifications: light steel in light mode, dark steel in dark mode. The flat icon is for browser tabs.
 - SABR's own words never say "front to back" or "a record player for Spotify".
 - Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
