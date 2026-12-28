@@ -1,6 +1,6 @@
 # SABR (Front to Back) - workspace entry
 
-SABR is a record player for Spotify that plays whole albums front to back, in order. It is live at https://sabr-selects.vercel.app.
+SABR plays an album in order and stops at the end of each side until you turn the record over. It is live at https://sabr-selects.vercel.app.
 
 **"The site" means SABR.** analog, in `site/`, was the stepping stone. SABR is still built from its code, so leave `site/` unchanged unless the owner asks for analog by name.
 
@@ -41,7 +41,10 @@ SABR is a record player for Spotify that plays whole albums front to back, in or
 
 ## Standing rules
 
-- Voice and look: [brand-strategy.md](_shared/brand-strategy.md). Keep the block logo, hero, shelf and player as they are.
+- Voice and look: the [SABR Brand Guidelines](https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS), on the site and remote since 2026-12-28; background in [brand-strategy.md](_shared/brand-strategy.md). Keep the hero, shelf and player as they are.
+- Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is only for home screens and notifications, the flat icon for browser tabs.
+- SABR's own words never say "front to back" or "a record player for Spotify".
+- Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
 - Desktop only: phone widths show a desktop-only message. The remote at `/remote` is the exception.
 - Deploy finished, tested changes without asking (owner, 2026-12-24). Screengrab visual changes as proof.
 - Never run `vercel deploy` by hand: on 2026-12-10 a stale staging folder rolled the plinth back.

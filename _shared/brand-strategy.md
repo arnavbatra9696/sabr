@@ -1,6 +1,6 @@
 # Brand strategy (draft 2, 2026-12-21)
 
-Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The name is now **SABR** (decided 2026-12-21); older sections still say "the player" and mean SABR.
+Source: "Album player: brand notes so far" (Dec 6, 2026). The existing site is deliberately ignored. Everything here is derived from the workbook, and **(rec)** marks my recommendation where the workbook left a question open. The [SABR Brand Guidelines](https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS) (2026-12-28) replace the logo, colour, type and wording here where they differ; "front to back" is no longer used. The name is now **SABR** (decided 2026-12-21); older sections still say "the player" and mean SABR.
 
 ## 0. Decisions from the interview (2026-12-21). These override sections 8 to 10 where they differ
 
