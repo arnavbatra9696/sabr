@@ -82,7 +82,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash .sp{transition:opacity .2s ease-out!important}#splash:is(.vis,.out) .sp{opacity:0}#splash.only .sp{display:none!important}
 #splash .spVis{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .7s ease-out .1s}#splash.vis .spVis{opacity:1}#splash.only .spVis{transition-duration:.35s;transition-delay:0s}
 #splash .spVis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;animation:sabrDrift 17s ease-in-out infinite alternate}
-#splash .spVis p{position:absolute;left:32px;top:34px;margin:0;font:500 15px/20px var(--sans);color:var(--fg)}
+#splash .spVis p{position:absolute;left:32px;top:34px;margin:0;font:500 15px/20px var(--sans);color:var(--fg);transition:opacity .1s}#splash.out .spVis p{opacity:0} /* gone before the header shows through where it stood */
 /* the second picture is nearly all record: crop it lower, so the line keeps clear ground behind it */
 #splash .spVis[data-n="2"] img{object-position:50% 20%}
 @media(prefers-reduced-motion:reduce){#splash .spVis img{animation:none}}
