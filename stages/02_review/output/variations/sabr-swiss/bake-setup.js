@@ -5,7 +5,9 @@
 const h=require('http'),fs=require('fs'),path=require('path'),HERE=__dirname,SITE=path.resolve(HERE,'../../../../../site'),OUT=path.join(HERE,'setup');
 fs.mkdirSync(OUT,{recursive:true});
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.css':'text/css'};
-const HOOK=()=>fs.readFileSync(path.join(HERE,'bake-setup-scene.js'),'utf8')+'\nrequestAnimationFrame(frame);\n}';
+/* the wordmark on the label is the site's own (mark.js) */
+const W={};new Function('window','document',fs.readFileSync(path.join(HERE,'mark.js'),'utf8'))(W,{querySelectorAll:()=>[]});
+const HOOK=()=>'const WORD='+JSON.stringify(W.sabrWord)+';\n'+fs.readFileSync(path.join(HERE,'bake-setup-scene.js'),'utf8')+'\nrequestAnimationFrame(frame);\n}';
 h.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';if(p.includes('..')){r.writeHead(404);return r.end()}
   if(q.method==='POST'&&/^\/__bake\/[a-z0-9_]+\.(webp|json)$/.test(p)){const b=[];q.on('data',c=>b.push(c)).on('end',()=>{fs.writeFileSync(path.join(OUT,p.slice(8)),Buffer.concat(b));r.end('ok')});return}
   fs.readFile(SITE+p,(e,d)=>{if(e){r.writeHead(404);return r.end()}
