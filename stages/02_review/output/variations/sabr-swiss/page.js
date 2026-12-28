@@ -6,7 +6,9 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   const a=s.indexOf('<div id="splash"'),b=s.indexOf('<script>',a);if(a<0||b<0)throw new Error('page.js: splash');
   /* the splash shows before any script runs, so the wordmark is put in here, a letter to a span so they rise in turn */
   const W={};new Function('window','document',fs.readFileSync(here+'/mark.js','utf8'))(W,{querySelectorAll:()=>[]});const X=[[0,300],[320,330],[670,330],[1020,330]];
-  const sp=fs.readFileSync(here+'/splash.html','utf8').replace('<!--word-->',()=>W.sabrWord.map((d,i)=>'<span><svg viewBox="'+X[i][0]+' 0 '+X[i][1]+' 244"><path fill="currentColor" fill-rule="evenodd" d="'+d+'"/></svg></span>').join(''));
+  /* the steel icon is written into the page too, so it's there on the first frame. The app still turns .spDisc, which is empty: the icon stays upright */
+  const steel=['dark','light'].map(m=>'<img class="spS '+m+'" alt="" src="data:image/webp;base64,'+fs.readFileSync(here+'/splash-'+m+'.webp','base64')+'">').join('');
+  const sp=fs.readFileSync(here+'/splash.html','utf8').replace('<!--steel-->',()=>steel).replace('<!--word-->',()=>W.sabrWord.map((d,i)=>'<span><svg viewBox="'+X[i][0]+' 0 '+X[i][1]+' 244"><path fill="currentColor" fill-rule="evenodd" d="'+d+'"/></svg></span>').join(''));
   s=s.slice(0,a)+sp+s.slice(b);
   /* the name, everywhere a listener reads it. Storage and backup keys keep the old name, so backups still restore */
   s=s.replace(/analog · whole records, front to back/g,'SABR: The Art of Listening').replace("isn't an analog backup","isn't a SABR backup").replace("'analog-crate-'","'sabr-crate-'").replace(":'analog';",":'SABR';")
@@ -56,7 +58,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('ftb:lyrc4:','ftb:lyrc5:');cut('ftb:lyrIdx4','ftb:lyrIdx5');cut("['ftb:lyrIdx3','ftb:lyrc3:']","['ftb:lyrIdx3','ftb:lyrc3:'],['ftb:lyrIdx4','ftb:lyrc4:']");cut('lyrc4?:|','lyrc[45]?:|');
   /* analog's hero photo is hidden here, so don't fetch it first */
   s=s.replace(/<link rel="preload" href="assets\/img\/hero-window\.webp"[^>]*>\r?\n?/,'');
-  s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/'+base+'/icon.png"><script>/* dark steel for a dark screen, light steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon-dark.png"</script>');
+  s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/tab.png" type="image/png"><link rel="apple-touch-icon" href="/'+base+'/icon.png"><script>/* dark steel for a dark screen, light steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon-dark.png"</script>');
   cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>.');
   if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
   s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/setup.js"></script><script src="/'+base+'/skin.js"></script>';
