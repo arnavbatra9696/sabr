@@ -9,7 +9,7 @@
   function msg(h,p,o){o=o||{};cv=false;karPaint('');see('msg');text('mH',h);text('mP',p);$('pair').hidden=!o.pair;$('retry').hidden=!o.retry;$('go').hidden=!o.browse}
   /* words that change while you are looking at them come up instead of snapping */
   var SOFT=/^(title|song|who|nT|nA|mH|mP|net|lyT|cGt)$/;
-  function text(i,t){var e=$(i);if(e.textContent===t)return;var had=e.textContent;e.textContent=t;if(had&&t&&SOFT.test(i))soft(e)}
+  function text(i,t){var e=$(i);if(/^H\d$/.test(e.tagName))t=String(t).replace(/'/g,'’');if(e.textContent===t)return;var had=e.textContent;e.textContent=t;if(had&&t&&SOFT.test(i))soft(e)}
   function soft(e,x){if(calm.matches||!e.animate)return;e.animate({opacity:[0,1],translate:[x?x+'px 0':'0 5px','0 0']},{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}
   function snd(n,o){if(window.feel)feel.play(n,o)}
   /* ---- going from one screen to another. The old one is left behind as a still that fades while the new one's parts come up in reading order; what both share (the logo,
@@ -29,26 +29,26 @@
     if(show&&!(land&&old==='none'))still($(old),carry?['art','cArt','nArt']:null);
     logo(function(){['msg','none','deck','crate'].forEach(function(i){$(i).hidden=i!==n})});
     if(show&&!land&&!(o&&o.wait))enter(n)}
-  function away(){s=null;$('hi').hidden=true;if(!met())hiSeen=false;lockPaint('off');pickEnd();if($('box').open)$('box').close();if($('alb').open)$('alb').close();text('net','Not connected');msg('SABR isn’t open','Open SABR on your computer. This remote picks it up by itself.',{retry:true})}
+  function away(){s=null;$('hi').hidden=true;if(!met())hiSeen=false;lockPaint('off');pickEnd();if($('box').open)$('box').close();if($('alb').open)$('alb').close();text('net','Not Connected');msg('SABR Isn’t Open','Open SABR on your computer. This remote picks it up by itself.',{retry:true})}
 
   function paint(){
     if(!s)return;var m=want||s.mode;
     if(m!=='off'&&m!=='putting')lockPaint(m);
     if(m==='off')return away();
     text('net',fails?'Reconnecting':'');
-    if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' is done':'');karPaint('');return crateMark()}
+    if(cv){text('net',fails?'Reconnecting':m==='flip'?'Side '+('AB'[s.side]||'A')+' Is Done':'');karPaint('');return crateMark()}
     if(m==='none')return empty();
     see('deck');modeSet(m);
     if($('cover').getAttribute('src')!==s.cover){if(s.cover){$('cover').src=s.cover;$('cover').hidden=false}else $('cover').hidden=true}
     $('art').setAttribute('aria-label',(s.album||'A record')+' on the turntable');
     var AB='AB'[s.side]||'A',two=s.sides>1;
     var say=/^(done|flip|turning)$/.test(m);
-    var t0=$('title').textContent;text('title',m==='done'?'That’s the record':say?'Side '+AB+' is done':s.album||s.title);if($('title').textContent!==t0)fit('title');
-    text('song',m==='putting'?'Putting it on':m==='done'?'Pick the next one from your crates.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',m==='flip'?'Push the record up, or press Flip.':say?'':s.artist);$('time').style.visibility=say||m==='putting'?'hidden':'';
+    var t0=$('title').textContent;text('title',m==='done'?'That’s the Record':say?'Side '+AB+' Is Done':s.album||s.title);if($('title').textContent!==t0)fit('title');
+    text('song',m==='putting'?'Putting It On':m==='done'?'Pick the next one from your crates.':m==='flip'?'Flip '+s.album+' to keep going.':say?s.album:s.title);text('who',m==='flip'?'Push the record up, or press Flip.':say?'':s.artist);$('time').style.visibility=say||m==='putting'?'hidden':'';
     var k=s.segs.join()+'|'+all().join();if(k!==segKey){segKey=k;$('bar').querySelectorAll('u').forEach(function(u){u.remove()});
       var a=0,T=sum(all());all().forEach(function(d,i){if(i){var u=document.createElement('u');u.style.left=(a/T*100).toFixed(2)+'%';$('bar').appendChild(u)}a+=d});rings()}
     var pl=m==='playing'||m==='lowering',b=$('play');b.disabled=!/^(playing|stopped|lifted|lowering)$/.test(m);b.className=(b.disabled?'':'on')+(pl?' alt':'');b.setAttribute('aria-label',pl?'Pause':'Play');
-    $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to side B':'Flip');
+    $('flip').disabled=m!=='flip';$('flip').className=m==='flip'?'on':'';$('flip').setAttribute('aria-label',two&&s.side===0?'Flip to Side B':'Flip');
     volPaint();clock();karPaint(m)}
   /* when a side ends, Flip slides over to where Play was and grows; when the record is over, or on again, what comes back comes up */
   function modeSet(m){var D=document.body.dataset;if(D.m===m)return;var I=['ly','play','flip','dGo'],a=I.map(function(i){return $(i).getBoundingClientRect()});D.m=m;if(calm.matches||!$('flip').animate||!$('ctl').offsetWidth||$('splash'))return;
@@ -167,7 +167,7 @@
   /* no skipping: iOS greys out every button without a handler, so back, the 15 second jumps and dragging the time bar never get one, and forward has one only while a side is waiting to be flipped */
   function skipSet(on){if(on===skipOn)return;skipOn=on;MS.setActionHandler('nexttrack',on?function(){if((want||(s&&s.mode))==='flip')$('flip').onclick()}:null)}
   function lockPaint(m){if(!lock)return;skipSet(m==='flip');
-    var due=m==='flip'||m==='turning',AB=s&&'AB'[s.side]||'A',t=!s||m==='none'?['SABR','No record on','']:m==='done'?['That’s the record',s.artist,s.album]:m==='flip'?['Side '+AB+' is done','Skip to flip the record',s.album]:[s.title||s.album,s.artist,s.album];
+    var due=m==='flip'||m==='turning',AB=s&&'AB'[s.side]||'A',t=!s||m==='none'?['SABR','No Record On','']:m==='done'?['That’s the Record',s.artist,s.album]:m==='flip'?['Side '+AB+' Is Done','Skip to flip the record',s.album]:[s.title||s.album,s.artist,s.album];
     var k=t.join('|')+(s&&s.cover);if(k!==lKey){lKey=k;MS.metadata=new MediaMetadata({title:t[0]||'',artist:t[1]||'',album:t[2]||'',artwork:s&&s.cover?[{src:s.cover,sizes:'640x640'}]:[]})}
     var on=due||m==='playing'||m==='lowering';if(on!==sound||on===au.paused){sound=on;if(on)lockPlay();else au.pause();lPos=null}MS.playbackState=on?'playing':'paused';
     /* only when it has moved from where the phone already thinks it is: a new song, a pause, a lifted needle */
@@ -201,11 +201,11 @@
   addEventListener('resize',function(){fit('title');fit('cT')});
   var fly2=false;
   function browse(){if(!s)return;if(s.can===false){text('net','Reload SABR on your computer to browse');return}cv=true;nErr='';fly2=!calm.matches&&cur==='deck'&&!!L&&!!onId()&&L.some(function(c){return c.r.some(function(r){return r.id===onId()})});see('crate',{carry:fly2,wait:true});$('cr').setAttribute('aria-label','Back');P=C=0;V0=0;
-    if(L)load(home(),true);else{enter('crate',['cArt']);cards();text('cT','Getting your crates');text('cA','');text('cM','')}paint();if(!L||Date.now()-Lat>6e4)ask()}
+    if(L)load(home(),true);else{enter('crate',['cArt']);cards();text('cT','Getting Your Crates');text('cA','');text('cM','')}paint();if(!L||Date.now()-Lat>6e4)ask()}
   function shut(){cv=false;$('cr').setAttribute('aria-label','Browse your crates');paint()}
   function ask(){clearTimeout(Lt);parts={};Lre='';
-    Lt=setTimeout(function(){if(!L&&cv)text('cT','Crates didn’t load'),text('cA','Reload SABR on your computer, then open this again.')},9000);
-    Promise.all([DB||fetch('/assets/demo.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){DB=j.albums}),post({cmd:'crates'})]).then(function(r){if(!r[1].on)return away();Lre=r[1].id;listDone()}).catch(function(){clearTimeout(Lt);if(!L&&cv)text('cT','Crates didn’t load'),text('cA','Couldn’t get your crates. Check this phone’s internet connection.')})}
+    Lt=setTimeout(function(){if(!L&&cv)text('cT','Crates Didn’t Load'),text('cA','Reload SABR on your computer, then open this again.')},9000);
+    Promise.all([DB||fetch('/assets/demo.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){DB=j.albums}),post({cmd:'crates'})]).then(function(r){if(!r[1].on)return away();Lre=r[1].id;listDone()}).catch(function(){clearTimeout(Lt);if(!L&&cv)text('cT','Crates Didn’t Load'),text('cA','Couldn’t get your crates. Check this phone’s internet connection.')})}
   /* parts can arrive before the reply that says which request they answer */
   function listIn(l){var p=parts[l.re]||(parts[l.re]=[]);p[l.i]=l;listDone()}
   function listDone(){var p=parts[Lre];if(!DB||!p)return;var of=p.find(Boolean).of;for(var i=0;i<of;i++)if(!p[i])return;clearTimeout(Lt);
@@ -218,7 +218,7 @@
   function empty(){karPaint('');see('none');
     if(s.can&&!L&&Date.now()-nAsk>12e3){nAsk=Date.now();ask();[9500,12500].forEach(function(t){setTimeout(function(){if(!$('none').hidden&&s)empty()},t)})}
     var A=every(),last=lately(),four=last.map(function(id){return A.find(function(x){return x.id===id})}).filter(Boolean),wait=s.can&&!L&&Date.now()-nAsk<9e3;A.forEach(function(x){if(four.indexOf(x)<0)four.push(x)});four=s.can?four.slice(0,4):[];$('none').toggleAttribute('data-off',!s.can);
-    text('nT',nErr?'That didn’t go on':s.can===false?'Nearly there':'No record on');
+    text('nT',nErr?'That Didn’t Go On':s.can===false?'Nearly There':'No Record On');
     text('nA',nErr||(s.can===false?'Log in to SABR on your computer, then pick a record here.':!s.can?'Pick one on your computer and it shows up here.':four.length?'Tap a sleeve to put it on.':wait?'Getting your crates.':L?'Your crates are empty. Add records in SABR on your computer.':'Pick one from your crates.'));
     $('nS').hidden=!(four.length||wait);$('nC').hidden=!s.can||(L&&!A.length);$('nD').disabled=!A.length;
     var k=wait?'wait':four.map(function(x){return x.id}).join();if(k===nKey)return;nKey=k;
@@ -235,10 +235,10 @@
   function buzz(n){if(window.feel)feel.buzz(n)}
   /* open on the record that is on, in whichever crate holds it */
   function home(){var id=onId(),c=[L.find(function(x){return x.k===tab})].concat(L).filter(Boolean),h=c.find(function(x){return x.r.some(function(r){return r.id===id})});return h||c[0]}
-  function load(c,open){if(!c)return text('cT','No crates yet');var was=L.findIndex(function(x){return x.k===tab}),dir=Math.sign(L.indexOf(c)-was)||1;var i=c.r.findIndex(function(r){return r.id===onId()});tab=c.k;R=c.r;front=-1;for(var k in els)els[k].remove();els={};
+  function load(c,open){if(!c)return text('cT','No Crates Yet');var was=L.findIndex(function(x){return x.k===tab}),dir=Math.sign(L.indexOf(c)-was)||1;var i=c.r.findIndex(function(r){return r.id===onId()});tab=c.k;R=c.r;front=-1;for(var k in els)els[k].remove();els={};
     T=Math.min(R.length-1,open&&i>=0?i:at[tab]||0);T=Math.max(0,T);X=open?T:T+dir*2.4;if(!open){snd('sleeve',{pan:dir*.4,rate:.85});soft($('cNp'),dir*18)}V0=0;$('cR').max=Math.max(0,R.length-1);
     $('tabs').innerHTML=L.map(function(x){return '<button data-k="'+esc(x.k)+'" aria-pressed="'+(x===c)+'">'+esc(x.t)+'</button>'}).join('');pill($('tabs'));
-    size();if(open||SW!==innerWidth)slot();crateMark();if(!R.length){text('cT','Nothing in here yet');text('cA','');text('cM','')}
+    size();if(open||SW!==innerWidth)slot();crateMark();if(!R.length){text('cT','Nothing in Here Yet');text('cA','');text('cM','')}
     /* the record on the platter goes back in its sleeve */
     if(open&&i>=0&&!calm.matches){P=C=1;enter('crate',['cArt']);play(0,null);snd('back',{delay:.12})}else if(open)enter('crate');cards()}
   var DX=0,DY=0,FN=.3,NX=.84,SW=0;
@@ -306,7 +306,7 @@
   addEventListener('resize',function(){if(cv){size();if(SW!==innerWidth)slot();ct=1;cards()}});
   /* the button and a tap ask first if music is playing; pulling the record out is deliberate enough not to */
   function choose(){var x=R[front];if(!x||(anim&&anim.to===2))return;if(x.id===onId())return land();
-    if(s&&/^(playing|lowering)$/.test(s.mode)){text('aN','Put on '+x.n+'?');text('aW',s.album+' comes off. SABR keeps your place in it.');snd('open',{vol:.7});$('alb').showModal();$('aGo').focus()}else put()}
+    if(s&&/^(playing|lowering)$/.test(s.mode)){text('aN','Put On '+x.n+'?');text('aW',s.album+' comes off. SABR keeps your place in it.');snd('open',{vol:.7});$('alb').showModal();$('aGo').focus()}else put()}
   /* out of the sleeve, on to the platter, and the player takes over with the same record in the same place */
   function land(){if(calm.matches)return done();snd('fly',{delay:.08});play(2,done);function done(){snd('land');buzz(16);$('deck').className='land';setTimeout(function(){$('deck').className=''},500);shut()}}
   function put(x,el){x=x||R[front];if($('alb').open)shutD($('alb'));if(!x)return;if(x.id===onId())return land();
@@ -317,7 +317,7 @@
     $('grid').innerHTML=l.join('');note(l.length?'':'Nothing by that name in your crates.')}
   function pickEnd(){pick=null;clearTimeout(pickT)}
   function picked(){$('say').textContent=pick.t+' is on. Press play to drop the needle.';pickEnd()}
-  function pickFail(){if(!pick)return;var t=pick.t;s=pick.back;pickEnd();anim=null;P=C=0;cv=false;$('cr').setAttribute('aria-label','Browse your crates');paint();if(!$('deck').hidden){text('net','That didn’t go on');return}if(s&&s.mode==='none'){nErr='Look at SABR on your computer, then try '+t+' again.';return empty()}msg('That didn’t go on','Look at SABR on your computer, then try '+t+' again.',{browse:true})}
+  function pickFail(){if(!pick)return;var t=pick.t;s=pick.back;pickEnd();anim=null;P=C=0;cv=false;$('cr').setAttribute('aria-label','Browse your crates');paint();if(!$('deck').hidden){text('net','That Didn’t Go On');return}if(s&&s.mode==='none'){nErr='Look at SABR on your computer, then try '+t+' again.';return empty()}msg('That Didn’t Go On','Look at SABR on your computer, then try '+t+' again.',{browse:true})}
   $('cr').onclick=function(){if(!cv)return browse();R[front]&&R[front].id===onId()?land():shut()};$('go').onclick=browse;$('cGo').onclick=choose;$('aGo').onclick=function(){put()};$('nGo').onclick=$('dGo').onclick=function(){browse()};$('nD').onclick=function(){var l=every(),i=lately()[0];if(pick||!l.length)return;if(l.length>1)l=l.filter(function(x){return x.id!==i});put(l[Math.floor(Math.random()*l.length)],$('nD'))};
   $('nS').onclick=function(e){var b=e.target.closest('button[data-id]');if(!b||pick)return;var x=every().find(function(r){return r.id===b.dataset.id});if(x)put(x,b)};$('aX').onclick=function(){shutD($('alb'))};
   $('cD').onclick=function(){if(R.length<2)return;var i;do i=Math.floor(Math.random()*R.length);while(i===front);go(i,9)};
@@ -331,15 +331,15 @@
   function met(v){try{if(v)localStorage.setItem('sabr:met','1');return !!localStorage.getItem('sabr:met')}catch(e){return hiSeen}}
   function real(){return s&&s.mode!=='putting'?s.mode:''}
   var ST={
-    flick:{at:'cArt',f:'fx',h:'Flick through your records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
-    pull:{at:'cArt',f:'fy',h:'Pull one out to put it on',p:'Drag up on the sleeve and its record slides out. Let go, and it goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
-    play:{at:'play',r:50,h:'Lower the needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
-    flip:{at:'flip',r:50,h:'Flip the record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
-    vol:{at:'vol',r:24,h:'Turn it up',p:'This sets the volume on your computer.'},
-    lyr:{at:'ly',r:50,h:'Sing along',p:'When a song’s lyrics are timed, they come up by themselves. Tap here to swap between the words and the record.'},
-    crates:{at:'cr',r:50,h:'Find another record',p:'Your crates open from here, any time.'},
-    lock:{at:'lk',r:50,h:'Use it from your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
-    end:{h:'That’s everything',p:''}};
+    flick:{at:'cArt',f:'fx',h:'Flick Through Your Records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
+    pull:{at:'cArt',f:'fy',h:'Pull One Out to Put It On',p:'Drag up on the sleeve and its record slides out. Let go, and it goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
+    play:{at:'play',r:50,h:'Lower the Needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
+    flip:{at:'flip',r:50,h:'Flip the Record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
+    vol:{at:'vol',r:24,h:'Turn It Up',p:'This sets the volume on your computer.'},
+    lyr:{at:'ly',r:50,h:'Sing Along',p:'When a song’s lyrics are timed, they come up by themselves. Tap here to swap between the words and the record.'},
+    crates:{at:'cr',r:50,h:'Find Another Record',p:'Your crates open from here, any time.'},
+    lock:{at:'lk',r:50,h:'Use It from Your Lock Screen',p:'Off until you turn it on here. Other audio on this phone stops while it’s on.'},
+    end:{h:'That’s Everything',p:''}};
   function tourMay(){return s&&!pick&&s.can&&/^(none|done|playing|stopped|lifted)$/.test(s.mode)}
   /* asked for on every report from the deck, shown once */
   function greet(){if(met()||hiSeen||TT||!tourMay()||cv)return;hiSeen=true;$('hi').hidden=false;$('hiGo').focus({preventScroll:true})}
@@ -368,7 +368,7 @@
 
   function hello(){var h=heard,c=room,t0=Date.now();return post({cmd:'hello'}).then(function(r){if(c!==room)return;var n=Date.now();off=r.now-n+Math.min(150,(n-t0)/4); /* the reply's own trip */if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
-    setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
+    setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t Connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
   async function listen(c){
     while(!c.signal.aborted){
       try{var r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'phone'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);

@@ -383,3 +383,6 @@ main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:rel
 .hero h1{--fs:min(calc((100cqw - 2*var(--m))/8.9),18.2cqh);left:calc(var(--m) - var(--fs)*.004)}
 /* kern.js sets every other large title the same way, letter by letter */
 .kn{font-kerning:none}
+/* line breaks: short copy is balanced so its lines end close together, and nothing leaves one word on the last line */
+.pg,.foot,.hero{text-wrap:pretty}
+.now h2,.you .ask p,.fine details p,.earn p,.acct .vt,.any .sub,.log .none,.nm p,.foot .legal span{text-wrap:balance}

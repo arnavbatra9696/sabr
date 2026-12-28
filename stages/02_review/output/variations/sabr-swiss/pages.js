@@ -53,7 +53,7 @@
   function today(){var L=ALBUMS.map(function(s){return s.split('|')[2]}).filter(function(id){return DB[id]});return L[(Math.floor(Date.now()/864e5)*37)%L.length]}
   function sent(){try{var r=sessionStorage.getItem('sabr:rec');return r&&DB[r]?r:null}catch(e){return null}}
   function paintNow(){var n=q(pg,'.now'),s=sent(),id=s||today(),m=id&&meta(id);if(!m)return;var d=DB[id],h=new Date().getHours();
-    q(n,'.k').textContent=s?'Someone sent you this':h>=17||h<5?'Tonight’s record, the same for everyone':'Today’s record, the same for everyone';
+    q(n,'.k').textContent=s?'Someone Sent You This':h>=17||h<5?'Tonight’s Record, the Same for Everyone':'Today’s Record, the Same for Everyone';
     q(n,'h2').textContent=clean(m.name);q(n,'.by').textContent=m.artist+(d?', '+d.t.length+' tracks, '+Math.round(len(d)/6e4)+' min':'');
     q(n,'img').src=m.cover||'';line(q(n,'.line'),id);lit(q(n,'.lit'),m.cover);var b=q(n,'.btn');b.innerHTML='Put it on<span>→</span>';b.onclick=function(){unsend();play(id)};n.hidden=false}
   function unsend(){try{sessionStorage.removeItem('sabr:rec')}catch(e){}}
@@ -82,7 +82,7 @@
       if(G.length&&+svg.lastChild.dataset.i===B[B.length-1].i)G.forEach(function(g){var v=g.t>at?0:g.i===cur?2:1;if(v!==g.on){g.on=v;g.c.setAttribute('class',v===2?'c':v?'p':'')}});
       arm.setAttribute('x2',hold>0?1000:(500+(x>=1?R1-24:r(x))).toFixed(1));
       var t=pos;qa(sec,'.sides li').forEach(function(li,i){var p=Math.max(0,Math.min(1,t/D[i]));t-=D[i];li.className=p>=1?'p':p>0?'cur':'';li.style.setProperty('--p',(p*100).toFixed(1)+'%')});
-      m.textContent=mmss(pos);s.textContent=done?(F<D.length?'Side B, finished':'Finished'):hold>0?'Flip the record':k?'Side B':'Side A';go&&on&&!still?spin.play():spin.pause()}
+      m.textContent=mmss(pos);s.textContent=done?(F<D.length?'Side B, Finished':'Finished'):hold>0?'Flip the record':k?'Side B':'Side A';go&&on&&!still?spin.play():spin.pause()}
     function tick(now){var dt=Math.min(50,now-last);last=now;if(hold>0){hold-=dt;if(hold<=0)hold=0}else{var n=pos+dt*sum/24000;if(pos<mid&&n>=mid&&mid<sum){n=mid;hold=700}pos=Math.min(sum,n);if(pos>=sum){done=true;go=false;b.textContent='Play again'}}draw();id=go&&on?requestAnimationFrame(tick):0}
     function run(){if(go&&on&&!id){last=performance.now();id=requestAnimationFrame(tick)}}
     function set(k){A=DB[k];if(!A)return;F=flipAt(A);D=A.t.map(function(t){return t[2]});sum=len(A);mid=D.slice(0,F).reduce(function(x,y){return x+y},0);S=cutSides(A,.0215,.034);
@@ -107,9 +107,9 @@
   /* the profile, from the same numbers the app's own panel used. Previews earn nothing, so the demo has no level */
   var most=false,av=document.getElementById('rAv'),vt=document.getElementById('pfVaultT');
   function paintWho(){profPaint();var x=xpTotal(),L=lvlOf(x),w=q(pg,'.log .who'),b=q(pg,'.xp i'),a=q(w,'.av'),p=Math.round(L.into/L.need*100),name=document.getElementById('rName').textContent;
-    w.hidden=!name;q(w,'.nm').textContent=name;q(w,'.lv').textContent=DEMO?'Previews only':'Level '+L.l;a.style.backgroundImage=av.style.backgroundImage;a.textContent=av.textContent;
+    w.hidden=!name;q(w,'.nm').textContent=name;q(w,'.lv').textContent=DEMO?'Previews Only':'Level '+L.l;a.style.backgroundImage=av.style.backgroundImage;a.textContent=av.textContent;
     b.hidden=DEMO;b.style.setProperty('--p',p+'%');b.setAttribute('aria-valuenow',p);
-    q(pg,'.xp .x').textContent=DEMO?'No XP in the demo':x.toLocaleString()+' XP';q(pg,'.xp .to').textContent=DEMO?'Full plays earn it, with Premium':(L.need-L.into).toLocaleString()+' XP to level '+(L.l+1);
+    q(pg,'.xp .x').textContent=DEMO?'No XP in the Demo':x.toLocaleString()+' XP';q(pg,'.xp .to').textContent=DEMO?'Full Plays Earn It, with Premium':(L.need-L.into).toLocaleString()+' XP to Level '+(L.l+1);
     q(pg,'.earn').hidden=DEMO;q(pg,'[data-a=cid]').hidden=DEMO||!ls.get('ftb:cid');q(pg,'[data-a=cid]').title=ls.get('ftb:cid')||'';q(pg,'[data-a=out]').textContent=DEMO?'Leave the demo':'Log out';vaultText()}
   function vaultText(){q(pg,'.vt').textContent=vt.textContent}
   new MutationObserver(vaultText).observe(vt,{childList:true,characterData:true,subtree:true});
@@ -227,7 +227,7 @@
   async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Hanken Grotesk"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
     var c=document.createElement('canvas');c.width=1200;c.height=630;var x=c.getContext('2d'),W=1104;x.fillStyle='#0a0a0a';x.fillRect(0,0,1200,630);x.fillStyle='#f5f5f3';x.textBaseline='alphabetic';
     x.save();x.translate(986,48);x.scale(.4,.4);'sabr'.split('').forEach(function(k){x.fill(new Path2D(sabrPaths[k]),'evenodd');x.translate(105,0)});x.restore();
-    x.font='500 26px "Hanken Grotesk",Arial';x.fillText(done?'Played front to back':pre?'Previewed front to back':'On the platter',48,78);
+    x.font='500 26px "Hanken Grotesk",Arial';x.fillText(done?'Played Front to Back':pre?'Previewed Front to Back':'On the Platter',48,78);
     var n=clean(a.name),fs=104;do{x.font='600 '+fs+'px "Hanken Grotesk",Arial';fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
     x.fillStyle='#a3a29e';x.font='500 30px "Hanken Grotesk",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
     /* the needle, in the corner */

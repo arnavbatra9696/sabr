@@ -35,17 +35,17 @@
   function mins(a){var d=P.db()[a.id],ms=a.ms||(d?P.len(d):0);return ms?Math.round(ms/6e4):0}
   function pool(){var G={top:[],saved:[],crate:[],artist:[],rest:[]},T=read(TK,{}),o=own(),took={},D=P.db(),played=function(id){return ((DEMO?prevInfo:doneInfo)(id)||{}).n};
     function add(g,a,why){var k=norm(a.name)+norm(a.artist);if(!a.id||took[k]||T[a.id]&&T[a.id].v!=='keep'||mounted&&album&&album.id===a.id&&!finished)return;if(limit&&!(mins(a)&&mins(a)<=limit))return;took[k]=1;G[g].push({a:a,why:why})}
-    if(o)o.al.forEach(function(a){a.top?add('top',a,'On repeat for you lately'):add('saved',a,month(a.added)?'You saved this in '+month(a.added):'From your saved albums')});
-    var C=mine();if(C)(C.all||[]).forEach(function(a){if(!a.missing&&!played(a.id))add('crate',a,'In '+(C.key==='mine'?'Arnav’s Crate':'your crate')+', and not played front to back yet')});
-    var love={};Object.keys(D).forEach(function(id){var s=revScore(jget('ftb:rev:'+id,{}));if(s>=8)love[norm(D[id].artist)]='You gave '+P.clean(D[id].name)+' by '+D[id].artist+' '+scoreTxt(s)+'/10'});
-    if(o)o.al.forEach(function(a){var k=norm(a.artist);if(!love[k])love[k]='You listen to '+a.artist+' on Spotify'});
-    Object.keys(D).forEach(function(id){if(played(id))return;var a=P.meta(id),w=love[norm(a.artist)],c=crateOf(id);w?add('artist',a,w):add('rest',a,c?'From '+c.title.replace("'",'’')+', and new to you':'New to you')});return G}
+    if(o)o.al.forEach(function(a){a.top?add('top',a,'On Repeat for You Lately'):add('saved',a,month(a.added)?'You Saved This in '+month(a.added):'From Your Saved Albums')});
+    var C=mine();if(C)(C.all||[]).forEach(function(a){if(!a.missing&&!played(a.id))add('crate',a,'In '+(C.key==='mine'?'Arnav’s Crate':'Your Crate')+', and Not Played Front to Back Yet')});
+    var love={};Object.keys(D).forEach(function(id){var s=revScore(jget('ftb:rev:'+id,{}));if(s>=8)love[norm(D[id].artist)]='You Gave '+P.clean(D[id].name)+' by '+D[id].artist+' '+scoreTxt(s)+'/10'});
+    if(o)o.al.forEach(function(a){var k=norm(a.artist);if(!love[k])love[k]='You Listen to '+a.artist+' on Spotify'});
+    Object.keys(D).forEach(function(id){if(played(id))return;var a=P.meta(id),w=love[norm(a.artist)],c=crateOf(id);w?add('artist',a,w):add('rest',a,c?'From '+c.title.replace("'",'’')+', and New to You':'New to You')});return G}
   function draw(){var G=pool(),W={top:5,saved:4,crate:3,artist:4,rest:2},L=Object.keys(G).filter(function(k){return G[k].length});if(!L.length){now=null;return}
     var fresh=function(r){return seen.indexOf(r.a.id)<0},M=L.filter(function(k){return G[k].some(fresh)});if(M.length)L=M;else seen=now?[now.a.id]:[];
     var n=Math.random()*L.reduce(function(s,k){return s+W[k]},0),g=L.find(function(k){return (n-=W[k])<0})||L[0],R=G[g].filter(fresh);if(!R.length)R=G[g];
     now=R[Math.floor(Math.random()*R.length)];seen.push(now.a.id);if(seen.length>40)seen.shift()}
   function paintNow(move){var n=q('.now');n.classList.toggle('no',!now);
-    if(!now){q('.now .k').textContent='Nothing that short here';q('.now h2').textContent='Try a Longer Time';q('.now .by').textContent='';q('.now img').removeAttribute('src');q('[data-go]').hidden=true;q('.now .line').hidden=true;P.lit(q('.now .lit'),'');return}
+    if(!now){q('.now .k').textContent='Nothing That Short Here';q('.now h2').textContent='Try a Longer Time';q('.now .by').textContent='';q('.now img').removeAttribute('src');q('[data-go]').hidden=true;q('.now .line').hidden=true;P.lit(q('.now .lit'),'');return}
     var a=now.a,d=P.db()[a.id],t=d?d.t.length:a.n,m=mins(a);q('[data-go]').hidden=false;q('.now .k').textContent=now.why;q('.now h2').textContent=P.clean(a.name);
     q('.now .by').textContent=[a.artist,t?t+' tracks':'',m?m+' min':''].filter(Boolean).join(', ');var im=q('.now img');im.src=a.cover||'';P.line(q('.now .line'),a.id);P.lit(q('.now .lit'),a.cover);
     if(move&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var E='cubic-bezier(.16,1,.3,1)';q('.now .slv').animate([{transform:'translateX(-9%)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:E});
@@ -78,7 +78,7 @@
 
   /* ---- still deciding ---- */
   function paintTrial(){var T=read(TK,{}),L=Object.keys(T).filter(function(id){return !T[id].v&&!has(id)}).sort(function(a,b){return T[b].at-T[a].at}),h=q('.trial');h.hidden=!L.length||!mine();
-    h.innerHTML='<h2>Keep or Leave</h2>'+L.map(function(id){var t=T[id],a=t.a,w=ls.get('ftb:prog:'+id);return '<div class="row"><img src="'+esc(a.cover||'')+'" alt=""><div><h3>'+esc(P.clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div><div><p>'+esc(t.done?(DEMO?'Previewed front to back':'Played front to back'):w||'Not far in yet')+'</p><div class="line sm" data-line="'+id+'"></div></div><div class="ac"><button type="button" class="btn line" data-put="'+id+'">'+(w&&!t.done?'Pick it back up':'Put it on')+'</button><button type="button" class="btn line" data-keep="'+id+'">Keep it</button><button type="button" class="btn line" data-pass="'+id+'">Leave it</button></div></div>'}).join('');[].forEach.call(h.querySelectorAll('[data-line]'),function(e){P.line(e,e.dataset.line,T[e.dataset.line].done)})}
+    h.innerHTML='<h2>Keep or Leave</h2>'+L.map(function(id){var t=T[id],a=t.a,w=ls.get('ftb:prog:'+id);return '<div class="row"><img src="'+esc(a.cover||'')+'" alt=""><div><h3>'+esc(P.clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div><div><p>'+esc(t.done?(DEMO?'Previewed Front to Back':'Played Front to Back'):w||'Not Far In Yet')+'</p><div class="line sm" data-line="'+id+'"></div></div><div class="ac"><button type="button" class="btn line" data-put="'+id+'">'+(w&&!t.done?'Pick it back up':'Put it on')+'</button><button type="button" class="btn line" data-keep="'+id+'">Keep it</button><button type="button" class="btn line" data-pass="'+id+'">Leave it</button></div></div>'}).join('');[].forEach.call(h.querySelectorAll('[data-line]'),function(e){P.line(e,e.dataset.line,T[e.dataset.line].done)})}
 
   /* ---- any album ---- */
   var found=[],sq=0;

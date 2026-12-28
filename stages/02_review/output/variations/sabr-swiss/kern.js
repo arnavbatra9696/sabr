@@ -17,12 +17,12 @@
   function texts(n,o){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3)o.push(c);else if(c.nodeType===1&&!c.matches('.ver,kbd,button,svg,.kl'))texts(c,o)}return o}
   function done(el){return el._kt===el.textContent&&(!el._kt||el.querySelector('.kn'))}
   function set(el){
-    if(done(el)||el.querySelector('.kl'))return;var cs=getComputedStyle(el),size=parseFloat(cs.fontSize),txt=el.textContent;
+    if(done(el)||el.querySelector('.kl'))return;var cs=getComputedStyle(el),size=parseFloat(cs.fontSize),txt=el.textContent.replace(/'/g,'’');
     /* put back anything set earlier, so a title is always measured from plain text */
     el.querySelectorAll('.kn').forEach(function(k){k.replaceWith(document.createTextNode(k.textContent))});el.normalize();el._kt=null;
     var f=face(cs);if(!f||size<20||!txt.trim()||/[^\u0000-\u024f\u2010-\u2026]/.test(txt)){el.style.removeProperty('letter-spacing');return}
     var t=T[f],air=size<44?6:0,m=f==='m9';
-    texts(el,[]).forEach(function(n){var s=n.data,frag=document.createDocumentFragment(),w=document.createElement('k-n'),run='';w.className='kn';
+    texts(el,[]).forEach(function(n){var s=n.data.replace(/'/g,'’'),frag=document.createDocumentFragment(),w=document.createElement('k-n'),run='';w.className='kn';
       function flush(){if(run){w.append(run);run=''}}
       for(var i=0;i<s.length;i++){var c=s[i],d=s[i+1],k=0;
         /* a word space loses a little, and more beside a letter that is already open on that side */

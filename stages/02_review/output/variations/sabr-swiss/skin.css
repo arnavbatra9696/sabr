@@ -333,3 +333,8 @@ body.focus #sleeveback .scrollCue{bottom:0;margin-bottom:0}
 #gate::after{display:none!important}
 /* kern.js sets every other large title the same way, letter by letter */
 .kn{font-kerning:none}
+/* line breaks: short copy is balanced so its lines end close together, and nothing leaves one word on the last line */
+body{text-wrap:pretty}
+#gate .gLead,#gate .gFine,#gate li span,.gAltIn p,.gDemo span,#gNote,#fLine,.cEmpty p,.shelfNote,#toaster .tst,#tmCard .tx,#sabrAsk p,#sabrRemote p,#sabrRemote li,#switch p,#finale p,#addRec p,#desktopOnly p{text-wrap:balance}
+/* the E mark keeps to the last word instead of dropping to a line of its own */
+#tracklist li .t{padding-right:25px;text-wrap:balance}#tracklist li .t .ver{margin-right:-25px}
