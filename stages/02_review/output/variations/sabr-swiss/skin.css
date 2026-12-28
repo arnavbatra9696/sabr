@@ -327,3 +327,6 @@ body.focus #sleeveback .scrollCue{bottom:0;margin-bottom:0}
 
 /* lyrics and karaoke keep their own face (owner, 2026-12-27) */
 #lyrList,#lyrList li,#lyrList li *,#lyrics .lyrState{font-style:normal!important;font-family:'Bricolage Grotesque','Hanken Grotesk',Arial,sans-serif!important}
+/* the headline is set by hand, as shapes: every gap measured on the outlines and evened by eye. Straight to straight is widest, straight to round
+   a little closer, open shapes (A, L, T, r) closest. --k is thousandths of an em after the letter. The round o hangs past the flat T so both edges look level */
+.kl{font-kerning:none;letter-spacing:0;font-style:normal}.k{font:inherit;letter-spacing:calc(var(--k)*.001em)}.kr{margin-left:-.018em}
