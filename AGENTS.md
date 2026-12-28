@@ -20,6 +20,7 @@ SABR is a record player for Spotify that plays whole albums front to back, in or
 | File | Job |
 |---|---|
 | `page.js` | turns `site/index.html` into SABR's page: words, name, fonts. `cut()` fails loudly if analog's text has changed |
+| `deck.js` | SABR's changes to `site/deck3d.js`, made as it builds: the anti-skate dial is locked at 0 |
 | `skin.js`, `skin.css` | mount the hero, pages and footer; style the shelf, sign-in, sidebar and dialogs |
 | `index.html`, `styles.css` | the hero, How it plays, Your log and the footer |
 | `you.js` | For you: surprise picks, albums from their own Spotify (only when asked), and records on trial before they join a crate |

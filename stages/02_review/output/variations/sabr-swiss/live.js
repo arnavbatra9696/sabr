@@ -11,6 +11,6 @@ h.createServer((q,r)=>{let p;try{p=decodeURIComponent(q.url.split('?')[0])}catch
   if(p==='/remote')p='/remote/index.html';
   const f=p.startsWith('/remote/')?HERE+p:p.startsWith('/__skin/')?HERE+p.slice(7):SITE+p;
   fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}
-    if(p==='/index.html')d=page(d.toString());
+    if(p==='/index.html')d=page(d.toString());if(p==='/deck3d.js')d=require('./deck.js')(d.toString());
     r.writeHead(200,{'Content-Type':T[path.extname(p).toLowerCase()]||'application/octet-stream','Cache-Control':'no-cache'});r.end(d)})
 }).listen(+process.env.PORT||+process.argv[2]||8766,'127.0.0.1',()=>console.log("SABR preview: http://127.0.0.1:"+(process.env.PORT||process.argv[2]||8766)+"/?demo=1"));

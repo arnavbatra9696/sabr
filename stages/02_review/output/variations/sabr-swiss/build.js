@@ -6,6 +6,7 @@ const SKIP=new Set(['.env.local','.vercel','.claude','.gitignore','__t','server.
 fs.mkdirSync(OUT,{recursive:true});
 for(const f of fs.readdirSync(SITE))if(!SKIP.has(f))fs.cpSync(p.join(SITE,f),p.join(OUT,f),{recursive:true});
 fs.writeFileSync(p.join(OUT,'index.html'),require('./page.js')(fs.readFileSync(p.join(SITE,'index.html'),'utf8'),{origin:ORIGIN}));
+fs.writeFileSync(p.join(OUT,'deck3d.js'),require('./deck.js')(fs.readFileSync(p.join(SITE,'deck3d.js'),'utf8')));
 fs.mkdirSync(p.join(OUT,'__skin'));
 for(const f of ['skin.css','styles.css','index.html','mark.js','skin.js','pages.js','motion.js','remote.js','sound.js','setup.js','film.js','you.js','kern.js','setup','ruido','favicon.svg','share.png','img'])fs.cpSync(p.join(HERE,f),p.join(OUT,'__skin',f),{recursive:true});
 /* not used by the site: the design study's covers, and the PNG masters of the WebP plates */

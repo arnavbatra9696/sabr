@@ -20,6 +20,10 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut("I'll walk you through it.",'SABR walks you through it.');
   cut('<li>Touch your saved music</li>','<li>Change your saved music</li>');
   cut('A turntable for your Spotify.','A record player for your Spotify.');
+  /* the anti-skate dial stays at 0, whatever was saved before (see deck.js) */
+  cut("let antiSkate=+(ls.get('ftb:as')||2);",'let antiSkate=0;');
+  cut("dial($('#antiskate'),{get:()=>antiSkate,set:v=>{antiSkate=v;ls.set('ftb:as',v);paintAS()},step:.25,min:0,max:3,px:8});",'');
+  cut('<g id="antiskate" class="hw" transform="translate(904,224)" style="cursor:grab">','<g id="antiskate" transform="translate(904,224)">');
   cut('Try the demo','Hear the demo');cut('Set up the full version','Connect Spotify');
   cut('Set the needle down','Drop the needle');cut('set the needle down','drop the needle');cut('setting the needle down','dropping the needle');
   /* titles and headings are in title case: capitals on the words that matter, small ones like "of" and "to" stay low. Buttons and sentences are not */
