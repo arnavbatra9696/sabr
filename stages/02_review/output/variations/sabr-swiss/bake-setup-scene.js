@@ -4,7 +4,7 @@ const LUT=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?
 let ready2=false;
 function prep(){if(ready2)return;ready2=true;window.HOLD=true;setPlate(false);for(const c of CTL)if(c.shown){c.shown=false;c.meshes.forEach(o=>o.material=o.userData.mat)}
   scene.children.filter(o=>o!==deck&&!o.isLight&&!o.isLightTarget&&o.type!=='Object3D').forEach(o=>o.visible=false);
-  renderer.setPixelRatio(1);scene.fog=new THREE.FogExp2(0x050505,.08);dress();dust()}
+  renderer.setPixelRatio(1);scene.fog=new THREE.FogExp2(0x050505,.08);dress();if(!window.CLEAN)dust()}
 /* dust: on the vinyl, where the light catches it, and a few motes in the air that the lens turns into soft discs */
 function dust(){let q=7;const rn=()=>(q=q*16807%2147483647)/2147483647,g=new THREE.IcosahedronGeometry(1,1),put=(par,n,f,mat)=>{const m=new THREE.InstancedMesh(g,mat,n),o=new THREE.Object3D();for(let i=0;i<n;i++){f(o);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.frustumCulled=false;par.add(m)};
   put(recSpin,420,o=>{const a=rn()*7,d=1.25+rn()*2;o.position.set(Math.cos(a)*d,.013,Math.sin(a)*d);o.scale.set(.002+rn()*.0035,.0015,.002+rn()*.004)},new THREE.MeshStandardMaterial({color:0x8d8a84,roughness:1}));
@@ -16,7 +16,7 @@ function dress(){hs.traverse(o=>{const c=o.material?.color;if(c&&c.r>.25&&c.g<c.
   x.fillStyle='#0a0a0a';x.save();x.translate(-1350*.43,-672);x.scale(.86,.86);x.fill(new Path2D(WORD.join('')),'evenodd');x.restore();
   x.textAlign='center';x.font='600 92px "Space Grotesk"';x.fillText('Take your time',0,585);x.fillText('33⅓',-640,30);x.fillText('Side A',620,30);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;
-  const m=new THREE.Mesh(new THREE.RingGeometry(.075,R,256),new THREE.MeshPhysicalMaterial({map:t,roughness:.62,envMapIntensity:.55}));m.rotation.x=-Math.PI/2;m.position.y=.0135;m.receiveShadow=true;recSpin.add(m);
+  const m=new THREE.Mesh(new THREE.RingGeometry(.075,R,256),new THREE.MeshPhysicalMaterial({map:t,roughness:.62,envMapIntensity:.55,...(window.CLEAN?{roughness:.95,envMapIntensity:.2,specularIntensity:.08}:{})}));m.rotation.x=-Math.PI/2;m.position.y=.0135;m.receiveShadow=true;recSpin.add(m);
   for(const r of [1.52,1.86,2.24,2.58,2.93]){const g=new THREE.Mesh(new THREE.RingGeometry(r-.016,r+.016,512),new THREE.MeshPhysicalMaterial({color:0x040404,roughness:.35,clearcoat:.6,envMapIntensity:.7}));g.rotation.x=-Math.PI/2;g.position.y=.0125;g.receiveShadow=true;recSpin.add(g)}}
 /* four stops, one per step, and the arcs between them. u runs 0..3. Framed on the thirds of what the panel shows (about .93 wide to 1 high):
    1 the start lamp, lower left third, clear space above for the headline. 2 the spindle, upper right third, bands sweeping to it.
@@ -59,7 +59,7 @@ window.DEVELOP=async(at,w,h,n)=>{prep();setPlate(false); /* the app puts its fla
   /* a little glow round the brightest metal, and the corners fall away */
   const q=8,sw=w/q|0,sh=h/q|0,gl=document.createElement('canvas');gl.width=sw;gl.height=sh;const gx=gl.getContext('2d'),gi=gx.createImageData(sw,sh);
   for(let y=0;y<sh;y++)for(let z=0;z<sw;z++){const t=(y*q*w+z*q)*4,k=(y*sw+z)*4,L=(.3*o[t]+.59*o[t+1]+.11*o[t+2])/255;const top=Math.max(o[t],L*255)/255;gi.data[k]=o[t];gi.data[k+1]=o[t+1];gi.data[k+2]=o[t+2];gi.data[k+3]=255*Math.min(1,Math.max(0,top-.5)*1.7)*o[t+3]/255}
-  gx.putImageData(gi,0,0);x.globalCompositeOperation='lighter';for(const [b,a] of [[.009,.2],[.034,.24]]){x.filter='blur('+(w*b)+'px)';x.globalAlpha=a;x.drawImage(gl,0,0,w,h)}x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-atop';
+  gx.putImageData(gi,0,0);x.globalCompositeOperation='lighter';const GL=at(0).glow??1;for(const [b,a] of [[.009,.2*GL],[.034,.24*GL]]){x.filter='blur('+(w*b)+'px)';x.globalAlpha=a;x.drawImage(gl,0,0,w,h)}x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-atop';
   const VG=at(0).vig??1,vg=x.createRadialGradient(w*.5,h*.52,h*.3,w*.5,h*.52,h*.82);vg.addColorStop(0,'rgba(6,6,6,0)');vg.addColorStop(.55,'rgba(6,6,6,'+.2*VG+')');vg.addColorStop(1,'rgba(6,6,6,'+.72*VG+')');x.fillStyle=vg;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';return c};
 window.GPU=()=>{const g=renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'};
 window.SPOTS=()=>{const o={};for(const [k,v] of Object.entries({PC,PV,spP,lampP,asP,slTop,slBot,...Object.fromEntries(Object.entries(keys).map(([n,k])=>[n,k.cap.getWorldPosition(new THREE.Vector3())]))}))o[k]=[v.x,v.y,v.z].map(n=>+n.toFixed(2));armYaw.rotation.y=-phiAt(.03)*deg;armPitch.rotation.z=0;deck.updateMatrixWorld(true);o.tip=tip.getWorldPosition(new THREE.Vector3()).toArray().map(n=>+n.toFixed(3));o.phi=[phiAt(0),phiAt(.03),phiAt(1),REST];o.deckX=deck.position.x;return o};

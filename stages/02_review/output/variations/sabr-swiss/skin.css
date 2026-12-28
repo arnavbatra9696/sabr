@@ -85,8 +85,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash .spVis p{position:absolute;left:32px;top:34px;margin:0;font:500 15px/20px var(--sans);color:var(--fg);transition:opacity .1s}#splash.out .spVis p{opacity:0} /* gone before the header shows through where it stood */
 /* the film (intro.js) covers the window, then shrinks onto the hero's deck; the page dissolves in under its last frame */
 #splash .spVis video{position:absolute;left:50%;top:50%;width:max(100%,177.78vh);aspect-ratio:16/9;translate:-50% -50%}#splash.film .spVis img{display:none}
-#splash .spVis i{position:absolute;inset:-110px;opacity:.09;mix-blend-mode:overlay;animation:sabrGrain .9s steps(1) infinite;transition:opacity 1.1s ease-in}html[data-mode=light] #splash .spVis i{opacity:.07}
-#splash .spVis.landing :is(p,i){opacity:0!important}#splash .spVis.landing p{transition:opacity .5s}#splash.film.out{transition:opacity .24s linear!important}
+#splash .spVis.landing p{opacity:0!important}#splash .spVis.landing p{transition:opacity .5s}#splash.film.out{transition:opacity .24s linear!important}
 @media(prefers-reduced-motion:reduce){#splash .spVis img{animation:none}}
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}

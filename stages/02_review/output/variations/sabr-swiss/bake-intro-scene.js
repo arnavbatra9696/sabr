@@ -13,15 +13,15 @@ function hold(ts,vs){const n=ts.length,s=[],g=[];for(let i=0;i<n-1;i++)s[i]=(vs[
 const S1=STOPS[0],S2=STOPS[1],S3=STOPS[2],S4=STOPS[3];
 /* one quick build, not four stops: low by the lamp, along the turning rim past the label and the needle gathering speed, then up and back to land */
 const KEYS=window.KEYS||[
-  {t:0,...S1,pos:[-5.25,.92,4.95],look:[-2.5,.3,1.5],fov:31},
-  {t:.75,...S1,pos:[-3.9,1.2,5.35],look:[-1.1,.33,1.0],focus:[-1.4,.33,2.6],fov:36},
-  {t:1.3,...S2,pos:[-1.2,1.7,6.0],look:[.5,.35,.8],focus:[.6,.35,1.6],fov:35,k:[-6,8,2]},
-  {t:1.75,...S4,pos:[1.2,3.0,7.4],look:[.75,.2,.7],focus:[1.08,.36,2.2],fov:33,exp:1.4,fog:.045,ap:.05,k:[-6,9,2],vig:.7,sh:.1},
+  {t:0,...S1,pos:[-5.25,.92,4.95],look:[-2.5,.3,1.5],fov:31,ap:.015,fog:.055,vig:.35},
+  {t:.75,...S1,pos:[-3.9,1.2,5.35],look:[-1.1,.33,1.0],focus:[-1.4,.33,2.6],fov:36,ap:.012,fog:.05,vig:.35},
+  {t:1.3,...S2,pos:[-1.2,1.7,6.0],look:[.5,.35,.8],focus:[.6,.35,1.6],fov:35,ap:.01,fog:.04,vig:.3,k:[-6,8,2]},
+  {t:1.75,...S4,pos:[1.2,3.0,7.4],look:[.75,.2,.7],focus:[1.08,.36,2.2],fov:33,exp:1.4,fog:.022,ap:.006,k:[-6,9,2],vig:.2,sh:.1},
   {t:3,pos:[0,12.35,12.6],look:[0,-1.05,.22],focus:[0,.3,0],fov:31.5,exp:1.62,fog:0,ap:0,k:[-5,11,6],key:2.15,env:.66,fill:.22,vig:0,sh:1}];
 const kt=KEYS.map(k=>k.t),col=(n,f,i)=>f(kt,KEYS.map(k=>{const v=k[n]??{vig:1,fill:.2,sh:0}[n];return i==null?v:v[i]})),c3=(n,f)=>[0,1,2].map(i=>col(n,f,i)),
   P=c3('pos',curve),L=c3('look',curve),F=c3('focus',curve),K3=c3('k',hold),C={};for(const n of ['fov','exp','fog','ap','key','env','fill','vig','sh'])C[n]=col(n,hold);
 const sm=(a,b,t)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)};
-window.INTRO=t=>{const o={pos:P.map(f=>f(t)),look:L.map(f=>f(t)),focus:F.map(f=>f(t)),k:K3.map(f=>f(t))};for(const n in C)o[n]=C[n](t);
+window.INTRO=t=>{const o={pos:P.map(f=>f(t)),look:L.map(f=>f(t)),focus:F.map(f=>f(t)),k:K3.map(f=>f(t))};for(const n in C)o[n]=C[n](t);o.glow=.35;
   /* a lens shift, down and to the right, to where the hero has its deck in a 16:9 window: intro.js then has only the window's own shape to make up */
   o.sh=[.21*o.sh,.4*o.sh];
   /* the platter takes .8 s to reach 33 1/3, then holds it */
@@ -35,13 +35,16 @@ function mp4(ch,avcC,w,h,fps){const te=new TextEncoder(),u32=n=>[n>>>24&255,n>>>
     box('stbl',box('stsd',z(4),u32(1),box('avc1',z(6),u16(1),z(16),u16(w),u16(h),u32(0x480000),u32(0x480000),z(4),u16(1),z(32),[0,24,255,255],box('avcC',avcC),box('colr',te.encode('nclx'),u16(1),u16(1),u16(1),[0]))),
       box('stts',z(4),u32(1),u32(n),u32(256)),box('stss',z(4),u32(keys.length),keys.flatMap(u32)),box('stsc',z(4),u32(1),u32(1),u32(n),u32(1)),box('stsz',z(8),u32(n),ch.flatMap(c=>u32(c.d.length))),box('stco',z(4),u32(1),u32(off)))))));
   const m=moov(0).length;return new Blob([ftyp,moov(ftyp.length+m+8),box('mdat',...ch.map(c=>c.d))],{type:'video/mp4'})}
-window.BAKEFILM=async({w=1920,h=1080,n=32,rate=5e6,bg={dark:'#0a0a0a',light:'#e4e4e1'}}={})=>{const N=Math.round(FILM.len*FILM.fps)+1,E={};
+/* a key frame every 10: with only one, the encoder leaves specks behind where an edge has passed over the empty background */
+window.BAKEFILM=async({w=2560,h=1440,n=48,rate=18e6,small=[1920,1080,9e6],bg={dark:'#0a0a0a',light:'#e4e4e1'}}={})=>{window.CLEAN=true; /* no dust: at this speed it only smears */
+  const N=Math.round(FILM.len*FILM.fps)+1,E={};
   for(let i=0;i<3;i++){await DEVELOP(()=>INTRO(i),640,360,8);await new Promise(r=>setTimeout(r,300))} /* warm up first: started cold, beside the encoder, the scene comes out empty */
-  for(const m in bg){const e=E[m]={ch:[],c:Object.assign(document.createElement('canvas'),{width:w,height:h})};e.x=e.c.getContext('2d');
+  /* two sizes: _hd for screens with more than 1920 real pixels across, the other for the rest */
+  for(const m in bg)for(const [k,W,H,br,lv] of [['_hd',w,h,rate,'34'],['',...small,'2a']]){const e=E[m+k]={ch:[],bg:bg[m],w:W,h:H,c:Object.assign(document.createElement('canvas'),{width:W,height:H})};e.x=e.c.getContext('2d',{willReadFrequently:true,alpha:false}); /* kept off the graphics card: it runs out reading four of these back */e.x.imageSmoothingQuality='high';
     e.v=new VideoEncoder({output:(k,md)=>{if(md?.decoderConfig?.description)e.a=new Uint8Array(md.decoderConfig.description).slice();const d=new Uint8Array(k.byteLength);k.copyTo(d);e.ch.push({d,key:k.type==='key',t:k.timestamp})},error:x=>{window.FAIL=String(x)}});
-    e.v.configure({codec:'avc1.64002a',width:w,height:h,bitrate:rate,bitrateMode:'variable',framerate:FILM.fps,latencyMode:'quality',avc:{format:'avc'}})}
-  for(let i=0;i<N;i++){const c=await DEVELOP(t=>INTRO((i+t*.6)/FILM.fps),w,h,n);if(!(i%20)&&c.getContext('2d').getImageData(w*.5,h*.6,1,1).data[3]<200)throw Error('empty frame '+i);
-    for(const m in E){const e=E[m];e.x.fillStyle=bg[m];e.x.fillRect(0,0,w,h);e.x.drawImage(c,0,0);const f=new VideoFrame(e.c,{timestamp:Math.round(i*1e6/FILM.fps),duration:Math.round(1e6/FILM.fps)});e.v.encode(f,{keyFrame:i===0});f.close()}window.BAKED=i;if(window.FAIL)throw Error(FAIL);await new Promise(r=>setTimeout(r))}
-  const out={};for(const m in E){const e=E[m];await e.v.flush();if(e.ch.some((k,i)=>i&&k.t<=e.ch[i-1].t))throw Error('frames out of order');const b=mp4(e.ch,e.a,w,h,FILM.fps);out[m]=b.size;await fetch('/__bake/intro_'+m+'.mp4',{method:'POST',body:b})}
+    e.v.configure({codec:'avc1.6400'+lv,width:W,height:H,bitrate:br,bitrateMode:'variable',framerate:FILM.fps,latencyMode:'quality',avc:{format:'avc'}})}
+  for(let i=0;i<N;i++){const c=await DEVELOP(t=>INTRO((i+t*.35)/FILM.fps),w,h,n);if(!(i%20)&&c.getContext('2d').getImageData(w*.5,h*.6,1,1).data[3]<200)throw Error('empty frame '+i);
+    for(const m in E){const e=E[m];e.x.fillStyle=e.bg;e.x.fillRect(0,0,e.w,e.h);e.x.drawImage(c,0,0,e.w,e.h);const f=new VideoFrame(e.c,{timestamp:Math.round(i*1e6/FILM.fps),duration:Math.round(1e6/FILM.fps)});e.v.encode(f,{keyFrame:i%10===0});f.close();while(e.v.encodeQueueSize>1)await new Promise(r=>setTimeout(r,5))}window.BAKED=i;if(window.FAIL)throw Error(FAIL);await new Promise(r=>setTimeout(r))}
+  const out={};for(const m in E){const e=E[m];await e.v.flush();if(e.ch.some((k,i)=>i&&k.t<=e.ch[i-1].t))throw Error('frames out of order');const b=mp4(e.ch,e.a,e.w,e.h,FILM.fps);out[m]=b.size;await fetch('/__bake/intro_'+m+'.mp4',{method:'POST',body:b})}
   return window.BAKED='done '+JSON.stringify(out)};
 }

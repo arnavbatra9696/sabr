@@ -3,9 +3,12 @@
    the last frame with that deck already in place. Timings below match FILM in bake-intro-scene.js */
 const sabrIntro=(V,DIR)=>{const LAMP=.12,NEEDLE=1.5,LAND=1.45,LEN=3,HAND=2.94,video=document.createElement('video');let url='',snd=null,over=false;
   video.muted=true;video.playsInline=true;video.disablePictureInPicture=true;V.insertBefore(video,V.querySelector('p'));
-  /* the grain the sign-in close-ups have (setup.js): it hides compression and banding in the darks, and clears as the deck lands */
-  {const g=document.createElement('i'),c=document.createElement('canvas'),n=c.width=c.height=220,x=c.getContext('2d'),d=x.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}x.putImageData(d,0,0);g.style.backgroundImage='url('+c.toDataURL()+')';V.insertBefore(g,V.querySelector('p'))}
-  const ready=fetch(DIR+'intro_'+(document.documentElement.dataset.mode==='light'?'light':'dark')+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{video.oncanplaythrough=()=>ok(true);video.onerror=no;video.src=url=URL.createObjectURL(b);video.load()})).catch(()=>false);
+  /* no grain: stretched over a dense screen it reads as pixels (owner, 2026-12-28) */
+  /* the sharp file is 7 MB. If after .7 s it wouldn't be here in another 1.4 s, the half-size one is fetched instead: the splash only waits about four seconds */
+  const get=async hd=>{const c=new AbortController(),t0=performance.now();let got=0,n=0,tm=0;try{const r=await fetch(DIR+'intro_'+(document.documentElement.dataset.mode==='light'?'light':'dark')+(hd?'_hd':'')+'.mp4',{signal:c.signal,priority:'high'});if(!r.ok)throw 0;n=+r.headers.get('content-length')||7e6;
+      if(hd)tm=setTimeout(()=>{if((n-got)*(performance.now()-t0)>1400*got)c.abort()},Math.max(0,700-(performance.now()-t0)));
+      const p=[],d=r.body.getReader();for(;;){const {done,value}=await d.read();if(done)break;p.push(value);got+=value.length}return new Blob(p,{type:'video/mp4'})}catch(e){if(hd)return get(false);throw e}finally{clearTimeout(tm)}};
+  const ready=get(Math.max(innerWidth,innerHeight*16/9)*devicePixelRatio>2000).then(b=>new Promise((ok,no)=>{video.oncanplaythrough=()=>ok(true);video.onerror=no;video.src=url=URL.createObjectURL(b);video.load()})).catch(()=>false);
   const mute=(()=>{try{return localStorage.getItem('sabr:sound')==='off'}catch(e){return true}})(),AC=(()=>{try{return mute?null:new AudioContext()}catch(e){return null}})(),made=mute?null:score(48000).catch(()=>null); /* made early: it takes a moment */
   /* where the hero shows its deck. The film's last frame already has it there for a 16:9 window (sh in bake-intro-scene.js), so this is only what other shapes need. The hero's picture is a touch smaller than the film's last frame: SX, SY and DY are that difference, measured */
   const SX=.9577,SY=.9764,DY=-.0086,HX=.21*16/9,HY=.4;
