@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 100" fill="#0a0a0a" role="img" aria-label="SABR">
+  <g transform="translate(0)"><path fill-rule="evenodd" d="M25 0H100V22.5H46V27.5H100V50H25A25 25 0 0 1 25 0ZM0 50H75A25 25 0 0 1 75 100H0V77.5H54V72.5H0Z"/></g>
+  <g transform="translate(105)"><path fill-rule="evenodd" d="M50 0L100 100H52.5V58H47.5V100H0Z"/></g>
+  <g transform="translate(210)"><path fill-rule="evenodd" d="M0 0H75A25 25 0 0 1 75 50A25 25 0 0 1 75 100H0ZM26 22.5V27.5H72V22.5ZM26 72.5V77.5H72V72.5Z"/></g>
+  <g transform="translate(315)"><path fill-rule="evenodd" d="M0 0H75A25 25 0 0 1 75 50H50A50 50 0 0 1 100 100H52.5V62H47.5V100H0ZM26 22.5V27.5H72V22.5Z"/></g>
+</svg>
