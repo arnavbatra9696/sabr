@@ -1,6 +1,6 @@
 # SABR brand guidelines
 
-- `SABR brand guidelines.pdf`: the 37-slide kit.
+- `SABR brand guidelines.pdf`: the 36-slide kit.
 - Editable deck (private): https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS
 - `source/gen.js`: run `node gen.js` in `source/` to rebuild `slides-project/`, which is what the deck holds, and a local `preview.html`.
 - `source/ids.js`: matches each picture in `assets/` to its copy in the deck.
