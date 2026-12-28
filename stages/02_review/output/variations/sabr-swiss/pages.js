@@ -226,12 +226,12 @@
     Three.key(e);e.stopImmediatePropagation()},true);
 
   /* ---- sharing a record: a link, or a card with the album drawn to scale ---- */
-  async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Hanken Grotesk"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
+  async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;var TF='"Hanken Grotesk","Tiro Devanagari Hindi","Tiro Gurmukhi",Arial',ind=/[\u0900-\u0a7f]/.test(a.name)?'400 ':'600 ';await Promise.all(['600 60px "Hanken Grotesk"','60px "Tiro Devanagari Hindi"','60px "Tiro Gurmukhi"'].map(function(f){return document.fonts.load(f,a.name+(a.artist||''))})).catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
     var c=document.createElement('canvas');c.width=1200;c.height=630;var x=c.getContext('2d'),W=1104;x.fillStyle='#0a0a0a';x.fillRect(0,0,1200,630);x.fillStyle='#f5f5f3';x.textBaseline='alphabetic';
     x.save();x.translate(964,48);x.scale(.14,.14);sabrWord.forEach(function(d){x.fill(new Path2D(d),'evenodd')});x.restore();
-    x.font='500 26px "Hanken Grotesk",Arial';x.fillText(done?'Played to the End':pre?'Previewed to the End':'On the Platter',48,78);
-    var n=clean(a.name),fs=104;do{x.font='600 '+fs+'px "Hanken Grotesk",Arial';fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
-    x.fillStyle='#a3a29e';x.font='500 30px "Hanken Grotesk",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
+    x.font='500 26px '+TF;x.fillText(done?'Played to the End':pre?'Previewed to the End':'On the Platter',48,78);
+    var n=clean(a.name),fs=104;do{x.font=ind+fs+'px '+TF;fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
+    x.fillStyle='#a3a29e';x.font='500 30px '+TF;x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
     /* the needle, in the corner */
     if(shot)x.drawImage(shot,130,560,1430,817,640,310,560,320);
     /* both sides of the record, cut to scale, standing on the bottom margin */

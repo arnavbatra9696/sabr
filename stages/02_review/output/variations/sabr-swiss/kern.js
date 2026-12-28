@@ -20,7 +20,7 @@
     if(done(el)||el.querySelector('.kl'))return;var cs=getComputedStyle(el),size=parseFloat(cs.fontSize),txt=el.textContent.replace(/'/g,'’');
     /* put back anything set earlier, so a title is always measured from plain text */
     el.querySelectorAll('.kn').forEach(function(k){k.replaceWith(document.createTextNode(k.textContent))});el.normalize();el._kt=null;
-    var f=face(cs);if(!f||size<20||!txt.trim()||/[^\u0000-\u024f\u2010-\u2026]/.test(txt)){el.style.removeProperty('letter-spacing');return}
+    var f=face(cs);if(!f||size<20||!txt.trim()||/[^\u0000-\u024f\u2010-\u2026]/.test(txt)){/[\u0900-\u0a7f]/.test(txt)?el.style.setProperty('letter-spacing','0','important'):el.style.removeProperty('letter-spacing');return}
     var t=T[f],air=size<44?6:0,m=f==='m9';
     texts(el,[]).forEach(function(n){var s=n.data.replace(/'/g,'’'),frag=document.createDocumentFragment(),w=document.createElement('k-n'),run='';w.className='kn';
       function flush(){if(run){w.append(run);run=''}}
