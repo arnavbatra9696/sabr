@@ -36,7 +36,7 @@
   function pool(){var G={top:[],saved:[],crate:[],artist:[],rest:[]},T=read(TK,{}),o=own(),took={},D=P.db(),played=function(id){return ((DEMO?prevInfo:doneInfo)(id)||{}).n};
     function add(g,a,why){var k=norm(a.name)+norm(a.artist);if(!a.id||took[k]||T[a.id]&&T[a.id].v!=='keep'||mounted&&album&&album.id===a.id&&!finished)return;if(limit&&!(mins(a)&&mins(a)<=limit))return;took[k]=1;G[g].push({a:a,why:why})}
     if(o)o.al.forEach(function(a){a.top?add('top',a,'On Repeat for You Lately'):add('saved',a,month(a.added)?'You Saved This in '+month(a.added):'From Your Saved Albums')});
-    var C=mine();if(C)(C.all||[]).forEach(function(a){if(!a.missing&&!played(a.id))add('crate',a,'In '+(C.key==='mine'?'Arnav’s Crate':'Your Crate')+', and Not Played Front to Back Yet')});
+    var C=mine();if(C)(C.all||[]).forEach(function(a){if(!a.missing&&!played(a.id))add('crate',a,'In '+(C.key==='mine'?'Arnav’s Crate':'Your Crate')+', and Not Played to the End Yet')});
     var love={};Object.keys(D).forEach(function(id){var s=revScore(jget('ftb:rev:'+id,{}));if(s>=8)love[norm(D[id].artist)]='You Gave '+P.clean(D[id].name)+' by '+D[id].artist+' '+scoreTxt(s)+'/10'});
     if(o)o.al.forEach(function(a){var k=norm(a.artist);if(!love[k])love[k]='You Listen to '+a.artist+' on Spotify'});
     Object.keys(D).forEach(function(id){if(played(id))return;var a=P.meta(id),w=love[norm(a.artist)],c=crateOf(id);w?add('artist',a,w):add('rest',a,c?'From '+c.title.replace("'",'’')+', and New to You':'New to You')});return G}
@@ -78,7 +78,7 @@
 
   /* ---- still deciding ---- */
   function paintTrial(){var T=read(TK,{}),L=Object.keys(T).filter(function(id){return !T[id].v&&!has(id)}).sort(function(a,b){return T[b].at-T[a].at}),h=q('.trial');h.hidden=!L.length||!mine();
-    h.innerHTML='<h2>Keep or Leave</h2>'+L.map(function(id){var t=T[id],a=t.a,w=ls.get('ftb:prog:'+id);return '<div class="row"><img src="'+esc(a.cover||'')+'" alt=""><div><h3>'+esc(P.clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div><div><p>'+esc(t.done?(DEMO?'Previewed Front to Back':'Played Front to Back'):w||'Not Far In Yet')+'</p><div class="line sm" data-line="'+id+'"></div></div><div class="ac"><button type="button" class="btn line" data-put="'+id+'">'+(w&&!t.done?'Pick it back up':'Put it on')+'</button><button type="button" class="btn line" data-keep="'+id+'">Keep it</button><button type="button" class="btn line" data-pass="'+id+'">Leave it</button></div></div>'}).join('');[].forEach.call(h.querySelectorAll('[data-line]'),function(e){P.line(e,e.dataset.line,T[e.dataset.line].done)})}
+    h.innerHTML='<h2>Keep or Leave</h2>'+L.map(function(id){var t=T[id],a=t.a,w=ls.get('ftb:prog:'+id);return '<div class="row"><img src="'+esc(a.cover||'')+'" alt=""><div><h3>'+esc(P.clean(a.name))+'</h3><p>'+esc(a.artist)+'</p></div><div><p>'+esc(t.done?(DEMO?'Previewed to the End':'Played to the End'):w||'Not Far In Yet')+'</p><div class="line sm" data-line="'+id+'"></div></div><div class="ac"><button type="button" class="btn line" data-put="'+id+'">'+(w&&!t.done?'Pick it back up':'Put it on')+'</button><button type="button" class="btn line" data-keep="'+id+'">Keep it</button><button type="button" class="btn line" data-pass="'+id+'">Leave it</button></div></div>'}).join('');[].forEach.call(h.querySelectorAll('[data-line]'),function(e){P.line(e,e.dataset.line,T[e.dataset.line].done)})}
 
   /* ---- any album ---- */
   var found=[],sq=0;

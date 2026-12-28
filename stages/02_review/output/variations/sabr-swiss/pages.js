@@ -18,7 +18,7 @@
     if(!box.hidden)close(true);
     var C=null;for(var k in crates)if((crates[k].all||[]).some(function(x){return x.id===id&&!x.missing})){C=crates[k];break}
     var i=C?C.albs.findIndex(function(x){return x.id===id}):-1;
-    if(i<0){var m=al||meta(id);if(!m)return toast("That record isn't on the shelf.");if(typeof midRecord==='function'&&midRecord()&&album&&album.id!==id)return toast('Finish or lift the record that is on first.');
+    if(i<0){var m=al||meta(id);if(!m)return toast("That record isn’t on the shelf.");if(typeof midRecord==='function'&&midRecord()&&album&&album.id!==id)return toast('Finish or lift the record that is on first.');
       if(mounted&&album&&album.id===id&&!finished){hideMini();docked=false;show('player');updateTrackUI();return updateNeedleBtn()}
       if(mounted)stopAll();openedFrom=null;return openAlbum(m)}
     railGo('crate-'+C.key);await new Promise(function(r){setTimeout(r,still?80:750)});
@@ -123,11 +123,11 @@
     var ids=DEMO?prevIds():doneIds(),inf=DEMO?prevInfo:doneInfo,verb=DEMO?'Previewed':'Played';
     var R=ids.map(function(id){var d=inf(id)||{};return{a:meta(id),n:d.n||0,last:d.last||0,min:(d.min||0)+(DEMO?0:45*Math.max(0,(d.n||0)-(d.tn||0)))}}).filter(function(r){return r.a}).sort(function(x,y){return y.last-x.last});
     var O=open_(),plays=R.reduce(function(n,r){return n+r.n},0),min=R.reduce(function(n,r){return n+r.min},0),H='';
-    paintWho();q(pg,'.log .sum').innerHTML=R.length?'<b>'+R.length+'</b> record'+(R.length>1?'s':'')+', <b>'+plays+'</b> '+(DEMO?'preview':'play')+(plays>1?'s':'')+' front to back, <b>'+(min<90?min+' min':Math.round(min/60)+' hr')+'</b>':'';
+    paintWho();q(pg,'.log .sum').innerHTML=R.length?'<b>'+R.length+'</b> record'+(R.length>1?'s':'')+', <b>'+plays+'</b> '+(DEMO?'preview':'play')+(plays>1?'s':'')+' to the end, <b>'+(min<90?min+' min':Math.round(min/60)+' hr')+'</b>':'';
     if(O.length)H+='<h2>Still on the Platter</h2>'+O.slice(0,4).map(function(o){var a=meta(o.id),p=jget('ftb:pos:'+o.id,{});return row(a,o.where,o.at?'Left '+ago(o.at):'',p.track||0,'Pick it back up')}).join('');
     if(most)R.sort(function(x,y){return y.n-x.n||y.last-x.last});
-    if(R.length)H+='<div class="hd"><h2>'+verb+' Front to Back</h2>'+(R.length>2?'<div class="sort" role="group" aria-label="Order"><button type="button" data-sort="0" aria-pressed="'+!most+'">Latest</button><button type="button" data-sort="1" aria-pressed="'+most+'">Most played</button></div>':'')+'</div>'+R.map(function(r){var v=jget('ftb:rev:'+r.a.id,{}),sc=revScore(v);return row(r.a,(r.n===1?'Once':r.n===2?'Twice':r.n+' times')+(sc?', '+scoreTxt(sc)+'/10':''),r.last?ago(r.last).replace(/^./,function(c){return c.toUpperCase()}):'',99,'Put it on')}).join('');
-    if(!R.length)H+=(O.length?'<h2>Finished</h2>':'<h2>'+verb+' Front to Back</h2>')+'<p class="none">'+(DEMO?'Nothing yet. Play a record to the end in the demo and it’s listed here as a preview.':'Nothing yet. Play a record to the end and it lands here, and earns XP.')+'</p>'+(O.length?'':'<img class="arm" src="/__skin/setup/stop3.webp" alt="">');
+    if(R.length)H+='<div class="hd"><h2>'+verb+' to the End</h2>'+(R.length>2?'<div class="sort" role="group" aria-label="Order"><button type="button" data-sort="0" aria-pressed="'+!most+'">Latest</button><button type="button" data-sort="1" aria-pressed="'+most+'">Most played</button></div>':'')+'</div>'+R.map(function(r){var v=jget('ftb:rev:'+r.a.id,{}),sc=revScore(v);return row(r.a,(r.n===1?'Once':r.n===2?'Twice':r.n+' times')+(sc?', '+scoreTxt(sc)+'/10':''),r.last?ago(r.last).replace(/^./,function(c){return c.toUpperCase()}):'',99,'Put it on')}).join('');
+    if(!R.length)H+=(O.length?'<h2>Finished</h2>':'<h2>'+verb+' to the End</h2>')+'<p class="none">'+(DEMO?'Nothing yet. Play a record to the end in the demo and it’s listed here as a preview.':'Nothing yet. Play a record to the end and it lands here, and earns XP.')+'</p>'+(O.length?'':'<img class="arm" src="/__skin/setup/stop3.webp" alt="">');
     var cr=CRATES.map(function(c){var C=crates[c.key],L=C&&C.loaded?C.all.filter(function(x){return !x.missing}):[];return{t:c.title,n:L.filter(function(x){return (inf(x.id)||{}).n}).length,of:L.length}}).filter(function(c){return c.of});
     if(cr.length)H+='<h2>Crates</h2>'+cr.map(function(c){return '<div class="cr"><span>'+esc(c.t)+'</span><i style="--p:'+(c.n/c.of*100)+'%"></i><span>'+c.n+' of '+c.of+'</span></div>'}).join('');
     q(pg,'.log .body').innerHTML=H}
@@ -226,8 +226,8 @@
   /* ---- sharing a record: a link, or a card with the album drawn to scale ---- */
   async function card(id){var a=meta(id);if(!a||!a.t)return;var T=a.t,tot=len(a),F=flipAt(a),done=!DEMO&&(doneInfo(id)||{}).n,pre=DEMO&&(prevInfo(id)||{}).n;await document.fonts.load('600 60px "Hanken Grotesk"').catch(function(){});var shot=new Image();shot.src='/__skin/setup/stop4.webp';await shot.decode().catch(function(){shot=null});
     var c=document.createElement('canvas');c.width=1200;c.height=630;var x=c.getContext('2d'),W=1104;x.fillStyle='#0a0a0a';x.fillRect(0,0,1200,630);x.fillStyle='#f5f5f3';x.textBaseline='alphabetic';
-    x.save();x.translate(986,48);x.scale(.4,.4);'sabr'.split('').forEach(function(k){x.fill(new Path2D(sabrPaths[k]),'evenodd');x.translate(105,0)});x.restore();
-    x.font='500 26px "Hanken Grotesk",Arial';x.fillText(done?'Played Front to Back':pre?'Previewed Front to Back':'On the Platter',48,78);
+    x.save();x.translate(964,48);x.scale(.14,.14);sabrWord.forEach(function(d){x.fill(new Path2D(d),'evenodd')});x.restore();
+    x.font='500 26px "Hanken Grotesk",Arial';x.fillText(done?'Played to the End':pre?'Previewed to the End':'On the Platter',48,78);
     var n=clean(a.name),fs=104;do{x.font='600 '+fs+'px "Hanken Grotesk",Arial';fs-=4}while(x.measureText(n).width>W&&fs>40);x.fillText(n,44,236);
     x.fillStyle='#a3a29e';x.font='500 30px "Hanken Grotesk",Arial';x.fillText((a.artist||'')+', '+T.length+' tracks, '+mmss(tot),48,290);
     /* the needle, in the corner */

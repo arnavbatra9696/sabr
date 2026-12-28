@@ -333,7 +333,7 @@
   var ST={
     flick:{at:'cArt',f:'fx',h:'Flick Through Your Records',p:'Swipe left or right across the sleeves.',ok:function(){return cv&&Math.abs(T-tX)>=1&&!g}},
     pull:{at:'cArt',f:'fy',h:'Pull One Out to Put It On',p:'Drag up on the sleeve and its record slides out. Let go, and it goes on the deck on your computer.',ok:function(){return !cv&&/^(stopped|lifted|playing)$/.test(real())},only:1},
-    play:{at:'play',r:50,h:'Lower the Needle',p:'Play starts the record, and the same button pauses it. It runs front to back, so there’s no skipping.',ok:function(){return real()==='playing'}},
+    play:{at:'play',r:50,h:'Lower the Needle',p:'Play starts the record, and the same button pauses it. It plays in order, so there’s no skipping.',ok:function(){return real()==='playing'}},
     flip:{at:'flip',r:50,h:'Flip the Record',p:'The orange mark is where the side ends. This lights up when it’s time to turn it over.'},
     vol:{at:'vol',r:24,h:'Turn It Up',p:'This sets the volume on your computer.'},
     lyr:{at:'ly',r:50,h:'Sing Along',p:'When a song’s lyrics are timed, they come up by themselves. Tap here to swap between the words and the record.'},
@@ -389,8 +389,8 @@
   /* a reload would switch the Lock Screen off, so it waits until that is off */
   function fresh(){stamp().then(function(v){if(ver&&v!==ver){if(lock)return;location.reload()}ver=v}).catch(function(){})}
   fresh();
-  $('retry').onclick=function(){msg('Connecting','Finding your record player.');hello()};
-  $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on SABR’s Connect a phone or tablet card.';return}keep(c);msg('Connecting','Finding your record player.');start()};
+  $('retry').onclick=function(){msg('Connecting','Looking for SABR on your computer.');hello()};
+  $('pair').onsubmit=function(e){e.preventDefault();var c=norm($('code').value);if(c.length!==12){$('mP').textContent='The code has 12 characters. It’s on SABR’s Connect a phone or tablet card.';return}keep(c);msg('Connecting','Looking for SABR on your computer.');start()};
   function boot(){var h=norm(location.hash),c=h.length===12?h:'';if(!c)try{c=localStorage.getItem('sabr:remote')||''}catch(e){}
     if(c){keep(c);start()}else msg('Connect to SABR','On your computer, open SABR and choose Remote in the sidebar. Scan the code it shows with this phone’s camera, or type it here.',{pair:true})}
   addEventListener('hashchange',function(){var h=norm(location.hash);if(h.length===12&&h!==room)boot()});

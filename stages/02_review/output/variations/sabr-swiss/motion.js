@@ -53,6 +53,6 @@
     seen(cr,function(){near=true;setTimeout(deal,150)},.35)});
 
   /* footer: S, A, B, R stand up one after another */
-  (function(){var type=lines(q(foot,'h2')),P=qa(foot,'.word .l').map(function(p,i){var a=p.animate([{transform:'translateY(118px)'},{transform:'none'}],{duration:1100,delay:i*110,easing:OUT,fill:'backwards'});a.pause();return a});
+  (function(){var type=lines(q(foot,'h2')),P=qa(foot,'.word .l').map(function(p,i){var a=p.animate([{transform:'translateY(250px)'},{transform:'none'}],{duration:1100,delay:i*110,easing:OUT,fill:'backwards'});a.pause();return a});
     seen(q(foot,'h2'),type,.4);seen(q(foot,'.word'),function(){P.forEach(function(a){a.play()})},.3)})();
 })();

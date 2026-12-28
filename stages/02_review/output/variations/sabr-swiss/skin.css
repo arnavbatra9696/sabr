@@ -75,7 +75,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash .spTag{position:absolute;left:-4px;top:-8px;margin:0!important;font:600 clamp(64px,7.8vw,112px)/.88 var(--sans)!important;letter-spacing:-.022em!important;color:inherit!important}
 #splash .spRec{position:absolute!important;right:0;top:0;width:112px!important;box-shadow:none!important;border-radius:50%}
 #splash .spRec::after{display:none}#splash .spDisc{background:none!important}
-#splash .spName{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(4,1fr);gap:1.2%;overflow:hidden;line-height:0!important}
+#splash .spName{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:0!important;display:grid!important;grid-template-columns:300fr 330fr 330fr 330fr;gap:1.4815%;overflow:hidden;line-height:0!important}
 #splash .spName span{display:block!important}#splash .spName svg{display:block;width:100%;height:auto}
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
@@ -143,7 +143,7 @@ html[data-mode] body,html[data-mode]{--disc:radial-gradient(closest-side,var(--b
 
 /* ---- the one colour: vermilion, from the cartridge on the deck. It marks where the needle is and where you are, nothing else ---- */
 html[data-mode=dark],html[data-mode=dark] body{--pop:#ff4a1c;--pop2:#c93208}
-html[data-mode=light],html[data-mode=light] body{--pop:#f23c0c;--pop2:#b92c04}
+html[data-mode=light],html[data-mode=light] body{--pop:#ff4a1c;--pop2:#c93208}
 #splash .spDisc{color:var(--v1)}
 
 /* ---- phone remote: the pairing card, and its two ways in ---- */
@@ -191,7 +191,7 @@ html[data-mode] body{--s-sec:168px}
 #mini:focus-visible{outline:2px solid var(--fg)!important}
 #mini .mx{right:-8px;top:-16px;width:24px;height:24px;border-radius:0!important;border-color:var(--fg);background:var(--panel)}
 #mini .mx:hover{background:var(--fg);color:var(--bg)}
-#mini.flip span{color:var(--pop)}#mini.flip .mdisc::after{border-color:var(--pop)}
+#mini.flip span{color:var(--fg)}#mini.flip .mdisc::after{border-color:var(--pop)}
 @media(prefers-reduced-motion:reduce){#mini .mdisc{transition:none}}
 /* sign-in: blocks 40 apart, parts of a block 16 or 8. Hairlines only between items */
 #gate .gCol{gap:24px!important}@media(min-height:800px){#gate .gCol{gap:40px!important}}
