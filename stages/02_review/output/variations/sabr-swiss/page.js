@@ -67,14 +67,24 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('<link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>','');
   cut('<link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>','');
   cut(`load('italic 500 64px "EBG Italic"')`,`load('500 15px "Hanken Grotesk"')`);
-  /* as the splash lifts, its name travels to the header's, or to the sign-in panel's. With neither on screen, or with motion reduced, it fades where it is */
-  cut("S.classList.add('out');B.classList.remove('splashing');","S.classList.add('out');B.classList.remove('splashing');const landed=land();");
-  cut('setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)','const end=()=>{spin&&spin.cancel();spin=null;S.remove()};landed?landed.then(end):setTimeout(end,600)');
-  cut('let done=false;const out=()=>{',`const land=()=>{const n=S.querySelector('.spName'),top=(window.sabrShadows||[])[0],on=e=>{if(!e)return;const r=e.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<innerHeight&&e},to=on(document.querySelector('#gate .gBrand span svg'))||on(top&&top.querySelector('.nav .w [data-sabr] svg'));
-    if(rm||!to||!n.animate){S.classList.add('stay');return}const a=n.getBoundingClientRect(),b=to.getBoundingClientRect();to.style.visibility='hidden';const mv=n.animate([{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],{duration:550,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
-    /* the header's own name shows in the frame this one goes. A busy computer can be late, so it waits for the move and not a clock */
-    return new Promise(r=>{mv.onfinish=r;setTimeout(r,2500)}).then(()=>{to.style.visibility=''})};
-  let done=false;const out=()=>{`);
+  /* the splash fades where it is. Someone who won't see the sign-in panel (signed in, or in the demo) then gets one of its close-ups, full screen,
+     until the page is up behind it: a different one each visit. Straight from the panel (the demo button, or back from Spotify) there is no second
+     splash, only the close-up. A click or a key moves on as soon as the page is ready */
+  cut("skip=/[?&](code|error)=/.test(location.search)||!!(o&&o!=='\"\"'&&o.length>2)}catch(e){}",
+    "const q=new URLSearchParams(location.search),d=q.get('demo'),back=q.has('code');skip=q.has('error')||!back&&!!(o&&o!=='\"\"'&&o.length>2);only=back||!!sessionStorage.getItem('ftb:demoNew');"+
+    "vis=!q.has('bye')&&innerWidth>=900&&(only||(d?d!=='0':!!localStorage.getItem('ftb:demo'))||(localStorage.getItem('ftb:tok')||'').length>4);"+
+    "if(vis&&!skip){n=(+localStorage.getItem('sabr:shot')||0)%4+1;localStorage.setItem('sabr:shot',n)}}catch(e){}");
+  cut("const S=document.getElementById('splash');let skip=false;","const S=document.getElementById('splash');let skip=false,vis=false,only=false,n=1;");
+  cut("const B=document.body;B.classList.add('splashing');",`const B=document.body;B.classList.add('splashing');
+  const V=S.querySelector('.spVis'),I=V.querySelector('img');let seen=0,hurry=false,pic=null;
+  if(vis){V.dataset.n=n;I.src='/${base}/setup/stop'+n+'.webp';pic=Promise.race([I.decode().then(()=>true,()=>false),new Promise(r=>setTimeout(r,4000,false))])}
+  if(only)S.classList.add('only');`);
+  cut("let done=false;const out=()=>{if(done)return;done=true;S.classList.add('out');B.classList.remove('splashing');\n    removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};",
+`const lift=()=>{S.classList.add('out');B.classList.remove('splashing');removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};
+  let done=false;const out=e=>{if(done){if(e)hurry=true;return}done=true;if(!vis)return lift();
+    pic.then(ok=>{if(B.dataset.view==='gate')return lift();if(ok){S.classList.add('vis');seen=performance.now()}
+      const wait=()=>{const t=performance.now()-t0,up=B.dataset.view;if(up&&(!ok||hurry||up==='gate'||performance.now()-seen>1900)||t>12000)lift();else setTimeout(wait,50)};wait()})};
+  if(only)out();`);
   /* for search engines and AI assistants: see seo/ */
   cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
   s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');

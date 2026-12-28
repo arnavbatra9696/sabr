@@ -69,17 +69,23 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #setPanel{background:var(--panel)!important;border-color:var(--fg)!important;box-shadow:none!important;width:268px!important}
 #finSeg button:disabled{opacity:.35;cursor:not-allowed!important;text-decoration:line-through!important}
 [id^=tm],[id^=tm] button{border-radius:0!important}
-/* splash: the icon, the name and the line, small in the middle of an empty screen, as on the remote. The letters rise, then the name travels to its place in the header (or on the sign-in panel) while the page comes up behind it. page.js holds the travel */
+/* splash: the icon, the name and the line, small in the middle of an empty screen, as on the remote. The letters rise, then it all fades where it is. Signed in, or in the demo, a sign-in close-up (.spVis) comes up before the page does. page.js holds the order */
 #splash{display:grid!important;place-items:center!important;background:none!important;color:var(--fg)!important}
-#splash::before{content:"";position:absolute;inset:0;background:var(--bg);transition:opacity .5s ease-out}
+#splash::before{content:"";position:absolute;inset:0;background:var(--bg)}
 #splash .sp,#splash.out .sp{position:relative;display:grid!important;justify-items:center;gap:0!important;transform:none!important}
 #splash .spRec{position:relative!important;width:88px!important;box-shadow:none!important;border-radius:0;background:none!important}
-#splash .spRec::after{display:none}#splash .spDisc{background:none!important}#splash .spS{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}html[data-mode=dark] #splash .spS.dark,html[data-mode=light] #splash .spS.light{display:none}
+#splash .spRec::after{display:none}#splash .spDisc{background:none!important}#splash .spS{position:absolute;inset:0;width:100%;height:100%}html[data-mode=dark] #splash .spS.dark,html[data-mode=light] #splash .spS.light{display:none}
 #splash .spName{width:200px;margin:32px 0 0!important;padding:0!important;display:grid!important;grid-template-columns:300fr 330fr 330fr 330fr;gap:1.4815%;overflow:hidden;line-height:0!important;transform-origin:50% 50%}
 #splash .spName span{display:block!important}#splash .spName svg{display:block;width:100%;height:auto}
-#splash .spTag{margin:20px 0 0!important;font:500 15px/1.3 var(--sans)!important;letter-spacing:0!important;color:color-mix(in srgb,var(--fg) 64%,transparent)!important;transition:opacity .2s}
-#splash.out{opacity:1!important;visibility:visible!important}#splash.out::before,#splash.out .spS{opacity:0}#splash.out .spTag{animation:none!important;opacity:0}
-#splash.stay.out .spName{opacity:0;transition:opacity .3s}
+#splash .spTag{margin:20px 0 0!important;font:500 15px/1.3 var(--sans)!important;letter-spacing:0!important;color:color-mix(in srgb,var(--fg) 64%,transparent)!important}
+#splash.out{opacity:0!important;visibility:visible!important;transition:opacity .45s ease-out .12s!important}
+#splash .sp{transition:opacity .2s ease-out!important}#splash:is(.vis,.out) .sp{opacity:0}#splash.only .sp{display:none!important}
+#splash .spVis{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .7s ease-out .1s}#splash.vis .spVis{opacity:1}#splash.only .spVis{transition-duration:.35s;transition-delay:0s}
+#splash .spVis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;animation:sabrDrift 17s ease-in-out infinite alternate}
+#splash .spVis p{position:absolute;left:32px;top:34px;margin:0;font:500 15px/20px var(--sans);color:var(--fg)}
+/* the second picture is nearly all record: crop it lower, so the line keeps clear ground behind it */
+#splash .spVis[data-n="2"] img{object-position:50% 20%}
+@media(prefers-reduced-motion:reduce){#splash .spVis img{animation:none}}
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
 #gate::before{display:none!important}
