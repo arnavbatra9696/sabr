@@ -53,13 +53,15 @@
   function today(){var L=ALBUMS.map(function(s){return s.split('|')[2]}).filter(function(id){return DB[id]});return L[(Math.floor(Date.now()/864e5)*37)%L.length]}
   function sent(){try{var r=sessionStorage.getItem('sabr:rec');return r&&DB[r]?r:null}catch(e){return null}}
   function paintNow(){var n=q(pg,'.now'),s=sent(),id=s||today(),m=id&&meta(id);if(!m)return;var d=DB[id],h=new Date().getHours();
-    q(n,'.k').textContent=s?'Someone Sent You This':h>=17||h<5?'Tonight’s Record, the Same for Everyone':'Today’s Record, the Same for Everyone';
+    q(n,'.k').textContent=s?picked()?'Your Pick':'Someone Sent You This':h>=17||h<5?'Tonight’s Record, the Same for Everyone':'Today’s Record, the Same for Everyone';
     q(n,'h2').textContent=clean(m.name);q(n,'.by').textContent=m.artist+(d?', '+d.t.length+' tracks, '+Math.round(len(d)/6e4)+' min':'');
     q(n,'img').src=m.cover||'';line(q(n,'.line'),id);lit(q(n,'.lit'),m.cover);var b=q(n,'.btn');b.innerHTML='Put it on<span>→</span>';b.onclick=function(){unsend();play(id)};n.hidden=false}
+  /* picked from the list at /records, not sent by anyone */
+  function picked(){return/\/records\/?$/.test(document.referrer)}
   function unsend(){try{sessionStorage.removeItem('sabr:rec')}catch(e){}}
   /* a shared link: one quiet prompt once the shelf is up. The hero and shelf stay as they are */
   var told=false;function tell(){var s=sent();if(!s||told||document.body.dataset.view!=='home'||document.body.classList.contains('splashing'))return;told=true;
-    setTimeout(function(){toast('Someone sent you '+clean(DB[s].name)+' by '+DB[s].artist+'.',20000,{label:'Put it on',on:function(){unsend();play(s)}})},DEMO&&sessionStorage.getItem('ftb:demoNew')?7600:1600)}
+    setTimeout(function(){toast((picked()?'':'Someone sent you ')+clean(DB[s].name)+' by '+DB[s].artist+(picked()?' is ready.':'.'),20000,{label:'Put it on',on:function(){unsend();play(s)}})},DEMO&&sessionStorage.getItem('ftb:demoNew')?7600:1600)}
 
   /* ---- an album as the record it is. A track is a band of grooves as wide as it is long, both sides cut to one scale,
      so the shorter side keeps more bare vinyl by the label. x runs 0 (rim) to 1 (last possible groove), t is ms into the side ---- */
@@ -240,7 +242,7 @@
 
   /* ---- first screen for a new visitor: hear it before setting anything up ---- */
   function gate(){var st=q(document,'#gate .gStep[data-step="1"]');if(!st||q(st,'.gTry'))return;var b=document.createElement('button');b.type='button';b.className='gTry';b.textContent='Hear the demo first';b.onclick=function(){document.getElementById('gDemo').click()};q(st,'.gAct').append(b);
-    var s=sent();if(s){var p=document.createElement('p');p.className='gSent';p.textContent='Someone sent you '+clean(DB[s].name)+' by '+DB[s].artist+'. It’s in the crates, and in the demo.';q(st,'.gLead').after(p)}}
+    var s=sent();if(s){var p=document.createElement('p');p.className='gSent';p.textContent=(picked()?'You picked ':'Someone sent you ')+clean(DB[s].name)+' by '+DB[s].artist+'. It’s in the crates, and in the demo.';q(st,'.gLead').after(p)}}
 
   /* written only when it changes: this runs on every body class change, and a rewrite would drop keyboard focus from the links */
   var footWas='';function paintFoot(){var h=CRATES.map(function(c){var C=crates[c.key],n=C&&C.loaded?C.all.filter(function(x){return !x.missing}).length:0;return '<li><a href="#crate-'+c.key+'">'+esc(c.title)+'</a>'+(n?' <span>'+n+'</span>':'')+'</li>'}).join('');if(h!==footWas)q(foot,'.fc').innerHTML=footWas=h}

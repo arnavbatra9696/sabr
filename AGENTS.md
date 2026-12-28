@@ -27,7 +27,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 | `pages.js`, `motion.js`, `sound.js` | the pages' behaviour, motion and sound |
 | `kern.js` | sets every large title letter by letter and lines up its left edge. The hero headline is set by hand in `index.html` |
 | `remote.js`, `remote/`, `api/remote.js` | the phone remote. Change its state fields in all three together |
-| `about/`, `seo/` | the About page at `/about`; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
+| `about/`, `records.js`, `seo/` | the About page at `/about`; the list of records at `/records`, made from the crates as it builds; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
 | `build.js`, `live.js` | make the deployable copy; run the local preview |
 
 ## Work on SABR

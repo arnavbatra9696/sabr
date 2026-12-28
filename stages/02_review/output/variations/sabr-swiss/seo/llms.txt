@@ -7,6 +7,8 @@ SABR (सब्र, "patience" in Hindi and Urdu, said "sub-r") is a web app by 
 - Playing: tracks run in album order. There is no skip button and no scrubbing. After track one, lifting the needle takes a two-second hold.
 - Sides: Side A stops at its end. The listener turns the record over to hear Side B.
 - Needs: a desktop browser, Spotify Premium, and a free Spotify app that SABR walks you through making.
+- Price: free. SABR charges nothing; Spotify Premium is separate.
+- Albums: three crates come with it (classics, recent acclaimed albums, Arnav's own), and you can add any album on Spotify.
 - Demo: no login and no Premium. It plays a preview of each track, up to 30 seconds, in order.
 - Phone: SABR doesn't play on phones. A phone can be its remote.
 - Can see: your name, email and what's playing, and your saved albums if you ask. It can't change your playlists or saved music, or post.
@@ -15,4 +17,5 @@ SABR (सब्र, "patience" in Hindi and Urdu, said "sub-r") is a web app by 
 
 - [SABR](https://sabr-selects.vercel.app/): the turntable and the crates
 - [About SABR](https://sabr-selects.vercel.app/about): what it is, how it plays, what you need, the name
+- [The Records](https://sabr-selects.vercel.app/records): every album in the crates, with year, tracks and length
 - [Phone remote](https://sabr-selects.vercel.app/remote): controls the record playing on your computer

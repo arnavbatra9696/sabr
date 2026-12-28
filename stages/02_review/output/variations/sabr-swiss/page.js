@@ -59,8 +59,12 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/'+base+'/icon.png"><script>/* dark steel for a dark screen, light steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon-dark.png"</script>');
   /* search engines read the page as a phone does, so this notice says what SABR is and links to the About page */
   cut('<div id="desktopOnly" role="note"><div>','<div id="desktopOnly" role="note"><div><i class="steel" aria-hidden="true"></i>');
-  cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>. <a href="/about" style="color:inherit;text-underline-offset:4px">About SABR</a>');
+  cut('Open SABR on a laptop or desktop to play records front to back.','SABR is a turntable in your browser. Whole albums play in order, one side at a time.</p><p style="margin-top:12px">Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>. <a href="/about" style="color:inherit;text-underline-offset:4px">About SABR</a> or <a href="/records" style="color:inherit;text-underline-offset:4px">see the records</a>.');
   if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png?v=2').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
+  /* analog's two typefaces are never on SABR's first screen: don't fetch them early, and have the splash wait for the one it is set in */
+  cut('<link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>','');
+  cut('<link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>','');
+  cut(`load('italic 500 64px "EBG Italic"')`,`load('900 64px "Mona Sans"')`);
   /* for search engines and AI assistants: see seo/ */
   cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
   s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');
