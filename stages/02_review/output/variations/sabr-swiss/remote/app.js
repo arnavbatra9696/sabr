@@ -195,7 +195,7 @@
   function rec(r){var id=typeof r==='string'?r:r[0],d=DB[id];return d?{id:id,y:(d.date||'').slice(0,4),n:d.name,a:d.artist,c:d.cover||'',k:d.t.length,s:d.t.reduce(function(x,t){return x+t[2]/1000},0)}:typeof r==='string'?null:{id:id,n:r[1],a:r[2],c:r[3]}}
   function note(t){$('bN').textContent=t||'';$('bN').hidden=!t}
   /* on a phone the title is large and has one line: a long one steps down before it is cut */
-  function fit(id){var e=$(id),z;e.style.fontSize='';if(!matchMedia('(orientation:landscape) and (max-height:520px),(orientation:portrait)').matches)return;z=parseFloat(getComputedStyle(e).fontSize);while(z>24&&e.scrollWidth>e.clientWidth+1)e.style.fontSize=(z-=2)+'px'}
+  function fit(id){var e=$(id),z;if(window.sabrKern)sabrKern(e);e.style.fontSize='';if(!matchMedia('(orientation:landscape) and (max-height:520px),(orientation:portrait)').matches)return;z=parseFloat(getComputedStyle(e).fontSize);while(z>24&&e.scrollWidth>e.clientWidth+1)e.style.fontSize=(z-=2)+'px'}
   addEventListener('resize',function(){fit('title');fit('cT')});
   var fly2=false;
   function browse(){if(!s)return;if(s.can===false){text('net','Reload SABR on your computer to browse');return}cv=true;nErr='';fly2=!calm.matches&&cur==='deck'&&!!L&&!!onId()&&L.some(function(c){return c.r.some(function(r){return r.id===onId()})});see('crate',{carry:fly2,wait:true});$('cr').setAttribute('aria-label','Back');P=C=0;V0=0;
