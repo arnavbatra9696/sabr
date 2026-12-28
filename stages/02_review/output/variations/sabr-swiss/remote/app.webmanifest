@@ -14,7 +14,7 @@
    "type": "image/png"
   },
   {
-   "src": "/remote/icon-512.png",
+   "src": "/remote/icon-mask-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

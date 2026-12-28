@@ -21,7 +21,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('That was ${album.name}, front to back. ','That was ${album.name}. ');
   cut('<h1>Whole records, front to back</h1>','<h1>The Art of Listening</h1>');
   cut('content="#0b0a09"','content="#0a0a0a"');
-  s=s.replace(/icon:'assets\/img\/favicon\.svg'/g,"icon:'/"+base+"/icon.png'");
+  s=s.replace(/icon:'assets\/img\/favicon\.svg'/g,"icon:'/"+base+"/icon'+(matchMedia('(prefers-color-scheme: dark)').matches?'-dark':'')+'.png'");
   cut("No Premium? There's a demo after you pick your three.","No Premium? Hear the demo.");
   /* copy: one name for each thing, no promise the player doesn't keep, and "I" only where Arnav himself is meant */
   cut('Every track on the record, in order. Click one to jump to it','Every track on the record, in order');
@@ -56,7 +56,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('ftb:lyrc4:','ftb:lyrc5:');cut('ftb:lyrIdx4','ftb:lyrIdx5');cut("['ftb:lyrIdx3','ftb:lyrc3:']","['ftb:lyrIdx3','ftb:lyrc3:'],['ftb:lyrIdx4','ftb:lyrc4:']");cut('lyrc4?:|','lyrc[45]?:|');
   /* analog's hero photo is hidden here, so don't fetch it first */
   s=s.replace(/<link rel="preload" href="assets\/img\/hero-window\.webp"[^>]*>\r?\n?/,'');
-  s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/'+base+'/icon.png">');
+  s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/'+base+'/icon.png"><script>/* dark steel for a dark screen, light steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon-dark.png"</script>');
   cut('Open SABR on a laptop or desktop to play records front to back.','Open SABR on a laptop or desktop to play records. Then use this phone as the <a href="/remote" style="color:inherit;text-underline-offset:4px">remote</a>.');
   if(origin)s=s.replace(/https:\/\/analog-swart\.vercel\.app\/assets\/img\/share\.png/g,origin+'/'+base+'/share.png').replace(/https:\/\/analog-swart\.vercel\.app\//g,origin+'/');
   s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/setup.js"></script><script src="/'+base+'/skin.js"></script>';

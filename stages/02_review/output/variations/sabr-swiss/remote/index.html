@@ -6,6 +6,8 @@
 <script>
 /* light or dark before anything is drawn: the phone's own setting, unless one was picked in the remote's settings */
 (function(){var K='sabr:rmode',q=matchMedia('(prefers-color-scheme: light)'),v='auto';try{v=localStorage.getItem(K)||v}catch(e){}
+/* the Home Screen icon is dark steel when the phone is dark, light steel when it is light. The phone keeps the one it had when it was added */
+function icon(){document.querySelector('link[rel=apple-touch-icon]').href='/remote/icon'+(q.matches?'':'-dark')+'.png'}icon();q.addEventListener('change',icon);
 function set(){var m=v==='auto'?q.matches?'light':'dark':v,d=document.documentElement;if(d.dataset.mode===m)return;d.dataset.mode=m;document.querySelector('meta[name=theme-color]').content=m==='light'?'#e4e4e1':'#0a0a0a';dispatchEvent(new Event('sabrmode'))}
 window.sabrMode=function(n){if(n){v=n;try{localStorage.setItem(K,n)}catch(e){}set()}return v};q.addEventListener('change',set);set()})();
 /* Android installs it as an app from this file. An iPhone is not given it: there the Home Screen copy has to open at this very address, whose # carries the pairing.
