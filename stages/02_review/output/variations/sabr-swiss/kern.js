@@ -26,7 +26,7 @@
       function flush(){if(run){w.append(run);run=''}}
       for(var i=0;i<s.length;i++){var c=s[i],d=s[i+1],k=0;
         /* a word space loses a little, and more beside a letter that is already open on that side */
-        if(/\s/.test(c))k=(m?-12:-22)-((/[ATVWYJ]/.test(d||'')?1:0)+(/[rfTVWYvwy,.]/.test(s[i-1]||'')?1:0))*(m?16:9)+air;else if(d&&!/\s/.test(d)){var a=ix(c),b=ix(d);k=(a<0||b<0?0:val(t[0],a*N+b)-62)+air}
+        if(/\s/.test(c))k=(m?-12:-22)-((/[ATVWYJ]/.test(d||'')?1:0)+(/[rfTVWYvwy,.]/.test(s[i-1]||'')?1:0))*(m?16:9)+air;else if(d&&!/\s/.test(d)){var a=ix(c),b=ix(d);k=(a<0||b<0||!m&&/\d/.test(c)&&/\d/.test(d)?0:val(t[0],a*N+b)-62)+air}/* two digits side by side keep their fixed width */
         var first=!/\s/.test(c)&&(!i||/\s/.test(s[i-1]));
         if(!first&&Math.abs(k)<2)run+=c;else{flush();var e=document.createElement('k-l');e.textContent=c;if(k)e.style.letterSpacing=k/1000+'em';if(first){e.className='kf';e._l=ix(c)<0?0:val(t[1],ix(c))}w.append(e)}}
       flush();frag.append(w);n.replaceWith(frag)});

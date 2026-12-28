@@ -389,3 +389,6 @@ main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:rel
 
 /* the steel icon: 48px and up only, dark steel in dark mode, light in light. skin.css sets --steel */
 .steel{display:block;background:var(--steel) center/100% 100% no-repeat}.foot .steel{width:min(160px,11vw);aspect-ratio:1;margin:auto 0 32px}
+
+/* every number in tabular figures, so clocks, timings and counts hold still as they change. Titles and lyrics are set as words */
+:not(h1,h2,h3,h1 *,h2 *,h3 *){font-variant-numeric:tabular-nums!important}

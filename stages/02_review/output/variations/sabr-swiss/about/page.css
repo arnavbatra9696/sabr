@@ -24,3 +24,5 @@ footer{border-top:1px solid var(--fg);padding:24px 0 32px;color:var(--soft);font
 .crate li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,2fr);gap:4px 32px;padding:14px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.4}.crate li p{margin:0}
 .crate h3{font:600 19px/1.3 'Hanken Grotesk',Arial,sans-serif}.crate h3 a{text-decoration:none}.crate h3 a:hover{text-decoration:underline}.ln{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:767px){.links{gap:16px;font-size:16px}.links .btn{display:none}nav .w{width:88px}.crate li{grid-template-columns:1fr}.ln{text-align:left}.nt:empty{display:none}}
+
+:not(h1,h2,h3){font-variant-numeric:tabular-nums}
