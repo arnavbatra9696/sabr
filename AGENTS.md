@@ -24,6 +24,7 @@ SABR is a record player for Spotify that plays whole albums front to back, in or
 | `index.html`, `styles.css` | the hero, How it plays, Your log and the footer |
 | `you.js` | For you: surprise picks, albums from their own Spotify (only when asked), and records on trial before they join a crate |
 | `pages.js`, `motion.js`, `sound.js` | the pages' behaviour, motion and sound |
+| `kern.js` | sets every large title letter by letter and lines up its left edge. The hero headline is set by hand in `index.html` |
 | `remote.js`, `remote/`, `api/remote.js` | the phone remote. Change its state fields in all three together |
 | `build.js`, `live.js` | make the deployable copy; run the local preview |
 

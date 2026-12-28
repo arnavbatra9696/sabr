@@ -372,7 +372,7 @@ main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:rel
 .now h2,.log .now h2,.how .album h2{font-weight:500}
 .hero h1,.pg h1,.three h2,.how .rules .lead h2,.log h2:not(.now h2),.foot h2{font-family:'Mona Sans','Arial Black',Arial,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.018em;line-height:.94}
 .hero h1{--fs:min(calc((100cqw - 2*var(--m))/7),22.67cqh);left:calc(var(--m) - var(--fs)*.02);line-height:.88}
-.pg{--h1:min(168px,9.2vw,14.5vh)}.pg h1{margin-left:-.02em}
+.pg{--h1:min(168px,9.2vw,14.5vh)}.pg h1{margin-left:0}
 .how .rules .lead h2,.log.you .ask h2{font-size:50px;text-wrap:balance}.three h2{font-size:min(70px,4.8vw);max-width:9.6em}
 .log h2:not(.now h2){font-size:32px}.log .none h2{font-size:34px}.log.you .ask h2{font-size:50px;line-height:.94}.foot h2{font-size:min(64px,3.75vw)}
 /* arrows in one face, so up, down and right match */
@@ -381,3 +381,5 @@ main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:rel
    a little closer, open shapes (A, L, T, r) closest. --k is thousandths of an em after the letter. The round o hangs past the flat T so both edges look level */
 .kl{font-kerning:none;letter-spacing:0;font-style:normal}.k{font:inherit;letter-spacing:calc(var(--k)*.001em)}.kr{margin-left:-.018em}
 .hero h1{--fs:min(calc((100cqw - 2*var(--m))/8.9),18.2cqh);left:calc(var(--m) - var(--fs)*.004)}
+/* kern.js sets every other large title the same way, letter by letter */
+.kn{font-kerning:none}

@@ -80,7 +80,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 /* sign-in: the deck and the line on the left, the steps in a full-height panel on the right */
 #gate{background:var(--bg)!important}
 #gate::before{display:none!important}
-#gate::after{content:"The Art\A of Listening"!important;white-space:pre;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.022em;color:var(--fg);z-index:-1}
+#gate>.gTag{margin:0;white-space:nowrap;pointer-events:none;position:fixed;inset:24px auto auto 28px!important;background:none!important;font:600 clamp(72px,8vw,116px)/.88 var(--sans);letter-spacing:-.022em;color:var(--fg);z-index:-1}
 #gate .gWrap{justify-content:flex-end!important;padding:0!important}
 #gate .gCol{width:min(600px,46vw)!important;min-height:100vh;border-radius:0!important;border:0!important;border-left:1px solid var(--fg)!important;background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:32px!important;gap:36px!important}
 #gate *{font-style:normal!important}
@@ -99,7 +99,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #setPanel .btn[aria-pressed=true]::before{background:var(--fg)!important}#setPanel .btn[aria-pressed=true]::after{background:var(--bg)!important}
 /* the splash headline lands exactly on the sign-in headline, so one hands over to the other without a jump */
 #splash .sp,#splash.out .sp{inset:0!important;transform:none!important}
-#splash .spTag,#gate::after{left:28px!important;top:24px!important;font-size:clamp(64px,8vw,116px)!important}
+#splash .spTag,#gate>.gTag{left:28px!important;top:24px!important;font-size:clamp(64px,8vw,116px)!important}
 #splash .spRec{right:32px!important;top:32px!important}
 #splash .spName{left:32px!important;right:32px!important;bottom:32px!important}
 #gate .gStep[data-step="3"] h1{font-size:52px!important}
@@ -224,9 +224,9 @@ html[data-mode=light] #film0 i{opacity:.07}
 @keyframes sabrGrain{0%{transform:none}17%{transform:translate(-62px,38px)}34%{transform:translate(44px,-71px)}50%{transform:translate(-28px,-52px)}67%{transform:translate(73px,24px)}84%{transform:translate(-81px,-19px)}}
 body.splashing #film0 *{animation-play-state:paused!important}
 /* the headline belongs to the first picture: it lifts away as the camera moves in, and comes back with it */
-#gate::after{transition:transform .8s cubic-bezier(.65,0,.35,1),clip-path .8s cubic-bezier(.65,0,.35,1);clip-path:inset(-10% -10% -10% -10%)}
-#gate:is([data-at="2"],[data-at="3"],[data-at="4"])::after{transform:translateY(-60%);clip-path:inset(60% -10% 60% -10%);transition-duration:.55s}
-@media(prefers-reduced-motion:reduce){#film0 *{animation:none!important}#gate::after{transition:none}}
+#gate>.gTag{transition:transform .8s cubic-bezier(.65,0,.35,1),clip-path .8s cubic-bezier(.65,0,.35,1);clip-path:inset(-10% -10% -10% -10%)}
+#gate:is([data-at="2"],[data-at="3"],[data-at="4"])>.gTag{transform:translateY(-60%);clip-path:inset(60% -10% 60% -10%);transition-duration:.55s}
+@media(prefers-reduced-motion:reduce){#film0 *{animation:none!important}#gate>.gTag{transition:none}}
 
 /* the finished card asks about a record that isn't in their crate (you.js) */
 .sabrKeep{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 4px;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent)}
@@ -290,9 +290,9 @@ html[data-mode=light],html[data-mode=light] body{--p1:#30302e;--p2:#191918;--pw:
 .rAcct .rGo:focus-visible{outline-offset:-3px!important}
 
 /* titles share the hero's face */
-.crateHead h2,#gate .gStep h1,#sabrRemote h2,#splash .spTag,#gate::after{font-family:'Mona Sans','Arial Black',Arial,sans-serif!important;font-weight:900!important;font-stretch:125%!important;letter-spacing:-.018em!important;line-height:.94!important}
+.crateHead h2,#gate .gStep h1,#sabrRemote h2,#splash .spTag,#gate>.gTag{font-family:'Mona Sans','Arial Black',Arial,sans-serif!important;font-weight:900!important;font-stretch:125%!important;letter-spacing:-.018em!important;line-height:.94!important}
 .crateHead h2{font-size:min(82px,5.4vw,9.2vh)!important}#gate .gStep h1{font-size:46px!important}#gate .gStep[data-step="3"] h1{font-size:38px!important}#sabrRemote h2{font-size:34px!important;text-wrap:balance}
-#splash .spTag,#gate::after{font-size:clamp(52px,6.2vw,96px)!important;line-height:.9!important}
+#splash .spTag,#gate>.gTag{font-size:clamp(52px,6.2vw,96px)!important;line-height:.9!important}
 
 /* the player's clock: the room's clock, readable from across it. Date and weather share one line so the deck keeps its place */
 #fInfo .fClock{grid-template-columns:auto auto;justify-content:center;column-gap:16px;row-gap:min(10px,1.1vh)}
@@ -330,3 +330,6 @@ body.focus #sleeveback .scrollCue{bottom:0;margin-bottom:0}
 /* the headline is set by hand, as shapes: every gap measured on the outlines and evened by eye. Straight to straight is widest, straight to round
    a little closer, open shapes (A, L, T, r) closest. --k is thousandths of an em after the letter. The round o hangs past the flat T so both edges look level */
 .kl{font-kerning:none;letter-spacing:0;font-style:normal}.k{font:inherit;letter-spacing:calc(var(--k)*.001em)}.kr{margin-left:-.018em}
+#gate::after{display:none!important}
+/* kern.js sets every other large title the same way, letter by letter */
+.kn{font-kerning:none}
