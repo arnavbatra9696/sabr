@@ -1,6 +1,6 @@
 {
- "at": "2026-12-28T07:11:57.450Z",
- "deployment": "https://sabr-selects-ap04xrlwo-arnav21.vercel.app",
+ "at": "2026-12-28T07:29:30.469Z",
+ "deployment": "https://sabr-selects-obbisg46t-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -41,9 +41,9 @@
   "assets/tex/brush_r.webp": "07e7321070d4239d1b7b9a278e9953bd",
   "assets/tex/plastic_h.webp": "df24fe580e17122713a222180b63aa6c",
   "assets/tex/rubber_n.webp": "2ffd484b435fbcd65526011dbeba9db8",
-  "deck3d.js": "29426e1a6f6450b5f99089b1fbd1a91c",
+  "deck3d.js": "b9ae7141261097ab3664eae8ae30ea9f",
   "discover.json": "07b301dd262df1c31d06890264f53d9d",
-  "index.html": "cd1e4692d390f20a5c1c879e30fe69cd",
+  "index.html": "6d5e3f45e9579ab9224556919d7d109b",
   "remote/app.js": "84508e40ed94a592fbd8e9a2b94d4f14",
   "remote/app.webmanifest": "09f78fd991b424d2371682898cceae49",
   "remote/deck/arm_black.webp": "ae0e131ac0d67690bb10e28669b19e18",
