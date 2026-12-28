@@ -67,24 +67,32 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   cut('<link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>','');
   cut('<link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>','');
   cut(`load('italic 500 64px "EBG Italic"')`,`load('500 15px "Hanken Grotesk"')`);
-  /* the splash fades where it is. Someone who won't see the sign-in panel (signed in, or in the demo) then gets one of its close-ups, full screen,
-     until the page is up behind it: a different one each visit. Straight from the panel (the demo button, or back from Spotify) there is no second
-     splash, only the close-up. A click or a key moves on as soon as the page is ready */
+  /* the splash fades where it is. Someone who won't see the sign-in panel (signed in, or in the demo) then gets the film (intro.js): one quick move over the
+     deck that lands on the hero. Straight from the panel (the demo button, or back from Spotify) there is no second splash, only the film. If it can't
+     load in time, or motion is reduced, the first sign-in close-up stands in for it. A click or a key moves on as soon as the page is ready */
   cut("skip=/[?&](code|error)=/.test(location.search)||!!(o&&o!=='\"\"'&&o.length>2)}catch(e){}",
     "const q=new URLSearchParams(location.search),d=q.get('demo'),back=q.has('code');skip=q.has('error')||!back&&!!(o&&o!=='\"\"'&&o.length>2);only=back||!!sessionStorage.getItem('ftb:demoNew');"+
-    "vis=!q.has('bye')&&innerWidth>=900&&(only||(d?d!=='0':!!localStorage.getItem('ftb:demo'))||(localStorage.getItem('ftb:tok')||'').length>4);"+
-    "if(vis&&!skip){n=(+localStorage.getItem('sabr:shot')||0)%4+1;localStorage.setItem('sabr:shot',n)}}catch(e){}");
-  cut("const S=document.getElementById('splash');let skip=false;","const S=document.getElementById('splash');let skip=false,vis=false,only=false,n=1;");
+    "vis=!q.has('bye')&&innerWidth>=900&&(only||(d?d!=='0':!!localStorage.getItem('ftb:demo'))||(localStorage.getItem('ftb:tok')||'').length>4)}catch(e){}");
+  cut("const S=document.getElementById('splash');let skip=false;","const S=document.getElementById('splash');let skip=false,vis=false,only=false;");
   cut("const B=document.body;B.classList.add('splashing');",`const B=document.body;B.classList.add('splashing');
-  const V=S.querySelector('.spVis'),I=V.querySelector('img');let seen=0,hurry=false,pic=null;
-  if(vis){V.dataset.n=n;I.src='/${base}/setup/stop'+n+'.webp';pic=Promise.race([I.decode().then(()=>true,()=>false),new Promise(r=>setTimeout(r,4000,false))])}
+  ${fs.readFileSync(here+'/intro.js','utf8')}
+  const V=S.querySelector('.spVis'),I=V.querySelector('img');let seen=0,hurry=false,film=null,pic=null;
   if(only)S.classList.add('only');`);
   cut("let done=false;const out=()=>{if(done)return;done=true;S.classList.add('out');B.classList.remove('splashing');\n    removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};",
-`const lift=()=>{S.classList.add('out');B.classList.remove('splashing');removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};
+`if(vis){const late=ms=>new Promise(r=>setTimeout(r,ms,false));I.src='/${base}/setup/stop1.webp';const still=I.decode().then(()=>true,()=>false);
+    if(!rm){B.classList.add('filming');film=sabrIntro(V,'/${base}/setup/');pic=Promise.race([film.ready,late(4200)]).then(ok=>{if(!ok){film.stop();film=null;B.classList.remove('filming')}return ok||Promise.race([still,late(1500)])})}else pic=Promise.race([still,late(4000)])}
+  const lift=()=>{if(film)film.stop();S.classList.add('out');B.classList.remove('splashing');setTimeout(()=>B.classList.remove('filming'),film?1100:0);removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};
   let done=false;const out=e=>{if(done){if(e)hurry=true;return}done=true;if(!vis)return lift();
-    pic.then(ok=>{if(B.dataset.view==='gate')return lift();if(ok){S.classList.add('vis');seen=performance.now()}
-      const wait=()=>{const t=performance.now()-t0,up=B.dataset.view;if(up&&(!ok||hurry||up==='gate'||performance.now()-seen>1900)||t>12000)lift();else setTimeout(wait,50)};wait()})};
+    const show=()=>{S.classList.add('vis');if(film)S.classList.add('film')};
+    /* the film starts once the page behind it is built and quiet, so nothing makes it stutter. Straight from the panel, its first frame shows meanwhile */
+    const calm=()=>new Promise(r=>{const a=performance.now();(function f(){if(B.dataset.view&&document.readyState==='complete'||performance.now()-a>3000)return (window.requestIdleCallback||setTimeout)(r,{timeout:600});setTimeout(f,40)})()});
+    pic.then(ok=>{if(ok&&only&&B.dataset.view!=='gate')show();return film?calm().then(()=>ok):ok}).then(ok=>{if(B.dataset.view==='gate')return lift();if(ok){show();seen=performance.now()}
+      let landed=false;if(film)film.play(()=>landed=true);
+      const wait=()=>{const t=performance.now()-t0,up=B.dataset.view;if(up&&(!ok||hurry||up==='gate'||(film?landed:performance.now()-seen>1900))||t>14000)lift();else setTimeout(wait,16)};wait()})};
   if(only)out();`);
+  /* the 3D player is heavy to start, so it waits for the film to finish */
+  cut("return v==='home'||v==='player'};","return v==='player'||v==='home'&&!document.body.classList.contains('filming')};");
+  cut("soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});})();","soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});})();");
   /* for search engines and AI assistants: see seo/ */
   cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
   s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');

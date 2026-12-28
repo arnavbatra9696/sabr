@@ -25,6 +25,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 | `index.html`, `styles.css` | the hero, How it plays, Your log and the footer |
 | `you.js` | For you: surprise picks, albums from their own Spotify (only when asked), and records on trial before they join a crate |
 | `pages.js`, `motion.js`, `sound.js` | the pages' behaviour, motion and sound |
+| `intro.js`, `setup/intro_*.mp4` | the splash film, its landing on the hero and its sound. Rendered by `bake-setup.js` with `bake-intro-scene.js`; keep the timings in both in step |
 | `kern.js` | sets every large title letter by letter and lines up its left edge. The hero headline is set by hand in `index.html` |
 | `remote.js`, `remote/`, `api/remote.js` | the phone remote. Change its state fields in all three together |
 | `about/`, `records.js`, `seo/` | the About page at `/about`; the list of records at `/records`, made from the crates as it builds; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
@@ -47,7 +48,8 @@ SABR plays an album in order and stops at the end of each side until you turn th
 - Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is for home screens, notifications, the splash, and on the site at 48 px and up near the name (owner, 2026-12-28), but not on the About page: light steel in dark mode, dark steel in light mode, so it stands out (owner, 2026-12-28). In the footer it is 48 px; the sign-in panel has the wordmark alone. Browser tabs always use light steel (`tab.png`), because dark steel can't be seen on a dark tab.
 - SABR's own words never say "front to back" or "a record player for Spotify".
 - Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
-- Splash: the name fades where it is and never travels (owner, 2026-12-28). Signed in, or in the demo, a sign-in close-up fills the screen before the hero.
+- Splash: the name fades where it is and never travels (owner, 2026-12-28). Signed in, or in the demo, a three-second film (`intro.js`) sweeps from a close-up into the hero, with sound once the person has clicked on SABR (owner, 2026-12-28).
+- The hero's record carries SABR's orange label and keeps turning, so the film lands with no change of label (owner, 2026-12-28).
 - Desktop only: phone widths show a desktop-only message. The remote at `/remote` is the exception.
 - Deploy finished, tested changes without asking (owner, 2026-12-24). Screengrab visual changes as proof.
 - Never run `vercel deploy` by hand: on 2026-12-10 a stale staging folder rolled the plinth back.

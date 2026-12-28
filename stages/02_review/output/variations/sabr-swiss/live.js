@@ -2,7 +2,7 @@
    node live.js  ->  http://127.0.0.1:8766/?demo=1  */
 const h=require('http'),fs=require('fs'),path=require('path');
 const HERE=__dirname,SITE=path.resolve(HERE,'../../../../../site');
-const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.wav':'audio/wav','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.css':'text/css','.txt':'text/plain; charset=utf-8','.xml':'application/xml','.webmanifest':'application/manifest+json','.ico':'image/x-icon'};
+const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.wav':'audio/wav','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.css':'text/css','.txt':'text/plain; charset=utf-8','.xml':'application/xml','.webmanifest':'application/manifest+json','.ico':'image/x-icon'};
 const page=s=>require('./page.js')(s);
 h.createServer((q,r)=>{let p;try{p=decodeURIComponent(q.url.split('?')[0])}catch{r.writeHead(400);return r.end()}
   if(p==='/')p='/index.html';if(p.includes('..')||/\/\./.test(p)){r.writeHead(404);return r.end()}

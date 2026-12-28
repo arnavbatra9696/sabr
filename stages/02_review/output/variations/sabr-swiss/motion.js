@@ -22,8 +22,10 @@
   intro.forEach(function(a){a.pause()});
   var started=false;
   function start(){if(started||document.body.classList.contains('splashing')||document.body.dataset.view!=='home')return;started=true;mo.disconnect();
-    setTimeout(function(){heroType();intro.forEach(function(a){a.play()});setTimeout(ramp,350);
-      inView(hero,function(v){if(v===visible)return;visible=v;if(!want)return;v?spin.play():spin.pause()})},document.getElementById('splash')?380:0)}
+    /* after the film the deck is already where it lands, and turning (intro.js) */
+    var film=window.sabrLanded;if(film){intro[0].cancel();intro.shift();rate=1;spin.play();spin.playbackRate=1;spin.currentTime=((film.angle()%360+360)%360)*5}
+    setTimeout(function(){heroType();intro.forEach(function(a){a.play()});film||setTimeout(ramp,350);
+      inView(hero,function(v){if(v===visible)return;visible=v;if(!want)return;v?spin.play():spin.pause()})},film?0:document.getElementById('splash')?380:0)}
   var mo=new MutationObserver(start);mo.observe(document.body,{attributes:true,attributeFilter:['class','data-view']});start();
 
   /* each house rule acts itself out once, and again when you point at it */
