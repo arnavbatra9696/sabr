@@ -242,7 +242,7 @@
     /* the record on the platter goes back in its sleeve */
     if(open&&i>=0&&!calm.matches){P=C=1;enter('crate',['cArt']);play(0,null);snd('back',{delay:.12})}else if(open)enter('crate');cards()}
   var DX=0,DY=0,FN=.3,NX=.84,SW=0;
-  function size(){var a=$('cArt'),l=innerWidth>innerHeight;W=(l?a.offsetHeight:a.offsetWidth*.92)||1;FN=l?Math.max(.5,Math.min(.8,(innerWidth/2/W-1.2)/2)):.3;NX=l?1:.84}
+  function size(){var a=$('cArt'),l=innerWidth>innerHeight;W=(l?a.offsetHeight:a.offsetWidth*.92)||1;l=l||innerWidth>=700;FN=l?Math.max(.5,Math.min(.8,(innerWidth/2/W-1.2)/2)):.3;NX=l?1:.84}
   /* where the player keeps its platter, seen from the middle of the sleeves, so a record can fly between the two */
   function slot(){SW=innerWidth;var a=$('cArt').getBoundingClientRect(),d=$('deck').hidden,b;$('crate').hidden=true;$('deck').hidden=false;b=$('art').getBoundingClientRect();$('deck').hidden=d;$('crate').hidden=false;
     DX=b.width?b.left+b.width/2-a.left-a.width/2:0;DY=b.width?b.top+b.height/2-a.top-a.height/2:0}
