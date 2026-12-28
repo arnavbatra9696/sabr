@@ -6,4 +6,4 @@
 - `source/ids.js`: matches each picture in `assets/` to its copy in the deck.
 - `source/mockups/`: pages the record, poster, phone and browser mockups were shot from. The record shot takes two steps: save `records.html` as `records-flat.png` at 1.5x, then shoot `records-film.html` for the glow and grain.
 
-Website and remote pictures show the new wordmark placed on a local copy. The live site still has the earlier logo.
+The logo went live on the site and remote on 2026-12-28. The website and remote pictures here were shot from a local copy just before that.

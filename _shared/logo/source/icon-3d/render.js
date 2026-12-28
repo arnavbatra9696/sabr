@@ -1,6 +1,7 @@
 // Renders the marks as physical objects: a height map from exact distances to the outline, lit like a studio shot.
 // Run: node render.js [size] [look number]   Writes PNGs next to this file.
-// Final icons: node render.js 1402 final-rounded   and   node render.js 1024 final-square No dependencies.
+// Final icons: node render.js 1402 final-rounded   and   node render.js 1024 final-square   (each makes the light and the dark one),
+// and node render.js 1024 final-bleed. No dependencies.
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), M = require('./marks.js'), CUTS = require('./cuts.js'), WORD = require('../g-wordmark/word.js');
 const OUT = +process.argv[2] || 512, SS = 2, N = OUT * SS;
 const { min, max, abs, sqrt, hypot, exp, cos, sin, atan2, pow, PI, floor } = Math;
@@ -139,14 +140,20 @@ Object.assign(looks, {
   'd-path': { cut: 'path', ...steel }, 'e-halves': { cut: 'halves', ...steel, face2: looks['3-s-record-lit'].face }, 'f-tile': { cut: 'tile', scale: 1.1, flush: 1, ...steel },
 });
 const orange = { color: c('#EE6A1C'), rough: .3, gloss: 1.3 }, vinyl = { color: c('#0c0b10'), rough: .3, gloss: 2.6, brushed: 1 }, T = { scale: 1.1, flush: 1, ...steel };
-const GREYS = { grey: 1, fan: 1.1, tile: { color: c('#8a8a8a').map(v => v * .26), metal: 1, rough: .8 }, face: { ...steel.face, color: c('#dcdcdc') } };
+// one flat base under the plate: the grooves, the spindle hole and the border are the same colour at the same height
+const GREYS = { grey: 1, fan: 1.1, tileBevel: .007, tile: { color: c('#8a8a8a').map(v => v * .26), metal: 1, rough: .8 }, face: { ...steel.face, color: c('#dcdcdc') } };
+const DARK = { face: { ...GREYS.face, color: GREYS.face.color.map(v => v * .13) }, tile: { color: c('#989898'), rough: .6, gloss: .3 } }; // dark steel on a mid grey base
+const SQUARE = { cut: 'wrap', scale: 1.508, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164 }; // border inside the square; the phone rounds the corners
 Object.assign(looks, {
   'g-wrap': { ...T, cut: 'wrap' }, 'h-label': { ...T, cut: 'label', label: { r: 35, ...orange } }, 'i-grooves': { ...T, cut: 'grooves', rings: [24, 112, 4] },
   'n-icon': { ...T, cut: 'wrap2' },
   // GREYS: colourless steel over a darker base, so the S holds in dark, clear and tinted home screens
-  // the final icon: rounded with a clear background, and square for app stores
+  // the final icons: rounded with a clear background, square for home screens, and steel to every edge for round masks
   'final-rounded': { ...T, ...GREYS, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel' },
-  'final-square': { ...T, ...GREYS, cut: 'bleed', scale: 400 / 244, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164, as: '../../sabr-icon-steel-square' },
+  'final-rounded-dark': { ...T, ...GREYS, ...DARK, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel-dark' },
+  'final-square': { ...T, ...GREYS, ...SQUARE, as: '../../sabr-icon-steel-square' },
+  'final-square-dark': { ...T, ...GREYS, ...DARK, ...SQUARE, as: '../../sabr-icon-steel-square-dark' },
+  'final-bleed': { ...T, ...GREYS, cut: 'bleed', scale: 400 / 244, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164, as: '../../sabr-icon-steel-bleed' },
   'j-inlay': { ...T, cut: 'inlay' }, 'k-vinyl': { ...T, cut: 'label', tile: orange, face: vinyl, rings: [38, 116, 4], label: { r: 35, ...steel.face } },
   'l-wrap-label': { ...T, cut: 'wraplabel', rings: [44, 114, 3], label: { r: 38, ...orange } },
 });
