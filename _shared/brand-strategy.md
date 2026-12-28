@@ -157,7 +157,7 @@ Needs: a calm human voice, a plain working voice, and **Devanagari support**, si
 | Voice | Suggestion | Job |
 |---|---|---|
 | Display serif | **Newsreader** or **Source Serif 4**. Fallback for Devanagari: **Tiro Devanagari Hindi** | Album titles, headings, the mission line. Warm and bookish without antiquing |
-| Sans | **Hanken Grotesk**, on the site and the remote (2026-12-27, after the owner asked for a better pairing). Fallback for Devanagari: **Anek Devanagari** | Everything: titles, interface, buttons, labels |
+| Sans | **Hanken Grotesk**, on the site and the remote (2026-12-27, after the owner asked for a better pairing). Hindi in **Tiro Devanagari**, Punjabi in **Tiro Gurmukhi** (2026-12-28) | Everything: titles, interface, buttons, labels |
 | Mono (small use) | **JetBrains Mono** or **IBM Plex Mono** | Track numbers, times, setup codes |
 
 Rules:

@@ -99,9 +99,13 @@
    "family": "Bricolage Grotesque",
    "href": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap"
   },
-  "anek-devanagari": {
-   "family": "Anek Devanagari",
-   "href": "https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@500&display=swap"
+  "tiro-devanagari-hindi": {
+   "family": "Tiro Devanagari Hindi",
+   "href": "https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap"
+  },
+  "tiro-gurmukhi": {
+   "family": "Tiro Gurmukhi",
+   "href": "https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&display=swap"
   }
  },
  "designSystems": []
