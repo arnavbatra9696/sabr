@@ -1,6 +1,6 @@
 /* the About and Records pages. They read well on phones too, unlike the player */
-html{--bg:#0a0a0a;--fg:#f5f5f3;--soft:#a3a29e;--line:rgba(245,245,243,.28);--steel:url(/__skin/img/steel-dark.webp);--m:32px;color-scheme:dark}
-html[data-mode=light]{--bg:#e4e4e1;--fg:#0a0a0a;--soft:#5c5b58;--line:rgba(10,10,10,.28);--steel:url(/__skin/img/steel-light.webp);color-scheme:light}
+html{--bg:#0a0a0a;--fg:#f5f5f3;--soft:#a3a29e;--line:rgba(245,245,243,.28);--steel:url(/__skin/img/steel-light.webp);--m:32px;color-scheme:dark}
+html[data-mode=light]{--bg:#e4e4e1;--fg:#0a0a0a;--soft:#5c5b58;--line:rgba(10,10,10,.28);--steel:url(/__skin/img/steel-dark.webp);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:500 19px/1.5 'Hanken Grotesk',Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding:0 var(--m);text-wrap:pretty}
 a{color:inherit;text-underline-offset:4px}:focus-visible{outline:2px solid currentColor;outline-offset:3px}

@@ -44,7 +44,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 
 - Voice and look: the [SABR Brand Guidelines](https://claude.ai/artifact/TmeRwukpwuEGN6yLTrWrzS), on the site and remote since 2026-12-28; background in [brand-strategy.md](_shared/brand-strategy.md). Keep the hero, shelf and player as they are.
 - Logo files and the icon renderer are in `_shared/logo/`; the guideline sources and PDF are in `_shared/brand-guidelines/`.
-- Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is for home screens, notifications, the splash, and on the site at 48 px and up near the name (owner, 2026-12-28), but not on the About page: light steel in light mode, dark steel in dark mode. Browser tabs always use light steel (`tab.png`), because dark steel can't be seen on a dark tab.
+- Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is for home screens, notifications, the splash, and on the site at 48 px and up near the name (owner, 2026-12-28), but not on the About page: light steel in dark mode, dark steel in light mode, so it stands out (owner, 2026-12-28). In the footer it is 48 px; the sign-in panel has the wordmark alone. Browser tabs always use light steel (`tab.png`), because dark steel can't be seen on a dark tab.
 - SABR's own words never say "front to back" or "a record player for Spotify".
 - Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
 - Desktop only: phone widths show a desktop-only message. The remote at `/remote` is the exception.

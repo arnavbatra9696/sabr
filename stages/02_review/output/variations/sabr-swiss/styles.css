@@ -387,8 +387,8 @@ main.log{position:relative}.now>div:last-child,.log header,.log .hd{position:rel
 .pg,.foot,.hero{text-wrap:pretty}
 .now h2,.you .ask p,.fine details p,.earn p,.acct .vt,.any .sub,.log .none,.nm p,.foot .legal span{text-wrap:balance}
 
-/* the steel icon: 48px and up only, dark steel in dark mode, light in light. skin.css sets --steel */
-.steel{display:block;background:var(--steel) center/100% 100% no-repeat}.foot .steel{width:min(160px,11vw);aspect-ratio:1;margin:auto 0 32px}
+/* the steel icon: 48px and up only, light steel in dark mode, dark steel in light. skin.css sets --steel. In the footer it stands on the button, on the same left edge */
+.steel{display:block;background:var(--steel) center/100% 100% no-repeat}.foot .steel{width:48px;aspect-ratio:1;margin:auto 0 24px}
 
 /* every number in tabular figures, so clocks, timings and counts hold still as they change. Titles and lyrics are set as words */
 :not(h1,h2,h3,h1 *,h2 *,h3 *){font-variant-numeric:tabular-nums!important}

@@ -74,7 +74,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #splash::before{content:"";position:absolute;inset:0;background:var(--bg);transition:opacity .5s ease-out}
 #splash .sp,#splash.out .sp{position:relative;display:grid!important;justify-items:center;gap:0!important;transform:none!important}
 #splash .spRec{position:relative!important;width:88px!important;box-shadow:none!important;border-radius:0;background:none!important}
-#splash .spRec::after{display:none}#splash .spDisc{background:none!important}#splash .spS{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}html[data-mode=dark] #splash .spS.light,html[data-mode=light] #splash .spS.dark{display:none}
+#splash .spRec::after{display:none}#splash .spDisc{background:none!important}#splash .spS{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}html[data-mode=dark] #splash .spS.dark,html[data-mode=light] #splash .spS.light{display:none}
 #splash .spName{width:200px;margin:32px 0 0!important;padding:0!important;display:grid!important;grid-template-columns:300fr 330fr 330fr 330fr;gap:1.4815%;overflow:hidden;line-height:0!important;transform-origin:50% 50%}
 #splash .spName span{display:block!important}#splash .spName svg{display:block;width:100%;height:auto}
 #splash .spTag{margin:20px 0 0!important;font:500 15px/1.3 var(--sans)!important;letter-spacing:0!important;color:color-mix(in srgb,var(--fg) 64%,transparent)!important;transition:opacity .2s}
@@ -84,7 +84,7 @@ html[data-mode=dark] .vinyl{box-shadow:0 0 0 1px rgba(245,245,243,.16)!important
 #gate{background:var(--bg)!important}
 #gate::before{display:none!important}
 /* the line, small in the corner of every sign-in visual, set as it is on the splash */
-#gate>.gTag{margin:0;white-space:nowrap;pointer-events:none;position:fixed;left:32px;top:32px;font:500 15px/1.3 var(--sans);color:var(--fg);z-index:-1}
+#gate>.gTag{margin:0;white-space:nowrap;pointer-events:none;position:fixed;left:32px;top:34px;font:500 15px/20px var(--sans);color:var(--fg);z-index:-1}
 #gate .gWrap{justify-content:flex-end!important;padding:0!important}
 #gate .gCol{width:min(600px,46vw)!important;min-height:100vh;border-radius:0!important;border:0!important;border-left:1px solid var(--fg)!important;background:var(--panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:32px!important;gap:36px!important}
 #gate *{font-style:normal!important}
@@ -329,9 +329,8 @@ body{text-wrap:pretty}
 /* the E mark keeps to the last word instead of dropping to a line of its own */
 #tracklist li .t{padding-right:25px;text-wrap:balance}#tracklist li .t .ver{margin-right:-25px}
 
-/* the steel icon, 48px and up: beside the name in setup, and on the desktop-only notice */
-html[data-mode=dark]{--steel:url(/__skin/img/steel-dark.webp)}html[data-mode=light]{--steel:url(/__skin/img/steel-light.webp)}
-#gate .gBrand{gap:16px}#gate .gBrand::before{content:"";width:48px;height:48px;background:var(--steel) center/100% 100% no-repeat}
+/* the steel icon, 48px and up: in the footer and on the desktop-only notice. It stands out from the page: light steel in dark mode, dark steel in light. The sign-in panel has the name alone */
+html[data-mode=dark]{--steel:url(/__skin/img/steel-light.webp)}html[data-mode=light]{--steel:url(/__skin/img/steel-dark.webp)}
 #desktopOnly .steel{display:block;width:96px;height:96px;margin:0 0 24px;background:var(--steel) center/100% 100% no-repeat}
 
 /* every number in tabular figures, so clocks, timings and counts hold still as they change. Titles and lyrics are set as words */
