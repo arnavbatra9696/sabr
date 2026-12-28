@@ -106,7 +106,9 @@
   /* ---- karaoke alone on the screen: no controls while it plays. They come back with a tap, or when it stops, and leave five seconds after the last touch ---- */
   var bareNew=false,tapT=0,kwT=0,khT=0,khN=0,dn=null;
   function isBare(){return 'bare' in document.body.dataset}
-  function bareMay(){return karUp()&&!sav&&s&&(want||s.mode)==='playing'&&!TT&&!sheet.open&&!$('box').open&&!$('alb').open&&$('hi').hidden&&!$('splash')}
+  /* an iPad has room for the words and the controls together, so there the controls stay; a phone gives the words the whole screen (owner, 2026-12-28) */
+  var roomy=matchMedia('(min-width:700px) and (min-height:520.02px)');
+  function bareMay(){return karUp()&&!roomy.matches&&!sav&&s&&(want||s.mode)==='playing'&&!TT&&!sheet.open&&!$('box').open&&!$('alb').open&&$('hi').hidden&&!$('splash')}
   function stage(){var d=$('deck').getBoundingClientRect(),a=$('art'),w=a.offsetWidth,W=innerWidth,H=innerHeight,low=W>H&&H<=520,top=low?46:document.querySelector('header>svg').getBoundingClientRect().bottom+20,
       z=Math.min(W-44,H-top-(low?14:24),w*1.25),y=Math.max(H/2,top+z/2),q=$('deck').style;
     q.setProperty('--mx',(W/2-d.left-a.offsetLeft-w/2).toFixed(1)+'px');q.setProperty('--my',(y-d.top-a.offsetTop-w/2).toFixed(1)+'px');q.setProperty('--ms',(z/w).toFixed(4));
