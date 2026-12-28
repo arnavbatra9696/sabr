@@ -46,18 +46,21 @@ function machined(m, k) {
 }
 const tileSDF = (x, y) => { const a = abs(x - .5) - TILE + RAD, b = abs(y - .5) - TALL + RAD; return -(hypot(max(a, 0), max(b, 0)) + min(max(a, b), 0) - RAD); };
 const round = (d, w, h) => { const t = 1 - cl(d / w); return h * (1 - t * t * t); }; // eases into the flat top with no visible crease
-// studio: dark room, one broad softbox overhead, a strip at the left, a warm floor
+// studio: dark room, one broad softbox overhead, a strip at the left, a warm floor.
+// GREY takes all colour out of the lights: the final icons use it, so phone tints start from pure grey.
+let GREY = false;
 function env(x, y, z, rough) {
   const e = .06 + rough * .5;
   const top = st(.18 - e, .18 + e, -y) * st(-.95 - e, -.95 + e, y + .02 - 0) * (1 - st(.62, .62 + e, abs(x + .15)));
   const strip = st(.5 - e, .5 + e, -x) * (1 - st(.5, .5 + e, abs(y - .1)));
   const floor_ = st(.35, 1, y);
   const base = .05 + .1 * (1 - y) / 2 + .1 * z * rough, s = 1 / (1 + rough * 1.6);
+  if (GREY) return Array(3).fill(base + (1.88*top + .9*strip)*s + .2*floor_);
   return [base + (1.9*top + .9*strip)*s + .34*floor_, base + (1.86*top + .9*strip)*s + .24*floor_, base + (1.8*top + .95*strip)*s + .17*floor_];
 }
 // o: mark, width, tile & face {color, metal, rough}, bevel, height, bevelWidth, sink, grooves, brushed, lit
 function render(name, o) {
-  if (o.plate) [TILE, TALL, RAD] = o.plate;
+  GREY = !!o.grey; [TILE, TALL, RAD] = o.plate || [.365, .365, .165];
   const cut = CUTS[o.cut], k0 = .0025 * (o.scale || 1), [F, B] = cut ? machined(cut, k0) : [field(o.word ? WORD[o.word] : M.marks[o.mark], o.width)], H = new Float32Array(N * N), T = new Float32Array(N * N), px = 1 / N;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const q = j*N+i, x = (i+.5)/N, y = (j+.5)/N, t = T[q] = tileSDF(x, y), d = F[q];
@@ -92,7 +95,7 @@ function render(name, o) {
       if (m.brushed) { // turned metal: light gathers in fans round the centre, like a record under a lamp
         let ho = [0, 0], tw = 0; if (cut && cut.solid.length > 1) { const n = (o.cut === 'sides' ? x > .5 : y > .5) ? 1 : 0; ho = cut.holes[n]; tw = n * .75; } else if (cut) ho = cut.holes[0];
         else if (o.word) { const m2 = WORD[o.word], kk = o.width / m2.size[0], u = (x - .5 + o.width / 2) / kk; let n = 0; m2.at.forEach((a, i) => { if (abs(u - a) < abs(u - m2.at[n])) n = i; }); ho = [(m2.at[n] * kk - o.width / 2) / k0, 0]; }
-        const X = x - .5 - ho[0]*k0, Y = y - .5 - ho[1]*k0, a = atan2(Y, X) + tw, r = hypot(X, Y), fan = pow(abs(cos(a + .95)), 14) * 1.15 + pow(abs(cos(a - .5)), 26) * .5;
+        const X = x - .5 - ho[0]*k0, Y = y - .5 - ho[1]*k0, a = atan2(Y, X) + tw, r = hypot(X, Y), fan = (pow(abs(cos(a + .95)), 14) * 1.15 + pow(abs(cos(a - .5)), 26) * .5) * (o.fan || 1);
         const flat = st(.9, .995, nz), g = 1 + .05 * sin(r*2300) + .05 * sin(r*4100 + 1);
         // pressed grooves: fine rings, broken by a smooth gap between tracks
         let gr = 1; if (o.rings && m === o.face && r > o.rings[0]*k0 && r < o.rings[1]*k0) { const u = (r/k0 - o.rings[0]) / (o.rings[1] - o.rings[0]) * o.rings[2], w = abs(u % 1 - .5) * 2; gr = w > .86 ? 1.25 : .62 + .34 * sin(r / k0 * 2 * PI / 3.1); }
@@ -136,12 +139,14 @@ Object.assign(looks, {
   'd-path': { cut: 'path', ...steel }, 'e-halves': { cut: 'halves', ...steel, face2: looks['3-s-record-lit'].face }, 'f-tile': { cut: 'tile', scale: 1.1, flush: 1, ...steel },
 });
 const orange = { color: c('#EE6A1C'), rough: .3, gloss: 1.3 }, vinyl = { color: c('#0c0b10'), rough: .3, gloss: 2.6, brushed: 1 }, T = { scale: 1.1, flush: 1, ...steel };
+const GREYS = { grey: 1, fan: 1.1, tile: { color: c('#8a8a8a').map(v => v * .26), metal: 1, rough: .8 }, face: { ...steel.face, color: c('#dcdcdc') } };
 Object.assign(looks, {
   'g-wrap': { ...T, cut: 'wrap' }, 'h-label': { ...T, cut: 'label', label: { r: 35, ...orange } }, 'i-grooves': { ...T, cut: 'grooves', rings: [24, 112, 4] },
   'n-icon': { ...T, cut: 'wrap2' },
+  // GREYS: colourless steel over a darker base, so the S holds in dark, clear and tinted home screens
   // the final icon: rounded with a clear background, and square for app stores
-  'final-rounded': { ...T, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel' },
-  'final-square': { ...T, cut: 'bleed', scale: 400 / 244, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164, as: '../../sabr-icon-steel-square' },
+  'final-rounded': { ...T, ...GREYS, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel' },
+  'final-square': { ...T, ...GREYS, cut: 'bleed', scale: 400 / 244, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164, as: '../../sabr-icon-steel-square' },
   'j-inlay': { ...T, cut: 'inlay' }, 'k-vinyl': { ...T, cut: 'label', tile: orange, face: vinyl, rings: [38, 116, 4], label: { r: 35, ...steel.face } },
   'l-wrap-label': { ...T, cut: 'wraplabel', rings: [44, 114, 3], label: { r: 38, ...orange } },
 });
