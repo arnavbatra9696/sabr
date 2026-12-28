@@ -9,7 +9,13 @@ const G = 4, V = 30; // half the gap between the two sides, and how far each one
 const slab = { round: 44, solid: [[[-122, -122], [122, -122], [122, 122], [-122, 122]]], holes: [[0, 0]] };
 const both = c => [c, c.map(([x, y]) => [-x, -y])];
 const straight = both([[170, -54], [-46, -54]]), wrap = both([[170, -52], ...arc(52, -90, -192)]);
+// the phone's own icon outline, measured from an iPhone home screen (2026-12-28): the corner starts 60% of the way
+// out from the middle and is smoother than a circle. The plate is that outline moved in by the border's width,
+// so the two corners are concentric and the border is one width all the way round
+const phone = (half, R = .6, p = 2.4) => { const q = Array.from({ length: 33 }, (_, i) => { const a = i / 32 * Math.PI / 2; return [1 - R + R * Math.cos(a) ** (2 / p), 1 - R + R * Math.sin(a) ** (2 / p)].map(v => v * half); });
+  return [[1, 1, 0], [-1, 1, 1], [-1, -1, 0], [1, -1, 1]].flatMap(([sx, sy, back]) => (back ? [...q].reverse() : q).map(([x, y]) => [x * sx, y * sy])); };
 module.exports = {
+  icon: { solid: [phone(132.8)], inset: 10.8, holes: [[0, 0]], w: 25, hole: 14, cuts: wrap },
   wrap: { ...slab, w: 25, hole: 14, cuts: wrap },
   bleed: { solid: [[[-200, -200], [200, -200], [200, 200], [-200, 200]]], holes: [[0, 0]], w: 25, hole: 14, cuts: wrap }, // icon steel to every edge; the phone rounds it
   wrap2: { ...slab, w: 25, hole: 12.5, cuts: both([[170, -61], ...arc(61, -90, -150)]) }, // the wordmark's S cut

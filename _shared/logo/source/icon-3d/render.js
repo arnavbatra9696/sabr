@@ -38,6 +38,7 @@ function machined(m, k) {
     const x = ((i+.5)/N - .5) / k, y = ((j+.5)/N - .5) / k; let b = -1e3, own = 0;
     if (abs(x) > 150 || abs(y) > 150) { F[j*N+i] = B[j*N+i] = -.1; continue; }
     for (const [w, p] of m.solid.entries()) { let d = 1e9, c = false; p.forEach((a, n) => { const e = p[(n+1) % p.length]; d = min(d, seg(x, y, a, e)); if ((a[1] > y) !== (e[1] > y) && x < a[0] + (y-a[1])*(e[0]-a[0])/(e[1]-a[1])) c = !c; }); if (!c) d = -d; if (d > b) { b = d; own = w; } }
+    if (m.inset) b -= m.inset;
     if (m.round) b = m.round - hypot(max(abs(x) - 122 + m.round, 0), max(abs(y) - 122 + m.round, 0));
     let f = b; for (const c of m.cuts) for (let n = 1; n < c.length; n++) f = min(f, seg(x, y, c[n-1], c[n]) - (c.w || m.w)/2);
     const h = m.holes[own]; f = min(f, hypot(x-h[0], y-h[1]) - m.hole);
@@ -64,7 +65,7 @@ function render(name, o) {
   GREY = !!o.grey; [TILE, TALL, RAD] = o.plate || [.365, .365, .165];
   const cut = CUTS[o.cut], k0 = .0025 * (o.scale || 1), [F, B] = cut ? machined(cut, k0) : [field(o.word ? WORD[o.word] : M.marks[o.mark], o.width)], H = new Float32Array(N * N), T = new Float32Array(N * N), px = 1 / N;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const q = j*N+i, x = (i+.5)/N, y = (j+.5)/N, t = T[q] = tileSDF(x, y), d = F[q];
+    const q = j*N+i, x = (i+.5)/N, y = (j+.5)/N, t = T[q] = o.outline ? B[q] + cut.inset * k0 : tileSDF(x, y), d = F[q];
     let h = t > 0 ? round(t, o.tileBevel || .06, .03) : 0;
     if (t > 0) {
       if (o.well) { const r = hypot(x-.5, y-.5), w = o.well; h -= .012 * st(w + .006, w - .002, r); }
@@ -143,14 +144,14 @@ const orange = { color: c('#EE6A1C'), rough: .3, gloss: 1.3 }, vinyl = { color: 
 // one flat base under the plate: the grooves, the spindle hole and the border are the same colour at the same height
 const GREYS = { grey: 1, fan: 1.1, tileBevel: .007, tile: { color: c('#8a8a8a').map(v => v * .26), metal: 1, rough: .8 }, face: { ...steel.face, color: c('#dcdcdc') } };
 const DARK = { face: { ...GREYS.face, color: GREYS.face.color.map(v => v * .13) }, tile: { color: c('#989898'), rough: .6, gloss: .3 } }; // dark steel on a mid grey base
-const SQUARE = { cut: 'wrap', scale: 1.508, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164 }; // border inside the square; the phone rounds the corners
+const SQUARE = { cut: 'icon', scale: 1.508, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164 }; // border inside the square; the phone rounds the corners
 Object.assign(looks, {
   'g-wrap': { ...T, cut: 'wrap' }, 'h-label': { ...T, cut: 'label', label: { r: 35, ...orange } }, 'i-grooves': { ...T, cut: 'grooves', rings: [24, 112, 4] },
   'n-icon': { ...T, cut: 'wrap2' },
   // GREYS: colourless steel over a darker base, so the S holds in dark, clear and tinted home screens
   // the final icons: rounded with a clear background, square for home screens, and steel to every edge for round masks
-  'final-rounded': { ...T, ...GREYS, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel' },
-  'final-rounded-dark': { ...T, ...GREYS, ...DARK, cut: 'wrap', crop: 1024, as: '../../sabr-icon-steel-dark' },
+  'final-rounded': { ...T, ...GREYS, cut: 'icon', outline: 1, crop: 1024, as: '../../sabr-icon-steel' },
+  'final-rounded-dark': { ...T, ...GREYS, ...DARK, cut: 'icon', outline: 1, crop: 1024, as: '../../sabr-icon-steel-dark' },
   'final-square': { ...T, ...GREYS, ...SQUARE, as: '../../sabr-icon-steel-square' },
   'final-square-dark': { ...T, ...GREYS, ...DARK, ...SQUARE, as: '../../sabr-icon-steel-square-dark' },
   'final-bleed': { ...T, ...GREYS, cut: 'bleed', scale: 400 / 244, plate: [.7, .7, .1], bevelWidth: .0096, height: .0164, as: '../../sabr-icon-steel-bleed' },
