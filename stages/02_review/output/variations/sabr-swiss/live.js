@@ -9,7 +9,7 @@ h.createServer((q,r)=>{let p;try{p=decodeURIComponent(q.url.split('?')[0])}catch
   if(p==='/api/weather'){q.headers['x-vercel-ip-latitude']='28.6';q.headers['x-vercel-ip-longitude']='77.2';q.headers['x-vercel-ip-city']='Delhi';return require(SITE+'/api/weather.js')(q,r)}
   if(p==='/api/remote')return require('./api/remote.js')(q,r);
   if(p==='/remote'||p==='/about')p+='/index.html';
-  const f=/^\/(robots\.txt|sitemap\.xml|llms\.txt|app\.webmanifest|favicon\.ico)$/.test(p)?HERE+'/seo'+p:/^\/(remote|about)\//.test(p)?HERE+p:p.startsWith('/__skin/')?HERE+p.slice(7):SITE+p;
+  const f=/^\/(robots\.txt|sitemap\.xml|llms\.txt|app\.webmanifest|favicon\.ico|google[0-9a-f]+\.html)$/.test(p)?HERE+'/seo'+p:/^\/(remote|about)\//.test(p)?HERE+p:p.startsWith('/__skin/')?HERE+p.slice(7):SITE+p;
   fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}
     if(p==='/index.html')d=page(d.toString());if(p==='/deck3d.js')d=require('./deck.js')(d.toString());
     r.writeHead(200,{'Content-Type':T[path.extname(p).toLowerCase()]||'application/octet-stream','Cache-Control':'no-cache'});r.end(d)})

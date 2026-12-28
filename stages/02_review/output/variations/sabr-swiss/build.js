@@ -15,6 +15,6 @@ for(const f of ['c','play_top_white.png','play_persp_black.png','play_persp_whit
 fs.cpSync(p.join(HERE,'remote'),p.join(OUT,'remote'),{recursive:true});fs.cpSync(p.join(HERE,'api'),p.join(OUT,'api'),{recursive:true});
 /* the About page at /about, and what search engines and AI assistants ask for at the root */
 fs.cpSync(p.join(HERE,'about'),p.join(OUT,'about'),{recursive:true});
-for(const f of ['robots.txt','sitemap.xml','llms.txt','app.webmanifest','favicon.ico'])fs.cpSync(p.join(HERE,'seo',f),p.join(OUT,f));
+for(const f of ['robots.txt','sitemap.xml','llms.txt','app.webmanifest','favicon.ico','googledbb0efc8138fc41d.html'])fs.cpSync(p.join(HERE,'seo',f),p.join(OUT,f));
 {const f=p.join(OUT,'vercel.json'),v=JSON.parse(fs.readFileSync(f,'utf8'));v.functions={'api/remote.js':{maxDuration:300}};fs.writeFileSync(f,JSON.stringify(v,null,2)+'\n')}
 console.log('built '+OUT);
