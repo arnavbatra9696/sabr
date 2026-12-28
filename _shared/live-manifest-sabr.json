@@ -1,6 +1,6 @@
 {
- "at": "2026-12-28T09:33:11.348Z",
- "deployment": "https://sabr-selects-hbr859uqx-arnav21.vercel.app",
+ "at": "2026-12-28T10:32:27.718Z",
+ "deployment": "https://sabr-selects-b6i3whapt-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "about/index.html": "c588a88b8c84b5fe73e06b8420646d83",
@@ -46,6 +46,7 @@
   "deck3d.js": "b9ae7141261097ab3664eae8ae30ea9f",
   "discover.json": "07b301dd262df1c31d06890264f53d9d",
   "favicon.ico": "4c06a24dcfd065aaaf1d61f51f843497",
+  "googledbb0efc8138fc41d.html": "3f3991b519409d0d116295f863dbb120",
   "index.html": "92f365dc63c91ff6a3b415f7e364b293",
   "llms.txt": "f65aeb1a967b5beacefc63464fec3f1b",
   "remote/app.js": "725a7747e031dde289e2c3e5894b11b8",
