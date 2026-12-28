@@ -1,0 +1,112 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T07:14:02Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "SABR brand guidelines",
+ "order": [
+  "cover",
+  "name",
+  "glance",
+  "system",
+  "wordmark",
+  "icon",
+  "iconbuild",
+  "wordbuild",
+  "space",
+  "misuse",
+  "pairs",
+  "dodont",
+  "crops",
+  "crop2",
+  "crop3",
+  "patterns",
+  "palette",
+  "modes",
+  "signal",
+  "album",
+  "mona",
+  "hanken",
+  "voices",
+  "scale",
+  "controls",
+  "rcontrols",
+  "layout",
+  "icons",
+  "motion",
+  "sound",
+  "voice",
+  "pictures",
+  "web",
+  "weblight",
+  "pages",
+  "remote",
+  "appicon",
+  "records",
+  "posters",
+  "files",
+  "end"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "The name and the kit at a glance",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "The logo: wordmark, icon and the rules for both",
+   "start": "system"
+  },
+  "s3": {
+   "description": "Logo and colour together",
+   "start": "pairs"
+  },
+  "s4": {
+   "description": "Colour: neutrals, one signal, and the album’s own light",
+   "start": "palette"
+  },
+  "s5": {
+   "description": "Type: three voices and one scale",
+   "start": "mona"
+  },
+  "s6": {
+   "description": "The parts: controls, icons, motion and sound",
+   "start": "controls"
+  },
+  "s7": {
+   "description": "Voice and pictures",
+   "start": "voice"
+  },
+  "s8": {
+   "description": "In use: website, remote, app icon and print",
+   "start": "web"
+  }
+ },
+ "faces": {
+  "mona-sans": {
+   "family": "Mona Sans",
+   "href": "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@125,900&display=swap"
+  },
+  "hanken-grotesk": {
+   "family": "Hanken Grotesk",
+   "href": "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap"
+  },
+  "bricolage-grotesque": {
+   "family": "Bricolage Grotesque",
+   "href": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap"
+  },
+  "anek-devanagari": {
+   "family": "Anek Devanagari",
+   "href": "https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@500&display=swap"
+  }
+ },
+ "designSystems": []
+}

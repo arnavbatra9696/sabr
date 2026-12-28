@@ -1,0 +1,18 @@
+:root{--ink:#0a0a0a;--chalk:#f5f5f3;--fog:#e4e4e1;--stone:#bdbcb8;--orange:#ff4a1c}
+body{font-family:'Hanken Grotesk',Arial,sans-serif}
+section{font-family:'Hanken Grotesk',Arial,sans-serif;font-weight:500}
+h1,h2,h3,p{margin:0}
+.dk{color:#f5f5f3}.lt{color:#0a0a0a}
+.tile{overflow:hidden;box-sizing:border-box}
+.m{font-family:'Mona Sans','Arial Black',Arial,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.018em;line-height:.92}
+.t{position:absolute;left:92px;top:84px;width:1730px;font-family:'Mona Sans','Arial Black',Arial,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.018em;line-height:1;font-size:64px}
+.h{font-size:32px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.b{font-size:28px;font-weight:500;line-height:1.38}
+.l{font-size:34px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
+.c{font-size:24px;font-weight:500;line-height:1.35}
+.dk .q{color:#a3a29e}.lt .q{color:#5c5b58}
+.hi{font-family:'Anek Devanagari',Arial,sans-serif;font-weight:500;font-size:560px;line-height:1.3}
+.sp{border:2px dashed #ff4a1c;box-sizing:border-box}
+.ft{position:absolute;left:96px;top:992px;width:1400px;font-size:24px;line-height:1}
+.pg{position:absolute;left:1624px;top:992px;width:200px;font-size:24px;line-height:1;text-align:right}
+.dk .ft,.dk .pg{color:#a3a29e}.lt .ft,.lt .pg{color:#5c5b58}.lt .on{color:#0a0a0a}
