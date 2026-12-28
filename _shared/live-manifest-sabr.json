@@ -1,6 +1,6 @@
 {
- "at": "2026-12-28T06:33:48.242Z",
- "deployment": "https://sabr-selects-1jcbucsr1-arnav21.vercel.app",
+ "at": "2026-12-28T06:40:16.608Z",
+ "deployment": "https://sabr-selects-p1zaky1zw-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
@@ -77,6 +77,7 @@
   "__skin/img/play_persp_white.webp": "389075cdff2642f78c079502ddcd5504",
   "__skin/img/signature.png": "f1aab363e2c826f33a8ea7317210a4a5",
   "__skin/index.html": "04077fdbb0fd64f30f367c29cadcc02b",
+  "__skin/kern.js": "f6d27d7822a3956a098413ab1c7aa2d7",
   "__skin/mark.js": "917c8371e55da71d99ea1a7c3cd763d0",
   "__skin/motion.js": "eecb64e6382ac447259db88e33212670",
   "__skin/pages.js": "9d22952d9a3027c62058bf2ec2bda0b1",
@@ -250,10 +251,10 @@
   "__skin/setup/stop4.webp": "165da742ebde362505ef09331014f3d3",
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
   "__skin/share.png": "8389692fefb38b45dc34063b21de6a0a",
-  "__skin/skin.css": "168c454c3b4cb9d957a4ee9b3f79fcde",
-  "__skin/skin.js": "41b268e87f4a4c4b6db5772f1f4597eb",
+  "__skin/skin.css": "73091def19ce5c0c07b34efb0ae96ef9",
+  "__skin/skin.js": "b9f8d07befabc5ec111785b752f1a731",
   "__skin/sound.js": "794780c4d5b36dfac8d755e7b86c9e66",
-  "__skin/styles.css": "b87ce168a52c5986a2ab7b53ca5d6833",
+  "__skin/styles.css": "792960034c6c706f52cb3fb398391f75",
   "__skin/you.js": "154ef562e01b3b259ade48c87917094b"
  }
 }
