@@ -47,6 +47,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 - Logo: the wordmark is always flat, in one colour (`mark.js`). The steel icon is for home screens, notifications, the splash, and on the site at 48 px and up near the name (owner, 2026-12-28), but not on the About page: light steel in dark mode, dark steel in light mode, so it stands out (owner, 2026-12-28). In the footer it is 48 px; the sign-in panel has the wordmark alone. Browser tabs always use light steel (`tab.png`), because dark steel can't be seen on a dark tab.
 - SABR's own words never say "front to back" or "a record player for Spotify".
 - Brand work leaves animations and mechanisms alone (owner, 2026-12-28), even where the guidelines' motion page differs.
+- Splash: the name fades where it is and never travels (owner, 2026-12-28). Signed in, or in the demo, a sign-in close-up fills the screen before the hero.
 - Desktop only: phone widths show a desktop-only message. The remote at `/remote` is the exception.
 - Deploy finished, tested changes without asking (owner, 2026-12-24). Screengrab visual changes as proof.
 - Never run `vercel deploy` by hand: on 2026-12-10 a stale staging folder rolled the plinth back.

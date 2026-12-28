@@ -1,6 +1,6 @@
 {
- "at": "2026-12-28T11:14:39.038Z",
- "deployment": "https://sabr-selects-qtkm5o6ud-arnav21.vercel.app",
+ "at": "2026-12-28T11:30:12.887Z",
+ "deployment": "https://sabr-selects-cj1ywijvw-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
   "about/index.html": "83fb9120e9b332fc0b9d7c426a97284a",
@@ -48,7 +48,7 @@
   "discover.json": "07b301dd262df1c31d06890264f53d9d",
   "favicon.ico": "3081e07531915ac69b8011870044c249",
   "googledbb0efc8138fc41d.html": "3f3991b519409d0d116295f863dbb120",
-  "index.html": "f18d46ab371e7fcb06580838e7fb8f7f",
+  "index.html": "aef0612e7f0aed15e948d3eab106176a",
   "llms.txt": "86507ca2082c6a629a69faab5ae08f4c",
   "records/index.html": "46bca5e1b4c3149fb7f65d68de398f92",
   "remote/app.js": "725a7747e031dde289e2c3e5894b11b8",
@@ -267,7 +267,7 @@
   "__skin/setup/stop4.webp": "da3edcd77e7348e9ad4888ba909d30be",
   "__skin/setup.js": "9799b52e6b00e396ff224c4e793fabd3",
   "__skin/share.png": "3fb6a117562dff9fd63f8ab7b5e1a2db",
-  "__skin/skin.css": "28837bc4d9ce94b2dfa23c5a194bf218",
+  "__skin/skin.css": "b546a3fc59c58ec6bb824a18ff3a2fc8",
   "__skin/skin.js": "82fa2a58417885405282cf3295125599",
   "__skin/sound.js": "794780c4d5b36dfac8d755e7b86c9e66",
   "__skin/styles.css": "b6caa258863c753a348db669c4ba6d8f",
