@@ -66,7 +66,15 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   /* analog's two typefaces are never on SABR's first screen: don't fetch them early, and have the splash wait for the one it is set in */
   cut('<link rel="preload" href="assets/fonts/spacegrotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>','');
   cut('<link rel="preload" href="assets/fonts/ebgaramond/eb-garamond-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>','');
-  cut(`load('italic 500 64px "EBG Italic"')`,`load('900 64px "Mona Sans"')`);
+  cut(`load('italic 500 64px "EBG Italic"')`,`load('500 15px "Hanken Grotesk"')`);
+  /* as the splash lifts, its name travels to the header's, or to the sign-in panel's. With neither on screen, or with motion reduced, it fades where it is */
+  cut("S.classList.add('out');B.classList.remove('splashing');","S.classList.add('out');B.classList.remove('splashing');const landed=land();");
+  cut('setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)','const end=()=>{spin&&spin.cancel();spin=null;S.remove()};landed?landed.then(end):setTimeout(end,600)');
+  cut('let done=false;const out=()=>{',`const land=()=>{const n=S.querySelector('.spName'),top=(window.sabrShadows||[])[0],on=e=>{if(!e)return;const r=e.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<innerHeight&&e},to=on(document.querySelector('#gate .gBrand span svg'))||on(top&&top.querySelector('.nav .w [data-sabr] svg'));
+    if(rm||!to||!n.animate){S.classList.add('stay');return}const a=n.getBoundingClientRect(),b=to.getBoundingClientRect();to.style.visibility='hidden';const mv=n.animate([{transform:'none'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],{duration:550,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
+    /* the header's own name shows in the frame this one goes. A busy computer can be late, so it waits for the move and not a clock */
+    return new Promise(r=>{mv.onfinish=r;setTimeout(r,2500)}).then(()=>{to.style.visibility=''})};
+  let done=false;const out=()=>{`);
   /* for search engines and AI assistants: see seo/ */
   cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
   s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');
