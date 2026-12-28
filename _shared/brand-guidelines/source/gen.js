@@ -35,7 +35,7 @@ slide('wordmark',INK,`<div class="tile" style="${at(0,0,1920,540)}background:${F
 slide('system',FOG,[
  [96,'Primary','Wordmark',W(480,INK,at(0,166)),'Use it wherever the name is needed: site header, footer, remote, posters, sleeves. Keep it flat, in one colour.'],
  [704,'Secondary','Steel icon',img('sabr-icon-steel.png',at(0,60,300,300),'Steel S icon'),'Use it where the name is already nearby or the space is square: app icon, home screen, store page, avatar. Light steel on light, dark steel on dark.'],
- [1312,'Small sizes','Flat icon',I(300,INK,at(0,60)),'Use it below 48 px and in one-colour print, where steel can’t work. Browser tabs are the exception: they use light steel.']
+ [1312,'Small sizes','Flat icon',I(300,INK,at(0,60)),'Use it below 48 px and in one-colour print, where steel can’t work. Browser tabs use light steel instead.']
 ].map(([x,k,n,m,d])=>`<div style="${at(x,240,512,700)}">${m}${h3(0,420,512,n)}${p(0,470,512,k,'c q')}${p(0,524,500,d)}</div>`).join(''),{t:'The Wordmark and the Icon',sec:'The logo: wordmark, icon and the rules for both'});
 slide('icon',INK,`<div class="tile" style="${at(0,0,960,1080)}background:${FOG};color:${INK}">${img('sabr-icon-steel.png',at(220,240,520,520),'Steel S icon on fog')}<p class="c" style="${at(96,1000,800)}">Steel icon, light mode</p></div><div class="tile" style="${at(960,0,960,1080)}background:${INK};color:${CH}">${img('sabr-icon-steel-dark.png',at(220,240,520,520),'Dark steel S icon on ink')}<p class="c" style="${at(96,1000,800)}">Steel icon, dark mode</p></div>`,{nofoot:1});
 {const s=700/244,X=96,Y=240,l=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OR}" stroke-width=".9"/>`;
