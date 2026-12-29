@@ -169,3 +169,7 @@ Designed and made by [Arnav Batra](https://arnavbatra.in).
 Plays through Spotify. Lyrics from [LRCLIB](https://lrclib.net). Deck drawn in [three.js](https://threejs.org). Interface sounds use ruido.
 
 Album art and audio belong to their owners. SABR isn't made or endorsed by Spotify or Audio-Technica.
+
+## Licence
+
+SABR is open source under the [MIT licence](LICENSE). Album art, typefaces and other people's libraries in this repo keep their own terms.
