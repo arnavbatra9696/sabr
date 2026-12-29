@@ -22,5 +22,7 @@ SABR (सब्र, "patience" in Hindi and Urdu, said "sub-r") is a web app by 
 
 ## Made by
 
-- [Arnav Batra](https://arnavbatra.in): portfolio
-- [LinkedIn](https://www.linkedin.com/in/arnav-batra-60b88a224/)
+SABR is designed and made by Arnav Batra.
+
+- [Portfolio](https://arnavbatra.in): arnavbatra.in
+- [LinkedIn](https://www.linkedin.com/in/arnav-batra-60b88a224/): linkedin.com/in/arnav-batra-60b88a224

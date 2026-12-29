@@ -199,7 +199,7 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 /* footer: the change of tone is its edge. Columns keep the wordmark's own letter gap, so each one stands on its letter */
 .foot{padding-bottom:24px}.foot .in{padding-top:64px}.foot .in .btn{margin-top:8px}
 .foot .cols{border:0;margin-top:64px;padding-top:0;column-gap:1.2048%}
-.foot .cols a.me{margin:0 0 8px -1px}
+.foot .cols a.me{margin:0 0 8px -1px}.foot .cols a.me+ul li:first-child{margin-bottom:12px}
 .foot .word{margin:40px 0 16px}
 /* the now-playing sleeve sits bottom right: keep the small print clear of it */
 :host-context(body.hasmini) .foot{padding-bottom:104px}
