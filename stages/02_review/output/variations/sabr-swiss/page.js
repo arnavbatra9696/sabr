@@ -93,7 +93,10 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
   /* the 3D player is heavy to start, so it waits for the film to finish */
   cut("return v==='home'||v==='player'};","return v==='player'||v==='home'&&!document.body.classList.contains('filming')};");
   cut("soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});})();","soon()}}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});})();");
-  /* for search engines and AI assistants: see seo/ */
+  /* for search engines and AI assistants: see seo/ and seo.js. The page title says what SABR is; link previews keep the tagline */
+  cut('<title>SABR: The Art of Listening</title>','<title>SABR: A Turntable in Your Browser</title>');
+  /* without JavaScript the app can't start. This says what SABR is, to people and to AI crawlers that don't run it */
+  cut('<body class="dark">','<body class="dark"><noscript><div style="position:fixed;inset:0;z-index:99999;overflow:auto;padding:48px 24px;background:#0a0a0a;color:#f2f2f0;font:400 17px/1.5 system-ui,sans-serif"><div style="max-width:60ch;margin:auto"><h1 style="font:800 40px/1.1 system-ui,sans-serif;margin:0 0 16px">SABR</h1><p>SABR is a virtual turntable in your browser. You pull a record from a crate, drop the needle, and the whole album plays in order through Spotify. At the end of a side it stops until you turn the record over.</p><p>There is no skip button and no scrubbing. SABR is free. Full playback needs a desktop browser and Spotify Premium. The demo needs neither Premium nor a login, and plays a preview of each track.</p><p>SABR needs JavaScript to play. <a href="/about" style="color:inherit">About SABR</a>. <a href="/records" style="color:inherit">See the records</a>.</p></div></div></noscript>');
   cut('<meta name="twitter:card"','<meta property="og:image:alt" content="The steel SABR icon and wordmark beside a needle on a record"><meta name="twitter:card"');
   s=s.replace('</head>',()=>'<link rel="manifest" href="/app.webmanifest"><script type="application/ld+json">'+JSON.stringify(JSON.parse(fs.readFileSync(here+'/seo/home.json','utf8')))+'</script></head>');
   s=s.replace('</head>',()=>HEAD);const i=s.lastIndexOf('</body>'),add='<script src="/'+base+'/mark.js"></script><script src="/'+base+'/setup.js"></script><script src="/'+base+'/skin.js"></script>';

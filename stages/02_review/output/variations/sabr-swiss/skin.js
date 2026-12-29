@@ -94,7 +94,7 @@
   var b=document.querySelector('.rBrand span');b.innerHTML='<i data-sabr="word"></i>';sabrDraw(document.querySelector('.rBrand'));
   (function(){var a=document.querySelector('.rFoot>a'),d=document.createElement('div');d.className='rLinks';d.innerHTML='<a href="#you">For You</a>';d.onclick=function(e){var l=e.target.closest('a');if(l){e.preventDefault();e.stopPropagation();sabrGo(l.hash.slice(1))}};a.replaceWith(d);
     /* your name is the way to Your log, where the level, XP and logging out are */
-    var r=document.getElementById('rAcct'),b=document.createElement('button');b.type='button';b.className='rGo';b.setAttribute('aria-label','Your Log');b.onclick=function(e){e.stopPropagation();sabrGo('log')};r.append(b)})();document.title='SABR: The Art of Listening';
+    var r=document.getElementById('rAcct'),b=document.createElement('button');b.type='button';b.className='rGo';b.setAttribute('aria-label','Your Log');b.onclick=function(e){e.stopPropagation();sabrGo('log')};r.append(b)})();document.title='SABR: A Turntable in Your Browser';
   (function(){var g=document.getElementById('gate'),p=document.createElement('p');p.className='gTag';p.setAttribute('aria-hidden','true');p.textContent='The Art of Listening';g.append(p)})();
   document.querySelectorAll('.gBrand span').forEach(function(e){e.innerHTML='<i data-sabr="word"></i>';sabrDraw(e)});paint();
   document.body.classList.add('swissOn');
