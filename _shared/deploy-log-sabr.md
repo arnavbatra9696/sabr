@@ -91,3 +91,4 @@
 - 2026-12-28T23:10:19.570Z https://sabr-selects-o3351chvq-arnav21.vercel.app changed: index.html, __skin/setup/intro_dark.mp4, __skin/setup/intro_dark_hd.mp4, __skin/setup/intro_light.mp4, __skin/setup/intro_light_hd.mp4, __skin/skin.css
 - 2026-12-29T00:14:06.099Z https://sabr-selects-f5zrpvgg4-arnav21.vercel.app changed: about/index.html, index.html, llms.txt, sitemap.xml, __skin/skin.js
 - 2026-12-29T00:22:15.083Z https://sabr-selects-950gaeidw-arnav21.vercel.app changed: about/index.html, index.html, llms.txt, records/index.html, sitemap.xml, __skin/index.html
+- 2026-12-29T00:26:36.748Z https://sabr-selects-k71iujq20-arnav21.vercel.app changed: about/index.html, about/page.css, llms.txt, __skin/index.html, __skin/styles.css
