@@ -17,7 +17,7 @@ if(!i){l.rel='manifest';l.href='/remote/app.webmanifest';h.appendChild(l);return
 var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),r=devicePixelRatio;[[a,b,'portrait'],[b,a,'landscape']].forEach(function(s){var c=document.createElement('canvas');c.width=s[0]*r;c.height=s[1]*r;var x=c.getContext('2d');x.fillStyle=document.documentElement.dataset.mode==='light'?'#e4e4e1':'#0a0a0a';x.fillRect(0,0,c.width,c.height);
 var k=document.createElement('link');k.rel='apple-touch-startup-image';k.media='(device-width:'+a+'px) and (device-height:'+b+'px) and (-webkit-device-pixel-ratio:'+r+') and (orientation:'+s[2]+')';k.href=c.toDataURL();h.appendChild(k)})})();
 </script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Tiro+Devanagari+Hindi&family=Tiro+Gurmukhi&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/__skin/fonts.css"><link rel="preload" href="https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{--bg:#0a0a0a;--fg:#f5f5f3;--mut:#a3a29e;--line:rgba(245,245,243,.28);--slab:#1f1f1e;--pop:#ff4a1c}
 /* type: Hanken Grotesk, the same as SABR on the computer. It is calm and narrow, so covers and titles lead, and its letters are hard
