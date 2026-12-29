@@ -14,9 +14,10 @@ for(const f of ['c','play_top_white.png','play_persp_black.png','play_persp_whit
 /* the phone remote: its page at /remote, its relay at /api/remote */
 fs.cpSync(p.join(HERE,'remote'),p.join(OUT,'remote'),{recursive:true});fs.cpSync(p.join(HERE,'api'),p.join(OUT,'api'),{recursive:true});
 /* the About page at /about, the list of records at /records, and what search engines and AI assistants ask for at the root */
-fs.mkdirSync(p.join(OUT,'about'));for(const f of ['index.html','page.css'])fs.cpSync(p.join(HERE,'about',f),p.join(OUT,'about',f));
+fs.mkdirSync(p.join(OUT,'about'));fs.cpSync(p.join(HERE,'about/page.css'),p.join(OUT,'about/page.css'));fs.writeFileSync(p.join(OUT,'about/index.html'),require('./seo.js').about());
 fs.mkdirSync(p.join(OUT,'records'));fs.writeFileSync(p.join(OUT,'records/index.html'),require('./records.js')(SITE));
-for(const f of ['robots.txt','sitemap.xml','llms.txt','app.webmanifest','favicon.ico','googledbb0efc8138fc41d.html'])fs.cpSync(p.join(HERE,'seo',f),p.join(OUT,f));
+fs.writeFileSync(p.join(OUT,'sitemap.xml'),require('./seo.js').sitemap());
+for(const f of ['robots.txt','llms.txt','app.webmanifest','favicon.ico','googledbb0efc8138fc41d.html'])fs.cpSync(p.join(HERE,'seo',f),p.join(OUT,f));
 {const f=p.join(OUT,'vercel.json'),v=JSON.parse(fs.readFileSync(f,'utf8'));/* cancellation: a closed tab's stream ends at once. Without it the relay held it, and counted it as connected, for minutes */
   v.functions={'api/remote.js':{maxDuration:300,supportsCancellation:true}};
   /* the parts the page is built from aren't pages, so they stay out of search results */

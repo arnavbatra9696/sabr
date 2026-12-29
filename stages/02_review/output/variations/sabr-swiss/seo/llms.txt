@@ -1,11 +1,11 @@
 # SABR
 
-> SABR is a turntable in your browser. It plays a whole album in order through Spotify, and stops at the end of each side until you turn the record over.
+> SABR is a virtual turntable in your browser. It plays a whole album in order through Spotify, and stops at the end of each side until you turn the record over.
 
 SABR (सब्र, "patience" in Hindi and Urdu, said "sub-r") is a web app by Arnav Batra. It is not the Society for American Baseball Research, and it is not made or endorsed by Spotify.
 
 - Playing: tracks run in album order. There is no skip button and no scrubbing. After track one, lifting the needle takes a two-second hold.
-- Sides: Side A stops at its end. The listener turns the record over to hear Side B.
+- Sides: Side A stops at its end. The listener turns the record over to hear Side B. The side ends at the track break nearest the middle of the album, which can differ from the vinyl pressing. Albums of three tracks or fewer play as one side.
 - Needs: a desktop browser, Spotify Premium, and a free Spotify app that SABR walks you through making.
 - Price: free. SABR charges nothing; Spotify Premium is separate.
 - Albums: three crates come with it (classics, recent acclaimed albums, Arnav's own), and you can add any album on Spotify.
@@ -19,3 +19,10 @@ SABR (सब्र, "patience" in Hindi and Urdu, said "sub-r") is a web app by 
 - [About SABR](https://sabr-selects.vercel.app/about): what it is, how it plays, what you need, the name
 - [The Records](https://sabr-selects.vercel.app/records): every album in the crates, with year, tracks and length
 - [Phone remote](https://sabr-selects.vercel.app/remote): controls the record playing on your computer
+
+## Made by
+
+SABR is designed and made by Arnav Batra.
+
+- [Portfolio](https://arnavbatra.in): arnavbatra.in
+- [LinkedIn](https://www.linkedin.com/in/arnav-batra-60b88a224/): linkedin.com/in/arnav-batra-60b88a224

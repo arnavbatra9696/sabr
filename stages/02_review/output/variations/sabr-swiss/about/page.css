@@ -29,3 +29,6 @@ footer{border-top:1px solid var(--fg);padding:24px 0 32px;color:var(--soft);font
 
 /* Hindi is set in Tiro Devanagari and Punjabi in Tiro Gurmukhi, behind every other face. They come in one weight, so no fake bold */
 html{font-synthesis-weight:none}
+/* who made it: under the first paragraph, and spelled out at the end */
+.top .by{margin-top:24px;font-size:17px;display:flex;flex-wrap:wrap;gap:8px 24px}
+.me li{display:flex;flex-wrap:wrap;gap:0 16px}.me span{min-width:92px;color:var(--soft)}

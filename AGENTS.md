@@ -28,7 +28,7 @@ SABR plays an album in order and stops at the end of each side until you turn th
 | `intro.js`, `setup/intro_*.mp4` | the splash film, its landing on the hero and its sound. Rendered by `bake-setup.js` with `bake-intro-scene.js`; keep the timings in both in step. `_hd` is 2560 wide, for screens with more than 1920 real pixels across. Keep it clean and sharp: no grain or dust, very little blur (owner, 2026-12-28) |
 | `kern.js` | sets every large title letter by letter and lines up its left edge. The hero headline is set by hand in `index.html` |
 | `remote.js`, `remote/`, `api/remote.js` | the phone remote. Change its state fields in all three together |
-| `about/`, `records.js`, `seo/` | the About page at `/about`; the list of records at `/records`, made from the crates as it builds; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
+| `about/`, `records.js`, `seo.js`, `seo/` | the About page at `/about`, its answers added as structured data; the list of records at `/records`, made from the crates as it builds; robots, sitemap, `llms.txt`, manifest and structured data. Keep their facts in step with the site |
 | `build.js`, `live.js` | make the deployable copy; run the local preview |
 
 ## Work on SABR
