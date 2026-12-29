@@ -37,7 +37,9 @@
   var fr=document.getElementById('finRow');if(fr){fr.before(seg('sabrM1'));fr.addEventListener('click',function(){setTimeout(paint)})}
   document.getElementById('setBtn')&&document.getElementById('setBtn').addEventListener('click',function(){setTimeout(paint)});
   document.querySelector('.rFoot').prepend(seg('sabrM2'));
-  var get=function(u){return fetch('/__skin/'+u).then(function(r){return r.text()})};
+  /* one dropped request used to cost the whole visit its hero, menu and footer: now it is asked for again, three times */
+  var again=function(f,n){return f().catch(function(e){if(!n)throw e;return new Promise(function(r){setTimeout(r,2400/n)}).then(function(){return again(f,n-1)})})};
+  var get=function(u){return again(function(){return fetch('/__skin/'+u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text()})},3)};
   var p=await Promise.all([get('index.html'),get('styles.css')]);
   var doc=new DOMParser().parseFromString(p[0],'text/html'),css=p[1].replace(/@import.*\n/,'').replace(/:root\{[^}]*\}/,':host{display:block}').replace(/\nhtml\{/,'\n:host{').replace(/url\(img/g,'url(/__skin/img');
   /* a key drops when pressed, which can leave the pointer just above it: that still counts as a click */
@@ -98,7 +100,9 @@
   (function(){var g=document.getElementById('gate'),p=document.createElement('p');p.className='gTag';p.setAttribute('aria-hidden','true');p.textContent='The Art of Listening';g.append(p)})();
   document.querySelectorAll('.gBrand span').forEach(function(e){e.innerHTML='<i data-sabr="word"></i>';sabrDraw(e)});paint();
   document.body.classList.add('swissOn');
-  ['pages.js','you.js','motion.js','film.js','remote.js','kern.js'].forEach(function(f){var ms=document.createElement('script');ms.async=false;ms.src='/__skin/'+f;document.body.appendChild(ms)});
+  /* fetched together, run in this order, and one that fails is fetched again, because the later ones use the earlier */
+  var parts=['pages.js','you.js','motion.js','film.js','remote.js','kern.js'];parts.forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='script';l.href='/__skin/'+f;document.head.appendChild(l)});
+  parts.reduce(function(p,f){return p.then(function(){return again(function(){return new Promise(function(ok,no){var ms=document.createElement('script');ms.src='/__skin/'+f;ms.onload=ok;ms.onerror=function(){ms.remove();no(new Error(f))};document.body.appendChild(ms)})},3)}).catch(function(e){console.warn('skin',e.message)})},Promise.resolve());
   (function(){var m=document.createElement('script');m.type='module';m.src='/__skin/sound.js';document.body.appendChild(m)})();
   /* the sidebar button and account square belong to the shelf: shown while the crates are on screen, so they never cover the hero, rules or footer */
   new IntersectionObserver(function(e){document.body.classList.toggle('atShelf',e[0].isIntersecting)},{rootMargin:'-45% 0px -45% 0px'}).observe(document.getElementById('crates'));
