@@ -253,7 +253,9 @@ h1,h2{font-weight:600;letter-spacing:-.022em;line-height:.88}
 .nav .mode button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}
 .nav .mode button[aria-pressed=false]:active{background:color-mix(in srgb,var(--fg) 28%,transparent)}
 .nav .mode svg{width:20px;height:20px;display:block}
-.nav .conn.btn{height:40px;padding:0 16px;margin-left:12px;font-weight:600}
+/* the source, where open source sites keep it: the mark alone, beside the main button */
+.nav .gh{display:grid;place-items:center;width:40px;height:40px;margin-left:8px;color:color-mix(in srgb,var(--fg) 72%,transparent);transition:color .2s}.nav .gh:hover{color:var(--fg)}.nav .gh svg{width:22px;height:22px;display:block}
+.nav .conn.btn{height:40px;padding:0 16px;margin-left:8px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.nav .keys .key,.nav .keys a{transition:none!important}}
 
 /* ---- the camera move, driven by scroll (film.js) ---- */
