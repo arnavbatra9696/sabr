@@ -15,10 +15,13 @@
     if(fl){t=tracks[s.to];p=t.dur}
     return{mode:m,can:true,id:album.id||'',fin:window.deckFinish?deckFinish.current:'',title:t.title,artist:(t.artists||[])[0]||album.artist||'',album:album.name,cover:album.cover||'',side:side,sides:sides.length,n:(fl?s.to:cur)-s.from+1,of:s.to-s.from+1,
       pos:p,dur:t.dur,before:t.start-s.start,segs:tracks.slice(s.from,s.to+1).map(function(x){return x.dur}),start:s.start,all:tracks.map(function(x){return x.dur}),brk:sides.length>1?sides[1].from:0,vol:Math.round(vol*100),names:tracks.slice(s.from,s.to+1).map(function(x){return x.title}),lyr:DEMO?'off':t.e?'explicit':expOf(album.id)===false?'clean':''}}
-  function push(re){if(!ctl||!live)return;var s=state(),k=[s.mode,s.can,s.id,s.title,s.side,s.album,s.fin,s.vol].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
+  function push(re){if(!ctl||!live||!line||performance.now()<hold&&!re)return;var s=state(),k=[s.mode,s.can,s.id,s.title,s.side,s.album,s.fin,s.vol].join('|');if(!re&&k===last)return;last=k;if(re)s.re=re;
     /* the phone counts on from here, so allow for the time this takes to arrive */
     var t0=performance.now();sent=s.mode==='playing'?{p:s.pos,t:t0}:null;if(sent)s.pos=Math.min(s.dur,s.pos+lag);
-    return post({state:s}).then(function(){lag=Math.min(.15,(performance.now()-t0)*.0004)}).catch(function(){last=''})}
+    return post({state:s}).then(function(r){if(!r.ok)throw 0;lag=Math.min(.15,(performance.now()-t0)*.0004);slip=0;return r.json()}).then(function(r){if(r.phones)used()})
+      /* tried again after a pause that grows, not twice a second */
+      .catch(function(){last='';slip++;hold=performance.now()+Math.min(30000,1000*Math.pow(2,slip))})}
+  var hold=0,slip=0;
   /* a seek, a stall or a resync moves the clock without changing anything else; the phone's karaoke needs to know */
   var lag=0,sent=null;function moved(){var n=performance.now();return sent&&n-sent.t>3000&&mode()==='playing'&&Math.abs(est()-sent.p-(n-sent.t)/1000)>.35}
   setInterval(function(){if(!ctl)return;if(moved())last='';push();if(mode()==='playing')idleAt=Date.now();else if(Date.now()-idleAt>3*36e5)stop()},500);
@@ -64,7 +67,7 @@
       window.sabrGo('');openedFrom=C&&C.loaded?C:null;await openAlbum({id:a.id,name:a.name,artist:a.artist,year:a.year,date:a.date,cover:a.cover},{quiet:true});scrollTo(0,0)}
     finally{picking=false}}
   var lastF=0,calm=matchMedia('(prefers-reduced-motion: reduce)');(function f(t){lastF=t||0;requestAnimationFrame(f)})();
-  function take(msg){idleAt=Date.now();seen=true;if(msg.cmd==='hello')adding=false;paintCard();if(msg.cmd==='vol')return volume(msg.v); /* a drag sends several a second: the half-second push reports where it ends up */
+  function take(msg){idleAt=Date.now();if(msg.cmd!=='hello')used();seen=true;if(msg.cmd==='hello')adding=false;paintCard();if(msg.cmd==='vol')return volume(msg.v); /* a drag sends several a second: the half-second push reports where it ends up */
     if(!get('sabr:paired'))put('sabr:paired','1');if(card&&card.open)paintCard();
     if(msg.cmd==='crates')return sendCrates(msg.id).catch(function(e){console.warn('remote',e)});
     if(msg.cmd==='pick')return pick(msg.a).catch(function(e){console.warn('remote',e)}).then(function(){push(msg.id)});
@@ -72,19 +75,32 @@
     push(msg.id)}
 
   /* ---- the line to the relay. A read loop, not timers, so it keeps up in a background tab ---- */
+  /* An open line keeps a server running, so it is held only while a phone is about: for 25 minutes (longer than a side) after one was last here.
+     Then the deck naps: it asks every 15 seconds whether a phone has come back. A worker keeps the time, because a hidden tab's own timers slow to one a minute */
+  var AWAKE=25*6e4,line=false,once=Date.now()-(+get('sabr:rmAt')||0)<7*864e5,saved=0,nudge=function(){};
+  function used(){var n=Date.now();if(n-saved>6e4){saved=n;put('sabr:rmAt',n)}}
+  function awake(){if(once){once=false;return true}return Date.now()-(+get('sabr:rmAt')||0)<AWAKE||!!(card&&card.open)}
+  function nap(c){return new Promise(function(done){var n=0,w=null,t=0,u='',busy=false;
+    function end(){if(w)w.terminate();clearInterval(t);if(u)URL.revokeObjectURL(u);c.signal.removeEventListener('abort',end);nudge=function(){};done()}
+    nudge=end;c.signal.addEventListener('abort',end);
+    function look(){if(busy)return;busy=true;fetch('/api/remote',{headers:{'x-room':room,'x-as':'deck','x-nap':n++%4?'1':'2'},signal:c.signal,cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(j){busy=false;if(j.wake){once=true;end()}},function(){busy=false;n=0})}
+    try{u=URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},15000)'],{type:'text/javascript'}));w=new Worker(u);w.onmessage=look;w.onerror=function(){w=null;t=setInterval(look,15000)}}catch(e){t=setInterval(look,15000)}
+    look()})}
   async function listen(c){
     while(!c.signal.aborted){
-      try{var r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'deck'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
+      if(!awake()){await nap(c);continue}
+      try{var up=false,r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'deck'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
         var rd=r.body.pipeThrough(new TextDecoderStream()).getReader(),b='';
         for(;;){var x=await rd.read();if(x.done)break;b+=x.value;var i;while((i=b.indexOf('\n\n'))>=0){var ev=b.slice(0,i);b=b.slice(i+2);
-          if(ev.indexOf('event: ready')===0){fails=0;last='';push();paintCard()}else if(ev.indexOf('data: ')===0)take(JSON.parse(ev.slice(6)))}}
-      }catch(e){if(c.signal.aborted)return;fails++;paintCard();await new Promise(function(r){setTimeout(r,Math.min(30000,1500*fails))})}}}
+          if(ev.indexOf('event: ready')===0){up=line=true;fails=0;hold=0;last='';push();paintCard()}else if(ev.indexOf('data: ')===0)take(JSON.parse(ev.slice(6)))}}
+        if(!up)throw 0;line=false
+      }catch(e){line=false;if(c.signal.aborted)return;fails++;paintCard();await new Promise(function(r){setTimeout(r,Math.min(30000,1500*fails))})}}}
   /* one tab at a time: putting a record on takes the remote over from another tab; a tab without one waits its turn */
   function start(steal){if(ctl&&!steal)return;stop();room=code();var c=ctl=new AbortController();idleAt=Date.now();
     var go=function(){if(ctl!==c)return;live=true;return listen(c)};
     if(!navigator.locks)return go();
-    navigator.locks.request('sabr-remote',steal?{steal:true}:{signal:c.signal},go).catch(function(){if(ctl===c){c.abort();ctl=null;live=false;last='';setTimeout(wait,1000)}})}
-  function stop(){if(ctl){ctl.abort();ctl=null;live=false;last=''}}
+    navigator.locks.request('sabr-remote',steal?{steal:true}:{signal:c.signal},go).catch(function(){if(ctl===c){c.abort();ctl=null;live=line=false;last='';setTimeout(wait,1000)}})}
+  function stop(){if(ctl){ctl.abort();ctl=null;live=line=false;last=''}}
   function wait(){if(!ctl&&get('sabr:paired'))start()}
   setTimeout(wait,1500);
   setInterval(function(){if(mounted!==wasOn){wasOn=mounted;if(mounted&&!live&&get('sabr:paired'))start(true)}},700);
@@ -110,12 +126,12 @@
       card.addEventListener('click',function(e){if(e.target===card)card.close()});card.querySelector('.rmX').onclick=card.querySelector('.rmDone').onclick=function(){card.close()};card.querySelector('.rmMore').onclick=function(){adding=true;paintCard()};card.addEventListener('close',function(){adding=false});
       /* the shelf's and deck's own keys stay quiet while you type a code */
       card.addEventListener('keydown',function(e){e.stopPropagation()});
-      card.querySelector('.rmNew').onclick=function(){post({state:{mode:'off'}}).catch(function(){});stop();put('sabr:room',null);put('sabr:paired',null);seen=false;fails=0;fill();start();toast('Phones and widgets are disconnected. This is a new code.')};
+      card.querySelector('.rmNew').onclick=function(){post({state:{mode:'off'}}).catch(function(){});stop();put('sabr:room',null);put('sabr:paired',null);put('sabr:rmAt',null);seen=false;fails=0;fill();start();toast('Phones and widgets are disconnected. This is a new code.')};
       card.querySelector('form').onsubmit=async function(e){e.preventDefault();var i=card.querySelector('#rmWi'),c=norm(i.value);if(c.length!==12)return toast('The widget’s code has 12 characters.');
         try{var r=await post({link:c});if(!r.ok)throw 0;put('sabr:paired','1');i.value='';toast('Widget linked. Tap Refresh on it.')}catch(x){toast('Couldn’t link the widget. Check the code and your connection, then try again.')}}}
     if(ask)ask.remove(),ask=null;put('sabr:asked','1');
     try{await lib()}catch(e){return toast('Couldn’t load the QR code. Check your connection.')}
-    fill();if(!live)start(true);paintCard();if(!card.open)card.showModal()}
+    fill();if(!live)start(true);paintCard();if(!card.open)card.showModal();nudge()}
   function fill(){card.querySelector('.rmQr').innerHTML=qr(link());card.querySelector('.rmC').textContent=show(code());paintCard()}
   window.sabrRemote=open;
 

@@ -366,19 +366,23 @@
   setInterval(tick,150);
   $('hiGo').onclick=tourOn;$('hiNo').onclick=function(){met(1);still($('hi'));$('hi').hidden=true};$('tipGo').onclick=next;$('tipX').onclick=tourOff;$('again').onclick=function(){shutD(sheet,function(){if(tourMay())tourOn()})};
 
-  function hello(){var h=heard,c=room,t0=Date.now();return post({cmd:'hello'}).then(function(r){if(c!==room)return;var n=Date.now();off=r.now-n+Math.min(150,(n-t0)/4); /* the reply's own trip */if(!r.on)return away();
+  function hello(){var h=heard,c=room,t0=Date.now();return post({cmd:'hello'}).then(function(r){if(c!==room)return;var n=Date.now();off=r.now-n+Math.min(150,(n-t0)/4); /* the reply's own trip */
+    /* no phone has been here for a while, so the computer only looks in now and then. It answers by itself when it does */
+    if(r.nap){if(s)text('net','Reconnecting');setTimeout(function(){if(heard===h&&c===room&&!document.hidden)away()},24000);return}
+    if(!r.on)return away();
     /* a computer that just went away can still look connected to the relay for a few minutes; only SABR's own answer counts */
     setTimeout(function(){if(heard===h&&!document.hidden)away()},4000)}).catch(function(e){if(!s)msg('Can’t Connect',e.message&&!/fetch|load/i.test(e.message)?e.message:'Check this phone’s internet connection.',{retry:true})})}
   async function listen(c){
     while(!c.signal.aborted){
-      try{var r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'phone'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
+      try{var up=false,r=await fetch('/api/remote',{headers:{'x-room':room,'x-as':'phone'},signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
         var rd=r.body.getReader(),d=new TextDecoder(),b='';
         for(;;){var x=await rd.read();if(x.done)break;b+=d.decode(x.value,{stream:true});var i;while((i=b.indexOf('\n\n'))>=0){var e=b.slice(0,i);b=b.slice(i+2);
-          if(e.indexOf('event: ready')===0){fails=0;hello()}
+          if(e.indexOf('event: ready')===0){up=true;fails=0;hello()}
           else if(e.indexOf('data: ')===0){var n=JSON.parse(e.slice(6));if(n.list){listIn(n.list);continue}heard++;
             /* until the computer has the picked record on, its reports are about the old one */
             if(pick&&n.mode!=='off'){if(n.id!==pick.id||n.mode==='none'||n.mode==='done'){pick.back=n;continue}picked()}
             var was=s&&s.mode;s=n;if(n.id&&n.mode==='playing')lately(n.id);want=null;if(was===undefined||was===null)snd('done');else if(n.mode==='flip'&&was!=='flip'){snd('side');buzz([30,90,30])}paint();greet();if(was!==n.mode)$('say').textContent={playing:'Playing',stopped:'Paused',lifted:'Needle up',flip:'Time to flip',done:'Record finished'}[n.mode]||''}}}
+        if(!up)throw 0
       }catch(e){if(c.signal.aborted)return;fails++;if(s)text('net','Reconnecting');else if(fails===1)hello();await new Promise(function(r){setTimeout(r,Math.min(15000,1200*fails))})}}}
   /* the line is open only while the remote is on screen, or on the Lock Screen */
   function start(){if(ac)ac.abort();if(!room||(document.hidden&&!lock))return;ac=new AbortController();listen(ac)}
