@@ -1,6 +1,8 @@
 /* Turns the app's index.html into SABR. Used by live.js (preview) and build.js (deploy). Reads only. */
 const fs=require('fs');
 module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
+  /* the films' own fingerprint goes in their address, so a browser keeps them for good and still gets a new one the day they change (build.js sets the header) */
+  const md=require('crypto').createHash('md5');for(const m of ['dark','light'])for(const h of ['','_hd'])md.update(fs.readFileSync(here+'/setup/intro_'+m+h+'.mp4'));const film=md.digest('hex').slice(0,8);
   const cut=(a,b)=>{if(!s.includes(a))throw new Error('page.js: not found: '+a.slice(0,60));s=s.split(a).join(b)};
   const HEAD='<script>/* said no to the extra permission: still logged in, so drop the error before the app reads it as a failed login */(function(){try{var u=new URL(location.href);if(u.searchParams.get("error")&&sessionStorage.getItem("sabr:bring")){sessionStorage.setItem("sabr:bring","no");history.replaceState(null,"",u.pathname)}}catch(e){}})();document.documentElement.dataset.mode=(function(){try{return localStorage.getItem("sabr:theme")==="light"?"light":"dark"}catch(e){return"dark"}})();(function(){try{var u=new URL(location.href),r=u.searchParams.get("record");if(!r)return;if(/^[A-Za-z0-9]{22}$/.test(r))sessionStorage.setItem("sabr:rec",r);u.searchParams.delete("record");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}})()</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/'+base+'/fonts.css"><link rel="preload" href="https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://fonts.gstatic.com/s/monasans/v4/o-0mIpQmx24alC5A4PNB6Ryti20_6n1iPErcz6L1SoM-jCpoiyBUBO9a6VI.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/'+base+'/skin.css"></head>';
   const a=s.indexOf('<div id="splash"'),b=s.indexOf('<script>',a);if(a<0||b<0)throw new Error('page.js: splash');
@@ -75,7 +77,7 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
     "vis=!q.has('bye')&&innerWidth>=900&&(only||(d?d!=='0':!!localStorage.getItem('ftb:demo'))||(localStorage.getItem('ftb:tok')||'').length>4)}catch(e){}");
   cut("const S=document.getElementById('splash');let skip=false;","const S=document.getElementById('splash');let skip=false,vis=false,only=false;");
   cut("const B=document.body;B.classList.add('splashing');",`const B=document.body;B.classList.add('splashing');
-  ${fs.readFileSync(here+'/intro.js','utf8')}
+  ${fs.readFileSync(here+'/intro.js','utf8').replace("'.mp4'",()=>"'.mp4?v="+film+"'")}
   const V=S.querySelector('.spVis'),I=V.querySelector('img');let seen=0,hurry=false,film=null,pic=null;
   if(only)S.classList.add('only');`);
   cut("let done=false;const out=()=>{if(done)return;done=true;S.classList.add('out');B.classList.remove('splashing');\n    removeEventListener('keydown',out,true);setTimeout(()=>{spin&&spin.cancel();spin=null;S.remove()},600)};",

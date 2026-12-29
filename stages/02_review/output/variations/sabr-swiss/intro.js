@@ -1,13 +1,13 @@
 /* The film between the splash and the hero (page.js puts this in the splash's own script, so it runs before anything else).
    One quick camera move, rendered by bake-intro-scene.js, that gathers speed and lands on the hero's own picture of the deck. The page fades in under
    the last frame with that deck already in place. Timings below match FILM in bake-intro-scene.js */
-const sabrIntro=(V,DIR)=>{const LAMP=.12,NEEDLE=1.5,LAND=1.45,LEN=3,HAND=2.94,video=document.createElement('video');let url='',snd=null,over=false;
+const sabrIntro=(V,DIR)=>{const LAMP=.12,NEEDLE=1.5,LAND=1.45,LEN=3,HAND=2.94,video=document.createElement('video');let url='',snd=null,over=false,load=null;
   video.muted=true;video.playsInline=true;video.disablePictureInPicture=true;V.insertBefore(video,V.querySelector('p'));
   /* no grain: stretched over a dense screen it reads as pixels (owner, 2026-12-28) */
   /* the sharp file is 7 MB. If after .7 s it wouldn't be here in another 1.4 s, the half-size one is fetched instead: the splash only waits about four seconds */
-  const get=async hd=>{const c=new AbortController(),t0=performance.now();let got=0,n=0,tm=0;try{const r=await fetch(DIR+'intro_'+(document.documentElement.dataset.mode==='light'?'light':'dark')+(hd?'_hd':'')+'.mp4',{signal:c.signal,priority:'high'});if(!r.ok)throw 0;n=+r.headers.get('content-length')||7e6;
+  const get=async hd=>{const c=load=new AbortController(),t0=performance.now();let got=0,n=0,tm=0;try{const r=await fetch(DIR+'intro_'+(document.documentElement.dataset.mode==='light'?'light':'dark')+(hd?'_hd':'')+'.mp4',{signal:c.signal,priority:'high'});if(!r.ok)throw 0;n=+r.headers.get('content-length')||7e6;
       if(hd)tm=setTimeout(()=>{if((n-got)*(performance.now()-t0)>1400*got)c.abort()},Math.max(0,700-(performance.now()-t0)));
-      const p=[],d=r.body.getReader();for(;;){const {done,value}=await d.read();if(done)break;p.push(value);got+=value.length}return new Blob(p,{type:'video/mp4'})}catch(e){if(hd)return get(false);throw e}finally{clearTimeout(tm)}};
+      const p=[],d=r.body.getReader();for(;;){const {done,value}=await d.read();if(done)break;p.push(value);got+=value.length}return new Blob(p,{type:'video/mp4'})}catch(e){if(hd&&!over)return get(false);throw e}finally{clearTimeout(tm)}};
   const ready=get(Math.max(innerWidth,innerHeight*16/9)*devicePixelRatio>2000).then(b=>new Promise((ok,no)=>{video.oncanplaythrough=()=>ok(true);video.onerror=no;video.src=url=URL.createObjectURL(b);video.load()})).catch(()=>false);
   const mute=(()=>{try{return localStorage.getItem('sabr:sound')==='off'}catch(e){return true}})(),AC=(()=>{try{return mute?null:new AudioContext()}catch(e){return null}})(),made=mute?null:score(48000).catch(()=>null); /* made early: it takes a moment */
   /* where the hero shows its deck. The film's last frame already has it there for a 16:9 window (sh in bake-intro-scene.js), so this is only what other shapes need. The hero's picture is a touch smaller than the film's last frame: SX, SY and DY are that difference, measured */
@@ -49,5 +49,5 @@ const sabrIntro=(V,DIR)=>{const LAMP=.12,NEEDLE=1.5,LAND=1.45,LEN=3,HAND=2.94,vi
     [[659.25,.1,0],[987.77,.075,.05]].forEach(([f,v,d])=>{const t=HAND-.06+d,s=O.createOscillator(),g=O.createGain();s.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);s.connect(g);g.connect(o);g.connect(hall);s.start(t);s.stop(t+1.6)});
     return O.startRendering()}
   /* leaving early takes the sound down with it; a finished film lets the chord ring out over the hero */
-  function stop(){const early=!over;over=true;if(early&&snd){snd.g.gain.setTargetAtTime(0,snd.A.currentTime,.06);setTimeout(()=>snd.A.close().catch(()=>{}),400)}if(AC&&!snd)AC.close().catch(()=>{});setTimeout(()=>{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)},700)}
+  function stop(){const early=!over;over=true;load.abort(); /* a film that came too late stops downloading */if(early&&snd){snd.g.gain.setTargetAtTime(0,snd.A.currentTime,.06);setTimeout(()=>snd.A.close().catch(()=>{}),400)}if(AC&&!snd)AC.close().catch(()=>{});setTimeout(()=>{video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)},700)}
   return {ready,play,stop,score,video}};

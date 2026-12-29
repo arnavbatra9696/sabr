@@ -20,5 +20,6 @@ for(const f of ['robots.txt','sitemap.xml','llms.txt','app.webmanifest','favicon
 {const f=p.join(OUT,'vercel.json'),v=JSON.parse(fs.readFileSync(f,'utf8'));/* cancellation: a closed tab's stream ends at once. Without it the relay held it, and counted it as connected, for minutes */
   v.functions={'api/remote.js':{maxDuration:300,supportsCancellation:true}};
   /* the parts the page is built from aren't pages, so they stay out of search results */
+  v.headers.push(...[{source:'/__skin/setup/(.*).mp4',has:[{type:'query',key:'v'}]},{source:'/__skin/ruido/chunk-(.*)'}].map(h=>({...h,headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]})));
   v.headers.push({source:'/__skin/index.html',headers:[{key:'X-Robots-Tag',value:'noindex'}]});fs.writeFileSync(f,JSON.stringify(v,null,2)+'\n')}
 console.log('built '+OUT);
