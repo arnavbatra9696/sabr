@@ -1,0 +1,37 @@
+// node stages/02_review/harness/relay-load.cjs stages/02_review/output/variations/sabr-swiss load 1000   (or: fail, rules)
+// The real relay (api/remote.js) with a pretend Upstash and no network: load, storage outages, and the nap and wake rules. Laptop timings are noisy: trust taps lost, CPU per tap and pass or fail
+const {EventEmitter}=require('events'),{randomBytes,randomUUID}=require('crypto');const [,,dir,what,N='1000']=process.argv;
+process.env.KV_REST_API_URL='http://store';process.env.KV_REST_API_TOKEN='x';const D=new Map(),S=new Map(),st={mode:'ok',lat:8,cmds:0,calls:0};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+globalThis.fetch=async(u,o)=>{st.calls++;await sleep(st.lat);if(st.mode==='down')return{ok:false,status:500};if(st.mode==='quota')return{ok:false,status:400,json:async()=>({})};if(st.mode==='hang')return new Promise((_,no)=>o.signal.addEventListener('abort',()=>no(new Error('timeout'))));
+  if(u.includes('/subscribe/')){st.cmds++;const c=u.split('/subscribe/')[1],q=[];let w;const push=x=>{q.push(Buffer.from(x));w&&w()};if(!S.has(c))S.set(c,new Set());S.get(c).add(push);push('data: subscribe,'+c+',1\n\n');
+    return{ok:true,body:(async function*(){let dead=false;o.signal.addEventListener('abort',()=>{dead=true;S.get(c).delete(push);w&&w()});for(;;){while(q.length)yield q.shift();if(dead)throw new Error('aborted');await new Promise(r=>w=r)}})()}}
+  const out=JSON.parse(o.body).map(([c,k,...a])=>{st.cmds++;if(c==='GET')return{result:D.get(k)??null};if(c==='SET'){D.set(k,a[0]);return{result:'OK'}}if(c==='GETDEL'){const v=D.get(k)??null;D.delete(k);return{result:v}}if(c==='DEL')return{result:+D.delete(k)};if(c==='PUBLISH'){const l=S.get(k)||new Set();for(const f of l)f('data: message,'+k+','+a[0]+'\n\n');return{result:l.size}}throw c});
+  return{ok:true,status:200,json:async()=>out}};
+console.warn=()=>{};const h=require(require('path').resolve(dir,'api/remote.js'));
+const A='0123456789ABCDEFGHJKMNPQRSTVWXYZ',code=()=>[...randomBytes(12)].map(b=>A[b%32]).join('');
+function rq(method,c,as,body,{ip='1.1.1.1',on,nap}={}){const q=new EventEmitter(),r=new EventEmitter();q.method=method;q.headers={'x-room':c,'x-as':as,'x-forwarded-for':ip,...(nap?{'x-nap':nap}:{})};q.body=body;let d='',end;const done=new Promise(k=>end=k);let ready;const up=new Promise(k=>ready=k);
+  Object.assign(r,{statusCode:200,headersSent:false,setHeader(){},writeHead(c){r.statusCode=c;r.headersSent=true},write(x){if(x.startsWith('event: ready'))ready(true);else if(x.startsWith('data: ')&&on)on(JSON.parse(x.slice(6)))},end(x){d=x||'';ready(false);end({s:r.statusCode,j:d?JSON.parse(d):null})}});h(q,r);return{done,up,close:()=>q.emit('close')}}
+const ask=(...a)=>rq(...a).done,ipOf=i=>'10.'+(i>>16)+'.'+(i>>8&255)+'.'+(i&255);
+(async()=>{
+if(what==='load'){const n=+N,base=process.memoryUsage().heapUsed,rooms=[];for(let i=0;i<n;i++){const c=code(),ip=ipOf(i),R={c,ip,w:new Map()};R.d=rq('GET',c,'deck',0,{ip,on:m=>ask('POST',c,'deck',{state:{mode:'playing',can:true,title:'t',re:m.id}},{ip})});R.p=rq('GET',c,'phone',0,{ip,on:m=>{R.last=m.re;const f=R.w.get(m.re);f&&f()}});rooms.push(R)}
+  await Promise.all(rooms.flatMap(R=>[R.d.up,R.p.up]));global.gc&&gc();const mem=(process.memoryUsage().heapUsed-base)/1e6;const T=[],c0=process.cpuUsage(),t0=performance.now();let lost=0;const end=Date.now()+8000;
+  await Promise.all(rooms.map(async R=>{await sleep(Math.random()*1000);while(Date.now()<end){const t=performance.now(),r=(await ask('POST',R.c,'phone',{cmd:'pause'},{ip:R.ip})).j;if(!r.on)lost++;else{if(R.last!==r.id)await new Promise(k=>R.w.set(r.id,k));T.push(performance.now()-t)}await sleep(1000)}}));
+  const u=process.cpuUsage(c0),cpu=(u.user+u.system)/1e6,s=(performance.now()-t0)/1e3;T.sort((a,b)=>a-b);console.log(`${n} rooms / ${2*n} streams: ${T.length} taps, ${lost} lost, ${Math.round(T.length/s)}/s, p50 ${T[T.length>>1]|0} p99 ${T[T.length*.99|0]|0} ms, cpu/tap ${(cpu*1000/T.length).toFixed(2)} ms, core ${(cpu/s*100).toFixed(0)}%, heap/stream ${(mem*1e3/2/n).toFixed(1)} KB`)}
+if(what==='fail'){setInterval(()=>{},1e3);for(const m of['down','quota','hang']){st.mode=m;const t=performance.now(),g=rq('GET',code(),'deck',0),r=await Promise.race([g.done,sleep(9500).then(()=>({s:'still open'}))]),a=performance.now()-t;const p=performance.now(),q=await ask('POST',code(),'phone',{cmd:'play'});console.log(m.padEnd(6),'stream ->',r.s,'after',a|0,'ms, tap ->',q.s,'after',performance.now()-p|0,'ms')}}
+if(what==='rules'){const ok=(n,v)=>console.log(v?'pass':'FAIL',n);let c=code(),r;
+  r=await ask('POST',c,'phone',{cmd:'hello'},{ip:'a'});ok('nobody there: off, not napping',r.j.on===false&&!r.j.nap);
+  r=await ask('GET',c,'deck',0,{nap:'2',ip:'a'});ok('nap poll: no wake',r.j.wake===false);
+  r=await ask('POST',c,'phone',{cmd:'hello'},{ip:'a'});ok('phone hello to a napping deck: told so at once',r.j.nap===true);
+  r=await ask('GET',c,'deck',0,{nap:'1',ip:'a'});ok('next poll wakes it',r.j.wake===true);r=await ask('GET',c,'deck',0,{nap:'1',ip:'a'});ok('and only once',r.j.wake===false);
+  const got=[];let dk;const wake=(async()=>{for(;;){await sleep(300);if((await ask('GET',c,'deck',0,{nap:'2',ip:'a'})).j.wake)break}dk=rq('GET',c,'deck',0,{ip:'a',on:m=>{got.push(m);ask('POST',c,'deck',{state:{mode:'playing',re:m.id}},{ip:'a'})}})})();
+  let t=Date.now();r=await ask('GET',c,'widget',0,{ip:'a'});await wake;ok('widget waits for the deck to wake and gets its state ('+(Date.now()-t)+' ms)',r.j.on&&r.j.state.mode==='playing'&&got.length===1);
+  r=await ask('POST',c,'deck',{state:{mode:'playing'}},{ip:'a'});ok('no phones listening: 0',r.j.phones===0);const ph=rq('GET',c,'phone',0,{ip:'a'});await ph.up;r=await ask('POST',c,'deck',{state:{mode:'playing'}},{ip:'a'});ok('one phone listening: 1',r.j.phones===1);
+  dk.close();await sleep(50);r=await ask('POST',c,'phone',{cmd:'hello'},{ip:'a'});ok('closed tab is gone at once',r.j.on===false);
+  await ask('GET',c,'deck',0,{nap:'2',ip:'a'});await ask('POST',c,'deck',{state:{mode:'off'}},{ip:'a'});r=await ask('POST',c,'phone',{cmd:'hello'},{ip:'a'});ok('napping tab closed: not reported as napping',!r.j.nap&&!r.j.on);
+  const w=code();await ask('POST',c,'deck',{link:w},{ip:'a'});const d2=rq('GET',c,'deck',0,{ip:'a'});await d2.up;r=await ask('POST',w,'widget',{cmd:'play'},{ip:'a'});ok('linked widget code reaches the deck',r.j.on===true);
+  for(const [n,b,s]of[['unknown command',{cmd:'skip'},400],['volume as text',{cmd:'vol',v:'loud'},400],['bad album id',{cmd:'pick',a:'../x'},400],['empty body',undefined,400],['null body',null,400],['array body',[],400]]){const q=await Promise.race([ask('POST',c,'phone',b===undefined?'':b,{ip:'a'}),sleep(1500).then(()=>({s:'hang'}))]);ok(n+' -> '+q.s,q.s===s)}
+  r=await ask('POST',c,'deck',{state:{mode:'<script>',title:'x'.repeat(1e5),segs:Array(1e4).fill(1),vol:'x',cover:'javascript:1'}},{ip:'a'});ok('hostile state accepted but trimmed',r.s===200&&[...D.values()].every(v=>v.length<2000));
+  let n=0;const flood=code();for(let i=0;i<200;i++)if((await ask('POST',flood,'deck',{state:{mode:'none'}},{ip:'f'})).s===429)n++;ok('one code flooding: '+n+' of 200 refused',n===50);
+  n=0;await Promise.all(Array.from({length:60},async()=>{const c=code();for(let i=0;i<10;i++)if((await ask('POST',c,'deck',{state:{mode:'none'}},{ip:'campus'})).s===429)n++}));ok('60 listeners behind one address, 600 requests: '+n+' refused',n===0)}
+process.exit()})();
