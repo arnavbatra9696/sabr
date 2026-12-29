@@ -40,3 +40,11 @@ The cost: when no phone has been used for 25 minutes, the first connection takes
 - Heavy load on the live site. Vercel's own limits were read, not hit
 
 Run the relay tests again with `node stages/02_review/harness/relay-load.cjs stages/02_review/output/variations/sabr-swiss rules` (or `load 1000`, `fail`).
+
+## Live check after the deploy (2026-12-29)
+
+- A closed tab is gone from the relay at the first check, 2 s later (it was still "connected" at 36 s)
+- A napping computer: the phone is told at once, and the computer's next look wakes it, once
+- Taps reach the computer in 224 to 331 ms, about 230 ms in the middle, so nothing got slower
+- The splash film comes from the browser's own copy on a second visit: 0 KB over the network
+- No page links to Google's stylesheet any more
