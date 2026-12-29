@@ -58,6 +58,10 @@ module.exports=function(s,{here=__dirname,base='__skin',origin=''}={}){
     s=s.slice(0,a)+"  const {j,answered}=await sabrWords({title:t.title,name:lyrClean(t.title),artist:(t.artists?.[0]||album?.artist||'').split(',')[0].trim(),who:(t.artists||[]).join(',')||album?.artist||'',album:album?.name||'',dur:t.dur,want},\n    async(q,path)=>{try{const r=await fetch('https://lrclib.net/api/'+path+'?'+new URLSearchParams(q),{signal:AbortSignal.timeout(6000)});return r.ok?await r.json():r.status===404?null:undefined}catch{return undefined}},lyrVer);\n"+s.slice(b)}
   cut('async function lyrGet(t){',fs.readFileSync(here+'/remote/lyrics.js','utf8')+'async function lyrGet(t){');
   cut('ftb:lyrc4:','ftb:lyrc5:');cut('ftb:lyrIdx4','ftb:lyrIdx5');cut("['ftb:lyrIdx3','ftb:lyrc3:']","['ftb:lyrIdx3','ftb:lyrc3:'],['ftb:lyrIdx4','ftb:lyrc4:']");cut('lyrc4?:|','lyrc[45]?:|');
+  /* the login is renewed once an hour, and Spotify's renewal token works once. Requests that found it stale together each sent it, and all but the first
+     failed as if you had been logged out. Now one renews, in one tab, and the rest use what it got */
+  cut('async function getToken(){','let renewing=null;const oneTab=f=>navigator.locks?navigator.locks.request("sabr-token",f):f();\nasync function getToken(){');
+  cut("if(Date.now()>t.exp)await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh});","if(Date.now()>t.exp)await(renewing||=oneTab(async()=>{const n=tok();if(n&&Date.now()>n.exp)await tokenReq({grant_type:'refresh_token',refresh_token:n.refresh})}).finally(()=>{renewing=null}));");
   /* analog's hero photo is hidden here, so don't fetch it first */
   s=s.replace(/<link rel="preload" href="assets\/img\/hero-window\.webp"[^>]*>\r?\n?/,'');
   s=s.replace(/href="assets\/img\/favicon\.svg"[^>]*>/,'href="/'+base+'/tab.png" type="image/png"><link rel="apple-touch-icon" href="/'+base+'/icon-dark.png"><script>/* light steel for a dark screen, dark steel for a light one */if(matchMedia("(prefers-color-scheme: dark)").matches)document.querySelector("link[rel=apple-touch-icon]").href="/'+base+'/icon.png"</script>');
