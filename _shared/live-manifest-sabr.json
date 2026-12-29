@@ -1,10 +1,10 @@
 {
- "at": "2026-12-29T00:22:15.083Z",
- "deployment": "https://sabr-selects-950gaeidw-arnav21.vercel.app",
+ "at": "2026-12-29T00:26:36.748Z",
+ "deployment": "https://sabr-selects-k71iujq20-arnav21.vercel.app",
  "files": {
   ".vercelignore": "c296abd661001ded7bef2448c49931f6",
-  "about/index.html": "a121c9b482609e032b4830f516282280",
-  "about/page.css": "d4a56ce874e7b24f448311e2ff053196",
+  "about/index.html": "23166cc1422fd753aa458fc69d404a80",
+  "about/page.css": "87c06dd34c7c8c81dbc2dfcefed3d8b4",
   "api/remote.js": "4f3611d5e14c29f981cacb27db70efbe",
   "api/weather.js": "48a2ff52414ddf46e967ff0f7f4c9e5d",
   "app.webmanifest": "ce577d266192a9750aeaee44b99b1539",
@@ -49,7 +49,7 @@
   "favicon.ico": "3081e07531915ac69b8011870044c249",
   "googledbb0efc8138fc41d.html": "3f3991b519409d0d116295f863dbb120",
   "index.html": "06fb7122fcc923422d9f90f045b4ccb1",
-  "llms.txt": "b6be95e21d28af09985458f0686ebeec",
+  "llms.txt": "9b2d860294bd8c8449740aedf9241c50",
   "records/index.html": "b42b0dc9ca011b208796bde1dd95b941",
   "remote/app.js": "725a7747e031dde289e2c3e5894b11b8",
   "remote/app.webmanifest": "dc8ee136fa2131682ec6e502e6f9982b",
@@ -92,7 +92,7 @@
   "__skin/img/steel-512.png": "cd549018bf4379c9cf021ed06a4aee1e",
   "__skin/img/steel-dark.webp": "afa7442b1505006ae3aa9e0db88a8f07",
   "__skin/img/steel-light.webp": "ce35d9a7acce63c2ae4b654373f89373",
-  "__skin/index.html": "c6bb719e7c36686d60ae0b3725a82eab",
+  "__skin/index.html": "37f00feeacec2cab8fe532cb212b38c7",
   "__skin/kern.js": "e0dccb2d6b5d4f04130b2e31f4655cf7",
   "__skin/mark.js": "fa71d6f0e75499891800abb24526244e",
   "__skin/motion.js": "e59b6015dd53ea7020a111268f8248e3",
@@ -274,7 +274,7 @@
   "__skin/skin.css": "c9da786fe7adb13e0685825e764d1bd2",
   "__skin/skin.js": "42c83d3d3743149d24b09ad530a1747d",
   "__skin/sound.js": "794780c4d5b36dfac8d755e7b86c9e66",
-  "__skin/styles.css": "7d8587e572a4a93e30cb49c3233c027d",
+  "__skin/styles.css": "d96da6d9c391b375de30ad91dea4f07b",
   "__skin/tab.png": "9ce69216e4a522decdfbfe902dcf5c5b",
   "__skin/you.js": "4af8ca2e90c87b40455c57a3400d1423"
  }
